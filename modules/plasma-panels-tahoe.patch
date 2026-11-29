@@ -149,9 +149,7 @@
                  "floatingDialogs": true
              }
          }));
-@@ -159,14 +213,20 @@
-     clockGap.writeConfig("expanding", "false");
-     clockGap.writeConfig("length", 10);
+@@ -161,18 +215,26 @@
  
 +    } else if (configureTop) {
 +        setOpaqueBar(previousBar, existingColorizer);
@@ -161,8 +159,10 @@
      // floating, centered, large icons like macOS
 -    }
 -    if (screen === 0 && (typeof mttkdeDock === "undefined" || mttkdeDock)) {
-+    if ((typeof mttkdeDock === "undefined" || mttkdeDock)
-+            && !(previousDock?.widgets(tasksId).length && previousDock.height === 68)) {
++    const configureDock = typeof mttkdeDock === "undefined" || mttkdeDock;
++    if (configureDock && previousDock?.widgets(tasksId).length && previousDock.height === 68) {
++        previousDock.hiding = "dodgewindows";
++    } else if (configureDock) {
      var dock = new Panel("org.kde.panel");
 +    created.push(dock);
 +    if (previousDock) replaced.push(previousDock);
@@ -173,7 +173,14 @@
      dockView.writeEntry("panelOpacity", 2);
      dock.location = "bottom";
      dock.screen = screen;
-@@ -223,7 +283,7 @@
+     dock.alignment = "center";
+     dock.lengthMode = "fit";
+     dock.floating = true;
+     dock.opacity = "translucent";
+-    dock.hiding = "windowsgobelow";
++    dock.hiding = "dodgewindows";
+     dock.height = 68;
+@@ -223,7 +285,7 @@
      if (savedAppsPinState !== false && typeof userLauncherTypes === "undefined" && applicationExists("org.kde.mac-tahoe-liquid-kde.apps.desktop")) {
          dockLaunchers.splice(1, 0, "applications:org.kde.mac-tahoe-liquid-kde.apps.desktop");
      }
@@ -182,7 +189,7 @@
      tasks.writeConfig("macOSDockIcons", dockIconChoices[dock.screen] || false);
      tasks.writeConfig("dockPresetRevision", dockPresetRevisions[dock.screen] || knownDockRevision);
      tasks.writeConfig("dockPresetCategories", dockPresetCategories[dock.screen] || knownDockCategories);
-@@ -235,4 +295,9 @@
+@@ -235,4 +297,9 @@
      trash.writeConfig("showSeparator", false);
  }
  }

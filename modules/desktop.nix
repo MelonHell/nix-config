@@ -12,6 +12,10 @@ let
     language = config.i18n.defaultLocale;
   };
   menuStyle = import ./tahoe-menu-style.nix tahoePackages.menu-style;
+  maximizedPanel = pkgs.runCommandLocal "tahoe-maximized-panel" { } ''
+    mkdir -p "$out/share/kwin/scripts"
+    cp -r ${./tahoe-maximized-panel} "$out/share/kwin/scripts/tahoe-maximized-panel"
+  '';
   theme = "MacTahoeLiquidKde-Dark";
   colorScheme = "MacTahoeLiquidKdeDark";
   iconTheme = "MacTahoeLiquidKde-Icons-dark";
@@ -95,11 +99,22 @@ in
   hardware.bluetooth.enable = true;
   security.rtkit.enable = true;
   services.pipewire.pulse.enable = true;
+  services.pipewire.extraConfig.pipewire = {
+    "10-fix-popping" = {
+      #? https://ventureo.codeberg.page/source/sound.html#choppy-audio
+      "context.properties" = {
+        "default.clock.min-quantum" = 2048;
+        "default.clock.quantum" = 4096;
+        "default.clock.max-quantum" = 8192;
+      };
+    };
+  };
 
   environment.systemPackages = [
     themeAssets
     aboutInfo
     menuStyle
+    maximizedPanel
     tahoePackages.global-menu
     tahoePackages.task-manager
     tahoePackages.acrylic-glass
@@ -177,11 +192,15 @@ in
       [WindowSwitcher]
       LayoutName=org.kde.breeze.desktop
 
+      [Windows]
+      BorderlessMaximizedWindows=true
+
       [Plugins]
       blurEnabled=false
       liquidglassEnabled=true
       mttkde_controlcenter_transitionEnabled=true
       kwin4_effect_shapecornersEnabled=true
+      tahoe-maximized-panelEnabled=true
 
       [Effect-liquidglass]
       ${acrylicSettings}

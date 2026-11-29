@@ -22,17 +22,29 @@
     shell = pkgs.zsh;
   };
 
-  programs.zsh.enable = true;
+  programs.zsh = {
+    enable = true;
+    interactiveShellInit = ''
+      source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+      if [[ $options[zle] = on ]]; then
+        source <(${pkgs.fzf}/bin/fzf --zsh)
+      fi
+    '';
+  };
   programs.git.enable = true;
   programs.firefox.enable = true;
+  programs.nix-index-database.comma.enable = true;
 
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
     ayugram-desktop
     discord
+    fzf
+    prismlauncher
     sourcegit
     vscode
+    (callPackage ./modules/tabby-package.nix { })
   ];
 
   nix.settings.experimental-features = [

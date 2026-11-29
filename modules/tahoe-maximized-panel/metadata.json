@@ -1,0 +1,9 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Id": "tahoe-maximized-panel",
+    "Name": "Tahoe panel on maximized windows",
+    "Description": "Auto-hide the Tahoe menu bar on displays with maximized or fullscreen windows."
+  },
+  "X-Plasma-API": "javascript"
+}
