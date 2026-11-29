@@ -69,8 +69,9 @@
     const replaced = [];
     try {
         for (const screen of screens) {
-            if (!findPanel(screen, "top", menu)) {
-                const bar = new Panel("org.kde.panel");
+            let bar = findPanel(screen, "top", menu);
+            if (!bar) {
+                bar = new Panel("org.kde.panel");
                 created.push(bar);
                 const view = ConfigFile(views, "Panel " + bar.id);
                 view.writeEntry("panelOpacity", 1);
@@ -84,6 +85,10 @@
                 addWidgets(bar, topWidgets);
                 const legacy = findPanel(screen, "top", "org.quickbar.globalmenu");
                 if (legacy) replaced.push(legacy);
+            }
+            for (const widget of bar.widgets(menu)) {
+                widget.currentConfigGroup = ["Appearance"];
+                widget.writeConfig("menuIconPreset", "distro");
             }
         }
 
@@ -107,6 +112,10 @@
         if (dock.screen < 0) dock.screen = 0;
         dock.hiding = "dodgewindows";
 
+        const taskWidget = dock.widgets(tasks)[0];
+        taskWidget.currentConfigGroup = ["General"];
+        taskWidget.writeConfig("macOSDockIcons", false);
+
         const duplicates = previous.filter(panel => panel.id !== dock.id);
         if (duplicates.length) {
             const pins = new Set();
@@ -116,9 +125,7 @@
                 widget.currentConfigGroup = ["General"];
                 for (const launcher of widget.readConfig("launchers", [])) pins.add(launcher);
             }
-            const widget = dock.widgets(tasks)[0];
-            widget.currentConfigGroup = ["General"];
-            widget.writeConfig("launchers", Array.from(pins));
+            taskWidget.writeConfig("launchers", Array.from(pins));
             replaced.push(...duplicates);
         }
     } catch (error) {

@@ -1,8 +1,13 @@
-{ lib, osConfig, ... }:
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 
 let
   theme = "MacTahoeLiquidKde-Dark";
-  icons = "MacTahoeLiquidKde-Icons-dark";
+  icons = "WhiteSur-dark";
   buttons = ":minimize,maximize,close";
   xkb = osConfig.services.xserver.xkb;
   gtkSettings.Settings = {
@@ -15,6 +20,13 @@ let
 in
 {
   imports = [ ./kwin.nix ];
+
+  home.packages = [
+    (pkgs.whitesur-icon-theme.override {
+      alternativeIcons = true;
+      themeVariants = [ "default" ];
+    })
+  ];
 
   programs.plasma = {
     enable = true;

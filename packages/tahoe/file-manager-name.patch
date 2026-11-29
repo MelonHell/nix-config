@@ -1,0 +1,48 @@
+--- a/appmenumodel.cpp
++++ b/appmenumodel.cpp
+@@ -34,6 +34,10 @@
+ #include "dbusmenuimporter.h"
+ #include "shellmenu.h"
+ #include <abstracttasksmodel.h>
++
++namespace {
++QString preferredFileManager();
++}
+
+ class KDBusMenuImporter : public DBusMenuImporter
+ {
+@@ -158,9 +162,12 @@
+ QString AppMenuModel::activeAppName() const
+ {
+     const QModelIndex idx = m_tasksModel->activeTask();
+-    if (!idx.isValid())
+-        return showingFinder() ? i18n("Finder") : QString();
+-    return m_tasksModel->data(idx, TaskManager::AbstractTasksModel::AppName).toString();
++    if (idx.isValid()) {
++        return m_tasksModel->data(idx, TaskManager::AbstractTasksModel::AppName).toString();
++    }
++    if (!showingFinder()) return {};
++    const auto service = KService::serviceByStorageId(preferredFileManager());
++    return service ? service->name() : i18n("Desktop");
+ }
+
+ bool AppMenuModel::enableMenuSearch() const
+@@ -319,7 +326,7 @@
+ namespace {
+ void browseFinderLocation(const QUrl &location)
+ {
+-    auto *browser = new QFileDialog(nullptr, i18n("Finder"));
++    auto *browser = new QFileDialog;
+     browser->setAttribute(Qt::WA_DeleteOnClose);
+     browser->setFileMode(QFileDialog::ExistingFile);
+     browser->setDirectoryUrl(location);
+@@ -388,7 +395,8 @@
+             return QUrl::fromLocalFile(QStandardPaths::writableLocation(location));
+         };
+         auto *file = m_finderMenu->addMenu(i18n("&File"));
+-        auto *window = file->addAction(i18n("New Finder Window"));
++        auto *window = file->addAction(i18ndc("plasma_applet_org.kde.plasma.taskmanager",
++                                             "action:inmenu", "Open New Window"));
+         m_finderTitleMenu = std::make_unique<QMenu>();
+         m_finderTitleMenu->addAction(window);
+         window->setShortcut(QKeySequence::New);

@@ -11,11 +11,14 @@ in
 {
   inherit (upstream)
     menu-style
-    global-menu
     task-manager
     acrylic-glass
     rounded-corners
     ;
+
+  global-menu = upstream.global-menu.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./file-manager-name.patch ];
+  });
 
   theme-assets = upstream.theme-assets.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./launcher-favorites.patch ];
