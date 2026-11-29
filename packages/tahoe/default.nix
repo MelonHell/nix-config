@@ -7,26 +7,30 @@
 
 let
   upstream = import "${source}/nix/packages.nix" { inherit pkgs language; };
+  task-manager = upstream.task-manager.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./shared-dock-launchers.patch ];
+    patchFlags = [ "-p3" ];
+  });
 in
 {
+  inherit task-manager;
   inherit (upstream)
     menu-style
-    task-manager
     acrylic-glass
     rounded-corners
     ;
 
   global-menu = upstream.global-menu.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./file-manager-name.patch ];
+    propagatedBuildInputs = [ task-manager ];
   });
 
   theme-assets = upstream.theme-assets.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./launcher-favorites.patch ];
+    patches = (old.patches or [ ]) ++ [
+      ./launcher-favorites.patch
+      ./shared-dock-launchers.patch
+    ];
     postInstall = (old.postInstall or "") + ''
-      mkdir -p "$out/share/kwin/"{scripts,effects}
-      cp -r ${source}/src/offline/kwin-scripts/mttkde-dock-follows-screen "$out/share/kwin/scripts/"
-      cp -r ${source}/src/offline/kwin-effects/dock-flush "$out/share/kwin/effects/mttkde_dock_flush"
-
       theme="$out/share/plasma/look-and-feel/org.kde.mac-tahoe-liquid-kde.dark/contents"
       chmod u+w "$theme/defaults"
       printf '\n[Wallpaper]\nImage=MacExuma\n' >> "$theme/defaults"

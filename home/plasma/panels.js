@@ -63,6 +63,34 @@
     const created = [];
     const replaced = [];
     try {
+        const docks = new Map();
+        for (const dock of old.filter(panel => panel.location === "bottom" && panel.widgets(tasks).length)) {
+            const screen = screenOf(dock);
+            if (docks.has(screen)) replaced.push(dock);
+            else docks.set(screen, dock);
+        }
+        // Reuse the previous movable dock on the primary screen during migration.
+        if (!docks.has(0) && docks.size === 1) {
+            const dock = docks.values().next().value;
+            docks.clear();
+            dock.screen = 0;
+            docks.set(0, dock);
+        }
+
+        const stockTasks = kde + "icontasks";
+        const stockDocks = docks.size ? [] : old.filter(panel =>
+            panel.location === "bottom" && panel.widgets(stockTasks).length);
+        const pinSources = docks.size ? [docks.get(0) || docks.values().next().value] : stockDocks;
+        let savedPins = null;
+        for (const panel of pinSources) {
+            const widget = panel.widgets(tasks)[0] || panel.widgets(stockTasks)[0];
+            widget.currentConfigGroup = ["General"];
+            if (widget.configKeys.includes("launchers")) {
+                if (!savedPins) savedPins = new Set();
+                for (const pin of widget.readConfig("launchers", [])) savedPins.add(pin);
+            }
+        }
+
         for (let screen = 0; screen < screenCount; screen++) {
             let bar = findPanel(screen, "top", menu);
             if (!bar) {
@@ -85,44 +113,31 @@
                 widget.currentConfigGroup = ["Appearance"];
                 widget.writeConfig("menuIconPreset", "distro");
             }
-        }
 
-        const docks = old.filter(panel => panel.location === "bottom" && panel.widgets(tasks).length);
-        let dock = docks.find(panel => screenOf(panel) === 0) || docks[0];
-        // Only migrate a stock taskbar when installing Tahoe for the first time.
-        const previous = dock ? docks : old.filter(panel =>
-            panel.location === "bottom" && panel.widgets(kde + "icontasks").length);
-        if (!dock) {
-            dock = new Panel("org.kde.panel");
-            created.push(dock);
-            ConfigFile(views, "Panel " + dock.id).writeEntry("panelOpacity", 2);
-            dock.location = "bottom";
-            dock.screen = 0;
-            dock.alignment = "center";
-            dock.lengthMode = "fit";
-            dock.floating = true;
-            dock.height = 68;
-            addWidgets(dock, dockWidgets);
-        }
-        if (dock.screen < 0 || dock.screen >= screenCount) dock.screen = 0;
-        dock.hiding = "dodgewindows";
-
-        const taskWidget = dock.widgets(tasks)[0];
-        taskWidget.currentConfigGroup = ["General"];
-        taskWidget.writeConfig("macOSDockIcons", false);
-
-        const duplicates = previous.filter(panel => panel.id !== dock.id);
-        if (duplicates.length) {
-            const pins = new Set();
-            const sources = previous.includes(dock) ? [dock, ...duplicates] : duplicates;
-            for (const panel of sources) {
-                const widget = panel.widgets(tasks)[0] || panel.widgets(kde + "icontasks")[0];
-                widget.currentConfigGroup = ["General"];
-                for (const launcher of widget.readConfig("launchers", [])) pins.add(launcher);
+            let dock = docks.get(screen);
+            const needsDock = !dock;
+            if (needsDock) {
+                dock = new Panel("org.kde.panel");
+                created.push(dock);
+                ConfigFile(views, "Panel " + dock.id).writeEntry("panelOpacity", 2);
+                dock.location = "bottom";
+                dock.screen = screen;
+                dock.alignment = "center";
+                dock.lengthMode = "fit";
+                dock.floating = true;
+                dock.height = 68;
+                addWidgets(dock, dockWidgets);
             }
-            taskWidget.writeConfig("launchers", Array.from(pins));
-            replaced.push(...duplicates);
+            dock.hiding = "dodgewindows";
+            const taskWidget = dock.widgets(tasks)[0];
+            taskWidget.currentConfigGroup = ["General"];
+            taskWidget.writeConfig("macOSDockIcons", false);
+            taskWidget.writeConfig("showOnlyCurrentScreen", false);
+            if (needsDock && savedPins) {
+                taskWidget.writeConfig("launchers", Array.from(savedPins));
+            }
         }
+        replaced.push(...stockDocks);
     } catch (error) {
         for (const panel of created) panel.remove();
         throw error;

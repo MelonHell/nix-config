@@ -51,8 +51,8 @@ in
         mttkde_controlcenter_transitionEnabled = true;
         kwin4_effect_shapecornersEnabled = true;
         tahoe-maximized-panelEnabled = true;
-        mttkde-dock-follows-screenEnabled = true;
-        mttkde_dock_flushEnabled = true;
+        mttkde-dock-follows-screenEnabled = false;
+        mttkde_dock_flushEnabled = false;
       };
       Effect-liquidglass = classic.values // {
         MaterialPreset = classic.value;
