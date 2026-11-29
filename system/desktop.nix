@@ -12,6 +12,17 @@ let
   };
 in
 {
+  nixpkgs.overlays = [
+    (_: prev: {
+      # This patch only changes the plasmashell executable, so KDE dependencies can use cached packages.
+      kdePackages = prev.kdePackages // {
+        plasma-workspace = prev.kdePackages.plasma-workspace.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ../packages/plasma-workspace/disconnected-panel-config.patch ];
+        });
+      };
+    })
+  ];
+
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm.enable = true;
   services.xserver.xkb = {

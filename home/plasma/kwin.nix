@@ -11,9 +11,12 @@ let
   // lib.mapAttrs (_: overrides: classic.values // overrides) classic.components;
 in
 {
-  xdg.dataFile."kwin/scripts/tahoe-maximized-panel" = {
-    source = ./tahoe-maximized-panel;
-    recursive = true;
+  xdg.dataFile = {
+    "kwin/scripts/tahoe-maximized-panel/metadata.json".source = ./tahoe-maximized-panel/metadata.json;
+    "kwin/scripts/tahoe-maximized-panel/contents/code/main.js".text = ''
+      const panelLayout = ${builtins.toJSON (builtins.readFile ./panels.js)};
+      ${builtins.readFile ./tahoe-maximized-panel/contents/code/main.js}
+    '';
   };
   programs.plasma = {
     kwin = {

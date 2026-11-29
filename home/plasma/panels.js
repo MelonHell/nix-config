@@ -1,4 +1,4 @@
-// Plasma runs this both at login (via plasma-manager) and when applying the Tahoe layout.
+// Plasma runs this at login, after display changes, and when applying the Tahoe layout.
 (() => {
     const menu = "org.kde.mac.tahoe.liquid.globalmenu";
     const tasks = "org.kde.mac.tahoe.liquid.icontasks";
@@ -56,11 +56,6 @@
     }
 
     if (screenCount < 1) throw new Error("No screens available for the Tahoe layout");
-    const screens = new Set(Array.from({ length: screenCount }, (_, i) => i));
-    for (const desktop of desktops()) {
-        const screen = screenOf(desktop);
-        if (screen >= 0) screens.add(screen);
-    }
     for (const [id] of topWidgets.concat(dockWidgets)) {
         if (!knownWidgetTypes.includes(id)) throw new Error("Missing Tahoe panel widget: " + id);
     }
@@ -68,7 +63,7 @@
     const created = [];
     const replaced = [];
     try {
-        for (const screen of screens) {
+        for (let screen = 0; screen < screenCount; screen++) {
             let bar = findPanel(screen, "top", menu);
             if (!bar) {
                 bar = new Panel("org.kde.panel");
@@ -109,7 +104,7 @@
             dock.height = 68;
             addWidgets(dock, dockWidgets);
         }
-        if (dock.screen < 0) dock.screen = 0;
+        if (dock.screen < 0 || dock.screen >= screenCount) dock.screen = 0;
         dock.hiding = "dodgewindows";
 
         const taskWidget = dock.widgets(tasks)[0];

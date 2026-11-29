@@ -2,8 +2,8 @@
   "KPackageStructure": "KWin/Script",
   "KPlugin": {
     "Id": "tahoe-maximized-panel",
-    "Name": "Tahoe panel on maximized windows",
-    "Description": "Auto-hide the Tahoe menu bar on displays with maximized or fullscreen windows."
+    "Name": "Tahoe panels",
+    "Description": "Restore Tahoe panels after display changes and auto-hide the menu bar for maximized or fullscreen windows."
   },
   "X-Plasma-API": "javascript"
 }

@@ -8,24 +8,26 @@ function hidesPanel(window) {
         && (window.activities.length === 0 || window.activities.includes(workspace.currentActivity));
 }
 
+function evaluateInPlasma(script, callback) {
+    callDBus("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript", script, callback);
+}
+
 function updatePanels(showingDesktop) {
-    const screens = showingDesktop ? [] : workspace.windowList().filter(hidesPanel).map(window => {
-        const { x, y } = window.output.geometry;
-        return [x, y];
-    });
+    const outputs = showingDesktop ? [] : workspace.windowList().filter(hidesPanel).map(window => window.output.name);
 
     const script = `
-        const screens = ${JSON.stringify(screens)};
+        const screens = new Set(${JSON.stringify(outputs)}.map(name => screenForConnector(name)));
         for (const panel of panels()) {
-            if (panel.location !== "top" || panel.screen < 0
+            // A disconnected panel keeps its former index, but has no PanelView in Plasma.
+            const screen = panel.screen;
+            if (panel.location !== "top" || screen < 0 || screen >= screenCount
                     || !panel.widgets("org.kde.mac.tahoe.liquid.globalmenu").length) continue;
 
-            const { x, y } = screenGeometry(panel.screen);
-            const mode = screens.some(([left, top]) => left === x && top === y) ? "autohide" : "none";
+            const mode = screens.has(screen) ? "autohide" : "none";
             if (panel.hiding !== mode) panel.hiding = mode;
         }
     `;
-    callDBus("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript", script);
+    evaluateInPlasma(script);
 }
 
 const updateTimer = new QTimer();
@@ -40,6 +42,37 @@ function scheduleUpdate() {
     updateTimer.start();
 }
 
+const layoutTimer = new QTimer();
+layoutTimer.interval = 250;
+let layoutAttempts = 0;
+let layoutRevision = 0;
+
+layoutTimer.timeout.connect(() => {
+    if (--layoutAttempts === 0) layoutTimer.stop();
+
+    const revision = layoutRevision;
+    const outputs = Array.from(workspace.screens, output => output.name);
+    if (outputs.length === 0) return;
+    // KWin sees the display change before Plasma Shell updates its screen pool.
+    const script = `(() => {
+        const outputs = ${JSON.stringify(outputs)};
+        if (screenCount !== outputs.length || outputs.some(name => screenForConnector(name) < 0)) return;
+        ${panelLayout}
+        print("ready");
+    })();`;
+    evaluateInPlasma(script, result => {
+        if (result !== "ready" || revision !== layoutRevision) return;
+        layoutTimer.stop();
+        scheduleUpdate();
+    });
+});
+
+function scheduleLayout() {
+    layoutRevision++;
+    layoutAttempts = 20;
+    layoutTimer.start();
+}
+
 function watchWindow(window) {
     if (window.normalWindow) {
         window.maximizedChanged.connect(scheduleUpdate);
@@ -50,7 +83,8 @@ function watchWindow(window) {
         window.desktopsChanged.connect(scheduleUpdate);
         window.activitiesChanged.connect(scheduleUpdate);
     }
-    if (window.normalWindow || window.dock || window.desktopWindow) scheduleUpdate();
+    if (window.desktopWindow) scheduleLayout();
+    if (window.normalWindow || window.dock) scheduleUpdate();
 }
 
 workspace.windowAdded.connect(watchWindow);
@@ -58,6 +92,7 @@ workspace.windowRemoved.connect(scheduleUpdate);
 workspace.windowActivated.connect(scheduleUpdate);
 workspace.currentDesktopChanged.connect(scheduleUpdate);
 workspace.currentActivityChanged.connect(scheduleUpdate);
-workspace.screensChanged.connect(scheduleUpdate);
+workspace.screensChanged.connect(scheduleLayout);
+workspace.screenOrderChanged.connect(scheduleLayout);
 workspace.windowList().forEach(watchWindow);
-scheduleUpdate();
+scheduleLayout();
