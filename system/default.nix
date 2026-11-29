@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
@@ -20,9 +20,17 @@
 
   users.users.melonhell = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ];
+    extraGroups = [
+      "wheel"
+      "uinput"
+      config.programs.ydotool.group
+    ];
     shell = pkgs.zsh;
   };
+
+  # OpenWhispr uses ydotoold and /dev/uinput to paste into Wayland applications.
+  programs.ydotool.enable = true;
+  hardware.uinput.enable = true;
 
   programs.git.enable = true;
   programs.firefox.enable = true;

@@ -12,6 +12,7 @@ pkgs.appimageTools.wrapType2 {
     p: with p; [
       kdotool
       wl-clipboard
+      wtype
       xdotool
       xclip
       playerctl
