@@ -24,6 +24,7 @@ in
     discord
     fzf
     gh
+    handy
     prismlauncher
     sourcegit
     vscode
