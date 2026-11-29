@@ -1,0 +1,62 @@
+{ inputs, lib, ... }:
+
+let
+  presets = lib.importJSON "${inputs.mac-tahoe}/src/offline/kwin-effects/acrylic-glass/src/presets.json";
+  classic = lib.findFirst (
+    preset: preset.choice == "classic"
+  ) (throw "Missing Tahoe Classic preset") presets;
+  materials = {
+    general = classic.values;
+  }
+  // lib.mapAttrs (_: overrides: classic.values // overrides) classic.components;
+in
+{
+  xdg.dataFile."kwin/scripts/tahoe-maximized-panel" = {
+    source = ./tahoe-maximized-panel;
+    recursive = true;
+  };
+  programs.plasma = {
+    kwin = {
+      borderlessMaximizedWindows = false;
+      titlebarButtons = {
+        left = [ ];
+        right = [
+          "minimize"
+          "maximize"
+          "close"
+        ];
+      };
+    };
+    configFile.kwinrc = {
+      "org.kde.kdecoration2".BorderSize = "Tiny";
+      DesktopSwitcher.LayoutName = "org.kde.breeze.desktop";
+      WindowSwitcher.LayoutName = "org.kde.breeze.desktop";
+      Plugins = {
+        blurEnabled = false;
+        liquidglassEnabled = true;
+        mttkde_controlcenter_transitionEnabled = true;
+        kwin4_effect_shapecornersEnabled = true;
+        tahoe-maximized-panelEnabled = true;
+        mttkde-dock-follows-screenEnabled = true;
+        mttkde_dock_flushEnabled = true;
+      };
+      Effect-liquidglass = classic.values // {
+        MaterialPreset = classic.value;
+        BackingTint = classic.variant;
+        ComponentMaterials = builtins.toJSON materials;
+        WindowCornerRadius = 22;
+        DockCornerRadius = 20;
+        PopupCornerRadius = 6;
+      };
+      Effect-overview.BorderActivate = 9;
+      Round-Corners = {
+        Size = 28;
+        InactiveCornerRadius = 28;
+        OutlineThickness = 0;
+        InactiveOutlineThickness = 0;
+        SecondOutlineThickness = 0;
+        InactiveSecondOutlineThickness = 0;
+      };
+    };
+  };
+}

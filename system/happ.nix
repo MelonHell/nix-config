@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-  happ = pkgs.callPackage ./happ-package.nix { };
+  happ = pkgs.callPackage ../packages/happ.nix { };
 in
 {
   environment.systemPackages = [ happ ];
@@ -9,7 +9,7 @@ in
   networking.firewall.checkReversePath = "loose";
 
   systemd.tmpfiles.rules = [
-    "L /opt/happ - - - - ${happ}/happ"
+    "L+ /opt/happ - - - - ${happ}/happ"
     "L /var/lib/dbus/machine-id - - - - /etc/machine-id"
   ];
 

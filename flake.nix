@@ -3,9 +3,19 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
-    llm-agents.url = "github:numtide/llm-agents.nix/539f2d1a22561e31b44c0853eae6e886ea2833a1";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
+    llm-agents.url = "github:numtide/llm-agents.nix";
     nix-index-database = {
-      url = "github:nix-community/nix-index-database/905f3e6f1e78165e79457c0bbe7ec4b885a5fce1";
+      url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mac-tahoe = {
@@ -15,31 +25,25 @@
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      llm-agents,
-      nix-index-database,
-      mac-tahoe,
-    }:
+    inputs@{ nixpkgs, ... }:
     {
       nixosConfigurations.main = nixpkgs.lib.nixosSystem {
-        specialArgs.tahoeSource = mac-tahoe;
+        specialArgs = { inherit inputs; };
         modules = [
-          ./configuration.nix
-          ./modules/desktop.nix
-          nix-index-database.nixosModules.default
-          (
-            { pkgs, ... }:
-            {
-              environment.systemPackages = with llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
-                chatgpt
-                codex
-                orca
-              ];
-              system.configurationRevision = self.rev or self.dirtyRev or null;
-            }
-          )
+          ./system
+          inputs.nix-index-database.nixosModules.default
+          inputs.home-manager.nixosModules.home-manager
+          {
+            system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "before-home-manager";
+              sharedModules = [ inputs.plasma-manager.homeModules.plasma-manager ];
+              extraSpecialArgs = { inherit inputs; };
+              users.melonhell = ./home;
+            };
+          }
         ];
       };
 

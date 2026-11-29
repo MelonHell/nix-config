@@ -1,7 +1,6 @@
-{ pkgs }:
+{ lib, pkgs }:
 
 let
-  inherit (pkgs) lib;
   runtimeTools = with pkgs; [
     coreutils
     iproute2
@@ -15,7 +14,7 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
   pname = "happ";
   version = "4.8.3";
   src = pkgs.fetchurl {
-    name = "Happ-4.8.3-x64.deb";
+    name = "Happ-${finalAttrs.version}-x64.deb";
     url = "https://github.com/Happ-proxy/happ-desktop/releases/download/${finalAttrs.version}/Happ.linux.x64.deb";
     hash = "sha256-fGpPZcgdH+u7AKwDbnn7nVGhdFk39tptTV2F6eYt6e0=";
   };
@@ -44,14 +43,11 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     openssl
   ];
 
-  dontUnpack = true;
-
   installPhase = ''
     runHook preInstall
-    dpkg -x "$src" .
-    mkdir -p "$out/bin" "$out/happ"
-    cp -a opt/happ/. "$out/happ/"
-    cp -a usr/share "$out/share"
+    mkdir -p "$out/bin"
+    mv opt/happ "$out/happ"
+    mv usr/share "$out/share"
     substituteInPlace "$out/share/applications/Happ.desktop" \
       --replace-fail 'Exec=/opt/happ/bin/Happ' "Exec=$out/bin/happ"
 
