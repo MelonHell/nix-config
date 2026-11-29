@@ -24,7 +24,7 @@ in
     discord
     fzf
     gh
-    handy
+    (callPackage ../packages/openwhispr.nix { })
     prismlauncher
     sourcegit
     vscode
