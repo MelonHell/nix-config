@@ -27,6 +27,17 @@ in
         ];
       };
     };
+    window-rules = [
+      {
+        # The Wayland app ID "orca" also matches the screen reader's desktop file.
+        description = "Orca IDE desktop file";
+        match.window-class = "orca-ide orca";
+        apply.desktopfile = {
+          value = "orca-ide";
+          apply = "force";
+        };
+      }
+    ];
     configFile.kwinrc = {
       "org.kde.kdecoration2".BorderSize = "Tiny";
       DesktopSwitcher.LayoutName = "org.kde.breeze.desktop";
