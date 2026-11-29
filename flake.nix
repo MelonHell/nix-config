@@ -18,6 +18,18 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-obtainium = {
+      url = "github:Spliterash/nix-obtainium";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    happ = {
+      url = "file+https://nix-obtainium.invalid/github/Happ-proxy/happ-desktop?asset=Happ.linux.x64.deb";
+      flake = false;
+    };
+    tabby = {
+      url = "file+https://nix-obtainium.invalid/github/Eugeny/tabby?asset=tabby-*-linux-x64.deb";
+      flake = false;
+    };
     mac-tahoe = {
       url = "github:lestercorderomurillo/macos-tahoe-liquid-kde/v0.85.17";
       flake = false;
@@ -32,8 +44,13 @@
         modules = [
           ./system
           inputs.nix-index-database.nixosModules.default
+          inputs.nix-obtainium.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
           {
+            nix.obtainium = {
+              enable = true;
+              flake = inputs.self;
+            };
             system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
             home-manager = {
               useGlobalPkgs = true;

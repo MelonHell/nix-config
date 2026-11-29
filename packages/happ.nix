@@ -10,14 +10,10 @@ let
     procps
   ];
 in
-pkgs.stdenv.mkDerivation (finalAttrs: {
+pkgs.stdenv.mkDerivation {
   pname = "happ";
-  version = "4.8.3";
-  src = pkgs.fetchurl {
-    name = "Happ-${finalAttrs.version}-x64.deb";
-    url = "https://github.com/Happ-proxy/happ-desktop/releases/download/${finalAttrs.version}/Happ.linux.x64.deb";
-    hash = "sha256-fGpPZcgdH+u7AKwDbnn7nVGhdFk39tptTV2F6eYt6e0=";
-  };
+  inherit (pkgs.obtainium.happ) src version;
+  unpackCmd = ''dpkg-deb -x "$curSrc" source'';
 
   nativeBuildInputs = with pkgs; [
     autoPatchelfHook
@@ -76,4 +72,4 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     mainProgram = "happ";
     platforms = [ "x86_64-linux" ];
   };
-})
+}

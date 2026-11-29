@@ -1,25 +1,44 @@
-{
-  appimageTools,
-  fetchurl,
-  lib,
-}:
+{ lib, pkgs }:
 
-let
+pkgs.stdenv.mkDerivation {
   pname = "tabby";
-  version = "1.0.238";
-  src = fetchurl {
-    url = "https://github.com/Eugeny/tabby/releases/download/v${version}/tabby-${version}-linux-x64.AppImage";
-    hash = "sha256-ee+3c/70X5fNO+IApwy53GkPzvjW+qLbwpZ5qo9ofYU=";
-  };
-  contents = appimageTools.extractType2 { inherit pname version src; };
-in
-appimageTools.wrapType2 {
-  inherit pname version src;
+  inherit (pkgs.obtainium.tabby) src version;
+  unpackCmd = ''dpkg-deb -x "$curSrc" source'';
 
-  extraInstallCommands = ''
-    install -Dm644 ${contents}/tabby.desktop "$out/share/applications/tabby.desktop"
-    substituteInPlace "$out/share/applications/tabby.desktop" --replace-fail 'Exec=AppRun ' 'Exec=tabby '
-    cp -r ${contents}/usr/share/icons "$out/share/"
+  nativeBuildInputs = with pkgs; [
+    autoPatchelfHook
+    dpkg
+  ];
+
+  buildInputs = with pkgs; [
+    alsa-lib
+    cups
+    gtk3
+    libgbm
+    libsecret
+    nss
+    stdenv.cc.cc.lib
+    systemdLibs
+  ];
+
+  runtimeDependencies = with pkgs; [
+    libGL
+    libpulseaudio
+    vulkan-loader
+  ];
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p "$out/bin" "$out/lib"
+    mv opt/Tabby "$out/lib/tabby"
+    mv usr/share "$out/share"
+    ln -s "$out/lib/tabby/tabby" "$out/bin/tabby"
+    substituteInPlace "$out/share/applications/tabby.desktop" \
+      --replace-fail '/opt/Tabby/tabby --no-sandbox' 'tabby'
+
+    # The serial port plugin ships separate glibc and musl bindings.
+    rm "$out/lib/tabby/resources/app.asar.unpacked/node_modules/@serialport/bindings-cpp/prebuilds/linux-x64/node.napi.musl.node"
+    runHook postInstall
   '';
 
   meta = {
@@ -28,5 +47,6 @@ appimageTools.wrapType2 {
     license = lib.licenses.mit;
     mainProgram = "tabby";
     platforms = [ "x86_64-linux" ];
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 }
