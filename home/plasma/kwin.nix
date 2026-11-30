@@ -5,10 +5,19 @@ let
   classic = lib.findFirst (
     preset: preset.choice == "classic"
   ) (throw "Missing Tahoe Classic preset") presets;
+  components = classic.components // {
+    panel = classic.components.panel // {
+      BlurStrength = 14;
+      Brightness = 0.66;
+      Saturation = 1.08;
+      MagnifyGlassStrength = 0;
+      RgbDriftStrength = 0;
+    };
+  };
   materials = {
     general = classic.values;
   }
-  // lib.mapAttrs (_: overrides: classic.values // overrides) classic.components;
+  // lib.mapAttrs (_: overrides: classic.values // overrides) components;
 in
 {
   xdg.dataFile = {

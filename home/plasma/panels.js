@@ -96,9 +96,7 @@
             if (!bar) {
                 bar = new Panel("org.kde.panel");
                 created.push(bar);
-                const view = ConfigFile(views, "Panel " + bar.id);
-                view.writeEntry("panelOpacity", 1);
-                view.writeEntry("floatingApplets", 1);
+                ConfigFile(views, "Panel " + bar.id).writeEntry("floatingApplets", 1);
                 bar.location = "top";
                 bar.screen = screen;
                 bar.lengthMode = "fill";
@@ -109,6 +107,7 @@
                 const legacy = findPanel(screen, "top", "org.quickbar.globalmenu");
                 if (legacy) replaced.push(legacy);
             }
+            if (bar.opacity !== "translucent") bar.opacity = "translucent";
             for (const widget of bar.widgets(menu)) {
                 widget.currentConfigGroup = ["Appearance"];
                 widget.writeConfig("menuIconPreset", "distro");
