@@ -38,7 +38,7 @@ in
       colorScheme = "MacTahoeLiquidKdeDark";
       windowDecorations = {
         library = "org.kde.kwin.aurorae.v2";
-        theme = "__aurorae__svg__WhiteSur-dark-Tahoe";
+        theme = "__aurorae__svg__WhiteSur-dark-sharp-Tahoe";
       };
     };
     input.keyboard = {
