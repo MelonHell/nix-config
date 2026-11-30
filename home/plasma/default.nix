@@ -22,7 +22,7 @@ in
   imports = [ ./kwin.nix ];
 
   home.packages = [
-    pkgs.whitesur-kde
+    (pkgs.callPackage ../../packages/whitesur-decoration.nix { })
     (pkgs.whitesur-icon-theme.override {
       alternativeIcons = true;
       themeVariants = [ "default" ];
@@ -38,7 +38,7 @@ in
       colorScheme = "MacTahoeLiquidKdeDark";
       windowDecorations = {
         library = "org.kde.kwin.aurorae.v2";
-        theme = "__aurorae__svg__WhiteSur-dark";
+        theme = "__aurorae__svg__WhiteSur-dark-Tahoe";
       };
     };
     input.keyboard = {
