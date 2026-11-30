@@ -49,7 +49,7 @@
       };
       Effect-overview.BorderActivate = 9;
       Round-Corners = rec {
-        Size = 10;
+        Size = 14;
         InactiveCornerRadius = Size;
         IncludeNormalWindows = true;
         IncludeDialogs = true;
