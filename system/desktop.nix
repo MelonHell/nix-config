@@ -46,7 +46,6 @@ in
     menu-style
     global-menu
     task-manager
-    acrylic-glass
     rounded-corners
     pkgs.kdePackages.kitemmodels
     pkgs.kdePackages.plasma5support

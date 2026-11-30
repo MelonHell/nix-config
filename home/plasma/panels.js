@@ -5,6 +5,7 @@
     const colorizer = "luisbocanegra.panel.colorizer";
     const kde = "org.kde.plasma.";
     const tahoe = "org.kde.mac-tahoe-liquid-kde.";
+    const acrylicGlass = tahoe + "acrylicglass";
     const spacer = kde + "panelspacer";
     const trayItems = ["bluetooth", "brightness", "volume", "networkmanagement", "clipboard",
         "devicenotifier", "manage-inputmethod", "mediacontroller", "notifications", "keyboardindicator",
@@ -21,7 +22,7 @@
             hiddenItems: trayItems.concat(["org.kde.kscreen", "org.kde.kdeconnect", "Arch-Update",
                 "chrome_status_icon_1", "discord", "plasmashell_microphone", "steam", "spotify", "telegram", "slack"]).join(",")
         }],
-        ...["acrylicglass", "notifications", "bluetooth", "wifi", "battery"].map(id => [tahoe + id]),
+        ...["notifications", "bluetooth", "wifi", "battery"].map(id => [tahoe + id]),
         [tahoe + "controlcenter", { statusOrderRevision: 3 }],
         [kde + "marginsseparator"], [spacer, { expanding: false, length: 1 }],
         [kde + "digitalclock", { autoFontAndSize: false, fontFamily: "SF Pro Text", fontSize: 10,
@@ -143,4 +144,7 @@
         throw error;
     }
     for (const panel of replaced) panel.remove();
+    for (const bar of old.filter(panel => panel.location === "top" && panel.widgets(menu).length)) {
+        for (const widget of bar.widgets(acrylicGlass)) widget.remove();
+    }
 })();

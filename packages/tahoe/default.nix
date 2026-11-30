@@ -16,7 +16,6 @@ in
   inherit task-manager;
   inherit (upstream)
     menu-style
-    acrylic-glass
     rounded-corners
     ;
 
@@ -35,6 +34,7 @@ in
       chmod u+w "$theme/defaults"
       printf '\n[Wallpaper]\nImage=MacExuma\n' >> "$theme/defaults"
       install -m644 ${../../home/plasma/panels.js} "$theme/layouts/org.kde.plasma.desktop-layout.js"
+      ${pkgs.python3}/bin/python3 ${./matte-panels.py} "$out/share/plasma/desktoptheme/MacTahoeLiquidKde-Dark"
     '';
   });
 
