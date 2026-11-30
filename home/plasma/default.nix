@@ -6,25 +6,14 @@
 }:
 
 let
-  theme = "WhiteSur-dark";
-  gtkTheme = "MacTahoeLiquidKde-Dark";
+  theme = "MacTahoeLiquidKde-Dark";
   icons = "WhiteSur-dark";
   buttons = ":minimize,maximize,close";
   xkb = osConfig.services.xserver.xkb;
-  whiteSur = pkgs.whitesur-kde.overrideAttrs (old: {
-    # Keep the global theme's default decoration and install its sharp variant.
-    installPhase =
-      lib.replaceStrings
-        [ "name= ./install.sh" ]
-        [
-          "name= ./install.sh --window default sharp"
-        ]
-        old.installPhase;
-  });
   gtkSettings.Settings = {
-    gtk-theme-name = gtkTheme;
+    gtk-theme-name = theme;
     gtk-icon-theme-name = icons;
-    gtk-cursor-theme-name = gtkTheme;
+    gtk-cursor-theme-name = theme;
     gtk-decoration-layout = buttons;
     gtk-application-prefer-dark-theme = true;
   };
@@ -33,7 +22,7 @@ in
   imports = [ ./kwin.nix ];
 
   home.packages = [
-    whiteSur
+    pkgs.whitesur-kde
     (pkgs.whitesur-icon-theme.override {
       alternativeIcons = true;
       themeVariants = [ "default" ];
@@ -45,11 +34,11 @@ in
     workspace = {
       theme = theme;
       iconTheme = icons;
-      cursor.theme = gtkTheme;
-      colorScheme = "WhiteSurDark";
+      cursor.theme = theme;
+      colorScheme = "MacTahoeLiquidKdeDark";
       windowDecorations = {
         library = "org.kde.kwin.aurorae.v2";
-        theme = "__aurorae__svg__${theme}-sharp";
+        theme = "__aurorae__svg__WhiteSur-dark";
       };
     };
     input.keyboard = {
@@ -65,12 +54,12 @@ in
 
     configFile = {
       kdeglobals.KDE = {
-        LookAndFeelPackage = "com.github.vinceliuice.${theme}";
+        LookAndFeelPackage = "org.kde.mac-tahoe-liquid-kde.dark";
         AutomaticLookAndFeel = false;
-        widgetStyle = "kvantum-dark";
+        widgetStyle = "MacTahoe";
       };
       kdeglobals.MacTahoeLiquidKde.SystemMenuPreset = "tahoe";
-      "Kvantum/kvantum.kvconfig".General.theme = "WhiteSurDark";
+      "Kvantum/kvantum.kvconfig".General.theme = "mac-tahoe-liquid-kdeDark";
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
 
       # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
@@ -83,8 +72,8 @@ in
   dconf.settings = {
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
-      cursor-theme = gtkTheme;
-      gtk-theme = gtkTheme;
+      cursor-theme = theme;
+      gtk-theme = theme;
       icon-theme = icons;
     };
     "org/gnome/desktop/wm/preferences".button-layout = buttons;
