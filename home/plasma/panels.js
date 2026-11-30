@@ -133,6 +133,7 @@
             taskWidget.currentConfigGroup = ["General"];
             taskWidget.writeConfig("macOSDockIcons", false);
             taskWidget.writeConfig("showOnlyCurrentScreen", false);
+            taskWidget.writeConfig("unhideOnAttention", false);
             if (needsDock && savedPins) {
                 taskWidget.writeConfig("launchers", Array.from(savedPins));
             }
