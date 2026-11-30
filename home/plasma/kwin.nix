@@ -37,7 +37,7 @@
         blurEnabled = true;
         liquidglassEnabled = false;
         mttkde_controlcenter_transitionEnabled = true;
-        kwin4_effect_shapecornersEnabled = true;
+        kwin4_effect_shapecornersEnabled = false;
         tahoe-maximized-panelEnabled = true;
         mttkde-dock-follows-screenEnabled = false;
         mttkde_dock_flushEnabled = false;
