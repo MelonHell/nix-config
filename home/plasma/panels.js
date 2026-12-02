@@ -1,5 +1,10 @@
 // Plasma runs this at login, after display changes, and when applying the Tahoe layout.
 (() => {
+    // The screen pool can be ready before Plasma has restored its saved layout.
+    const screens = Array.from({ length: screenCount }, (_, screen) => screen);
+    const desktopScreens = new Set(desktops().map(desktop => desktop.screen));
+    if (!screens.length || screens.some(screen => !desktopScreens.has(screen))) return false;
+
     const menu = "org.kde.mac.tahoe.liquid.globalmenu";
     const tasks = "org.kde.mac.tahoe.liquid.icontasks";
     const colorizer = "luisbocanegra.panel.colorizer";
@@ -56,13 +61,13 @@
         }
     }
 
-    if (screenCount < 1) throw new Error("No screens available for the Tahoe layout");
     for (const [id] of topWidgets.concat(dockWidgets)) {
         if (!knownWidgetTypes.includes(id)) throw new Error("Missing Tahoe panel widget: " + id);
     }
 
     const created = [];
-    const replaced = [];
+    const replaced = old.filter(panel => panel.type === "org.kde.panel" && panel.location === "floating"
+        && screenOf(panel) < 0 && !panel.widgets().length);
     try {
         const docks = new Map();
         for (const dock of old.filter(panel => panel.location === "bottom" && panel.widgets(tasks).length)) {
@@ -92,8 +97,11 @@
             }
         }
 
-        for (let screen = 0; screen < screenCount; screen++) {
-            let bar = findPanel(screen, "top", menu);
+        for (const screen of screens) {
+            const bars = old.filter(panel =>
+                screenOf(panel) === screen && panel.location === "top" && panel.widgets(menu).length);
+            let bar = bars[0];
+            replaced.push(...bars.slice(1));
             if (!bar) {
                 bar = new Panel("org.kde.panel");
                 created.push(bar);
@@ -109,6 +117,7 @@
                 if (legacy) replaced.push(legacy);
             }
             if (bar.opacity !== "translucent") bar.opacity = "translucent";
+            for (const widget of bar.widgets(acrylicGlass)) widget.remove();
             for (const widget of bar.widgets(menu)) {
                 widget.currentConfigGroup = ["Appearance"];
                 widget.writeConfig("menuIconPreset", "distro");
@@ -144,7 +153,5 @@
         throw error;
     }
     for (const panel of replaced) panel.remove();
-    for (const bar of old.filter(panel => panel.location === "top" && panel.widgets(menu).length)) {
-        for (const widget of bar.widgets(acrylicGlass)) widget.remove();
-    }
+    return true;
 })();

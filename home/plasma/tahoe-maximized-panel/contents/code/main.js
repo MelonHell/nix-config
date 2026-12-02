@@ -57,8 +57,8 @@ layoutTimer.timeout.connect(() => {
     const script = `(() => {
         const outputs = ${JSON.stringify(outputs)};
         if (screenCount !== outputs.length || outputs.some(name => screenForConnector(name) < 0)) return;
-        ${panelLayout}
-        print("ready");
+        const applied = ${panelLayout}
+        if (applied) print("ready");
     })();`;
     evaluateInPlasma(script, result => {
         if (result !== "ready" || revision !== layoutRevision) return;
