@@ -1,0 +1,342 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import org.kde.notificationmanager as KDE
+import qs.design
+import qs.i18n
+import qs.services
+
+FocusScope {
+    id: card
+    required property var entry
+    required property var feed
+    required property int row
+    property bool popup
+    property int stackCount: 1
+    property bool showSource: true
+    signal expandGroup()
+
+    readonly property bool hovered: pointer.hovered || replying
+    readonly property bool replying: replyTarget !== null && canReply
+    readonly property string sourceName: entry?.applicationName || entry?.desktopEntry || I18n.strings.unknownNotificationSource
+    readonly property string sourceIcon: entry?.applicationIconName || entry?.iconName || "dialog-information"
+    readonly property string summary: entry?.summary || ""
+    readonly property string body: plainBody(entry?.body || "")
+    readonly property var timestamp: entry?.updated?.getTime() ? entry.updated : entry?.created
+    readonly property var locale: Qt.locale(I18n.language)
+    readonly property string formattedTime: !timestamp || isNaN(timestamp.getTime()) ? ""
+        : timestamp.toDateString() === new Date().toDateString()
+            ? timestamp.toLocaleTimeString(locale, "HH:mm")
+            : timestamp.toLocaleString(locale, "d MMM, HH:mm")
+    readonly property var notificationId: entry?.notificationId
+    readonly property real version: entry?.updated?.getTime() || -1
+    readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
+    readonly property bool canOpen: !!entry?.hasDefaultAction
+    readonly property int invokeBehavior: entry?.resident ? KDE.Notifications.None : KDE.Notifications.Close
+    readonly property bool expandable: expanded || title.truncated || message.truncated
+    property bool expanded
+    property var replyTarget: null
+
+    implicitWidth: Theme.notificationCardWidth
+    implicitHeight: details.implicitHeight + 22
+
+    onNotificationIdChanged: resetInteraction()
+    onVersionChanged: resetInteraction()
+    onCanReplyChanged: if (!canReply) cancelReply()
+    onVisibleChanged: if (!visible) resetInteraction()
+
+    function plainBody(markup: string): string {
+        // The KDE BodyRole contains XML. Decode only after removing its tags
+        // and pass the result to PlainText so images and links cannot load.
+        const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }
+        return markup.replace(/<[^>]*>|&(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-f]+);/gi, token => {
+            if (token[0] === "<")
+                return /^<(br\b|\/tr\b)/i.test(token) ? "\n" : /^<\/td\b/i.test(token) ? " " : ""
+            if (token[1] !== "#")
+                return entities[token.slice(1, -1)] ?? token
+            const code = token[2].toLowerCase() === "x"
+                ? parseInt(token.slice(3, -1), 16) : parseInt(token.slice(2, -1), 10)
+            return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ""
+        }).trim()
+    }
+
+    function currentIndex() {
+        const index = feed.index(row, 0)
+        return index.valid && feed.data(index, KDE.Notifications.IdRole) === notificationId ? index : null
+    }
+
+    function resetInteraction() {
+        expanded = false
+        cancelReply()
+    }
+
+    function startReply() {
+        if (!canReply || !currentIndex()) return
+        replyTarget = { id: notificationId, version: version }
+        replyField.forceActiveFocus(Qt.ShortcutFocusReason)
+    }
+
+    function cancelReply() {
+        replyTarget = null
+        replyField?.clear()
+    }
+
+    function submitReply() {
+        const index = currentIndex()
+        const draft = replyField.text.trim()
+        const target = replyTarget
+        if (!draft || !target || !index) return
+        const updated = feed.data(index, KDE.Notifications.UpdatedRole)
+        if (target.id === notificationId && target.version === (updated?.getTime() || -1)
+                && feed.data(index, KDE.Notifications.HasReplyActionRole)) {
+            cancelReply()
+            feed.reply(index, draft, invokeBehavior)
+        } else {
+            cancelReply()
+        }
+    }
+
+    function activate() {
+        if (stackCount > 1) {
+            expandGroup()
+        } else if (canOpen) {
+            const index = currentIndex()
+            if (index) {
+                feed.window = card.Window.window
+                feed.invokeDefaultAction(index, invokeBehavior)
+            }
+        } else if (expandable) {
+            expanded = !expanded
+        }
+    }
+
+    Connections {
+        target: card.replying ? card.feed : null
+        function onDataChanged(first, last, roles) {
+            if (card.row < first.row || card.row > last.row) return
+            const index = card.currentIndex()
+            if (!roles.length || !index || !card.feed.data(index, KDE.Notifications.HasReplyActionRole))
+                card.cancelReply()
+        }
+    }
+    Connections {
+        target: card.replying ? KDE.Server : null
+        function onNotificationRemoved(id) {
+            if (id === card.notificationId) card.cancelReply()
+        }
+    }
+
+    HoverHandler { id: pointer }
+    NotificationSurface {
+        anchors.fill: parent
+        emphasized: activation.hovered || activation.visualFocus
+        border.color: activation.visualFocus ? Theme.colors.controls.highlight : Theme.colors.notificationStroke
+    }
+
+    Controls.AbstractButton {
+        id: activation
+        anchors.fill: parent
+        enabled: card.stackCount > 1 || card.canOpen || card.expandable
+        hoverEnabled: true
+        Accessible.name: card.stackCount > 1 ? I18n.strings.showNotificationGroup.arg(card.stackCount)
+            : card.canOpen ? (card.entry?.defaultActionLabel || I18n.strings.openNotification)
+            : (card.expanded ? I18n.strings.showLess : I18n.strings.showMore)
+        Accessible.description: card.summary || card.sourceName
+        onClicked: card.activate()
+        Keys.onReturnPressed: card.activate()
+        Keys.onEnterPressed: card.activate()
+        HoverHandler { cursorShape: activation.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
+    }
+
+    ColumnLayout {
+        id: details
+        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 11; leftMargin: 10; rightMargin: 12 }
+        spacing: 7
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.minimumHeight: 40
+            spacing: 8
+
+            IconImage {
+                Layout.alignment: card.expanded ? Qt.AlignTop : Qt.AlignVCenter
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+                source: Quickshell.iconPath(card.sourceIcon, "dialog-information")
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: card.showSource
+                    spacing: 8
+                    Text {
+                        Layout.fillWidth: true
+                        text: card.entry?.originName ? card.sourceName + " · " + card.entry.originName : card.sourceName
+                        textFormat: Text.PlainText
+                        color: Theme.colors.notificationSecondaryText
+                        font.family: Theme.textFont
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        visible: !!text
+                        text: card.formattedTime
+                        textFormat: Text.PlainText
+                        color: Theme.colors.notificationSecondaryText
+                        font.family: Theme.textFont
+                        font.pixelSize: 11
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: !!title.text || (!card.showSource && !!card.formattedTime)
+                    spacing: 8
+                    Text {
+                        id: title
+                        Layout.fillWidth: true
+                        text: card.summary
+                        textFormat: Text.PlainText
+                        font.family: Theme.textFont
+                        font.pixelSize: 13
+                        font.weight: Font.Bold
+                        color: Theme.colors.controls.text
+                        wrapMode: Text.Wrap
+                        maximumLineCount: card.expanded ? 2147483647 : 1
+                        elide: card.expanded ? Text.ElideNone : Text.ElideRight
+                    }
+                    Text {
+                        visible: !card.showSource && !!text
+                        text: card.formattedTime
+                        textFormat: Text.PlainText
+                        color: Theme.colors.notificationSecondaryText
+                        font.family: Theme.textFont
+                        font.pixelSize: 11
+                    }
+                }
+                Text {
+                    id: message
+                    Layout.fillWidth: true
+                    visible: !!text
+                    text: card.body
+                    textFormat: Text.PlainText
+                    font.family: Theme.textFont
+                    font.pixelSize: 13
+                    color: Theme.colors.controls.text
+                    wrapMode: Text.Wrap
+                    maximumLineCount: card.expanded ? 2147483647 : 2
+                    elide: card.expanded ? Text.ElideNone : Text.ElideRight
+                }
+            }
+        }
+
+        Flow {
+            id: buttons
+            Layout.fillWidth: true
+            Layout.leftMargin: 48
+            Layout.preferredHeight: visible ? implicitHeight : 0
+            visible: (card.stackCount > 1 || card.expandable || card.canReply || actions.count > 0) && !card.replying
+            spacing: 4
+            layoutDirection: Qt.RightToLeft
+            Repeater {
+                id: actions
+                model: card.stackCount < 2 ? card.entry?.actionLabels : null
+                NotificationButton {
+                    required property string modelData
+                    required property int index
+                    width: Math.min(implicitWidth, buttons.width)
+                    text: modelData
+                    onClicked: {
+                        const row = card.currentIndex()
+                        const name = card.entry.actionNames[index]
+                        if (row && name) {
+                            card.feed.window = card.Window.window
+                            card.feed.invokeAction(row, name, card.invokeBehavior)
+                        }
+                    }
+                }
+            }
+            NotificationButton {
+                visible: card.canReply
+                width: Math.min(implicitWidth, buttons.width)
+                text: card.entry?.replyActionLabel || I18n.strings.replyNotification
+                onClicked: card.startReply()
+            }
+            NotificationButton {
+                visible: card.stackCount > 1 || card.expandable
+                width: Math.min(implicitWidth, buttons.width)
+                text: card.stackCount > 1 ? I18n.strings.showNotificationGroup.arg(card.stackCount)
+                    : card.expanded ? I18n.strings.showLess : I18n.strings.showMore
+                onClicked: {
+                    if (card.stackCount > 1) card.expandGroup()
+                    else card.expanded = !card.expanded
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            visible: card.replying
+            spacing: 5
+            Keys.onEscapePressed: {
+                card.cancelReply()
+                card.forceActiveFocus(Qt.ShortcutFocusReason)
+            }
+
+            Controls.TextField {
+                id: replyField
+                Layout.fillWidth: true
+                Layout.minimumWidth: 36
+                implicitHeight: 26
+                leftPadding: 9
+                rightPadding: 9
+                placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
+                Accessible.name: placeholderText
+                font.family: Theme.textFont
+                font.pixelSize: 13
+                palette: Theme.controls
+                background: Rectangle {
+                    radius: 8
+                    color: Theme.colors.notificationReplyField
+                    border.color: replyField.activeFocus ? Theme.colors.controls.highlight : Theme.colors.notificationStroke
+                }
+                onAccepted: if (!inputMethodComposing) card.submitReply()
+            }
+            NotificationButton {
+                Layout.maximumWidth: card.width / 3
+                text: card.entry?.replySubmitButtonText || I18n.strings.sendNotificationReply
+                enabled: !!replyField.text.trim()
+                onClicked: card.submitReply()
+            }
+            NotificationButton {
+                round: true
+                text: "×"
+                Accessible.name: I18n.strings.cancel
+                onClicked: card.cancelReply()
+            }
+        }
+    }
+
+    NotificationButton {
+        id: dismiss
+        x: -3
+        y: -3
+        implicitHeight: 20
+        round: true
+        text: "×"
+        visible: !!card.entry?.closable
+        opacity: card.hovered || card.activeFocus || visualFocus ? 1 : 0
+        Accessible.name: card.popup ? I18n.strings.dismissNotification : I18n.strings.clearNotification
+        onClicked: {
+            const index = card.currentIndex()
+            if (!index) return
+            card.cancelReply()
+            if (card.popup) NotificationService.dismissPopup(card.row)
+            else card.feed.close(index)
+        }
+    }
+}

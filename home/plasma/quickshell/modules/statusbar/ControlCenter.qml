@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell.Networking
 import qs.design
 import qs.i18n
+import qs.services
 
 StatusPopover {
     id: center
@@ -43,8 +44,8 @@ StatusPopover {
         }
         Tile {
             text: I18n.strings.focusMode
-            detail: SystemStatus.quiet ? I18n.strings.quietHour : I18n.strings.offState
-            onClicked: SystemStatus.toggleQuiet()
+            detail: NotificationService.quiet ? I18n.strings.quietHour : I18n.strings.offState
+            onClicked: NotificationService.toggleQuiet()
         }
         Repeater {
             model: SystemStatus.brightness.displays

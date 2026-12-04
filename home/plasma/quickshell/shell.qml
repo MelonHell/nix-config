@@ -4,6 +4,7 @@ import Quickshell
 import qs.modules.dock
 import qs.modules.statusbar
 import qs.modules.launcher
+import qs.modules.notifications as Notifications
 import qs.services
 
 ShellRoot {
@@ -11,7 +12,7 @@ ShellRoot {
     TaskService { id: sharedTasks; preferences: dockPreferences }
     ApplicationMenu { id: activeApp; tasks: sharedTasks.tasks }
     DockFolders { id: sharedFolders; preferences: dockPreferences }
-    NotificationPopups {}
+    Notifications.NotificationPopups { tasks: sharedTasks.tasks }
 
     Variants {
         model: Quickshell.screens

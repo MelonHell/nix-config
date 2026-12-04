@@ -34,6 +34,27 @@ in
 
   environment.etc."xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
 
+  environment.etc."xdg/new-ui-defaults/plasmanotifyrc".text = ''
+    [Applications][@other]
+    ShowInHistory=true
+  '';
+
+  environment.etc."xdg/plasma-workspace/env/new-ui-notifications.sh".text = ''
+    new_ui_config_dirs=:''${XDG_CONFIG_DIRS:-/etc/xdg}:
+    while :; do
+      case "$new_ui_config_dirs" in
+        *:/etc/xdg/new-ui-defaults:*)
+          new_ui_config_dirs="''${new_ui_config_dirs%%:/etc/xdg/new-ui-defaults:*}:''${new_ui_config_dirs#*:/etc/xdg/new-ui-defaults:}"
+          ;;
+        *) break ;;
+      esac
+    done
+    new_ui_config_dirs="''${new_ui_config_dirs#:}"
+    new_ui_config_dirs="''${new_ui_config_dirs%:}"
+    export XDG_CONFIG_DIRS="/etc/xdg/new-ui-defaults''${new_ui_config_dirs:+:$new_ui_config_dirs}"
+    unset new_ui_config_dirs
+  '';
+
   environment.etc."xdg/kwinrc".text = ''
     [Plugins]
     blurEnabled=true

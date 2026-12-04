@@ -31,6 +31,16 @@ export default {
   "menuDivider": "#33ffffff",
   "menuHighlight": "#176bcc",
   "barText": "#d9ffffff",
+  "notificationSurfaceTop": "#f734343b",
+  "notificationSurfaceBottom": "#f729292f",
+  "notificationHoverTop": "#fa3e3e45",
+  "notificationHoverBottom": "#fa33333a",
+  "notificationStroke": "#30ffffff",
+  "notificationShadow": "#40000000",
+  "notificationSecondaryText": "#ccffffff",
+  "notificationButton": "#20ffffff",
+  "notificationButtonEdge": "#14ffffff",
+  "notificationReplyField": "#28000000",
   "sliderTrack": "#44ffffff",
   "sliderFill": "#ebffffff"
 }

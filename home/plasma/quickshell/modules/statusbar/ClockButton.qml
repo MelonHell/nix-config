@@ -1,0 +1,115 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Quickshell
+import Quickshell.Wayland
+import org.kde.taskmanager as Tasks
+import qs.i18n
+import qs.modules.notifications as Notifications
+import qs.services
+
+StatusButton {
+    id: clockButton
+    property string previousWindowId: ""
+    property var previousToplevel: null
+    property bool focusChanged: false
+    required property var tasks
+    required property ShellScreen targetScreen
+    property bool otherPopupVisible: false
+    text: SystemStatus.clock.date.toLocaleString(Qt.locale(I18n.language), "ddd d MMM  HH:mm")
+    Accessible.name: text + ", " + I18n.strings.notificationCenter
+    Accessible.description: I18n.strings.clockCalendarHint
+    selected: notificationCenter.visible || calendar.visible
+    function windowId(index) {
+        if (!index?.valid || !tasks.data(index, Tasks.AbstractTasksModel.IsWindow)) return ""
+        return String(tasks.data(index, Tasks.AbstractTasksModel.WinIdList)?.[0] || "")
+    }
+    function rememberFocus() {
+        previousWindowId = windowId(tasks.activeTask)
+        previousToplevel = ToplevelManager.activeToplevel
+        focusChanged = false
+    }
+    function findWindow(id) {
+        for (let row = 0; row < tasks.count; ++row) {
+            const index = tasks.makeModelIndex(row)
+            if (windowId(index) === id) return index
+            const children = tasks.data(index, Tasks.AbstractTasksModel.ChildCount) || 0
+            for (let child = 0; child < children; ++child) {
+                const index = tasks.makeModelIndex(row, child)
+                if (windowId(index) === id) return index
+            }
+        }
+        return null
+    }
+    function restoreFocus() {
+        const id = previousWindowId
+        const toplevel = previousToplevel
+        Qt.callLater(() => {
+            const active = windowId(tasks.activeTask)
+            if (!id || focusChanged || (active && active !== id) || notificationCenter.visible || calendar.visible
+                    || otherPopupVisible || NotificationService.centerScreen
+                    || (ToplevelManager.activeToplevel && ToplevelManager.activeToplevel !== toplevel)) return
+            const index = findWindow(id)
+            if (index?.valid) tasks.requestActivate(index)
+        })
+    }
+    function toggleNotifications() {
+        if (notificationCenter.visible) notificationCenter.close()
+        else {
+            if (!calendar.visible) rememberFocus()
+            calendar.close()
+            notificationCenter.open()
+        }
+    }
+    function toggleCalendar() {
+        if (calendar.visible) calendar.close()
+        else {
+            if (!notificationCenter.visible) rememberFocus()
+            notificationCenter.close()
+            calendar.open()
+        }
+    }
+    Connections {
+        target: clockButton.tasks
+        function onActiveTaskChanged() {
+            const active = clockButton.windowId(clockButton.tasks.activeTask)
+            if (active && active !== clockButton.previousWindowId) clockButton.focusChanged = true
+        }
+    }
+    onClicked: toggleNotifications()
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+            toggleCalendar()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            toggleNotifications()
+            event.accepted = true
+        }
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onPressed: clockButton.toggleCalendar()
+    }
+    Notifications.NotificationCenter {
+        id: notificationCenter
+        targetScreen: clockButton.targetScreen
+        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
+        onClosed: clockButton.restoreFocus()
+        Shortcut {
+            sequence: "Escape"
+            enabled: notificationCenter.visible
+                && typeof notificationCenter.contentItem.Window.window?.activeFocusItem?.inputMethodComposing === "undefined"
+            onActivated: notificationCenter.close()
+        }
+    }
+    CalendarPopup {
+        id: calendar
+        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
+        onClosed: clockButton.restoreFocus()
+        Shortcut {
+            sequence: "Escape"
+            enabled: calendar.visible
+            onActivated: calendar.close()
+        }
+    }
+}

@@ -85,5 +85,19 @@
   "previousTrack": "Previous track",
   "nextTrack": "Next track",
   "playPause": "Play or pause",
-  "dismissNotification": "Dismiss notification"
+  "dismissNotification": "Dismiss notification",
+  "notificationCenter": "Notification Center",
+  "noNotifications": "No Notifications",
+  "unknownNotificationSource": "Unknown application",
+  "clearNotification": "Clear notification",
+  "clearNotificationGroup": "Clear notification group",
+  "clearAllNotifications": "Clear All",
+  "showNotificationGroup": "Show All (%1)",
+  "showLess": "Show Less",
+  "showMore": "Show More",
+  "openNotification": "Open notification",
+  "replyNotification": "Reply",
+  "replyNotificationPlaceholder": "Type a reply…",
+  "sendNotificationReply": "Send",
+  "clockCalendarHint": "Right-click to open Calendar"
 }

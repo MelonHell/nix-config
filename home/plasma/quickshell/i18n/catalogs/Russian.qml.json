@@ -85,5 +85,19 @@
   "previousTrack": "Предыдущая дорожка",
   "nextTrack": "Следующая дорожка",
   "playPause": "Воспроизвести или приостановить",
-  "dismissNotification": "Убрать уведомление"
+  "dismissNotification": "Убрать уведомление",
+  "notificationCenter": "Центр уведомлений",
+  "noNotifications": "Нет уведомлений",
+  "unknownNotificationSource": "Неизвестное приложение",
+  "clearNotification": "Очистить уведомление",
+  "clearNotificationGroup": "Очистить группу уведомлений",
+  "clearAllNotifications": "Очистить все",
+  "showNotificationGroup": "Показать все (%1)",
+  "showLess": "Свернуть",
+  "showMore": "Подробнее",
+  "openNotification": "Открыть уведомление",
+  "replyNotification": "Ответить",
+  "replyNotificationPlaceholder": "Введите ответ…",
+  "sendNotificationReply": "Отправить",
+  "clockCalendarHint": "Правый клик открывает календарь"
 }

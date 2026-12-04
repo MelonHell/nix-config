@@ -60,13 +60,5 @@ StatusPopover {
                 }
             }
         }
-        Controls.ScrollView {
-            visible: SystemStatus.history.count > 0
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(210, cards.implicitHeight)
-            clip: true
-            contentWidth: availableWidth
-            NotificationCards { id: cards; width: parent.width; feed: SystemStatus.history }
-        }
     }
 }

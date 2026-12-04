@@ -15,5 +15,8 @@ QtObject {
     readonly property int menuBarBaseline: menuBarHeight - 8
     readonly property int menuBarPopupGap: 1
     readonly property int popupRadius: 14
+    readonly property int notificationCardWidth: 346
+    readonly property int notificationCardRadius: 16
+    readonly property int notificationSideInset: 6
     readonly property string textFont: "SF Pro Text"
 }

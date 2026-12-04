@@ -15,7 +15,8 @@ PanelWindow {
     exclusiveZone: implicitHeight
     color: Theme.colors.barTint
     WlrLayershell.namespace: "new-ui-statusbar"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: clockButton.selected
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: Region { item: panel.contentItem }
 
     Flickable {
@@ -95,11 +96,11 @@ PanelWindow {
             onClicked: controlCenter.open()
             ControlCenter { id: controlCenter }
         }
-        StatusButton {
-            text: SystemStatus.clock.date.toLocaleString(Qt.locale(I18n.language), "ddd d MMM  HH:mm")
-            selected: calendar.visible
-            onClicked: calendar.open()
-            CalendarPopup { id: calendar }
+        ClockButton {
+            id: clockButton
+            tasks: panel.application.tasks
+            targetScreen: panel.screen
+            otherPopupVisible: controlCenter.visible || layouts.visible || power.visible || connections.visible
         }
     }
 }
