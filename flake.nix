@@ -42,6 +42,9 @@
 
   outputs =
     inputs@{ nixpkgs, ... }:
+    let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in
     {
       nixosConfigurations.main = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
@@ -68,6 +71,27 @@
         ];
       };
 
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+      packages.x86_64-linux.plasma-preview = pkgs.writeShellApplication {
+        name = "plasma-preview";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          preview_runner="${nixpkgs.lib.getExe inputs.self.nixosConfigurations.main.config.system.build.vm}"
+          if [[ "''${1:-}" == --fresh ]]; then
+            shift
+            preview_dir="$(mktemp -d)"
+            trap 'rm -rf -- "$preview_dir"' EXIT
+            export NIX_DISK_IMAGE="$preview_dir/desktop.qcow2"
+            "$preview_runner" "$@"
+            exit
+          fi
+
+          preview_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/plasma-preview"
+          export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$preview_dir/desktop.qcow2}"
+          mkdir -p "$(dirname -- "$NIX_DISK_IMAGE")"
+          exec "$preview_runner" "$@"
+        '';
+      };
+
+      formatter.x86_64-linux = pkgs.nixfmt;
     };
 }
