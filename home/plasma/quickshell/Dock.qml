@@ -20,11 +20,15 @@ PanelWindow {
     readonly property var recent: !reference && prefs.showRecent ? recentEntries : []
     readonly property string downloads: String(StandardPaths.writableLocation(StandardPaths.DownloadLocation))
     readonly property int tileCount: reference ? 20 : 3 + tasks.count + recent.length + minimized.count + prefs.folders.length
-    readonly property int spacing: 2
-    readonly property int preferredSize: reference ? 50 : prefs.iconSize
+    // Dark Multicolor was captured at a different Dock size than the Figma desktop.
+    readonly property real spacing: reference ? 26 / 3 : 2
+    readonly property int preferredSize: reference ? 56 : prefs.iconSize
+    readonly property int artworkBottomInset: reference ? 12 : 10
+    readonly property int indicatorBottomInset: reference ? 2 : 3
+    readonly property int sectionWidth: reference ? 29 : 22 - spacing
     readonly property int baseSize: Math.max(26, Math.min(preferredSize,
         Math.floor((screen.width - 72) / (tileCount + 1) - spacing)))
-    readonly property int shelfHeight: baseSize + 15
+    readonly property int shelfHeight: baseSize + artworkBottomInset + (reference ? 8 : 5)
     property real hoverSlot: -10
     property int openPopups: 0
     property bool revealed: false
@@ -94,7 +98,7 @@ PanelWindow {
             id: plate
             windowY: shelf.y + y
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 }
-            width: Math.min(dock.width - 8, row.width + 10 - dock.spacing)
+            width: Math.min(dock.width - 8, row.width + (dock.reference ? 6 : 10 - dock.spacing))
             height: dock.shelfHeight
             TapHandler {
                 acceptedButtons: Qt.RightButton
@@ -114,7 +118,8 @@ PanelWindow {
             Row {
                 id: row
                 anchors.bottom: parent.bottom
-                height: dock.hoverSlot > -5 && dock.prefs.magnify ? Math.ceil(dock.baseSize * 1.4) + 10 : dock.baseSize + 10
+                height: dock.artworkBottomInset + (dock.hoverSlot > -5 && dock.prefs.magnify
+                    ? Math.ceil(dock.baseSize * 1.4) : dock.baseSize)
                 Repeater {
                     model: dock.reference ? dock.referenceApps : []
                     ReferenceTile {
@@ -225,7 +230,7 @@ PanelWindow {
     readonly property var dockWindow: dock
     component Divider: Item {
         anchors.bottom: parent.bottom
-        width: 22 - dock.spacing; height: dock.shelfHeight
+        width: dock.sectionWidth; height: dock.shelfHeight
         DockSeparator {
             anchors.horizontalCenter: parent.horizontalCenter
             y: dock.shelfHeight * 9 / 64

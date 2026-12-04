@@ -29,8 +29,8 @@ Item {
         ? (1 + Math.cos(Math.PI * distance)) * 0.20 : 0
     Behavior on zoom { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
     readonly property int iconHeight: Math.round(dock.baseSize * (1 + zoom))
-    width: iconHeight + dock.spacing + (separatorAfter ? 22 - dock.spacing : 0)
-    height: iconHeight + 10
+    width: iconHeight + dock.spacing + (separatorAfter ? dock.sectionWidth : 0)
+    height: iconHeight + dock.artworkBottomInset
     anchors.bottom: parent.bottom
     Accessible.role: Accessible.Button
     Accessible.name: title
@@ -92,7 +92,7 @@ Item {
     DockSeparator {
         visible: tile.separatorAfter
         shelfHeight: dock.shelfHeight
-        anchors { right: parent.right; rightMargin: (22 - dock.spacing - width) / 2 }
+        anchors { right: parent.right; rightMargin: (dock.sectionWidth - width) / 2 }
         y: tile.height - dock.shelfHeight + dock.shelfHeight * 9 / 64
     }
     function launchAnimation() { bounce.restart() }
@@ -100,7 +100,7 @@ Item {
     Rectangle {
         anchors.horizontalCenter: glyph.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 3
+        anchors.bottomMargin: dock.indicatorBottomInset
         width: 4; height: 4; radius: 2
         visible: tile.running
         color: Qt.rgba(1, 1, 1, 0.55)
