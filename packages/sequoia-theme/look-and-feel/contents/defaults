@@ -5,7 +5,7 @@ Containment=org.kde.plasma.folder
 Image=SequoiaSunrise
 
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=@widgetStyle@
 
 [kdeglobals][General]
 ColorScheme=@colorScheme@

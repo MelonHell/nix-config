@@ -32,7 +32,7 @@ in
       iconTheme = icons;
       cursor.theme = cursor;
       colorScheme = sequoiaTheme.colorScheme;
-      widgetStyle = "Breeze";
+      widgetStyle = sequoiaTheme.widgetStyle;
       windowDecorations = sequoiaTheme.decoration.windowDecoration;
     };
     input.keyboard = {

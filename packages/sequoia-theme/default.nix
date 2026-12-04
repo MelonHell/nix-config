@@ -12,8 +12,11 @@ let
   decoration = callPackage ../sequoia-decoration { };
   palette = ./color-schemes/MacSequoiaDark.colors;
   colorScheme = lib.removeSuffix ".colors" (builtins.baseNameOf palette);
+  kvantumConfig = ./kvantum/MacSequoiaDark.kvconfig;
+  kvantumTheme = lib.removeSuffix ".kvconfig" (builtins.baseNameOf kvantumConfig);
+  widgetStyle = "kvantum";
   defaults = replaceVars ./look-and-feel/contents/defaults {
-    inherit colorScheme;
+    inherit colorScheme widgetStyle;
     decorationLibrary = decoration.windowDecoration.library;
     decorationTheme = decoration.windowDecoration.theme;
   };
@@ -31,25 +34,42 @@ let
     kwriteconfig6 --file "$config" --group Icons --key Theme "$iconTheme"
     kwriteconfig6 --file "$config" --group KDE --key AutomaticLookAndFeel false
     kwriteconfig6 --file "$config" --group KDE --key LookAndFeelPackage "${lookAndFeelId}"
+    kwriteconfig6 --file "$config" --group KDE --key widgetStyle "${widgetStyle}"
 
     # KConfig rewrites the file without its original copyright header.
     sed '/^\[/,$d' "${palette}" > "$out"
     cat "$config" >> "$out"
   '';
 in
-runCommand "sequoia-theme" { passthru = { inherit colorScheme decoration kdeglobals; }; } ''
-  install -Dm644 ${palette} "$out/share/color-schemes/${colorScheme}.colors"
-  install -Dm644 ${./color-schemes/LICENSE} "$out/share/doc/sequoia-theme/LICENSE"
-  install -Dm644 ${./color-schemes/README.md} "$out/share/doc/sequoia-theme/README.md"
+runCommand "sequoia-theme"
+  {
+    passthru = {
+      inherit
+        colorScheme
+        decoration
+        kdeglobals
+        kvantumTheme
+        widgetStyle
+        ;
+    };
+  }
+  ''
+    install -Dm644 ${palette} "$out/share/color-schemes/${colorScheme}.colors"
+    install -Dm644 ${./color-schemes/LICENSE} "$out/share/doc/sequoia-theme/LICENSE"
+    install -Dm644 ${./color-schemes/README.md} "$out/share/doc/sequoia-theme/README.md"
 
-  install -d "$out/share/plasma/look-and-feel"
-  look_and_feel="$out/share/plasma/look-and-feel/${lookAndFeelId}"
-  cp -r ${./look-and-feel} "$look_and_feel"
-  chmod u+w "$look_and_feel/contents"
-  install -m644 ${defaults} "$look_and_feel/contents/defaults"
+    kvantum="$out/share/Kvantum/${kvantumTheme}"
+    install -Dm644 ${kvantumConfig} "$kvantum/${kvantumTheme}.kvconfig"
+    install -m644 ${./kvantum + "/${kvantumTheme}.svg"} "$kvantum/${kvantumTheme}.svg"
 
-  package="$out/share/wallpapers/SequoiaSunrise"
-  install -Dm644 ${./wallpaper.json} "$package/metadata.json"
-  install -d "$package/contents/images"
-  ln -s ${wallpaper} "$package/contents/images/3840x2160.png"
-''
+    install -d "$out/share/plasma/look-and-feel"
+    look_and_feel="$out/share/plasma/look-and-feel/${lookAndFeelId}"
+    cp -r ${./look-and-feel} "$look_and_feel"
+    chmod u+w "$look_and_feel/contents"
+    install -m644 ${defaults} "$look_and_feel/contents/defaults"
+
+    package="$out/share/wallpapers/SequoiaSunrise"
+    install -Dm644 ${./wallpaper.json} "$package/metadata.json"
+    install -d "$package/contents/images"
+    ln -s ${wallpaper} "$package/contents/images/3840x2160.png"
+  ''

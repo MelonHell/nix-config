@@ -28,6 +28,8 @@ in
   environment.systemPackages = [
     sequoiaTheme
     sequoiaTheme.decoration
+    pkgs.libsForQt5.qtstyleplugin-kvantum
+    pkgs.qt6Packages.qtstyleplugin-kvantum
     (pkgs.callPackage ../packages/kde-rounded-corners { })
     (pkgs.callPackage ../packages/shell-material { })
     (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
@@ -41,6 +43,9 @@ in
   ];
 
   environment.etc."xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
+  environment.etc."xdg/Kvantum/kvantum.kvconfig".text = lib.generators.toINI { } {
+    General.theme = sequoiaTheme.kvantumTheme;
+  };
 
   environment.etc."xdg/new-ui-defaults/plasmanotifyrc".text = ''
     [Applications][@other]
