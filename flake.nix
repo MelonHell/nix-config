@@ -44,6 +44,9 @@
     inputs@{ nixpkgs, ... }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      plasmaPreview = nixpkgs.lib.nixosSystem {
+        modules = [ ./system/preview-desktop.nix ];
+      };
     in
     {
       nixosConfigurations.main = nixpkgs.lib.nixosSystem {
@@ -75,7 +78,7 @@
         name = "plasma-preview";
         runtimeInputs = [ pkgs.coreutils ];
         text = ''
-          preview_runner="${nixpkgs.lib.getExe inputs.self.nixosConfigurations.main.config.system.build.vm}"
+          preview_runner="${nixpkgs.lib.getExe plasmaPreview.config.system.build.vm}"
           if [[ "''${1:-}" == --fresh ]]; then
             shift
             preview_dir="$(mktemp -d)"
@@ -86,7 +89,7 @@
           fi
 
           preview_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/plasma-preview"
-          export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$preview_dir/desktop.qcow2}"
+          export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$preview_dir/new-ui.qcow2}"
           mkdir -p "$(dirname -- "$NIX_DISK_IMAGE")"
           exec "$preview_runner" "$@"
         '';
