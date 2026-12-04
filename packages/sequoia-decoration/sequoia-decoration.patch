@@ -38,6 +38,17 @@
  install(FILES breezesettingsdata.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR} RENAME breeze-decoration.kcfg)
 
  add_subdirectory(config)
+--- a/kdecoration/breeze.h
++++ b/kdecoration/breeze.h
+@@ -32,7 +32,7 @@
+ static constexpr int TitleBar_TopMargin = 2;
+ static constexpr int TitleBar_BottomMargin = 2;
+ static constexpr int TitleBar_SideMargin = 2;
+-static constexpr int TitleBar_ButtonSpacing = 2;
++static constexpr int TitleBar_ButtonSpacing = 0;
+
+ // shadow dimensions (pixels)
+ static constexpr int Shadow_Overlap = 3;
 --- a/kdecoration/breezedecoration.cpp
 +++ b/kdecoration/breezedecoration.cpp
 @@ -34,7 +34,7 @@
