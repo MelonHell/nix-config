@@ -27,6 +27,9 @@ Controls.MenuBar {
         font.pixelSize: menu === systemMenu ? 20 : 13
         font.weight: menu === current ? Font.Bold : Font.Medium
         Accessible.name: menu === systemMenu ? I18n.strings.systemMenu : text
+        // Wayland places the popup at the edge of the heading. Inset its glass
+        // and content together so that the gap also stays outside the blur region.
+        onMenuChanged: if (menu) menu.topInset = Theme.menuBarPopupGap
         contentItem: Item {
             implicitWidth: Math.ceil(metrics.tightBoundingRect.width)
             TextMetrics { id: metrics; text: heading.text; font: heading.font }

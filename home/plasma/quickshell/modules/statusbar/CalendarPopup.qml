@@ -12,17 +12,28 @@ StatusPopover {
     property date page: today
     function shift(months) { page = new Date(page.getFullYear(), page.getMonth() + months, 1) }
     onAboutToShow: page = today
+
+    component NavigationButton: Controls.ToolButton {
+        id: button
+        background: SelectionBackground {
+            implicitWidth: 40
+            implicitHeight: 40
+            radius: 4
+            highlighted: button.hovered || button.down || button.visualFocus
+        }
+    }
+
     contentItem: ColumnLayout {
         spacing: 2
         RowLayout {
-            Controls.ToolButton { text: "‹"; Accessible.name: I18n.strings.previousMonth; onClicked: calendar.shift(-1) }
-            Controls.ToolButton {
+            NavigationButton { text: "‹"; Accessible.name: I18n.strings.previousMonth; onClicked: calendar.shift(-1) }
+            NavigationButton {
                 Layout.fillWidth: true
                 text: calendar.language.standaloneMonthName(calendar.page.getMonth(), Locale.LongFormat) + " " + calendar.page.getFullYear()
                 Accessible.name: text + ", " + I18n.strings.today
                 onClicked: calendar.page = calendar.today
             }
-            Controls.ToolButton { text: "›"; Accessible.name: I18n.strings.nextMonth; onClicked: calendar.shift(1) }
+            NavigationButton { text: "›"; Accessible.name: I18n.strings.nextMonth; onClicked: calendar.shift(1) }
         }
         Controls.DayOfWeekRow {
             Layout.fillWidth: true

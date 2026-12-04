@@ -6,6 +6,8 @@ Controls.Popup {
     popupType: Controls.Popup.Window
     focus: true
     padding: 12
+    topInset: Theme.menuBarPopupGap
+    topPadding: padding + topInset
     margins: 4
     x: parent.width - width
     y: parent.height

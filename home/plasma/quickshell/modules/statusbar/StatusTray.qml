@@ -17,7 +17,7 @@ Row {
                 else modelData.activate()
             }
             function showMenu() {
-                if (modelData.hasMenu) context.popup(trayButton, 0, height)
+                if (modelData.hasMenu) openMenu(context, 0)
             }
             TapHandler {
                 acceptedButtons: Qt.RightButton | Qt.MiddleButton

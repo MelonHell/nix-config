@@ -8,6 +8,10 @@ Controls.ToolButton {
     property string symbol
     property string imageSource
     property bool selected
+    function openMenu(menu, x = width - menu.width) {
+        menu.topInset = Theme.menuBarPopupGap
+        menu.popup(button, x, height)
+    }
     height: Theme.menuBarHeight
     horizontalPadding: 7
     verticalPadding: 0

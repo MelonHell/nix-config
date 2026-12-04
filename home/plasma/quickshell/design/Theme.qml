@@ -13,6 +13,7 @@ QtObject {
 
     readonly property int menuBarHeight: 24
     readonly property int menuBarBaseline: menuBarHeight - 8
+    readonly property int menuBarPopupGap: 1
     readonly property int popupRadius: 14
     readonly property string displayFont: "SF Pro Display"
     readonly property string textFont: "SF Pro Text"

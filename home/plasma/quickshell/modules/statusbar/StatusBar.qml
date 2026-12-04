@@ -38,7 +38,7 @@ PanelWindow {
             text: (current?.displayName || current?.shortName || "").toUpperCase()
             Accessible.name: current?.longName || text
             selected: layouts.visible
-            onClicked: layouts.popup(this, width - layouts.width, height)
+            onClicked: openMenu(layouts)
             ShellMenu {
                 id: layouts
                 Repeater {
@@ -60,7 +60,7 @@ PanelWindow {
             symbol: "battery"
             text: I18n.strings.battery.arg(Math.round(SystemStatus.battery.percentage * 100))
             selected: power.visible
-            onClicked: power.popup(this, width - power.width, height)
+            onClicked: openMenu(power)
             ShellMenu {
                 id: power
                 ShellMenuItem { text: batteryButton.text; enabled: false }
@@ -71,7 +71,7 @@ PanelWindow {
             symbol: SystemStatus.networkIcon
             text: SystemStatus.networkName
             selected: connections.visible
-            onClicked: connections.popup(this, width - connections.width, height)
+            onClicked: openMenu(connections)
             ShellMenu {
                 id: connections
                 ShellMenuItem { text: SystemStatus.networkName; enabled: false }

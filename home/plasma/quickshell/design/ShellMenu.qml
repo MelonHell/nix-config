@@ -6,6 +6,7 @@ Controls.Menu {
     popupType: Controls.Popup.Window
     palette: Theme.controls
     padding: 5
+    topPadding: padding + topInset
     margins: 4
     overlap: 3
     font.family: Theme.textFont
