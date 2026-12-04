@@ -47,8 +47,7 @@ Controls.MenuBar {
             }
         }
         background: BarButtonBackground {
-            hovered: heading.hovered
-            active: heading.down || heading.menu?.visible || heading.visualFocus
+            active: !!heading.menu?.visible
         }
     }
     function sessionPrompt(method) {

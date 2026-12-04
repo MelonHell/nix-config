@@ -36,7 +36,6 @@ Controls.ToolButton {
         StatusSymbol { anchors.centerIn: parent; visible: !!button.symbol; symbol: button.symbol }
     }
     background: BarButtonBackground {
-        hovered: button.hovered
-        active: button.down || button.selected || button.visualFocus
+        active: button.selected
     }
 }
