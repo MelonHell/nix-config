@@ -9,7 +9,16 @@
   nixpkgs.hostPlatform = "x86_64-linux";
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm.enable = true;
-  users.users.melonhell.isNormalUser = true;
+  users.users.melonhell = {
+    isNormalUser = true;
+    initialHashedPassword = "$y$j9T$/8ejPTS4RC50qKT39jppR/$ng9Na4gaYX0KWtXWqx8IsSOcUBukLKYAvkLg.DHzmg/";
+  };
+
+  environment.etc."xdg/kscreenlockerrc".text = ''
+    [Daemon]
+    Autolock=false
+    LockOnResume=false
+  '';
 
   environment.systemPackages = [
     (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
