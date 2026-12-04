@@ -11,6 +11,7 @@
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  fileSystems."/".options = [ "compress=zstd:3" ];
   networking.hostName = "main";
   networking.networkmanager.enable = true;
 
