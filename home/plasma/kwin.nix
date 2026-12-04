@@ -1,3 +1,8 @@
+{ lib, ... }:
+
+let
+  windowFrame = import ./window-frame.nix;
+in
 {
   programs.plasma = {
     kwin = {
@@ -22,16 +27,18 @@
         };
       }
     ];
-    configFile.kwinrc = {
-      "org.kde.kdecoration2".BorderSize = "Tiny";
-      DesktopSwitcher.LayoutName = "org.kde.breeze.desktop";
-      WindowSwitcher.LayoutName = "org.kde.breeze.desktop";
-      Effect-blur = {
-        BlurStrength = 15;
-        Saturation = 100;
-        NoiseStrength = 0;
+    configFile = lib.recursiveUpdate {
+      kwinrc = {
+        "org.kde.kdecoration2".BorderSize = "Tiny";
+        DesktopSwitcher.LayoutName = "org.kde.breeze.desktop";
+        WindowSwitcher.LayoutName = "org.kde.breeze.desktop";
+        Effect-blur = {
+          BlurStrength = 15;
+          Saturation = 100;
+          NoiseStrength = 0;
+        };
+        Effect-overview.BorderActivate = 9;
       };
-      Effect-overview.BorderActivate = 9;
-    };
+    } windowFrame;
   };
 }

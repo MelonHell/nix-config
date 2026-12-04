@@ -1,8 +1,14 @@
-{ pkgs, inputs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
   sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { };
+  windowFrame = import ../home/plasma/window-frame.nix;
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
   syncShell = pkgs.writeShellApplication {
     name = "sync-quickshell";
@@ -21,6 +27,7 @@ in
 
   environment.systemPackages = [
     sequoiaTheme
+    (pkgs.callPackage ../packages/kde-rounded-corners { })
     (pkgs.callPackage ../packages/shell-material { })
     (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
     (pkgs.writeShellScriptBin "shell-appmenu" ''
@@ -55,12 +62,30 @@ in
     unset new_ui_config_dirs
   '';
 
-  environment.etc."xdg/kwinrc".text = ''
-    [Plugins]
-    blurEnabled=true
-    magiclampEnabled=true
-    squashEnabled=false
-  '';
+  environment.etc."xdg/kwinrc".text = lib.generators.toINI { } (
+    lib.recursiveUpdate {
+      Plugins = {
+        blurEnabled = true;
+        magiclampEnabled = true;
+        squashEnabled = false;
+      };
+    } windowFrame.kwinrc
+  );
+
+  environment.etc."xdg/breezerc".text = lib.generators.toINI { } windowFrame.breezerc;
+
+  environment.etc."xdg/kwinrulesrc".text = lib.generators.toINI { } {
+    # The shadow provides padding for the outer outline.
+    chatgpt-shadow = {
+      Description = "ChatGPT window shadow";
+      wmclass = "chatgpt";
+      wmclassmatch = 1;
+      wmclasscomplete = false;
+      types = 1;
+      decorationpolicy = "shadow";
+      decorationpolicyrule = 2;
+    };
+  };
 
   environment.etc."xdg/quickshell/new-ui".source = pkgs.runCommand "new-ui-quickshell" { } ''
     ${syncShell}/bin/sync-quickshell ${../home/plasma/quickshell} "$out"
