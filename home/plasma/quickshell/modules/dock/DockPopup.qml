@@ -1,10 +1,12 @@
 import QtQuick
+import qs.design
 import Quickshell
 
 PopupWindow {
     id: popup
-    required property Item tile
-    anchor.item: tile
+    required property DockTile owner
+    anchor.item: owner
+    DockHold { dock: popup.owner.dock; active: popup.visible }
     anchor.edges: Edges.Top
     anchor.gravity: Edges.Top
     anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.SlideY
@@ -16,9 +18,9 @@ PopupWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: 14
-        color: "#f22b2b30"
-        border.color: "#646467"
+        radius: Theme.popupRadius
+        color: Theme.popupBackground
+        border.color: Theme.popupBorder
     }
     Shortcut { sequence: "Escape"; enabled: popup.visible && popup.grabFocus; onActivated: popup.close() }
 }

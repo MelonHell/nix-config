@@ -3,17 +3,19 @@ import QtQuick.Controls as Controls
 import Quickshell
 import Quickshell.Wayland
 import org.kde.kirigami as Kirigami
+import qs.design
+import qs.services
 
 PanelWindow {
     id: launcher
-    required property var tasks
+    required property TaskService taskService
     visible: false
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "new-ui-applications"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    color: "#ed242429"
+    color: Theme.overlayBackground
     onVisibleChanged: if (visible) { search.clear(); grid.currentIndex = 0; search.forceActiveFocus() }
 
     function openEntry(entry) {
@@ -29,7 +31,7 @@ PanelWindow {
             width: Math.min(320, grid.width)
             anchors.horizontalCenter: parent.horizontalCenter
             placeholderText: qsTr("Поиск приложений")
-            onAccepted: launcher.openEntry(grid.model[grid.currentIndex])
+            onAccepted: launcher.openEntry(grid.currentItem?.modelData)
             onTextChanged: grid.currentIndex = 0
             Keys.onDownPressed: { grid.forceActiveFocus(); grid.currentIndex = 0 }
         }
@@ -39,14 +41,17 @@ PanelWindow {
             height: Math.min(launcher.height * 0.64, Math.max(cellHeight, Math.ceil(count / (width / cellWidth)) * cellHeight))
             cellWidth: 120; cellHeight: 106
             clip: true
-            model: {
-                const query = search.text.trim().toLocaleLowerCase()
-                return DesktopEntries.applications.values.filter(app => !app.noDisplay &&
-                    [app.name, app.genericName, app.id, ...app.keywords].join(" ").toLocaleLowerCase().includes(query))
-                    .sort((a,b) => a.name.localeCompare(b.name))
+            model: ScriptModel {
+                values: {
+                    if (!launcher.visible) return []
+                    const query = search.text.trim().toLocaleLowerCase()
+                    return DesktopEntries.applications.values.filter(app => !app.noDisplay &&
+                        [app.name, app.genericName, app.id, ...app.keywords].join(" ").toLocaleLowerCase().includes(query))
+                        .sort((a, b) => a.name.localeCompare(b.name))
+                }
             }
             keyNavigationEnabled: true
-            Keys.onReturnPressed: launcher.openEntry(model[currentIndex])
+            Keys.onReturnPressed: launcher.openEntry(currentItem?.modelData)
             Controls.ScrollBar.vertical: Controls.ScrollBar {}
             Controls.Label { anchors.centerIn: parent; visible: grid.count === 0; text: qsTr("Ничего не найдено") }
             delegate: Controls.ItemDelegate {
@@ -54,7 +59,7 @@ PanelWindow {
                 required property var modelData
                 width: grid.cellWidth; height: grid.cellHeight
                 highlighted: grid.activeFocus && GridView.isCurrentItem
-                background: Rectangle { radius: 12; color: app.hovered || app.highlighted ? "#554f667f" : "transparent" }
+                background: SelectionBackground { radius: 12; highlighted: app.hovered || app.highlighted }
                 onClicked: launcher.openEntry(modelData)
                 contentItem: Column {
                     spacing: 6
@@ -71,13 +76,13 @@ PanelWindow {
                 Controls.Menu {
                     id: pin
                     popupType: Controls.Popup.Window
-                    property string url: "applications:" + app.modelData.id + ".desktop"
+                    readonly property string pinnedUrl: launcher.taskService.launcherFor(app.modelData.id)
                     Controls.MenuItem {
-                        text: launcher.tasks.launcherList.map(String).includes(pin.url) ? qsTr("Открепить") : qsTr("Закрепить")
+                        text: pin.pinnedUrl !== "" ? qsTr("Открепить") : qsTr("Закрепить")
                         onTriggered: {
-                            if (launcher.tasks.launcherList.map(String).includes(pin.url))
-                                launcher.tasks.requestRemoveLauncher(pin.url)
-                            else launcher.tasks.requestAddLauncher(pin.url)
+                            if (pin.pinnedUrl !== "")
+                                launcher.taskService.tasks.requestRemoveLauncher(pin.pinnedUrl)
+                            else launcher.taskService.pin(app.modelData.id)
                         }
                     }
                 }

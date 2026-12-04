@@ -1,0 +1,90 @@
+import QtQuick
+import QtQuick.Controls as Controls
+import org.kde.kirigami as Kirigami
+import qs.services
+import qs.design
+
+DockPopup {
+    id: stack
+    required property FolderContents folder
+    readonly property int viewMode: owner.dock.prefs.stackView
+    readonly property bool fan: !folder.trash && folder.fileCount > 0 && (viewMode === DockPreferences.Fan
+        || (viewMode === DockPreferences.Automatic && folder.fileCount <= 6))
+    readonly property bool asGrid: !fan && viewMode !== DockPreferences.List
+    readonly property int columns: asGrid ? 4 : 1
+    grabFocus: true
+    implicitWidth: Math.min(stack.owner.dock.screen.width - 16, grid.cellWidth * stack.columns + 24)
+    implicitHeight: Math.min(stack.owner.dock.screen.height * 0.65, Math.max(92, grid.cellHeight *
+        Math.ceil(stack.folder.fileCount / stack.columns)) + 60)
+    Column {
+        anchors.fill: parent
+        anchors.margins: 10
+        spacing: 4
+        Row {
+            width: parent.width
+            Controls.Label {
+                width: parent.width - openFolder.width
+                anchors.verticalCenter: parent.verticalCenter
+                text: stack.folder.title; font.bold: true; elide: Text.ElideRight
+            }
+            Controls.ToolButton {
+                id: openFolder; text: qsTr("Открыть в Dolphin")
+                onClicked: { stack.close(); stack.folder.openFolder() }
+            }
+        }
+        GridView {
+            id: grid
+            width: parent.width
+            height: parent.height - y
+            clip: true
+            cellWidth: stack.asGrid ? 96 : 292
+            cellHeight: stack.asGrid ? 86 : (stack.fan ? 56 : 42)
+            verticalLayoutDirection: stack.fan ? GridView.BottomToTop : GridView.TopToBottom
+            model: stack.folder
+            Controls.ScrollBar.vertical: Controls.ScrollBar {}
+            Controls.Label {
+                anchors.centerIn: parent
+                visible: stack.folder.fileCount === 0
+                text: stack.folder.errorString || (stack.folder.trash ? qsTr("Корзина пуста") : qsTr("Папка пуста"))
+            }
+            delegate: Controls.ItemDelegate {
+                id: file
+                required property int index
+                required property var model
+                required property var decoration
+                width: grid.cellWidth - 4; height: grid.cellHeight - 2
+                text: model.display
+                leftPadding: stack.fan ? 14 + Math.min(36, index * index) : 6
+                rightPadding: stack.fan ? 22 - Math.min(18, index * 2) : 6
+                background: SelectionBackground { radius: 8; highlighted: file.hovered || file.activeFocus }
+                onClicked: {
+                    stack.close()
+                    stack.folder.activateFile(index, model.url)
+                }
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.text: stack.folder.trash ? qsTr("Восстановить %1").arg(model.display) : model.display
+                contentItem: Item {
+                    Kirigami.Icon {
+                        id: fileIcon
+                        anchors.horizontalCenter: stack.asGrid ? parent.horizontalCenter : undefined
+                        anchors.verticalCenter: !stack.asGrid ? parent.verticalCenter : undefined
+                        anchors.right: stack.fan ? parent.right : undefined
+                        rotation: stack.fan ? Math.min(12, file.index * 2) : 0
+                        width: stack.asGrid || stack.fan ? 42 : 28; height: width
+                        source: file.decoration
+                    }
+                    Controls.Label {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        anchors.leftMargin: stack.asGrid || stack.fan ? 0 : 37
+                        anchors.rightMargin: stack.fan ? 50 : 0
+                        height: stack.asGrid ? 25 : parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: stack.asGrid ? Text.AlignHCenter : (stack.fan ? Text.AlignRight : Text.AlignLeft)
+                        elide: Text.ElideMiddle
+                        text: file.model.display
+                    }
+                }
+            }
+        }
+    }
+}

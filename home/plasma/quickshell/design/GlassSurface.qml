@@ -3,7 +3,7 @@ import Quickshell
 
 Item {
     id: surface
-    required property real windowY
+    required property point windowOrigin
 
     // Top-left quarter of the fill and inside stroke in Figma instance 0:61.
     // Figma exports three cubics for radius 16 with 60% corner smoothing.
@@ -28,26 +28,26 @@ Item {
         return Math.round(contour.pointAtPercent((low + high) / 2).x * cornerScale)
     }
 
-    readonly property Region blurMask: Region {
-        x: Math.round(surface.x)
-        y: Math.round(surface.windowY) + surface.cornerRows
+    readonly property Region blurRegion: Region {
+        x: Math.round(surface.windowOrigin.x)
+        y: Math.round(surface.windowOrigin.y) + surface.cornerRows
         width: Math.round(surface.width)
         height: Math.max(0, Math.round(surface.height) - 2 * surface.cornerRows)
     }
     Instantiator {
         model: surface.cornerRows
-        onObjectAdded: (index, band) => surface.blurMask.regions.push(band)
+        onObjectAdded: (index, band) => surface.blurRegion.regions.push(band)
         delegate: Region {
             id: band
             required property int index
             readonly property int inset: surface.insetAt(index + 0.5)
-            x: Math.round(surface.x) + inset
-            y: Math.round(surface.windowY) + index
+            x: Math.round(surface.windowOrigin.x) + inset
+            y: Math.round(surface.windowOrigin.y) + index
             width: Math.round(surface.width) - 2 * inset
             height: 1
             Region {
                 x: band.x; width: band.width; height: 1
-                y: Math.round(surface.windowY + surface.height) - band.index - 1
+                y: Math.round(surface.windowOrigin.y + surface.height) - band.index - 1
             }
         }
     }
@@ -66,8 +66,10 @@ Item {
     ShaderEffect {
         anchors.fill: parent
         property var cornerMask: coverage
-        property vector2d shelfSize: Qt.vector2d(surface.width, surface.height)
+        property color tint: Theme.panelTint
+        property color stroke: Theme.panelStroke
+        property vector2d surfaceSize: Qt.vector2d(surface.width, surface.height)
         property real cornerScale: surface.cornerScale
-        fragmentShader: Qt.resolvedUrl("DockSurface.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("GlassSurface.frag.qsb")
     }
 }

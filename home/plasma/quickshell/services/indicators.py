@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 from urllib.parse import unquote
 
 from dbus_next import Message, MessageType
@@ -12,7 +13,8 @@ async def main():
     bus = await MessageBus().connect()
     entries = {}
     interface = "com.canonical.Unity.LauncherEntry"
-    allowed = {"count", "count-visible", "progress", "progress-visible"}
+    signatures = {"count": {"n", "q", "i", "u", "x", "t"}, "count-visible": {"b"},
+                  "progress": {"d"}, "progress-visible": {"b"}}
 
     def handle(message):
         if message.message_type != MessageType.SIGNAL:
@@ -22,9 +24,16 @@ async def main():
             if not uri.startswith("application://"):
                 return
             app = unquote(uri.removeprefix("application://")).removesuffix(".desktop")
-            entry = entries.setdefault((message.sender, app), {})
-            entry.update({key: val.value for key, val in changes.items() if key in allowed})
-        elif message.interface == "org.freedesktop.DBus" and message.member == "NameOwnerChanged":
+            update = {
+                key: field.value for key, field in changes.items()
+                if key in signatures and field.signature in signatures[key]
+                and (key != "progress" or math.isfinite(field.value))
+            }
+            if not app or not update:
+                return
+            entries.setdefault((message.sender, app), {}).update(update)
+        elif (message.sender == "org.freedesktop.DBus" and message.interface == "org.freedesktop.DBus"
+              and message.member == "NameOwnerChanged" and message.signature == "sss"):
             name, old, new = message.body
             if name != old or new:
                 return

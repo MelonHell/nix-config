@@ -1,0 +1,97 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import org.kde.taskmanager as TaskManager
+
+Scope {
+    id: service
+    required property DockPreferences preferences
+    readonly property alias tasks: applications
+    readonly property alias minimizedTasks: minimized
+
+    function desktopId(launcher): string {
+        return String(launcher || "").split("/").pop().replace(/^applications:/, "").replace(/\.desktop$/, "")
+    }
+
+    function launcherFor(id: string): string {
+        return applications.launcherList.find(url => desktopId(url) === id) || ""
+    }
+
+    function pin(id: string) {
+        applications.requestAddLauncher("applications:" + id + ".desktop")
+    }
+
+    TaskManager.TasksModel {
+        id: applications
+        property bool initialized: false
+        filterByScreen: false
+        groupMode: TaskManager.TasksModel.GroupApplications
+        groupingWindowTasksThreshold: -1
+        sortMode: TaskManager.TasksModel.SortManual
+        separateLaunchers: true
+        launchInPlace: true
+        hideActivatedLaunchers: true
+
+        Component.onCompleted: {
+            launcherList = preferences.value("launchers", [
+                "applications:org.kde.dolphin.desktop",
+                "applications:org.kde.konsole.desktop"
+            ])
+            initialized = true
+            Qt.callLater(service.refreshRecent)
+        }
+        onLauncherListChanged: {
+            if (initialized) {
+                preferences.setValue("launchers", launcherList)
+                preferences.sync()
+            }
+            Qt.callLater(service.refreshRecent)
+        }
+        onActiveTaskChanged: Qt.callLater(service.refreshRecent)
+        onDataChanged: Qt.callLater(service.refreshRecent)
+        onCountChanged: Qt.callLater(service.refreshRecent)
+        onModelReset: Qt.callLater(service.refreshRecent)
+        onRowsMoved: Qt.callLater(service.refreshRecent)
+    }
+
+    // Keep the last focused applications, including windows opened outside the dock.
+    // The desktop ID survives window destruction, logout and launcher reordering.
+    readonly property ScriptModel recentEntries: ScriptModel {}
+    Connections {
+        target: DesktopEntries.applications
+        function onValuesChanged() { Qt.callLater(service.refreshRecent) }
+    }
+    function refreshRecent() {
+        if (!applications.initialized) return
+        const roles = TaskManager.AbstractTasksModel
+        const desktopId = idx => service.desktopId(applications.data(idx, roles.LauncherUrlWithoutIcon))
+        const active = applications.activeTask
+        if (active.valid) {
+            const id = desktopId(active)
+            if (id && DesktopEntries.byId(id)) preferences.remember(id)
+        }
+        const present = new Set()
+        for (let i = 0; i < applications.count; i++)
+            present.add(desktopId(applications.makeModelIndex(i)))
+        service.recentEntries.values = preferences.history.filter(id => !present.has(id))
+            .map(id => DesktopEntries.byId(id)).filter(Boolean).slice(0, 3)
+    }
+
+    TaskManager.TasksModel {
+        id: minimized
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        filterNotMinimized: true
+    }
+    Connections {
+        target: service.preferences
+        function onHistoryChanged() { Qt.callLater(service.refreshRecent) }
+    }
+    property var indicators: ({})
+    Process {
+        running: true
+        command: ["dock-indicators"]
+        stdout: SplitParser {
+            onRead: line => { service.indicators = JSON.parse(line) }
+        }
+    }
+}

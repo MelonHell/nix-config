@@ -5,6 +5,7 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     float lineHeight;
+    vec4 stroke;
 } ubuf;
 
 void main() {
@@ -12,5 +13,5 @@ void main() {
     float distance = length(vec2(p.x, max(0.0, p.y - 0.5 * ubuf.lineHeight + 0.5))) - 0.5;
     float coverage = clamp(0.5 - distance / max(fwidth(distance), 0.001), 0.0, 1.0);
     // Dock/Separator/Dark adds #0D0D0D without changing the backdrop alpha.
-    fragColor = vec4(vec3(13.0 / 255.0 * ubuf.qt_Opacity * coverage), 0.0);
+    fragColor = vec4(ubuf.stroke.rgb * ubuf.qt_Opacity * coverage, 0.0);
 }

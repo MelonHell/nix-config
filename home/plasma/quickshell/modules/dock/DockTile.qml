@@ -1,4 +1,5 @@
 import QtQuick
+import qs.design
 import QtQuick.Controls as Controls
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
@@ -15,18 +16,22 @@ Item {
     property Component artwork
     property bool separatorAfter: false
     property bool previewAvailable: false
+    property bool acceptsFileDrops: false
     property bool reorderable: false
-    property var menu
-    property var preview
+    property Controls.Menu menu
+    property DockPopup preview
     signal activated(int button, int modifiers)
     signal scrolled(int direction)
     signal reordered(real sceneX)
     signal filesDropped(var urls)
 
     readonly property bool hovered: mouse.containsMouse
-    readonly property int iconHeight: Math.round(dock.baseSize * dock.scaleFor(tile))
-    width: iconHeight + dock.spacing + (separatorAfter ? dock.sectionWidth : 0)
-    height: iconHeight + dock.artworkBottomInset
+    readonly property bool tooltipAvailable: visible && hovered && !mouse.pressed && title.trim().length > 0
+        && mouse.mouseX < iconHeight + dock.metrics.spacing && !(menu?.visible ?? false) && !(preview?.visible ?? false)
+    readonly property point tooltipAnchor: Qt.point(glyph.x + glyph.width / 2, glyph.y)
+    readonly property int iconHeight: Math.round(dock.metrics.baseSize * dock.scaleFor(tile))
+    width: iconHeight + dock.metrics.spacing + (separatorAfter ? dock.metrics.sectionWidth : 0)
+    height: iconHeight + dock.metrics.artworkBottomInset
     anchors.bottom: parent.bottom
     Accessible.role: Accessible.Button
     Accessible.name: title
@@ -44,7 +49,7 @@ Item {
 
     Kirigami.Icon {
         id: glyph
-        x: dock.spacing / 2
+        x: dock.metrics.spacing / 2
         y: -bounceOffset
         width: tile.iconHeight
         height: width
@@ -75,8 +80,8 @@ Item {
             radius: height / 2
             width: Math.max(height, label.implicitWidth + 8)
             height: 18
-            color: "#ff3b30"
-            Text { id: label; anchors.centerIn: parent; color: "white"; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
+            color: Theme.badgeBackground
+            Text { id: label; anchors.centerIn: parent; color: Theme.badgeText; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
         }
     }
     Rectangle {
@@ -88,16 +93,16 @@ Item {
     }
     DockSeparator {
         visible: tile.separatorAfter
-        shelfHeight: dock.shelfHeight
-        anchors { right: parent.right; rightMargin: (dock.sectionWidth - width) / 2 }
-        y: tile.height - dock.shelfHeight + dock.shelfHeight * 9 / 64
+        shelfHeight: dock.metrics.shelfHeight
+        anchors { right: parent.right; rightMargin: (dock.metrics.sectionWidth - width) / 2 }
+        y: tile.height - shelfHeight + topInset
     }
     function launchAnimation() { bounce.restart() }
 
     Rectangle {
         anchors.horizontalCenter: glyph.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: dock.indicatorBottomInset
+        anchors.bottomMargin: dock.metrics.indicatorBottomInset
         width: 4; height: 4; radius: 2
         visible: tile.running
         color: Qt.rgba(1, 1, 1, 0.55)
@@ -137,12 +142,9 @@ Item {
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
         onWheel: event => { tile.scrolled(event.angleDelta.y >= 0 ? -1 : 1); event.accepted = true }
-        Controls.ToolTip.visible: containsMouse && !pressed && !(tile.menu?.visible ?? false)
-            && !(tile.preview?.visible ?? false) && !(tile.previewAvailable && dock.prefs.windowPreviews)
-        Controls.ToolTip.delay: 450
-        Controls.ToolTip.text: tile.title
     }
     DropArea {
+        enabled: tile.acceptsFileDrops
         anchors.fill: parent
         onEntered: event => { event.accepted = event.hasUrls }
         onDropped: event => {

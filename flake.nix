@@ -34,6 +34,10 @@
       url = "file+https://nix-obtainium.invalid/github/Eugeny/tabby?asset=tabby-*-linux-x64.deb";
       flake = false;
     };
+    apple-fonts = {
+      url = "git+https://github.com/Lyndeno/apple-fonts.nix?shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     mac-tahoe = {
       url = "github:lestercorderomurillo/macos-tahoe-liquid-kde/v0.85.17";
       flake = false;
@@ -45,6 +49,7 @@
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       plasmaPreview = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
         modules = [ ./system/preview-desktop.nix ];
       };
     in
@@ -95,6 +100,15 @@
         '';
       };
 
+      checks.x86_64-linux.quickshell = pkgs.runCommand "check-quickshell" { } ''
+        cd ${plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source}
+        shopt -s globstar
+        for source in **/*.qml; do
+          ${pkgs.qt6.qtdeclarative}/libexec/qmlcachegen --only-bytecode \
+            --resource-path "/$source" -o "$TMPDIR/test.qmlc" "$source"
+        done
+        touch "$out"
+      '';
       formatter.x86_64-linux = pkgs.nixfmt;
     };
 }
