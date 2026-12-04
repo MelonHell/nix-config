@@ -1,12 +1,13 @@
 {
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 
 let
   gtkTheme = "Breeze-Dark";
-  cursor = "breeze_cursors";
+  cursor = "macOS";
   icons = "WhiteSur-dark";
   buttons = ":minimize,maximize,close";
   xkb = osConfig.services.xserver.xkb;
@@ -20,6 +21,8 @@ let
 in
 {
   imports = [ ./kwin.nix ];
+
+  home.packages = [ pkgs.apple-cursor ];
 
   programs.plasma = {
     enable = true;
