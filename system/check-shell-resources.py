@@ -17,11 +17,14 @@ def entries(data, prefix=""):
 
 def validate(directory, keys, *, palette=False):
     placeholders = {}
-    files = sorted(directory.glob("*.qml.json"))
+    files = sorted(directory.glob("*.mjs" if palette else "*.qml.json"))
     if not files:
         sys.exit(f"{directory}: no shell resources found")
     for path in files:
-        values = dict(entries(json.loads(path.read_text())))
+        source = path.read_text()
+        if palette:
+            source = source.removeprefix("export default ")
+        values = dict(entries(json.loads(source)))
         if values.keys() != keys:
             sys.exit(f"{path}: missing {sorted(keys - values.keys())}, extra {sorted(values.keys() - keys)}")
         for key, value in values.items():

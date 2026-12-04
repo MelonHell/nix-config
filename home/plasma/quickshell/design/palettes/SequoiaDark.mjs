@@ -1,4 +1,4 @@
-{
+export default {
   "panelTint": "#66282828",
   "panelStroke": "#1a1a1a",
   "separatorStroke": "#0d0d0d",

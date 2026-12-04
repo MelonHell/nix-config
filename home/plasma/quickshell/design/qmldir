@@ -1,0 +1,9 @@
+module qs.design
+GlassSurface 1.0 GlassSurface.qml
+MenuSurface 1.0 MenuSurface.qml
+SelectionBackground 1.0 SelectionBackground.qml
+ShellMenu 1.0 ShellMenu.qml
+ShellMenuItem 1.0 ShellMenuItem.qml
+ShellMenuSeparator 1.0 ShellMenuSeparator.qml
+ShellPalette 1.0 ShellPalette.qml
+singleton Theme 1.0 Theme.qml

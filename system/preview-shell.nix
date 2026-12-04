@@ -44,11 +44,13 @@ in
       packaged=/etc/xdg/quickshell/new-ui
       source_dir=/tmp/shared/quickshell
       if [[ ! -f "$source_dir/shell.qml" ]]; then
+        ${pkgs.coreutils}/bin/ln -sfnT "$packaged" "$XDG_RUNTIME_DIR/new-ui-shell"
         exec ${pkgs.quickshell}/bin/qs -p "$packaged"
       fi
 
       live="$XDG_RUNTIME_DIR/new-ui-dock"
       ${syncShell}/bin/sync-preview-shell "$source_dir" "$live"
+      ${pkgs.coreutils}/bin/ln -sfnT "$live" "$XDG_RUNTIME_DIR/new-ui-shell"
       (
         while ${pkgs.coreutils}/bin/sleep 0.4; do
           if [[ "$(${syncShell}/bin/sync-preview-shell "$source_dir" "$live")" == shaders ]]; then

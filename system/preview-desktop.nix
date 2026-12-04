@@ -1,5 +1,8 @@
 { pkgs, ... }:
 
+let
+  desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
+in
 {
   imports = [
     ./preview-vm.nix
@@ -20,6 +23,20 @@
     Autolock=false
     LockOnResume=false
   '';
+
+  # KPackage looks up the whole desktop layout in a single directory.
+  systemd.user.services.plasma-plasmashell = {
+    overrideStrategy = "asDropin";
+    enableDefaultPath = false;
+    serviceConfig.ExecStart = [
+      ""
+      (pkgs.writeShellScript "start-preview-plasmashell" ''
+        export XDG_DATA_DIRS="${desktopMenus}/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+        export QML2_IMPORT_PATH="${desktopMenus}/lib/qt-6/qml''${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+        exec ${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn
+      '')
+    ];
+  };
 
   environment.systemPackages = [
     (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
