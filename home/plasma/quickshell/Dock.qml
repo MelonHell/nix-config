@@ -1,122 +1,294 @@
+import QtCore
 import QtQuick
 import QtQuick.Controls as Controls
+import QtQuick.Dialogs as Dialogs
 import Quickshell
 import Quickshell.Wayland
-import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
 
 PanelWindow {
     id: dock
     required property TaskManager.TasksModel tasks
+    required property var prefs
+    required property var recentEntries
+    required property var indicators
 
-    anchors.bottom: true
-    margins.bottom: 6
-    implicitWidth: Math.min(screen.width, Math.max(24, tasks.count * 50 + 16))
-    implicitHeight: 60
-    color: "transparent"
-    WlrLayershell.namespace: "new-ui-dock"
-
-    Rectangle {
-        anchors.fill: parent
-        radius: 17
-        color: Kirigami.Theme.backgroundColor
-        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+    readonly property bool reference: prefs.referenceMode
+    readonly property var referenceApps: ["Finder", "Launchpad", "Safari", "Messages", "Mail", "Maps",
+        "Photos", "FaceTime", "Calendar", "Contacts", "Reminders", "Notes", "Freeform", "TV", "Music",
+        "News", "App Store", "System Settings"]
+    readonly property var recent: !reference && prefs.showRecent ? recentEntries : []
+    readonly property string downloads: String(StandardPaths.writableLocation(StandardPaths.DownloadLocation))
+    readonly property int tileCount: reference ? 20 : 3 + tasks.count + recent.length + minimized.count + prefs.folders.length
+    readonly property real spacing: 26 / 3
+    readonly property int preferredSize: reference ? 56 : prefs.iconSize
+    readonly property int baseSize: Math.max(26, Math.min(preferredSize,
+        Math.floor((screen.width - 72) / (tileCount + 1) - spacing)))
+    readonly property int shelfHeight: baseSize + 20
+    property real hoverSlot: -10
+    property int openPopups: 0
+    property bool revealed: false
+    readonly property bool hidden: !reference && prefs.hideMode !== 0 && !revealed && openPopups === 0
+        && (prefs.hideMode === 2 || overlap.count > 0)
+    function hold(change) { openPopups = Math.max(0, openPopups + change) }
+    function configure() { settings.popup(plate, (plate.width - settings.implicitWidth) / 2, -settings.implicitHeight - 4) }
+    function chooseFolder() { foldersDialog.open() }
+    function moveTask(from, sceneX) {
+        for (let i = 0; i < taskItems.count; i++) {
+            const target = taskItems.itemAt(i)
+            if (!target) continue
+            const left = target.mapToGlobal(0, 0).x
+            if (sceneX >= left && sceneX < left + target.width) {
+                if (from !== i && tasks.move(from, i)) tasks.syncLaunchers()
+                return
+            }
+        }
     }
 
-    ListView {
-        id: icons
-        anchors.fill: parent
-        anchors.margins: 8
-        clip: true
-        orientation: ListView.Horizontal
-        model: dock.tasks
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.horizontal: Controls.ScrollBar {}
+    anchors { left: true; right: true; bottom: true }
+    implicitHeight: Math.ceil(preferredSize * 1.5) + 38
+    exclusiveZone: reference || prefs.hideMode === 0 ? shelfHeight + 5 : 0
+    color: "transparent"
+    WlrLayershell.namespace: "new-ui-dock"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    mask: Region { item: hitArea }
+    BackgroundEffect.blurRegion: plate.blurMask
 
-        delegate: Item {
-            id: cell
-            required property int index
-            required property var model
-            readonly property bool pinned: model.IsLauncher || model.HasLauncher
-            width: 50
-            height: icons.height
+    TaskManager.TasksModel {
+        id: overlap
+        filterByCurrentVirtualDesktop: true
+        filterMinimized: true
+        filterByRegion: TaskManager.RegionFilterMode.Intersect
+        regionGeometry: Qt.rect(dock.screen.x + Math.round((dock.width - plate.width) / 2),
+            dock.screen.y + dock.screen.height - dock.shelfHeight - 4, plate.width, dock.shelfHeight)
+    }
+    TaskManager.TasksModel {
+        id: minimized
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        filterNotMinimized: true
+    }
 
-            Kirigami.Icon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 38
-                height: 38
-                source: cell.model.decoration
+    Item {
+        id: hitArea
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        width: plate.width
+        height: dock.hidden ? 2 : Math.max(dock.shelfHeight + 4, row.height + 6)
+        HoverHandler {
+            id: hover
+            onHoveredChanged: {
+                if (hovered) { hideTimer.stop(); dock.revealed = true }
+                else hideTimer.restart()
             }
+        }
+        Timer { id: hideTimer; interval: 320; onTriggered: dock.revealed = false }
+    }
+    Item {
+        id: shelf
+        width: parent.width
+        height: parent.height
+        y: dock.hidden ? height : 0
+        Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
+        DockSurface {
+            id: plate
+            windowY: shelf.y + y
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 }
+            width: Math.min(dock.width - 8, row.width + 6)
+            height: dock.shelfHeight
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: dock.configure()
+            }
+        }
+        Flickable {
+            id: viewport
+            anchors { horizontalCenter: plate.horizontalCenter; bottom: plate.bottom; bottomMargin: 2 }
+            width: Math.min(row.width, dock.width - 22)
+            height: dock.implicitHeight - 8
+            contentWidth: row.width
+            contentHeight: height
+            clip: true
+            interactive: contentWidth > width
+            boundsBehavior: Flickable.StopAtBounds
+            Row {
+                id: row
                 anchors.bottom: parent.bottom
-                width: 5
-                height: 3
-                radius: 1.5
-                visible: cell.model.IsWindow
-                color: Kirigami.Theme.textColor
-            }
-
-            MouseArea {
-                id: mouse
-                anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                hoverEnabled: true
-                preventStealing: true
-                property real startX
-                property bool dragging: false
-
-                onPressed: (event) => {
-                    startX = mapToItem(icons.contentItem, event.x, event.y).x
-                    dragging = false
-                }
-                onPositionChanged: (event) => {
-                    if (pressedButtons & Qt.LeftButton) {
-                        const x = mapToItem(icons.contentItem, event.x, event.y).x
-                        if (Math.abs(x - startX) >= Qt.styleHints.startDragDistance)
-                            dragging = true
+                height: dock.hoverSlot > -5 && dock.prefs.magnify ? Math.round(dock.baseSize * 1.4) + 18 : dock.baseSize + 18
+                Repeater {
+                    model: dock.reference ? dock.referenceApps : []
+                    ReferenceTile {
+                        required property int index
+                        required property string modelData
+                        dock: dockWindow; slot: index; title: modelData
+                        artworkName: modelData.toLowerCase().replace(/ /g, "-")
+                        running: ["Finder", "Photos", "Notes", "System Settings"].includes(modelData)
+                        menu: settings
                     }
                 }
-                onReleased: (event) => {
-                    if (event.button === Qt.RightButton) {
-                        menu.popup()
-                    } else if (dragging) {
-                        const pos = mapToItem(icons.contentItem, event.x, event.y)
-                        const target = icons.indexAt(pos.x, pos.y)
-                        if (target >= 0 && target !== cell.index && dock.tasks.move(cell.index, target))
-                            dock.tasks.syncLaunchers()
-                    } else if (containsMouse) {
-                        const task = dock.tasks.makeModelIndex(cell.index)
-                        if (cell.model.IsGroupParent) {
-                            const active = dock.tasks.activeTask
-                            const next = active.parent.row === cell.index ? (active.row + 1) % cell.model.ChildCount : 0
-                            dock.tasks.requestActivate(dock.tasks.makeModelIndex(cell.index, next))
-                        } else {
-                            dock.tasks.requestActivate(task)
+                DockTile {
+                    visible: !dockWindow.reference
+                    dock: dockWindow; slot: 0; title: qsTr("Приложения")
+                    icon: "view-app-grid"; menu: settings
+                    onActivated: apps.visible = true
+                }
+                Repeater {
+                    id: taskItems
+                    model: dock.reference ? null : dock.tasks
+                    TaskTile { dock: dockWindow }
+                }
+                Divider { visible: dock.recent.length > 0 }
+                Repeater {
+                    model: dock.recent
+                    DockTile {
+                        id: lastApp
+                        required property int index
+                        required property var modelData
+                        dock: dockWindow; slot: 1 + taskItems.count + index
+                        title: modelData.name; icon: modelData.icon; menu: recentMenu
+                        onActivated: { launchAnimation(); modelData.execute() }
+                        Controls.Menu {
+                            id: recentMenu
+                            popupType: Controls.Popup.Window
+                            onVisibleChanged: dockWindow.hold(visible ? 1 : -1)
+                            Controls.MenuItem {
+                                text: qsTr("Закрепить")
+                                onTriggered: dockWindow.tasks.requestAddLauncher("applications:" + lastApp.modelData.id + ".desktop")
+                            }
+                            Controls.MenuItem {
+                                text: qsTr("Убрать из недавних")
+                                onTriggered: dockWindow.prefs.history = dockWindow.prefs.history.filter(id => id !== lastApp.modelData.id)
+                            }
                         }
                     }
                 }
-                Controls.ToolTip.visible: containsMouse && !pressed && !menu.visible
-                Controls.ToolTip.delay: 600
-                Controls.ToolTip.text: cell.model.AppName || cell.model.display
-            }
-
-            Controls.Menu {
-                id: menu
-                popupType: Controls.Popup.Window
-                Controls.MenuItem {
-                    text: cell.pinned ? qsTr("Открепить") : qsTr("Закрепить")
-                    enabled: !!cell.model.LauncherUrlWithoutIcon.toString()
-                    onTriggered: {
-                        const url = cell.model.LauncherUrlWithoutIcon
-                        if (cell.pinned)
-                            dock.tasks.requestRemoveLauncher(url)
-                        else
-                            dock.tasks.requestAddLauncher(url)
+                Divider {}
+                Repeater {
+                    model: dock.reference ? ["downloads", "trash"] : []
+                    ReferenceTile {
+                        required property int index
+                        required property string modelData
+                        dock: dockWindow; slot: 18 + index; artworkName: modelData
+                        title: index === 0 ? qsTr("Загрузки") : qsTr("Корзина")
+                        menu: settings
                     }
+                }
+                Repeater {
+                    model: dock.reference ? null : minimized
+                    DockTile {
+                        id: mini
+                        required property int index
+                        required property var model
+                        dock: dockWindow; slot: 1 + taskItems.count + dockWindow.recent.length + index
+                        title: model.display || ""; icon: model.decoration
+                        artwork: Component {
+                            WindowThumbnail { uuid: String(mini.model.WinIdList?.[0] || ""); icon: mini.icon; emblem: true }
+                        }
+                        onActivated: minimized.requestActivate(minimized.makeModelIndex(index))
+                        menu: miniMenu
+                        Controls.Menu {
+                            id: miniMenu
+                            popupType: Controls.Popup.Window
+                            onVisibleChanged: dockWindow.hold(visible ? 1 : -1)
+                            Controls.MenuItem { text: qsTr("Восстановить окно"); onTriggered: mini.activated(Qt.LeftButton, 0) }
+                            Controls.MenuItem {
+                                text: qsTr("Закрыть окно"); enabled: mini.model.IsClosable
+                                onTriggered: minimized.requestClose(minimized.makeModelIndex(mini.index))
+                            }
+                        }
+                    }
+                }
+                StackTile {
+                    visible: !dockWindow.reference
+                    dock: dockWindow; slot: dockWindow.tileCount - dockWindow.prefs.folders.length - 2
+                    folderUrl: dockWindow.downloads; title: qsTr("Загрузки")
+                }
+                Repeater {
+                    model: dock.reference ? [] : dock.prefs.folders
+                    StackTile {
+                        required property int index
+                        required property string modelData
+                        dock: dockWindow; slot: dockWindow.tileCount - dockWindow.prefs.folders.length - 1 + index
+                        folderUrl: modelData; removable: true
+                        title: decodeURIComponent(folderUrl.split("/").filter(Boolean).pop() || "/")
+                    }
+                }
+                StackTile {
+                    visible: !dockWindow.reference
+                    dock: dockWindow; slot: dockWindow.tileCount - 1
+                    title: qsTr("Корзина"); trash: true; folderUrl: "trash:/"
                 }
             }
         }
+    }
+    // Delegates also expose a property named dock.
+    readonly property var dockWindow: dock
+    component Divider: Item {
+        anchors.bottom: parent.bottom
+        width: 29; height: dock.shelfHeight - 4
+        Rectangle {
+            anchors.centerIn: parent
+            width: 1; height: parent.height - 16; color: "#687e7e83"
+        }
+        TapHandler { acceptedButtons: Qt.RightButton; onTapped: dock.configure() }
+    }
+
+    Applications { id: apps; screen: dock.screen; tasks: dock.tasks }
+    Dialogs.FolderDialog {
+        id: foldersDialog
+        title: qsTr("Добавить папку в док")
+        onAccepted: {
+            const url = String(selectedFolder).replace(/\/$/, "")
+            if (url && url !== dock.downloads && !dock.prefs.folders.includes(url))
+                dock.prefs.folders = [...dock.prefs.folders, url]
+        }
+    }
+    Controls.Menu {
+        id: settings
+        popupType: Controls.Popup.Window
+        onVisibleChanged: dock.hold(visible ? 1 : -1)
+        Controls.MenuItem {
+            text: qsTr("Сверка с Sequoia")
+            checkable: true
+            checked: dock.reference
+            onTriggered: dock.prefs.referenceMode = !dock.reference
+        }
+        Controls.Menu {
+            title: qsTr("Размер значков")
+            Repeater {
+                model: [36, 48, 56, 64, 72]
+                Controls.MenuItem {
+                    required property int modelData
+                    text: qsTr("%1 пикс.").arg(modelData); checkable: true; checked: dock.prefs.iconSize === modelData
+                    onTriggered: dock.prefs.iconSize = modelData
+                }
+            }
+        }
+        Controls.Menu {
+            title: qsTr("Видимость")
+            Repeater {
+                model: [qsTr("Всегда показывать"), qsTr("Скрывать при перекрытии окном"), qsTr("Автоматически скрывать")]
+                Controls.MenuItem {
+                    required property int index; required property string modelData
+                    text: modelData; checkable: true; checked: dock.prefs.hideMode === index
+                    onTriggered: dock.prefs.hideMode = index
+                }
+            }
+        }
+        Controls.MenuItem { text: qsTr("Увеличивать значки"); checkable: true; checked: dock.prefs.magnify; onTriggered: dock.prefs.magnify = !dock.prefs.magnify }
+        Controls.MenuItem { text: qsTr("Показывать недавние"); checkable: true; checked: dock.prefs.showRecent; onTriggered: dock.prefs.showRecent = !dock.prefs.showRecent }
+        Controls.MenuItem { text: qsTr("Превью при наведении"); checkable: true; checked: dock.prefs.windowPreviews; onTriggered: dock.prefs.windowPreviews = !dock.prefs.windowPreviews }
+        Controls.Menu {
+            title: qsTr("Вид папок")
+            Repeater {
+                model: [qsTr("Автоматически"), qsTr("Веер"), qsTr("Сетка"), qsTr("Список")]
+                Controls.MenuItem {
+                    required property int index; required property string modelData
+                    text: modelData; checkable: true; checked: dock.prefs.stackView === index
+                    onTriggered: dock.prefs.stackView = index
+                }
+            }
+        }
+        Controls.MenuItem { text: qsTr("Добавить папку…"); onTriggered: dock.chooseFolder() }
     }
 }
