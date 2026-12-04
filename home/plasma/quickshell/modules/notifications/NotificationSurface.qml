@@ -1,21 +1,21 @@
 import QtQuick
+import NewUi.Material
 import qs.design
 
 Rectangle {
     id: surface
-    property bool emphasized
+    property bool hovered
+    property bool keyboardFocus
+    property bool layerWindow
 
     radius: Theme.notificationCardRadius
-    border.color: Theme.colors.notificationStroke
-    gradient: Gradient {
-        GradientStop { position: 0; color: surface.emphasized ? Theme.colors.notificationHoverTop : Theme.colors.notificationSurfaceTop }
-        GradientStop { position: 1; color: surface.emphasized ? Theme.colors.notificationHoverBottom : Theme.colors.notificationSurfaceBottom }
-    }
-    Rectangle {
+    color: Theme.colors.panelTint
+    border.color: keyboardFocus ? Theme.colors.controls.highlight
+        : hovered ? Theme.colors.menuEdge : Theme.colors.notificationStroke
+
+    PopupBlur {
         anchors.fill: parent
-        anchors.margins: -1
-        z: -1
-        radius: surface.radius + 1
-        color: Theme.colors.notificationShadow
+        radius: surface.radius
+        popupOnly: !surface.layerWindow
     }
 }

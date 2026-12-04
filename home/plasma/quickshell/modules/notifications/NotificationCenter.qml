@@ -174,8 +174,8 @@ Controls.Popup {
             onClicked: NotificationService.clearHistory()
             background: NotificationSurface {
                 radius: height / 2
-                emphasized: clearAll.hovered || clearAll.down || clearAll.visualFocus
-                border.color: clearAll.visualFocus ? Theme.colors.controls.highlight : Theme.colors.notificationStroke
+                hovered: clearAll.hovered || clearAll.down
+                keyboardFocus: clearAll.visualFocus
             }
         }
     }

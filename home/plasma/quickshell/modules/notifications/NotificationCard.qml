@@ -131,8 +131,9 @@ FocusScope {
     HoverHandler { id: pointer }
     NotificationSurface {
         anchors.fill: parent
-        emphasized: activation.hovered || activation.visualFocus
-        border.color: activation.visualFocus ? Theme.colors.controls.highlight : Theme.colors.notificationStroke
+        layerWindow: card.popup
+        hovered: pointer.hovered
+        keyboardFocus: activation.visualFocus
     }
 
     Controls.AbstractButton {
