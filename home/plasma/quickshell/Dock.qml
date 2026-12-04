@@ -20,11 +20,11 @@ PanelWindow {
     readonly property var recent: !reference && prefs.showRecent ? recentEntries : []
     readonly property string downloads: String(StandardPaths.writableLocation(StandardPaths.DownloadLocation))
     readonly property int tileCount: reference ? 20 : 3 + tasks.count + recent.length + minimized.count + prefs.folders.length
-    readonly property real spacing: 26 / 3
-    readonly property int preferredSize: reference ? 56 : prefs.iconSize
+    readonly property int spacing: 2
+    readonly property int preferredSize: reference ? 50 : prefs.iconSize
     readonly property int baseSize: Math.max(26, Math.min(preferredSize,
         Math.floor((screen.width - 72) / (tileCount + 1) - spacing)))
-    readonly property int shelfHeight: baseSize + 20
+    readonly property int shelfHeight: baseSize + 15
     property real hoverSlot: -10
     property int openPopups: 0
     property bool revealed: false
@@ -60,7 +60,7 @@ PanelWindow {
         filterMinimized: true
         filterByRegion: TaskManager.RegionFilterMode.Intersect
         regionGeometry: Qt.rect(dock.screen.x + Math.round((dock.width - plate.width) / 2),
-            dock.screen.y + dock.screen.height - dock.shelfHeight - 4, plate.width, dock.shelfHeight)
+            dock.screen.y + dock.screen.height - dock.shelfHeight - 5, plate.width, dock.shelfHeight)
     }
     TaskManager.TasksModel {
         id: minimized
@@ -73,7 +73,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         width: plate.width
-        height: dock.hidden ? 2 : Math.max(dock.shelfHeight + 4, row.height + 6)
+        height: dock.hidden ? 2 : Math.max(dock.shelfHeight + 5, row.height + 5)
         HoverHandler {
             id: hover
             onHoveredChanged: {
@@ -94,7 +94,7 @@ PanelWindow {
             id: plate
             windowY: shelf.y + y
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 }
-            width: Math.min(dock.width - 8, row.width + 6)
+            width: Math.min(dock.width - 8, row.width + 10 - dock.spacing)
             height: dock.shelfHeight
             TapHandler {
                 acceptedButtons: Qt.RightButton
@@ -103,7 +103,7 @@ PanelWindow {
         }
         Flickable {
             id: viewport
-            anchors { horizontalCenter: plate.horizontalCenter; bottom: plate.bottom; bottomMargin: 2 }
+            anchors { horizontalCenter: plate.horizontalCenter; bottom: plate.bottom }
             width: Math.min(row.width, dock.width - 22)
             height: dock.implicitHeight - 8
             contentWidth: row.width
@@ -114,7 +114,7 @@ PanelWindow {
             Row {
                 id: row
                 anchors.bottom: parent.bottom
-                height: dock.hoverSlot > -5 && dock.prefs.magnify ? Math.round(dock.baseSize * 1.4) + 18 : dock.baseSize + 18
+                height: dock.hoverSlot > -5 && dock.prefs.magnify ? Math.ceil(dock.baseSize * 1.4) + 10 : dock.baseSize + 10
                 Repeater {
                     model: dock.reference ? dock.referenceApps : []
                     ReferenceTile {
@@ -225,10 +225,11 @@ PanelWindow {
     readonly property var dockWindow: dock
     component Divider: Item {
         anchors.bottom: parent.bottom
-        width: 29; height: dock.shelfHeight - 4
-        Rectangle {
-            anchors.centerIn: parent
-            width: 1; height: parent.height - 16; color: "#687e7e83"
+        width: 22 - dock.spacing; height: dock.shelfHeight
+        DockSeparator {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: dock.shelfHeight * 9 / 64
+            shelfHeight: dock.shelfHeight
         }
         TapHandler { acceptedButtons: Qt.RightButton; onTapped: dock.configure() }
     }
@@ -256,7 +257,7 @@ PanelWindow {
         Controls.Menu {
             title: qsTr("Размер значков")
             Repeater {
-                model: [36, 48, 56, 64, 72]
+                model: [36, 48, 50, 56, 64, 72]
                 Controls.MenuItem {
                     required property int modelData
                     text: qsTr("%1 пикс.").arg(modelData); checkable: true; checked: dock.prefs.iconSize === modelData

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as Controls
+import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -28,8 +29,8 @@ Item {
         ? (1 + Math.cos(Math.PI * distance)) * 0.20 : 0
     Behavior on zoom { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
     readonly property int iconHeight: Math.round(dock.baseSize * (1 + zoom))
-    width: iconHeight + dock.spacing + (separatorAfter ? 12 : 0)
-    height: iconHeight + dock.shelfHeight - dock.baseSize - 2
+    width: iconHeight + dock.spacing + (separatorAfter ? 22 - dock.spacing : 0)
+    height: iconHeight + 10
     anchors.bottom: parent.bottom
     Accessible.role: Accessible.Button
     Accessible.name: title
@@ -47,9 +48,8 @@ Item {
 
     Kirigami.Icon {
         id: glyph
-        x: (tile.width - width - (tile.separatorAfter ? 12 : 0)) / 2
-        // The Sequoia artwork sits 2 logical pixels above the shelf midpoint.
-        y: Math.round((dock.shelfHeight - dock.baseSize) / 2) - 2 - bounceOffset
+        x: dock.spacing / 2
+        y: -bounceOffset
         width: tile.iconHeight
         height: width
         source: tile.artwork ? "" : tile.icon
@@ -63,14 +63,23 @@ Item {
             NumberAnimation { to: 12; duration: 150; easing.type: Easing.OutQuad }
             NumberAnimation { to: 0; duration: 220; easing.type: Easing.OutBounce }
         }
+        RectangularShadow {
+            anchors.fill: badgeBubble
+            visible: badgeBubble.visible
+            radius: badgeBubble.radius
+            color: Qt.rgba(0, 0, 0, 0.25)
+            offset.y: 1
+            blur: 1.5
+        }
         Rectangle {
+            id: badgeBubble
             visible: tile.badge > 0
-            anchors { right: parent.right; top: parent.top }
+            anchors { right: parent.right; top: parent.top; topMargin: 1.5 }
             radius: height / 2
             width: Math.max(height, label.implicitWidth + 8)
-            height: 17
-            color: "#df3745"
-            Text { id: label; anchors.centerIn: parent; color: "white"; font.pixelSize: 11; text: tile.badge }
+            height: 18
+            color: "#ff3b30"
+            Text { id: label; anchors.centerIn: parent; color: "white"; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
         }
     }
     Rectangle {
@@ -80,20 +89,21 @@ Item {
         color: "#ac262629"
         Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: 2; color: "#62adee" }
     }
-    Rectangle {
+    DockSeparator {
         visible: tile.separatorAfter
-        anchors { right: parent.right; rightMargin: 5; bottom: parent.bottom; bottomMargin: 5 }
-        width: 1; height: dock.shelfHeight - 17; color: "#687e7e83"
+        shelfHeight: dock.shelfHeight
+        anchors { right: parent.right; rightMargin: (22 - dock.spacing - width) / 2 }
+        y: tile.height - dock.shelfHeight + dock.shelfHeight * 9 / 64
     }
     function launchAnimation() { bounce.restart() }
 
     Rectangle {
         anchors.horizontalCenter: glyph.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 0
+        anchors.bottomMargin: 3
         width: 4; height: 4; radius: 2
         visible: tile.running
-        color: "#acb2ac"
+        color: Qt.rgba(1, 1, 1, 0.55)
     }
     Rectangle {
         anchors.fill: parent

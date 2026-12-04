@@ -49,7 +49,9 @@
       ''
         mkdir -p "$out"
         cp ${../home/plasma/quickshell}/*.qml "$out/"
-        qsb --qt6 -o "$out/DockSurface.frag.qsb" ${../home/plasma/quickshell/DockSurface.frag}
+        for shader in ${../home/plasma/quickshell}/*.frag; do
+          qsb --qt6 -o "$out/$(basename "$shader").qsb" "$shader"
+        done
       '';
   systemd.user.services.new-ui-dock = {
     description = "Shared Quickshell dock";

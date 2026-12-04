@@ -12,7 +12,7 @@ ShellRoot {
     Settings {
         id: preferences
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/quickshell/new-ui/dock.ini"
-        property int iconSize: 56
+        property int iconSize: 50
         property bool referenceMode: false
         onReferenceModeChanged: displayProfile.schedule()
         property bool magnify: true

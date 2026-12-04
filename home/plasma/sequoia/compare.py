@@ -37,6 +37,8 @@ def main():
     parser.add_argument("--reference", type=Path, default=Path("/etc/xdg/sequoia-reference/reference.png"))
     parser.add_argument("--head", type=int, default=0, help="Output index in a side-by-side capture")
     parser.add_argument("--corners", type=Path, help="Also save a 4x nearest-neighbor view of the upper-left corner")
+    parser.add_argument("--preview-corner", nargs=2, type=int, metavar=("X", "Y"), default=(372, 1660),
+                        help="Origin of the plate in physical output pixels for the corner detail")
     args = parser.parse_args()
     width, height = 2880, 1800
     with Image.open(args.reference) as source:
@@ -52,8 +54,9 @@ def main():
     dock = (0, height - 208, width, height)
     comparison(reference.crop(dock), current.crop(dock), 48).save(args.output)
     if args.corners:
-        box = (96, 1628, 228, 1712)
-        patches = [img.crop(box).resize((528, 336), Image.Resampling.NEAREST) for img in (reference, current)]
+        x, y = args.preview_corner
+        originals = (reference.crop((96, 1628, 228, 1712)), current.crop((x - 16, y - 10, x + 116, y + 74)))
+        patches = [img.resize((528, 336), Image.Resampling.NEAREST) for img in originals]
         comparison(*patches, 28).save(args.corners)
 
 
