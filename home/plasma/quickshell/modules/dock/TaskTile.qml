@@ -1,5 +1,5 @@
+import qs.design
 import QtQuick
-import QtQuick.Controls as Controls
 import Quickshell
 import org.kde.taskmanager as TaskManager
 import qs.i18n
@@ -81,31 +81,31 @@ DockTile {
     DockMenu {
         id: actions
         dock: tile.dock
-        Controls.MenuItem {
+        ShellMenuItem {
             text: I18n.strings.newWindow
             enabled: tile.model.CanLaunchNewInstance || tile.model.IsLauncher
             onTriggered: tile.tasks.requestNewInstance(tile.task())
         }
         Repeater {
             model: tile.desktop?.actions ?? []
-            delegate: Controls.MenuItem {
+            delegate: ShellMenuItem {
                 required property var modelData
                 text: modelData.name
                 onTriggered: modelData.execute()
             }
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             text: I18n.strings.showWindows.arg(tile.windows)
             enabled: tile.running
             onTriggered: Qt.callLater(() => { picker.grabFocus = true; picker.open() })
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             text: tile.model.IsMinimized ? I18n.strings.restore : I18n.strings.minimize
             enabled: tile.model.IsMinimizable
             onTriggered: tile.tasks.requestToggleMinimized(tile.task())
         }
-        Controls.MenuSeparator {}
-        Controls.MenuItem {
+        ShellMenuSeparator {}
+        ShellMenuItem {
             text: tile.pinned ? I18n.strings.unpin : I18n.strings.pin
             enabled: !!String(tile.launcher || "")
             onTriggered: {
@@ -113,7 +113,7 @@ DockTile {
                 else tile.tasks.requestAddLauncher(tile.launcher)
             }
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             text: tile.separatorAfter ? I18n.strings.removeSeparator : I18n.strings.addSeparator
             visible: tile.pinned
             height: visible ? implicitHeight : 0
@@ -123,12 +123,12 @@ DockTile {
                     ? tile.dock.prefs.separators.filter(value => value !== url) : [...tile.dock.prefs.separators, url]
             }
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             text: tile.group ? I18n.strings.closeAllWindows : I18n.strings.closeWindow
             enabled: tile.model.IsClosable
             onTriggered: tile.tasks.requestClose(tile.task())
         }
-        Controls.MenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }
+        ShellMenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }
     }
 
     TaskPreview { id: picker; taskTile: tile }

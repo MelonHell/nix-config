@@ -1,10 +1,7 @@
-import QtQuick.Controls as Controls
 import qs.design
 
-Controls.Menu {
+ShellMenu {
     id: menu
     required property var dock
-    palette: Theme.controls
-    popupType: Controls.Popup.Window
     DockHold { dock: menu.dock; active: menu.visible }
 }

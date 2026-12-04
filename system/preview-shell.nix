@@ -1,6 +1,7 @@
 { pkgs, inputs, ... }:
 
 let
+  shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
   syncShell = pkgs.writeShellApplication {
     name = "sync-preview-shell";
     runtimeInputs = [
@@ -15,10 +16,12 @@ in
   fonts.packages = [ inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}.sf-pro ];
 
   environment.systemPackages = [
+    (pkgs.callPackage ../packages/shell-material { })
+    (pkgs.writeShellScriptBin "shell-appmenu" ''
+      exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/appmenu.py}
+    '')
     (pkgs.writeShellScriptBin "dock-indicators" ''
-      exec ${
-        pkgs.python3.withPackages (ps: [ ps.dbus-next ])
-      }/bin/python3 ${../home/plasma/quickshell/services/indicators.py}
+      exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/indicators.py}
     '')
     pkgs.quickshell
   ];
@@ -28,7 +31,7 @@ in
   '';
 
   systemd.user.services.new-ui-dock = {
-    description = "Shared Quickshell dock";
+    description = "Quickshell desktop shell";
     # KDE resolves launchers with TryExec against the graphical session's PATH.
     enableDefaultPath = false;
     environment.NEW_UI_PREVIEW_DISPLAY = "${pkgs.writeShellScript "sequoia-display" ''

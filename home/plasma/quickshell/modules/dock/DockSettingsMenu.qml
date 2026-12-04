@@ -1,18 +1,18 @@
+import qs.design
 import QtQuick
-import QtQuick.Controls as Controls
 import qs.i18n
 
 DockMenu {
     id: settings
 
-    component ChoiceMenu: Controls.Menu {
+    component ChoiceMenu: ShellMenu {
         id: choice
         required property var labels
         required property int selected
         signal picked(int value)
         Repeater {
             model: choice.labels
-            Controls.MenuItem {
+            ShellMenuItem {
                 required property int index
                 required property string modelData
                 text: modelData
@@ -22,17 +22,17 @@ DockMenu {
             }
         }
     }
-    Controls.MenuItem {
+    ShellMenuItem {
         text: I18n.strings.compareSequoia
         checkable: true
         checked: settings.dock.reference
         onTriggered: settings.dock.prefs.referenceMode = !settings.dock.reference
     }
-    Controls.Menu {
+    ShellMenu {
         title: I18n.strings.iconSize
         Repeater {
             model: settings.dock.metrics.sizePresets
-            Controls.MenuItem {
+            ShellMenuItem {
                 required property int modelData
                 text: I18n.strings.sizePixels.arg(modelData)
                 checkable: true
@@ -47,19 +47,19 @@ DockMenu {
         selected: settings.dock.prefs.hideMode
         onPicked: value => settings.dock.prefs.hideMode = value
     }
-    Controls.MenuItem {
+    ShellMenuItem {
         text: I18n.strings.magnifyIcons
         checkable: true
         checked: settings.dock.prefs.magnify
         onTriggered: settings.dock.prefs.magnify = checked
     }
-    Controls.MenuItem {
+    ShellMenuItem {
         text: I18n.strings.showRecent
         checkable: true
         checked: settings.dock.prefs.showRecent
         onTriggered: settings.dock.prefs.showRecent = checked
     }
-    Controls.MenuItem {
+    ShellMenuItem {
         text: I18n.strings.windowPreviews
         checkable: true
         checked: settings.dock.prefs.windowPreviews
@@ -77,5 +77,5 @@ DockMenu {
         selected: I18n.languages.indexOf(I18n.language)
         onPicked: index => I18n.selectLanguage(I18n.languages[index])
     }
-    Controls.MenuItem { text: I18n.strings.addFolder; onTriggered: settings.dock.chooseFolder() }
+    ShellMenuItem { text: I18n.strings.addFolder; onTriggered: settings.dock.chooseFolder() }
 }

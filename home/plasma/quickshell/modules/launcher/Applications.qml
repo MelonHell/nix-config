@@ -75,11 +75,10 @@ PanelWindow {
                     acceptedButtons: Qt.RightButton
                     onTapped: pin.popup()
                 }
-                Controls.Menu {
+                ShellMenu {
                     id: pin
-                    popupType: Controls.Popup.Window
                     readonly property string pinnedUrl: launcher.taskService.launcherFor(app.modelData.id)
-                    Controls.MenuItem {
+                    ShellMenuItem {
                         text: pin.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin
                         onTriggered: {
                             if (pin.pinnedUrl !== "")

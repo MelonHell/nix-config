@@ -11,6 +11,8 @@ QtObject {
         ? palettes[ShellPreferences.colorScheme] : sequoiaDark
     readonly property QtObject colors: controls.colors
 
+    readonly property int menuBarHeight: 24
+    readonly property int menuBarBaseline: menuBarHeight - 8
     readonly property int popupRadius: 14
     readonly property string displayFont: "SF Pro Display"
     readonly property string textFont: "SF Pro Text"

@@ -24,5 +24,14 @@
     "disabledText": "#a1a9b1",
     "highlight": "#3daee9",
     "highlightedText": "#fcfcfc"
-  }
+  },
+  "barTint": "#2e000000",
+  "barHover": "#33ffffff",
+  "menuFill": "#d62b2b30",
+  "menuEdge": "#48ffffff",
+  "menuDivider": "#33ffffff",
+  "menuHighlight": "#176bcc",
+  "barText": "#d9ffffff",
+  "sliderTrack": "#44ffffff",
+  "sliderFill": "#ebffffff"
 }

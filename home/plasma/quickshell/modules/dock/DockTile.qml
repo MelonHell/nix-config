@@ -1,6 +1,5 @@
 import QtQuick
 import qs.design
-import QtQuick.Controls as Controls
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
@@ -18,7 +17,7 @@ Item {
     property bool previewAvailable: false
     property bool acceptsFileDrops: false
     property bool reorderable: false
-    property Controls.Menu menu
+    property ShellMenu menu
     property DockPopup preview
     signal activated(int button, int modifiers)
     signal scrolled(int direction)

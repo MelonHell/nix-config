@@ -7,6 +7,7 @@
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
+  networking.networkmanager.enable = true;
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm.enable = true;
   users.users.melonhell = {
@@ -25,15 +26,12 @@
     (pkgs.writeTextDir "share/plasma/shells/org.kde.plasma.desktop/contents/updates/new-ui-sequoia-wallpaper.js" (
       builtins.readFile ../home/plasma/sequoia/wallpaper.js
     ))
-    (pkgs.writeTextDir "share/plasma/shells/org.kde.plasma.desktop/contents/updates/new-ui-preview-top-panel.js" ''
+    (pkgs.writeTextDir "share/plasma/shells/org.kde.plasma.desktop/contents/updates/new-ui-preview-quickshell-statusbar.js" ''
       for (const panel of panels()) {
-        if (!panel.widgets("org.kde.plasma.kickoff").length || !panel.widgets("org.kde.plasma.systemtray").length)
-          continue;
-        if (panel.location === "bottom") panel.location = "top";
-        // KWin chooses the closest task delegate as its minimize target.
-        if (panel.location === "top") {
-          for (const task of panel.widgets("org.kde.plasma.icontasks")) task.remove();
-        }
+        if (["bottom", "top"].includes(panel.location)
+            && panel.widgets("org.kde.plasma.kickoff").length
+            && panel.widgets("org.kde.plasma.systemtray").length)
+          panel.remove();
       }
     '')
   ];

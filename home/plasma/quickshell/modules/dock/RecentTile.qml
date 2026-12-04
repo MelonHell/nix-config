@@ -1,5 +1,5 @@
+import qs.design
 import QtQuick
-import QtQuick.Controls as Controls
 import qs.i18n
 
 DockTile {
@@ -10,11 +10,11 @@ DockTile {
     DockMenu {
         id: recentMenu
         dock: lastApp.dock
-        Controls.MenuItem {
+        ShellMenuItem {
             text: I18n.strings.pin
             onTriggered: lastApp.dock.taskService.pin(lastApp.modelData.id)
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             text: I18n.strings.forgetRecent
             onTriggered: lastApp.dock.prefs.forget(lastApp.modelData.id)
         }

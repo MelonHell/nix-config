@@ -1,3 +1,4 @@
+import qs.design
 import QtQuick
 import QtQuick.Controls as Controls
 import Quickshell
@@ -22,25 +23,25 @@ DockTile {
     DockMenu {
         id: actions
         dock: tile.dock
-        Controls.MenuItem {
+        ShellMenuItem {
             text: I18n.strings.openInDolphin
             onTriggered: tile.folder.openFolder()
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             visible: tile.folder.trash
             height: visible ? implicitHeight : 0
             enabled: tile.folder.fileCount > 0
             text: I18n.strings.emptyTrashAction
             onTriggered: confirmEmpty.open()
         }
-        Controls.MenuItem {
+        ShellMenuItem {
             visible: tile.folder.removable
             height: visible ? implicitHeight : 0
             text: I18n.strings.removeFolder
             onTriggered: tile.dock.folders.remove(tile.folder.folderUrl)
         }
-        Controls.MenuItem { text: I18n.strings.addFolder; onTriggered: tile.dock.chooseFolder() }
-        Controls.MenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }
+        ShellMenuItem { text: I18n.strings.addFolder; onTriggered: tile.dock.chooseFolder() }
+        ShellMenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }
     }
     DockHold { dock: tile.dock; active: confirmEmpty.visible }
     Controls.Dialog {
