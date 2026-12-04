@@ -13,6 +13,7 @@ Controls.ToolButton {
         menu.popup(button, x, height)
     }
     height: Theme.menuBarHeight
+    hoverEnabled: true
     horizontalPadding: 7
     verticalPadding: 0
     font.family: Theme.textFont
@@ -34,8 +35,8 @@ Controls.ToolButton {
         IconImage { anchors.centerIn: parent; visible: !!button.imageSource; implicitSize: 16; source: button.imageSource }
         StatusSymbol { anchors.centerIn: parent; visible: !!button.symbol; symbol: button.symbol }
     }
-    background: Rectangle {
-        color: button.down || button.selected || button.visualFocus ? Theme.colors.barHover : "transparent"
-        radius: 4
+    background: BarButtonBackground {
+        hovered: button.hovered
+        active: button.down || button.selected || button.visualFocus
     }
 }

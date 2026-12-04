@@ -30,7 +30,7 @@ ColumnLayout {
             height: 17
             radius: height / 2
             color: Theme.colors.sliderTrack
-            border.color: slider.visualFocus ? Theme.colors.menuHighlight : "transparent"
+            border.color: slider.visualFocus ? Theme.controls.highlight : "transparent"
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(parent.height, slider.visualPosition * parent.width)

@@ -10,7 +10,7 @@ Rectangle {
 
     radius: Theme.notificationCardRadius
     color: Theme.colors.panelTint
-    border.color: keyboardFocus ? Theme.colors.controls.highlight
+    border.color: keyboardFocus ? Theme.controls.highlight
         : hovered ? Theme.colors.menuEdge : Theme.colors.notificationStroke
 
     PopupBlur {

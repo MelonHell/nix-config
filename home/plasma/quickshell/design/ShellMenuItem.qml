@@ -4,7 +4,9 @@ import QtQuick.Controls.Basic as Controls
 Controls.MenuItem {
     id: row
     property string shortcutText: ""
-    readonly property color ink: enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
+    readonly property bool selected: highlighted && enabled
+    readonly property color ink: !enabled ? Theme.colors.controls.disabledText
+        : selected ? Theme.controls.highlightedText : Theme.colors.controls.text
     implicitHeight: 22
     implicitWidth: leftPadding + caption.implicitWidth + rightPadding + (suffix.visible ? suffix.implicitWidth + 18 : 0)
     leftPadding: 21
@@ -32,12 +34,12 @@ Controls.MenuItem {
             visible: text.length > 0
             font: row.font
             color: row.ink
-            opacity: row.highlighted ? 1 : 0.72
+            opacity: row.selected ? 1 : 0.72
         }
     }
     background: Rectangle {
         radius: 4
-        color: row.highlighted && row.enabled ? Theme.colors.menuHighlight : "transparent"
+        color: row.selected ? Theme.controls.highlight : "transparent"
         Text {
             width: row.leftPadding
             anchors.verticalCenter: parent.verticalCenter

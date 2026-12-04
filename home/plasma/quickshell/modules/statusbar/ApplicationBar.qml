@@ -18,6 +18,7 @@ Controls.MenuBar {
     delegate: Controls.MenuBarItem {
         id: heading
         height: bar.height
+        hoverEnabled: true
         padding: 0
         // Basic.MenuBarItem sets asymmetric side paddings explicitly.
         leftPadding: bar.labelGap / 2
@@ -45,9 +46,9 @@ Controls.MenuBar {
                 color: Theme.colors.barText
             }
         }
-        background: Rectangle {
-            radius: 4
-            color: heading.highlighted || heading.down ? Theme.colors.barHover : "transparent"
+        background: BarButtonBackground {
+            hovered: heading.hovered
+            active: heading.down || heading.menu?.visible || heading.visualFocus
         }
     }
     function sessionPrompt(method) {

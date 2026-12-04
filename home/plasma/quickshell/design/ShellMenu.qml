@@ -5,6 +5,12 @@ Controls.Menu {
     id: menu
     popupType: Controls.Popup.Window
     palette: Theme.controls
+    // Qt Controls copies the assigned palette, so bind the changing roles on its copy.
+    Binding {
+        menu.palette.accent: Theme.controls.accent
+        menu.palette.highlight: Theme.controls.highlight
+        menu.palette.highlightedText: Theme.controls.highlightedText
+    }
     padding: 5
     topPadding: padding + topInset
     margins: 4

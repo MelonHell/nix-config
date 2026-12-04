@@ -50,13 +50,14 @@ StatusPopover {
             delegate: Rectangle {
                 required property var model
                 radius: 6
-                color: model.today ? Theme.colors.menuHighlight : "transparent"
+                color: model.today ? Theme.controls.highlight : "transparent"
                 Text {
                     anchors.centerIn: parent
                     text: model.day
                     font.family: Theme.textFont
                     font.pixelSize: 13
-                    color: model.month === calendar.page.getMonth() ? Theme.colors.controls.text : Theme.colors.controls.disabledText
+                    color: model.today ? Theme.controls.highlightedText
+                        : model.month === calendar.page.getMonth() ? Theme.colors.controls.text : Theme.colors.controls.disabledText
                 }
             }
         }

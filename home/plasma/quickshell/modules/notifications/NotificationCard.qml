@@ -300,10 +300,12 @@ FocusScope {
                 font.family: Theme.textFont
                 font.pixelSize: 13
                 palette: Theme.controls
+                selectionColor: Theme.controls.highlight
+                selectedTextColor: Theme.controls.highlightedText
                 background: Rectangle {
                     radius: 8
                     color: Theme.colors.notificationReplyField
-                    border.color: replyField.activeFocus ? Theme.colors.controls.highlight : Theme.colors.notificationStroke
+                    border.color: replyField.activeFocus ? Theme.controls.highlight : Theme.colors.notificationStroke
                 }
                 onAccepted: if (!inputMethodComposing) card.submitReply()
             }

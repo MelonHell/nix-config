@@ -21,15 +21,12 @@ export default {
     "base": "#141618",
     "button": "#292c30",
     "text": "#fcfcfc",
-    "disabledText": "#a1a9b1",
-    "highlight": "#3daee9",
-    "highlightedText": "#fcfcfc"
+    "disabledText": "#a1a9b1"
   },
   "barTint": "#2e000000",
   "barHover": "#33ffffff",
   "menuEdge": "#48ffffff",
   "menuDivider": "#33ffffff",
-  "menuHighlight": "#176bcc",
   "barText": "#d9ffffff",
   "notificationStroke": "#30ffffff",
   "notificationSecondaryText": "#ccffffff",
