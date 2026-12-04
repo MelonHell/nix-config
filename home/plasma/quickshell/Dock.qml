@@ -20,15 +20,22 @@ PanelWindow {
     readonly property var recent: !reference && prefs.showRecent ? recentEntries : []
     readonly property string downloads: String(StandardPaths.writableLocation(StandardPaths.DownloadLocation))
     readonly property int tileCount: reference ? 20 : 3 + tasks.count + recent.length + minimized.count + prefs.folders.length
-    // Dark Multicolor was captured at a different Dock size than the Figma desktop.
-    readonly property real spacing: reference ? 26 / 3 : 2
-    readonly property int preferredSize: reference ? 56 : prefs.iconSize
-    readonly property int artworkBottomInset: reference ? 12 : 10
-    readonly property int indicatorBottomInset: reference ? 2 : 3
-    readonly property int sectionWidth: reference ? 29 : 22 - spacing
-    readonly property int baseSize: Math.max(26, Math.min(preferredSize,
-        Math.floor((screen.width - 72) / (tileCount + 1) - spacing)))
-    readonly property int shelfHeight: baseSize + artworkBottomInset + (reference ? 8 : 5)
+    readonly property int preferredSize: prefs.iconSize
+    readonly property int baseSize: {
+        const available = (screen.width - 72) / (tileCount + 1)
+        let size = Math.min(preferredSize, Math.floor(available))
+        while (size > 26 && size + spacingAt(size) > available) --size
+        return Math.max(26, size)
+    }
+    // The Figma desktop and the archive provide two measured sizes of one dock.
+    function sizeBlend(size: real): real { return Math.max(0, Math.min(1, (size - 50) / 6)) }
+    function spacingAt(size: real): real { return 2 + (26 / 3 - 2) * sizeBlend(size) }
+    readonly property real blend: sizeBlend(baseSize)
+    readonly property real spacing: spacingAt(baseSize)
+    readonly property real artworkBottomInset: 10 + 2 * blend
+    readonly property real indicatorBottomInset: 3 - blend
+    readonly property real sectionWidth: 20 + 9 * blend
+    readonly property real shelfHeight: baseSize + artworkBottomInset + 5 + 3 * blend
     property real hoverSlot: -10
     property int openPopups: 0
     property bool revealed: false
@@ -98,7 +105,7 @@ PanelWindow {
             id: plate
             windowY: shelf.y + y
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 }
-            width: Math.min(dock.width - 8, row.width + (dock.reference ? 6 : 10 - dock.spacing))
+            width: Math.min(dock.width - 8, row.width + 8 - 2 * dock.blend)
             height: dock.shelfHeight
             TapHandler {
                 acceptedButtons: Qt.RightButton
@@ -235,6 +242,26 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             y: dock.shelfHeight * 9 / 64
             shelfHeight: dock.shelfHeight
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            cursorShape: Qt.SizeVerCursor
+            preventStealing: true
+            property real pressY
+            property int startSize
+            onPressed: mouse => {
+                pressY = mapToGlobal(mouse.x, mouse.y).y
+                startSize = dock.baseSize
+                dock.hold(1)
+            }
+            onPositionChanged: mouse => {
+                if (!pressed) return
+                const delta = pressY - mapToGlobal(mouse.x, mouse.y).y
+                dock.prefs.iconSize = Math.max(36, Math.min(72, startSize + Math.round(delta)))
+            }
+            onReleased: dock.hold(-1)
+            onCanceled: dock.hold(-1)
         }
         TapHandler { acceptedButtons: Qt.RightButton; onTapped: dock.configure() }
     }
