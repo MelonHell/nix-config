@@ -27,6 +27,7 @@ in
 
   environment.systemPackages = [
     sequoiaTheme
+    sequoiaTheme.decoration
     (pkgs.callPackage ../packages/kde-rounded-corners { })
     (pkgs.callPackage ../packages/shell-material { })
     (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
@@ -64,6 +65,7 @@ in
 
   environment.etc."xdg/kwinrc".text = lib.generators.toINI { } (
     lib.recursiveUpdate {
+      "org.kde.kdecoration2" = sequoiaTheme.decoration.windowDecoration;
       Plugins = {
         blurEnabled = true;
         magiclampEnabled = true;

@@ -1,4 +1,5 @@
 {
+  callPackage,
   fetchurl,
   kdePackages,
   lib,
@@ -8,9 +9,14 @@
 
 let
   lookAndFeelId = (builtins.fromJSON (builtins.readFile ./look-and-feel/metadata.json)).KPlugin.Id;
+  decoration = callPackage ../sequoia-decoration { };
   palette = ./color-schemes/MacSequoiaDark.colors;
   colorScheme = lib.removeSuffix ".colors" (builtins.baseNameOf palette);
-  defaults = replaceVars ./look-and-feel/contents/defaults { inherit colorScheme; };
+  defaults = replaceVars ./look-and-feel/contents/defaults {
+    inherit colorScheme;
+    decorationLibrary = decoration.windowDecoration.library;
+    decorationTheme = decoration.windowDecoration.theme;
+  };
   wallpaper = fetchurl {
     url = "https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Sunrise.png";
     hash = "sha256-E5+AgiNXZzatCQkb4DYVBprtbRtx8AD4okH43nVUZfM=";
@@ -31,7 +37,7 @@ let
     cat "$config" >> "$out"
   '';
 in
-runCommand "sequoia-theme" { passthru = { inherit colorScheme kdeglobals; }; } ''
+runCommand "sequoia-theme" { passthru = { inherit colorScheme decoration kdeglobals; }; } ''
   install -Dm644 ${palette} "$out/share/color-schemes/${colorScheme}.colors"
   install -Dm644 ${./color-schemes/LICENSE} "$out/share/doc/sequoia-theme/LICENSE"
   install -Dm644 ${./color-schemes/README.md} "$out/share/doc/sequoia-theme/README.md"

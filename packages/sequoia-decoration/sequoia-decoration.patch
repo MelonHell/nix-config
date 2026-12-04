@@ -1,0 +1,138 @@
+--- a/kdecoration/CMakeLists.txt
++++ b/kdecoration/CMakeLists.txt
+@@ -20,13 +20,14 @@
+     ${breezedecoration_config_PART_FORMS_HEADERS})
+
+ set_target_properties(breezedecoration PROPERTIES
+-    OUTPUT_NAME org.kde.breeze
++    OUTPUT_NAME org.melonhell.sequoia
+ )
+
+ target_link_libraries(breezedecoration
+     PRIVATE
+         breezecommon6
+         Qt6::DBus
++        Qt6::Svg
+         KF6::CoreAddons
+         KF6::ConfigGui
+         KF6::GuiAddons
+@@ -36,7 +37,20 @@
+         KF6::ColorScheme
+ )
+
+-install(TARGETS breezedecoration DESTINATION ${KDE_INSTALL_PLUGINDIR}/${KDECORATION_PLUGIN_DIR})
++qt6_add_resources(breezedecoration sequoia_buttons
++    PREFIX "/org.melonhell.sequoia"
++    BASE "sequoia-assets"
++    FILES
++        sequoia-assets/close.svg
++        sequoia-assets/minimize.svg
++        sequoia-assets/maximize.svg
++        sequoia-assets/restore.svg
++)
++
++install(TARGETS breezedecoration
++    LIBRARY DESTINATION ${KDE_INSTALL_PLUGINDIR}/${KDECORATION_PLUGIN_DIR}
++    COMPONENT SequoiaDecoration
++)
+ install(FILES breezesettingsdata.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR} RENAME breeze-decoration.kcfg)
+
+ add_subdirectory(config)
+--- a/kdecoration/breezedecoration.cpp
++++ b/kdecoration/breezedecoration.cpp
+@@ -34,7 +34,7 @@
+ #include <QTextStream>
+ #include <QTimer>
+
+-K_PLUGIN_FACTORY_WITH_JSON(BreezeDecoFactory, "breeze.json", registerPlugin<Breeze::Decoration>(); registerPlugin<Breeze::Button>();)
++K_PLUGIN_FACTORY_WITH_JSON(BreezeDecoFactory, "sequoia.json", registerPlugin<Breeze::Decoration>(); registerPlugin<Breeze::Button>();)
+
+ namespace
+ {
+--- /dev/null
++++ b/kdecoration/sequoia.json
+@@ -0,0 +1,16 @@
++{
++    "KPlugin": {
++        "Id": "org.melonhell.sequoia",
++        "Name": "Sequoia",
++        "Description": "Breeze window decoration with Sequoia titlebar buttons"
++    },
++    "X-KDE-ConfigModule": "kcm_breezedecoration",
++    "org.kde.kdecoration3": {
++        "blur": false,
++        "recommendedBorderSize": "None",
++        "styles": [
++            "shadow",
++            "titled"
++        ]
++    }
++}
+--- a/kdecoration/breezebutton.cpp
++++ b/kdecoration/breezebutton.cpp
+@@ -12,6 +12,7 @@
+
+ #include <QPainter>
+ #include <QPainterPath>
++#include <QSvgRenderer>
+ #include <QVariantAnimation>
+
+ namespace Breeze
+@@ -97,6 +98,27 @@
+     return nullptr;
+ }
+
++static QSvgRenderer *sequoiaButton(DecorationButtonType type, bool checked)
++{
++    switch (type) {
++    case DecorationButtonType::Close: {
++        static QSvgRenderer close(QStringLiteral(":/org.melonhell.sequoia/close.svg"));
++        return &close;
++    }
++    case DecorationButtonType::Minimize: {
++        static QSvgRenderer minimize(QStringLiteral(":/org.melonhell.sequoia/minimize.svg"));
++        return &minimize;
++    }
++    case DecorationButtonType::Maximize: {
++        static QSvgRenderer maximize(QStringLiteral(":/org.melonhell.sequoia/maximize.svg"));
++        static QSvgRenderer restore(QStringLiteral(":/org.melonhell.sequoia/restore.svg"));
++        return checked ? &restore : &maximize;
++    }
++    default:
++        return nullptr;
++    }
++}
++
+ //__________________________________________________________________
+ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
+ {
+@@ -106,6 +128,29 @@
+         return;
+     }
+
++    if (auto svg = sequoiaButton(type(), isChecked()); svg && svg->isValid()) {
++        const bool active = decoration()->window()->isActive();
++        QString state;
++        if (!isEnabled()) {
++            state = active ? QStringLiteral("deactivated-center") : QStringLiteral("deactivated-inactive-center");
++        } else if (isPressed()) {
++            state = QStringLiteral("pressed-center");
++        } else if (isHovered()) {
++            state = active ? QStringLiteral("hover-center") : QStringLiteral("hover-inactive-center");
++        } else {
++            state = active ? QStringLiteral("active-center") : QStringLiteral("inactive-center");
++        }
++        const QRectF iconRect = geometry().marginsRemoved(m_padding);
++        const qreal size = qMin(qreal(16), qMin(iconRect.width(), iconRect.height()));
++        QRectF bounds(0, 0, size, size);
++        bounds.moveCenter(iconRect.center());
++        painter->save();
++        painter->setRenderHint(QPainter::Antialiasing);
++        svg->render(painter, state, bounds);
++        painter->restore();
++        return;
++    }
++
+     switch (type()) {
+     case KDecoration3::DecorationButtonType::Menu: {
+         const QRectF iconRect = geometry().marginsRemoved(m_padding);

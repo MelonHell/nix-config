@@ -6,6 +6,7 @@
 }:
 
 let
+  sequoiaTheme = pkgs.callPackage ../../packages/sequoia-theme { };
   gtkTheme = "Breeze-Dark";
   cursor = "macOS";
   icons = "WhiteSur-dark";
@@ -30,12 +31,9 @@ in
       theme = "breeze-dark";
       iconTheme = icons;
       cursor.theme = cursor;
-      colorScheme = (pkgs.callPackage ../../packages/sequoia-theme { }).colorScheme;
+      colorScheme = sequoiaTheme.colorScheme;
       widgetStyle = "Breeze";
-      windowDecorations = {
-        library = "org.kde.breeze";
-        theme = "Breeze";
-      };
+      windowDecorations = sequoiaTheme.decoration.windowDecoration;
     };
     input.keyboard = {
       layouts = map (layout: { inherit layout; }) (lib.splitString "," xkb.layout);

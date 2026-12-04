@@ -20,8 +20,8 @@ name=default
 cursorTheme=breeze_cursors
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=@decorationLibrary@
+theme=@decorationTheme@
 
 [ksplashrc][KSplash]
 Theme=org.kde.breeze.desktop
