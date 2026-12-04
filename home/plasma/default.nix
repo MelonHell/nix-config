@@ -30,7 +30,7 @@ in
       theme = "breeze-dark";
       iconTheme = icons;
       cursor.theme = cursor;
-      colorScheme = "BreezeDark";
+      colorScheme = (pkgs.callPackage ../../packages/sequoia-theme { }).colorScheme;
       widgetStyle = "Breeze";
       windowDecorations = {
         library = "org.kde.breeze";

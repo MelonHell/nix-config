@@ -38,5 +38,11 @@
     };
   };
 
-  breezerc.Common.OutlineEnabled = false;
+  breezerc = {
+    Common.OutlineEnabled = false;
+    Windeco = {
+      TitleAlignment = "AlignCenterFullWidth";
+      DrawBackgroundGradient = false;
+    };
+  };
 }

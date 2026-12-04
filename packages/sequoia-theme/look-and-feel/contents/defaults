@@ -8,7 +8,7 @@ Image=SequoiaSunrise
 widgetStyle=Breeze
 
 [kdeglobals][General]
-ColorScheme=BreezeDark
+ColorScheme=@colorScheme@
 
 [kdeglobals][Icons]
 Theme=WhiteSur-dark
