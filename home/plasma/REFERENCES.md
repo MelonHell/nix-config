@@ -12,6 +12,8 @@
 - Оболочка для Plasma в стиле macOS Tahoe. Примеры дока, глобального меню, центра управления и эффекта Liquid Glass. [macos-tahoe-liquid-kde](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde)
 - Док, меню приложений и верхняя панель для Plasma 6 на Wayland. [Aurora](https://github.com/azateser/aurora)
 - Оболочка на Quickshell для Hyprland. Примеры дока, верхней панели, экрана блокировки и шейдеров Liquid Glass. [MacShell](https://github.com/0-ss/MacShell)
+- Lerp Mac — оболочка на Quickshell для Hyprland. Её док развивает MacShell. Закреплённые и запущенные приложения общие для экранов, а миниатюры окон подбираются для рабочего пространства каждого монитора. [Проект](https://github.com/thelerp/mac) · [Модель дока](https://github.com/thelerp/mac/blob/ec0aee2dc6b5379a14a4a96ea05fc56d74a892a7/config/quickshell/Mac/Dock.qml#L883-L975)
+  - Для нашего дока стоит посмотреть, как заранее выделить место под увеличение иконок при наведении с учётом дробного масштаба экрана и как раскрывать «Загрузки» веером с миниатюрами изображений. [Расчёт размеров](https://github.com/thelerp/mac/blob/ec0aee2dc6b5379a14a4a96ea05fc56d74a892a7/config/quickshell/Mac/components/DockViewMetrics.qml) · [Веер папки](https://github.com/thelerp/mac/blob/ec0aee2dc6b5379a14a4a96ea05fc56d74a892a7/config/quickshell/Mac/components/DockFolderStack.qml)
 - Оболочка для Plasma с верхней панелью, доком, меню приложений, глобальным поиском и центром уведомлений. [NextKde](https://github.com/NextKde/NextKde)
 
 ## Темы
