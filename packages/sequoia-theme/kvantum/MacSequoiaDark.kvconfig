@@ -551,7 +551,7 @@ interior.y.patternsize=15
 [TabBarFrame]
 inherits=GenericFrame
 frame=false
-interior=false
+interior=true
 text.shadow=0
 
 [ToolTip]
