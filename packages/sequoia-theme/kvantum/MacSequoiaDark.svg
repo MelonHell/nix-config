@@ -8891,27 +8891,27 @@
      style="opacity:0.15;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      id="toolbar-normal"
-     style="vector-effect:none;fill:#363636;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="M 41.999826,295.00005 V 319 h 32.00029 v -24 z" />
   <path
      id="toolbar-normal-left"
-     style="vector-effect:none;fill:#363636;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 10.000125,295 v 2.22227 0 V 319 H 42.000126 V 297.22227 L 41.999966,296 l -1.4e-4,-1 z" />
   <path
      id="toolbar-normal-right"
-     style="fill:#363636;fill-opacity:1;stroke:none;stroke-width:0.866024"
+     style="fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024"
      d="m 73.999966,295 1.6e-4,2.22227 v 0 V 319 H 106.00013 V 297.22227 L 105.99997,296 v -1 z" />
   <path
      id="toolbar-normal-inactive"
-     style="vector-effect:none;fill:#2d2d2d;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="M 41.999666,355.00005 V 379 h 32.00029 v -24 c 0,0 -27.22181,4e-5 -32.00029,5e-5 z" />
   <path
      id="toolbar-normal-inactive-left"
-     style="vector-effect:none;fill:#2d2d2d;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 9.9999655,355 v 2.22227 0 V 379 H 41.999956 v -21.77773 l 1e-5,-1.22227 -3e-4,-0.99995 z" />
   <path
      id="toolbar-normal-inactive-right"
-     style="fill:#2d2d2d;fill-opacity:1;stroke:none;stroke-width:0.866024"
+     style="fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024"
      d="m 73.999966,355 v 2.22227 0 V 379 H 105.99997 V 357.22227 356 355 Z" />
   <g
      id="toolbar-normal-bottomleft"
@@ -8992,27 +8992,27 @@
   </g>
   <path
      d="M 41.999826,291.00001 V 295 h 32.00029 v -4 c 0,0 -27.22181,0 -32.00029,10e-6 z"
-     style="vector-effect:none;fill:#363636;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="toolbar-normal-top" />
   <path
      d="m 10.186825,291.00001 -0.1867,0.37036 v 0 V 295 h 32.000001 l -3e-4,-4 z"
-     style="vector-effect:none;fill:#363636;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="toolbar-normal-topleft" />
   <path
      d="m 73.999826,291 3e-4,0.37037 v 0 V 295 h 32.000004 l -3e-4,-4 z"
-     style="fill:#363636;fill-opacity:1;stroke:none;stroke-width:0.353553"
+     style="fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553"
      id="toolbar-normal-topright" />
   <path
      id="toolbar-normal-inactive-top"
-     style="vector-effect:none;fill:#2d2d2d;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 41.999826,351 v 4 h 32.00029 v -4 c 0,0 -27.22181,0 -32.00029,0 z" />
   <path
      id="toolbar-normal-inactive-topleft"
-     style="vector-effect:none;fill:#2d2d2d;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 9.9998255,351 2.995e-4,0.37036 v 0 V 355 h 32.000001 v -3.62964 L 41.999826,351 Z" />
   <path
      id="toolbar-normal-inactive-topright"
-     style="fill:#2d2d2d;fill-opacity:1;stroke:none;stroke-width:0.353553"
+     style="fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553"
      d="m 73.999826,351 3e-4,0.37036 v 0 V 355 h 32.000004 l -3e-4,-4 z" />
   <g
      id="menuitem-normal-left"

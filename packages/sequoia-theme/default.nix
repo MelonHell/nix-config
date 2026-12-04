@@ -10,10 +10,27 @@
 let
   lookAndFeelId = (builtins.fromJSON (builtins.readFile ./look-and-feel/metadata.json)).KPlugin.Id;
   decoration = callPackage ../sequoia-decoration { };
-  palette = ./color-schemes/MacSequoiaDark.colors;
-  colorScheme = lib.removeSuffix ".colors" (builtins.baseNameOf palette);
+  activeHeader = "363635";
+  inactiveHeader = "2A2A28";
+  toRgb =
+    hex:
+    lib.concatMapStringsSep "," (offset: toString (lib.fromHexString (builtins.substring offset 2 hex)))
+      [
+        0
+        2
+        4
+      ];
+  paletteSource = ./color-schemes/MacSequoiaDark.colors;
+  colorScheme = lib.removeSuffix ".colors" (builtins.baseNameOf paletteSource);
+  palette = replaceVars paletteSource {
+    activeHeaderRgb = toRgb activeHeader;
+    inactiveHeaderRgb = toRgb inactiveHeader;
+  };
   kvantumConfig = ./kvantum/MacSequoiaDark.kvconfig;
   kvantumTheme = lib.removeSuffix ".kvconfig" (builtins.baseNameOf kvantumConfig);
+  kvantumSvg = replaceVars (./kvantum + "/${kvantumTheme}.svg") {
+    inherit activeHeader inactiveHeader;
+  };
   widgetStyle = "kvantum";
   defaults = replaceVars ./look-and-feel/contents/defaults {
     inherit colorScheme widgetStyle;
@@ -60,7 +77,7 @@ runCommand "sequoia-theme"
 
     kvantum="$out/share/Kvantum/${kvantumTheme}"
     install -Dm644 ${kvantumConfig} "$kvantum/${kvantumTheme}.kvconfig"
-    install -m644 ${./kvantum + "/${kvantumTheme}.svg"} "$kvantum/${kvantumTheme}.svg"
+    install -m644 ${kvantumSvg} "$kvantum/${kvantumTheme}.svg"
 
     install -d "$out/share/plasma/look-and-feel"
     look_and_feel="$out/share/plasma/look-and-feel/${lookAndFeelId}"
