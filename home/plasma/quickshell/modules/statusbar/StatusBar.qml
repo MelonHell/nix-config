@@ -14,7 +14,7 @@ PanelWindow {
     implicitHeight: Theme.menuBarHeight
     exclusiveZone: implicitHeight
     color: Theme.colors.barTint
-    WlrLayershell.namespace: "new-ui-statusbar"
+    WlrLayershell.namespace: "dock"
     WlrLayershell.keyboardFocus: clockButton.selected
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: Region { item: panel.contentItem }
