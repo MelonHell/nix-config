@@ -37,6 +37,16 @@
 
 Проверка `nix flake check` собирает шейдеры и компилирует QML всех модулей в байткод Qt.
 
+### Язык и цветовая схема
+
+В меню настроек дока пункт **«Язык оболочки»** переключает русский и английский на всех экранах. В текущем сеансе меняются также подписи открытых окон оболочки. Язык и выбранная цветовая схема хранятся в `~/.config/quickshell/new-ui/shell.ini`. Имена установленных приложений и их собственных действий предоставляет KDE.
+
+MacShell использует общий словарь и выбор языка, Aurora и Lerp Mac связывают компоненты с активным оформлением. У нас Quickshell импортирует файлы `*.qml.json` как QML-синглтоны. Подстановка параметров в подписях использует метод Qt `.arg()`. [MacShell I18n](https://github.com/0-ss/MacShell/blob/a4144b3db29f/MacShell/I18n.js) · [Aurora Tokens](https://github.com/azateser/aurora/blob/3b181335b275/shell/Aurora/Design/Tokens.qml) · [Lerp Mac](https://github.com/thelerp/mac/blob/ec0aee2dc6b5379a14a4a96ea05fc56d74a892a7/config/quickshell/Mac/shell.qml#L13) · [Загрузка JSON в Quickshell](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/core/scan.cpp#L291-L321)
+
+- Для нового языка добавьте каталог в `quickshell/i18n/catalogs/` и зарегистрируйте его код в `I18n.catalogs`. Меню получает список языков и их названия из этого реестра.
+- Для новой темы добавьте палитру в `quickshell/design/palettes/` и зарегистрируйте её в `Theme.palettes`. Изменение `ShellPreferences.colorScheme` обновляет подложку и шейдеры дока, подсказки, индикаторы и палитру элементов Qt. Сейчас поставляется тёмная Sequoia. Цвета рисунка календаря и миниатюр в режиме сверки принадлежат самим образцам.
+- `nix flake check` сверяет ключи палитр и переводов с их использованием, проверяет цвета и соответствие подстановок `%1` в обоих языках.
+
 ## Док тёмной Sequoia
 
 ### Геометрия и материал из Figma

@@ -102,6 +102,7 @@
 
       checks.x86_64-linux.quickshell = pkgs.runCommand "check-quickshell" { } ''
         cd ${plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source}
+        ${pkgs.python3}/bin/python3 ${./system/check-shell-resources.py} .
         shopt -s globstar
         for source in **/*.qml; do
           ${pkgs.qt6.qtdeclarative}/libexec/qmlcachegen --only-bytecode \

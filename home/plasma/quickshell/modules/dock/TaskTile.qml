@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import qs.i18n
 
 DockTile {
     id: tile
@@ -81,7 +82,7 @@ DockTile {
         id: actions
         dock: tile.dock
         Controls.MenuItem {
-            text: qsTr("Новое окно")
+            text: I18n.strings.newWindow
             enabled: tile.model.CanLaunchNewInstance || tile.model.IsLauncher
             onTriggered: tile.tasks.requestNewInstance(tile.task())
         }
@@ -94,18 +95,18 @@ DockTile {
             }
         }
         Controls.MenuItem {
-            text: qsTr("Показать окна (%1)").arg(tile.windows)
+            text: I18n.strings.showWindows.arg(tile.windows)
             enabled: tile.running
             onTriggered: Qt.callLater(() => { picker.grabFocus = true; picker.open() })
         }
         Controls.MenuItem {
-            text: tile.model.IsMinimized ? qsTr("Восстановить") : qsTr("Свернуть")
+            text: tile.model.IsMinimized ? I18n.strings.restore : I18n.strings.minimize
             enabled: tile.model.IsMinimizable
             onTriggered: tile.tasks.requestToggleMinimized(tile.task())
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: tile.pinned ? qsTr("Открепить") : qsTr("Закрепить")
+            text: tile.pinned ? I18n.strings.unpin : I18n.strings.pin
             enabled: !!String(tile.launcher || "")
             onTriggered: {
                 if (tile.pinned) tile.tasks.requestRemoveLauncher(tile.launcher)
@@ -113,7 +114,7 @@ DockTile {
             }
         }
         Controls.MenuItem {
-            text: tile.separatorAfter ? qsTr("Убрать разделитель") : qsTr("Добавить разделитель справа")
+            text: tile.separatorAfter ? I18n.strings.removeSeparator : I18n.strings.addSeparator
             visible: tile.pinned
             height: visible ? implicitHeight : 0
             onTriggered: {
@@ -123,11 +124,11 @@ DockTile {
             }
         }
         Controls.MenuItem {
-            text: tile.group ? qsTr("Закрыть все окна") : qsTr("Закрыть окно")
+            text: tile.group ? I18n.strings.closeAllWindows : I18n.strings.closeWindow
             enabled: tile.model.IsClosable
             onTriggered: tile.tasks.requestClose(tile.task())
         }
-        Controls.MenuItem { text: qsTr("Настройки дока…"); onTriggered: tile.dock.configure() }
+        Controls.MenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }
     }
 
     TaskPreview { id: picker; taskTile: tile }

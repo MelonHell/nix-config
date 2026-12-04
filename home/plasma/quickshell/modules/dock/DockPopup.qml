@@ -11,6 +11,7 @@ PopupWindow {
     anchor.gravity: Edges.Top
     anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.SlideY
     visible: false
+    contentItem.palette: Theme.controls
     color: "transparent"
 
     function open() { visible = true }
@@ -19,8 +20,8 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: Theme.popupRadius
-        color: Theme.popupBackground
-        border.color: Theme.popupBorder
+        color: Theme.colors.popupBackground
+        border.color: Theme.colors.popupBorder
     }
     Shortcut { sequence: "Escape"; enabled: popup.visible && popup.grabFocus; onActivated: popup.close() }
 }

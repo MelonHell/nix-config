@@ -3,6 +3,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import qs.services
 import qs.design
+import qs.i18n
 
 DockPopup {
     id: stack
@@ -28,7 +29,7 @@ DockPopup {
                 text: stack.folder.title; font.bold: true; elide: Text.ElideRight
             }
             Controls.ToolButton {
-                id: openFolder; text: qsTr("Открыть в Dolphin")
+                id: openFolder; text: I18n.strings.openInDolphin
                 onClicked: { stack.close(); stack.folder.openFolder() }
             }
         }
@@ -45,7 +46,7 @@ DockPopup {
             Controls.Label {
                 anchors.centerIn: parent
                 visible: stack.folder.fileCount === 0
-                text: stack.folder.errorString || (stack.folder.trash ? qsTr("Корзина пуста") : qsTr("Папка пуста"))
+                text: stack.folder.errorString || (stack.folder.trash ? I18n.strings.trashIsEmpty : I18n.strings.folderIsEmpty)
             }
             delegate: Controls.ItemDelegate {
                 id: file
@@ -62,7 +63,7 @@ DockPopup {
                     stack.folder.activateFile(index, model.url)
                 }
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.text: stack.folder.trash ? qsTr("Восстановить %1").arg(model.display) : model.display
+                Controls.ToolTip.text: stack.folder.trash ? I18n.strings.restoreFile.arg(model.display) : model.display
                 contentItem: Item {
                     Kirigami.Icon {
                         id: fileIcon

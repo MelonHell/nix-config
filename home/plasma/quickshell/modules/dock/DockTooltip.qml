@@ -41,8 +41,8 @@ Item {
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
-        Outline { strokeWidth: 3; strokeColor: Theme.tooltipOuterStroke; fillColor: Theme.tooltipOuterStroke }
-        Outline { strokeWidth: 1; strokeColor: Theme.tooltipInnerStroke; fillColor: Theme.tooltipBackground }
+        Outline { strokeWidth: 3; strokeColor: Theme.colors.tooltipOuterStroke; fillColor: Theme.colors.tooltipOuterStroke }
+        Outline { strokeWidth: 1; strokeColor: Theme.colors.tooltipInnerStroke; fillColor: Theme.colors.tooltipBackground }
     }
 
     Text {
@@ -51,7 +51,7 @@ Item {
         height: bubble.bodyHeight
         text: bubble.title
         textFormat: Text.PlainText
-        color: Theme.tooltipText
+        color: Theme.colors.tooltipText
         font.family: Theme.textFont
         font.pixelSize: 14
         horizontalAlignment: Text.AlignHCenter

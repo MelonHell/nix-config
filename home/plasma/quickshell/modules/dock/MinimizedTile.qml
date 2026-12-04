@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as Controls
+import qs.i18n
 
 DockTile {
     id: mini
@@ -15,9 +16,9 @@ DockTile {
     DockMenu {
         id: miniMenu
         dock: mini.dock
-        Controls.MenuItem { text: qsTr("Восстановить окно"); onTriggered: mini.activated(Qt.LeftButton, 0) }
+        Controls.MenuItem { text: I18n.strings.restoreWindow; onTriggered: mini.activated(Qt.LeftButton, 0) }
         Controls.MenuItem {
-            text: qsTr("Закрыть окно"); enabled: mini.model.IsClosable
+            text: I18n.strings.closeWindow; enabled: mini.model.IsClosable
             onTriggered: minimized.requestClose(minimized.makeModelIndex(mini.index))
         }
     }

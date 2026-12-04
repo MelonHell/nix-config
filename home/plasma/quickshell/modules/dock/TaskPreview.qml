@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import org.kde.taskmanager as TaskManager
+import qs.i18n
 
 DockPopup {
     id: picker
@@ -83,7 +84,7 @@ DockPopup {
             Controls.ToolButton {
                 anchors.right: parent.right
                 icon.name: "window-close"
-                text: qsTr("Закрыть окно")
+                text: I18n.strings.closeWindow
                 display: Controls.AbstractButton.IconOnly
                 onClicked: picker.act(card.modelData.uuid, true)
             }

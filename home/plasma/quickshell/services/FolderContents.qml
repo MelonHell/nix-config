@@ -1,12 +1,13 @@
 import Quickshell
 import org.kde.private.desktopcontainment.folder as Folder
+import qs.i18n
 
 Folder.FolderModel {
     required property string folderUrl
     required property bool removable
     readonly property bool trash: folderUrl === "trash:/"
-    readonly property string title: trash ? qsTr("Корзина") : (removable
-        ? decodeURIComponent(folderUrl.split("/").filter(Boolean).pop() || "/") : qsTr("Загрузки"))
+    readonly property string title: trash ? I18n.strings.trash : (removable
+        ? decodeURIComponent(folderUrl.split("/").filter(Boolean).pop() || "/") : I18n.strings.downloads)
     property int fileCount: 0
     url: folderUrl
     previews: true

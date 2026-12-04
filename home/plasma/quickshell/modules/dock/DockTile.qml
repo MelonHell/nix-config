@@ -69,7 +69,7 @@ Item {
             anchors.fill: badgeBubble
             visible: badgeBubble.visible
             radius: badgeBubble.radius
-            color: Qt.rgba(0, 0, 0, 0.25)
+            color: Theme.colors.badgeShadow
             offset.y: 1
             blur: 1.5
         }
@@ -80,16 +80,16 @@ Item {
             radius: height / 2
             width: Math.max(height, label.implicitWidth + 8)
             height: 18
-            color: Theme.badgeBackground
-            Text { id: label; anchors.centerIn: parent; color: Theme.badgeText; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
+            color: Theme.colors.badgeBackground
+            Text { id: label; anchors.centerIn: parent; color: Theme.colors.badgeText; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
         }
     }
     Rectangle {
         anchors { horizontalCenter: glyph.horizontalCenter; bottom: glyph.bottom; bottomMargin: 2 }
         width: glyph.width * 0.7; height: 5; radius: 2
         visible: tile.progress >= 0
-        color: "#ac262629"
-        Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: 2; color: "#62adee" }
+        color: Theme.colors.progressTrack
+        Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: 2; color: Theme.colors.progressFill }
     }
     DockSeparator {
         visible: tile.separatorAfter
@@ -105,14 +105,14 @@ Item {
         anchors.bottomMargin: dock.metrics.indicatorBottomInset
         width: 4; height: 4; radius: 2
         visible: tile.running
-        color: Qt.rgba(1, 1, 1, 0.55)
+        color: Theme.colors.runningIndicator
     }
     Rectangle {
         anchors.fill: parent
         radius: 8
         color: "transparent"
         border.width: parent.activeFocus ? 2 : 0
-        border.color: Kirigami.Theme.highlightColor
+        border.color: tile.palette.highlight
     }
     MouseArea {
         id: mouse

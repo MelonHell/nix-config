@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import org.kde.kirigami as Kirigami
 import qs.design
 import qs.services
+import qs.i18n
 
 PanelWindow {
     id: launcher
@@ -15,7 +16,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "new-ui-applications"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    color: Theme.overlayBackground
+    contentItem.palette: Theme.controls
+    color: Theme.colors.overlayBackground
     onVisibleChanged: if (visible) { search.clear(); grid.currentIndex = 0; search.forceActiveFocus() }
 
     function openEntry(entry) {
@@ -30,7 +32,7 @@ PanelWindow {
             id: search
             width: Math.min(320, grid.width)
             anchors.horizontalCenter: parent.horizontalCenter
-            placeholderText: qsTr("Поиск приложений")
+            placeholderText: I18n.strings.searchApplications
             onAccepted: launcher.openEntry(grid.currentItem?.modelData)
             onTextChanged: grid.currentIndex = 0
             Keys.onDownPressed: { grid.forceActiveFocus(); grid.currentIndex = 0 }
@@ -53,7 +55,7 @@ PanelWindow {
             keyNavigationEnabled: true
             Keys.onReturnPressed: launcher.openEntry(currentItem?.modelData)
             Controls.ScrollBar.vertical: Controls.ScrollBar {}
-            Controls.Label { anchors.centerIn: parent; visible: grid.count === 0; text: qsTr("Ничего не найдено") }
+            Controls.Label { anchors.centerIn: parent; visible: grid.count === 0; text: I18n.strings.noResults }
             delegate: Controls.ItemDelegate {
                 id: app
                 required property var modelData
@@ -78,7 +80,7 @@ PanelWindow {
                     popupType: Controls.Popup.Window
                     readonly property string pinnedUrl: launcher.taskService.launcherFor(app.modelData.id)
                     Controls.MenuItem {
-                        text: pin.pinnedUrl !== "" ? qsTr("Открепить") : qsTr("Закрепить")
+                        text: pin.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin
                         onTriggered: {
                             if (pin.pinnedUrl !== "")
                                 launcher.taskService.tasks.requestRemoveLauncher(pin.pinnedUrl)

@@ -2,5 +2,5 @@ import QtQuick
 
 Rectangle {
     required property bool highlighted
-    color: highlighted ? Theme.selection : "transparent"
+    color: highlighted ? Theme.colors.selection : "transparent"
 }

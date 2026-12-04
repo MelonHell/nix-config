@@ -6,6 +6,7 @@ import org.kde.taskmanager as TaskManager
 import qs.design
 import qs.preview
 import qs.services
+import qs.i18n
 
 PanelWindow {
     id: panel
@@ -81,6 +82,7 @@ PanelWindow {
         Math.ceil(metrics.baseSize * (1 + metrics.magnification) + metrics.artworkBottomInset + metrics.edgeMargin)
         + tooltip.height + tooltip.gap + 12)
     exclusiveZone: reference || prefs.hideMode === DockPreferences.AlwaysVisible ? metrics.shelfHeight + metrics.edgeMargin : 0
+    contentItem.palette: Theme.controls
     color: "transparent"
     WlrLayershell.namespace: "new-ui-dock"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
@@ -164,7 +166,7 @@ PanelWindow {
                 }
                 DockTile {
                     visible: !panel.reference
-                    dock: panel; title: qsTr("Приложения")
+                    dock: panel; title: I18n.strings.applications
                     icon: "view-app-grid"; menu: settings
                     onActivated: panel.applicationsRequested()
                 }
@@ -185,7 +187,7 @@ PanelWindow {
                         required property int index
                         required property string modelData
                         dock: panel; artworkName: modelData
-                        title: index === 0 ? qsTr("Загрузки") : qsTr("Корзина")
+                        title: index === 0 ? I18n.strings.downloads : I18n.strings.trash
                         menu: settings
                     }
                 }
@@ -227,7 +229,9 @@ PanelWindow {
     DockHold { dock: panel; active: foldersDialog.visible }
     Dialogs.FolderDialog {
         id: foldersDialog
-        title: qsTr("Добавить папку в док")
+        title: I18n.strings.addFolderTitle
+        acceptLabel: I18n.strings.selectFolder
+        rejectLabel: I18n.strings.cancel
         onAccepted: panel.folders.add(selectedFolder)
     }
     DockSettingsMenu { id: settings; dock: panel }
