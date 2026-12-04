@@ -5,7 +5,7 @@ Variants {
     id: folders
     required property DockPreferences preferences
     readonly property string downloads: String(StandardPaths.writableLocation(StandardPaths.DownloadLocation))
-    model: preferences.referenceMode ? [] : [downloads, ...preferences.folders, "trash:/"]
+    model: [downloads, ...preferences.folders, "trash:/"]
     FolderContents {
         required property string modelData
         folderUrl: modelData

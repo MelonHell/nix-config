@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Wayland
 import org.kde.taskmanager as TaskManager
 import qs.design
-import qs.preview
 import qs.services
 import qs.i18n
 
@@ -15,8 +14,7 @@ PanelWindow {
     required property DockFolders folders
     signal applicationsRequested()
 
-    readonly property bool reference: prefs.referenceMode
-    readonly property bool showRecent: !reference && prefs.showRecent && taskService.recentEntries.values.length > 0
+    readonly property bool showRecent: prefs.showRecent && taskService.recentEntries.values.length > 0
     readonly property var layoutItems: {
         const items = Array.from(row.visibleChildren).filter(item => item instanceof DockTile || item instanceof ResizeHandle)
         // A task delegate can be inserted or moved after the folder delegates already exist.
@@ -59,7 +57,7 @@ PanelWindow {
 
     property int openPopups: 0
     property bool revealed: false
-    readonly property bool hidden: !reference && prefs.hideMode !== DockPreferences.AlwaysVisible && !revealed && openPopups === 0
+    readonly property bool hidden: prefs.hideMode !== DockPreferences.AlwaysVisible && !revealed && openPopups === 0
         && (prefs.hideMode === DockPreferences.AutoHide || overlap.item?.count > 0)
     function hold(change) { openPopups = Math.max(0, openPopups + change) }
     function configure() { settings.popup(plate, (plate.width - settings.implicitWidth) / 2, -settings.implicitHeight - 4) }
@@ -81,7 +79,7 @@ PanelWindow {
     implicitHeight: Math.max(Math.ceil(metrics.preferredSize * 1.5) + 38,
         Math.ceil(metrics.baseSize * (1 + metrics.magnification) + metrics.artworkBottomInset + metrics.edgeMargin)
         + tooltip.height + tooltip.gap + 12)
-    exclusiveZone: reference || prefs.hideMode === DockPreferences.AlwaysVisible ? metrics.shelfHeight + metrics.edgeMargin : 0
+    exclusiveZone: prefs.hideMode === DockPreferences.AlwaysVisible ? metrics.shelfHeight + metrics.edgeMargin : 0
     contentItem.palette: Theme.controls
     color: "transparent"
     WlrLayershell.namespace: "new-ui-dock"
@@ -91,7 +89,7 @@ PanelWindow {
 
     Loader {
         id: overlap
-        active: !panel.reference && panel.prefs.hideMode === DockPreferences.DodgeWindows
+        active: panel.prefs.hideMode === DockPreferences.DodgeWindows
         sourceComponent: TaskManager.TasksModel {
             filterByCurrentVirtualDesktop: true
             filterMinimized: true
@@ -154,25 +152,14 @@ PanelWindow {
                 id: row
                 anchors.bottom: parent.bottom
                 height: panel.metrics.artworkBottomInset + Math.ceil(panel.metrics.baseSize * (1 + panel.metrics.magnification * panel.magnificationStrength))
-                Repeater {
-                    model: panel.reference ? ReferenceDock.applications : []
-                    ReferenceTile {
-                        required property string modelData
-                        dock: panel; title: modelData
-                        artworkName: modelData.toLowerCase().replace(/ /g, "-")
-                        running: ReferenceDock.running.includes(modelData)
-                        menu: settings
-                    }
-                }
                 DockTile {
-                    visible: !panel.reference
                     dock: panel; title: I18n.strings.applications
                     icon: "view-app-grid"; menu: settings
                     onActivated: panel.applicationsRequested()
                 }
                 Repeater {
                     id: taskItems
-                    model: panel.reference ? null : panel.taskService.tasks
+                    model: panel.taskService.tasks
                     TaskTile { dock: panel }
                 }
                 ResizeHandle { dock: panel; visible: panel.showRecent }
@@ -182,17 +169,7 @@ PanelWindow {
                 }
                 ResizeHandle { dock: panel }
                 Repeater {
-                    model: panel.reference ? ["downloads", "trash"] : []
-                    ReferenceTile {
-                        required property int index
-                        required property string modelData
-                        dock: panel; artworkName: modelData
-                        title: index === 0 ? I18n.strings.downloads : I18n.strings.trash
-                        menu: settings
-                    }
-                }
-                Repeater {
-                    model: panel.reference ? null : panel.taskService.minimizedTasks
+                    model: panel.taskService.minimizedTasks
                     MinimizedTile { dock: panel }
                 }
                 Repeater {

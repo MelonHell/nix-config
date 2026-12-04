@@ -7,7 +7,6 @@ Settings {
 
     location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/quickshell/new-ui/dock.ini"
     property int iconSize: 48
-    property bool referenceMode: false
     property bool magnify: true
     property bool showRecent: true
     property bool windowPreviews: true

@@ -6,7 +6,7 @@
 
 - `flake.nix` связывает входы, NixOS-модули и Home Manager. Версии входов закреплены в `flake.lock`.
 - `system/` соответствует `common/system/` в референсе. Здесь службы, оборудование и системные программы. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
-- `home/` соответствует `common/home/`. Настройки пользователя применяет Home Manager вместе с системой. Plasma, KWin и панели настраиваются в `home/plasma/` через plasma-manager.
+- `home/` соответствует `common/home/`. Настройки Plasma и KWin применяет Home Manager через plasma-manager. Верхняя панель и док лежат в `home/plasma/quickshell/`. Модуль `system/quickshell.nix` запускает эту оболочку на компьютере и в тестовой ВМ.
 - `packages/` соответствует `common/packages/`. Здесь сборка и патчи программ. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
 
 ## Как выбирать решение

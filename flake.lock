@@ -187,23 +187,6 @@
         "type": "github"
       }
     },
-    "mac-tahoe": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795740091,
-        "narHash": "sha256-62+p1zeuZBd3/xwPmHXaz6UbBG0lw74UcTdpZPmnz9g=",
-        "owner": "lestercorderomurillo",
-        "repo": "macos-tahoe-liquid-kde",
-        "rev": "ebd4e611a43c45b836b319c3aa4c3b119fc39fab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "lestercorderomurillo",
-        "ref": "v0.85.17",
-        "repo": "macos-tahoe-liquid-kde",
-        "type": "github"
-      }
-    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -327,7 +310,6 @@
         "happ": "happ",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
-        "mac-tahoe": "mac-tahoe",
         "nix-index-database": "nix-index-database",
         "nix-obtainium": "nix-obtainium",
         "nixpkgs": "nixpkgs_2",

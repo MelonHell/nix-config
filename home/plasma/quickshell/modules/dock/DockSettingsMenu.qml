@@ -22,12 +22,6 @@ DockMenu {
             }
         }
     }
-    ShellMenuItem {
-        text: I18n.strings.compareSequoia
-        checkable: true
-        checked: settings.dock.reference
-        onTriggered: settings.dock.prefs.referenceMode = !settings.dock.reference
-    }
     ShellMenu {
         title: I18n.strings.iconSize
         Repeater {

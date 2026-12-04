@@ -2,8 +2,8 @@ source_dir=$1
 output_dir=$2
 mkdir -p "$output_dir"
 
-# The package and live preview use the same module tree. In-place guest writes
-# preserve Quickshell's file watches and deliver notifications across virtiofs.
+# The packaged and live shell use the same module tree. In-place writes preserve
+# Quickshell's file watches and deliver notifications for edits through virtiofs.
 rsync -rt --inplace --modify-window=-1 --delete --prune-empty-dirs --chmod=Du+w,Fu+w \
   --exclude='.*' --exclude='*~' --exclude='__pycache__/' --exclude='*.py' \
   --exclude='*.frag.qsb' --exclude='*.frag.qsb.tmp' "$source_dir/" "$output_dir/"

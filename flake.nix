@@ -38,10 +38,6 @@
       url = "git+https://github.com/Lyndeno/apple-fonts.nix?shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mac-tahoe = {
-      url = "github:lestercorderomurillo/macos-tahoe-liquid-kde/v0.85.17";
-      flake = false;
-    };
   };
 
   outputs =

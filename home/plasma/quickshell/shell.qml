@@ -1,11 +1,9 @@
 //@ pragma UseQApplication
 //@ pragma IconTheme WhiteSur-dark
 import Quickshell
-import Quickshell.Io
 import qs.modules.dock
 import qs.modules.statusbar
 import qs.modules.launcher
-import qs.preview
 import qs.services
 
 ShellRoot {
@@ -14,15 +12,6 @@ ShellRoot {
     ApplicationMenu { id: activeApp; tasks: sharedTasks.tasks }
     DockFolders { id: sharedFolders; preferences: dockPreferences }
     NotificationPopups {}
-    DisplayProfile { referenceMode: dockPreferences.referenceMode }
-
-    IpcHandler {
-        target: "dock"
-        function reference(enabled: bool): void {
-            dockPreferences.referenceMode = enabled
-            dockPreferences.sync()
-        }
-    }
 
     Variants {
         model: Quickshell.screens

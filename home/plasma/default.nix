@@ -1,19 +1,19 @@
 {
   lib,
   osConfig,
-  pkgs,
   ...
 }:
 
 let
-  theme = "MacTahoeLiquidKde-Dark";
+  gtkTheme = "Breeze-Dark";
+  cursor = "breeze_cursors";
   icons = "WhiteSur-dark";
   buttons = ":minimize,maximize,close";
   xkb = osConfig.services.xserver.xkb;
   gtkSettings.Settings = {
-    gtk-theme-name = theme;
+    gtk-theme-name = gtkTheme;
     gtk-icon-theme-name = icons;
-    gtk-cursor-theme-name = theme;
+    gtk-cursor-theme-name = cursor;
     gtk-decoration-layout = buttons;
     gtk-application-prefer-dark-theme = true;
   };
@@ -21,24 +21,17 @@ in
 {
   imports = [ ./kwin.nix ];
 
-  home.packages = [
-    (pkgs.callPackage ../../packages/whitesur-decoration.nix { })
-    (pkgs.whitesur-icon-theme.override {
-      alternativeIcons = true;
-      themeVariants = [ "default" ];
-    })
-  ];
-
   programs.plasma = {
     enable = true;
     workspace = {
-      theme = theme;
+      theme = "breeze-dark";
       iconTheme = icons;
-      cursor.theme = theme;
-      colorScheme = "MacTahoeLiquidKdeDark";
+      cursor.theme = cursor;
+      colorScheme = "BreezeDark";
+      widgetStyle = "Breeze";
       windowDecorations = {
-        library = "org.kde.kwin.aurorae.v2";
-        theme = "__aurorae__svg__WhiteSur-dark-sharp-Tahoe";
+        library = "org.kde.breeze";
+        theme = "Breeze";
       };
     };
     input.keyboard = {
@@ -54,26 +47,22 @@ in
 
     configFile = {
       kdeglobals.KDE = {
-        LookAndFeelPackage = "org.kde.mac-tahoe-liquid-kde.dark";
+        LookAndFeelPackage = "org.melonhell.sequoia.desktop";
         AutomaticLookAndFeel = false;
-        widgetStyle = "MacTahoe";
       };
-      kdeglobals.MacTahoeLiquidKde.SystemMenuPreset = "tahoe";
-      "Kvantum/kvantum.kvconfig".General.theme = "mac-tahoe-liquid-kdeDark";
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
 
       # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
       "gtk-3.0/settings.ini" = gtkSettings;
       "gtk-4.0/settings.ini" = gtkSettings;
     };
-    startup.desktopScript.tahoe-panels.text = builtins.readFile ./panels.js;
   };
 
   dconf.settings = {
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
-      cursor-theme = theme;
-      gtk-theme = theme;
+      cursor-theme = cursor;
+      gtk-theme = gtkTheme;
       icon-theme = icons;
     };
     "org/gnome/desktop/wm/preferences".button-layout = buttons;
