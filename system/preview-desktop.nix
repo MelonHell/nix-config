@@ -63,8 +63,43 @@
     partOf = [ "graphical-session.target" ];
     after = [ "plasma-plasmashell.service" ];
     wantedBy = [ "plasma-workspace-wayland.target" ];
+    script = ''
+      packaged=/etc/xdg/quickshell/new-ui
+      source_dir=/tmp/shared/quickshell
+      if [[ ! -f "$source_dir/shell.qml" ]]; then
+        exec ${pkgs.quickshell}/bin/qs -p "$packaged"
+      fi
+
+      live="$XDG_RUNTIME_DIR/new-ui-dock"
+      export PATH="${pkgs.coreutils}/bin:$PATH"
+      mkdir -p "$live"
+      sync_sources() {
+        local shader output stamp shaders_changed=false
+        # Keep the guest inodes watched by Quickshell across successive saves.
+        ${pkgs.rsync}/bin/rsync -rt --inplace --modify-window=-1 --delete --include='*.qml' --exclude='*' "$source_dir/" "$live/"
+        for shader in "$source_dir"/*.frag; do
+          [[ -f "$shader" ]] || continue
+          output="$live/''${shader##*/}.qsb"
+          stamp="$output.stamp"
+          if [[ ! -e "$stamp" || "$shader" -nt "$stamp" || "$shader" -ot "$stamp" ]]; then
+            touch -r "$shader" "$stamp"
+            if ${pkgs.qt6.qtshadertools}/bin/qsb --qt6 -o "$output.tmp" "$shader"; then
+              mv "$output.tmp" "$output"
+              shaders_changed=true
+            fi
+          fi
+        done
+        # A fresh renderer picks up the new binaries even during a QML reload.
+        if [[ $1 == watch && $shaders_changed == true ]]; then
+          ${pkgs.systemd}/bin/systemctl --user --no-block restart new-ui-dock.service
+        fi
+      }
+      # Host edits over virtiofs do not reliably generate guest inotify events.
+      sync_sources initial
+      (while sleep 0.4; do sync_sources watch; done) &
+      exec ${pkgs.quickshell}/bin/qs -p "$live"
+    '';
     serviceConfig = {
-      ExecStart = "${pkgs.quickshell}/bin/qs -p /etc/xdg/quickshell/new-ui";
       Restart = "on-failure";
     };
   };

@@ -20,8 +20,9 @@ Item {
     }
     Kirigami.Icon {
         visible: !picture.ready || thumbnail.emblem
-        width: picture.ready ? parent.width * 0.46 : Math.min(46, parent.width)
+        width: picture.ready ? parent.width * 0.46 : (thumbnail.emblem ? parent.width : Math.min(46, parent.width))
         height: width
+        roundToIconSize: !thumbnail.emblem
         x: picture.ready ? parent.width - width : (parent.width - width) / 2
         y: picture.ready ? parent.height - height : (parent.height - height) / 2
         source: thumbnail.icon

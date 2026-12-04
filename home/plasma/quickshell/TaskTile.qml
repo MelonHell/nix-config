@@ -20,7 +20,6 @@ DockTile {
     readonly property bool group: !!model.IsGroupParent
     readonly property int windows: group ? model.ChildCount : (model.IsWindow ? 1 : 0)
     readonly property var parentTile: tile
-    slot: index + 1
     title: model.AppName || model.display || ""
     icon: model.decoration
     running: windows > 0
@@ -167,7 +166,7 @@ DockTile {
                     stop()
                     return
                 }
-                if (!tile.windows || (!picker.grabFocus && !previewHover.hovered && Math.abs(tile.dock.hoverSlot - tile.slot) > 0.5)) {
+                if (!tile.windows || (!picker.grabFocus && !previewHover.hovered && !tile.hovered)) {
                     picker.close()
                     return
                 }

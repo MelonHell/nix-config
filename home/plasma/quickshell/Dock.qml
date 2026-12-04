@@ -36,7 +36,35 @@ PanelWindow {
     readonly property real indicatorBottomInset: 3 - blend
     readonly property real sectionWidth: 20 + 9 * blend
     readonly property real shelfHeight: baseSize + artworkBottomInset + 5 + 3 * blend
-    property real hoverSlot: -10
+    readonly property real pitch: baseSize + spacing
+    readonly property var restingLayout: {
+        const centers = new Map()
+        let width = 0
+        // Task delegates can be inserted or moved after the trailing folder delegates exist.
+        const items = Array.from(row.visibleChildren).filter(item => item instanceof DockTile || item instanceof Divider)
+        items.sort((a, b) => a.Positioner.index - b.Positioner.index)
+        for (const item of items) {
+            if (item instanceof DockTile) {
+                centers.set(item, width + pitch / 2)
+                width += pitch + (item.separatorAfter ? sectionWidth : 0)
+            } else {
+                width += sectionWidth
+            }
+        }
+        return { centers, width }
+    }
+    readonly property real restingLeft: (width - Math.min(restingLayout.width, width - 22)) / 2 - viewport.contentX
+    property real pointerX: 0
+    property real magnificationStrength: hover.hovered && prefs.magnify && !hidden ? 1 : 0
+    Behavior on magnificationStrength { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
+
+    function scaleFor(tile: Item): real {
+        const center = restingLayout.centers.get(tile)
+        if (center === undefined || magnificationStrength === 0) return 1
+        const distance = Math.min(1, Math.abs(pointerX - restingLeft - center) / (2.2 * pitch))
+        return 1 + 0.20 * (1 + Math.cos(Math.PI * distance)) * magnificationStrength
+    }
+
     property int openPopups: 0
     property bool revealed: false
     readonly property bool hidden: !reference && prefs.hideMode !== 0 && !revealed && openPopups === 0
@@ -85,15 +113,21 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: plate.width
         height: dock.hidden ? 2 : Math.max(dock.shelfHeight + 5, row.height + 5)
-        HoverHandler {
-            id: hover
-            onHoveredChanged: {
-                if (hovered) { hideTimer.stop(); dock.revealed = true }
-                else hideTimer.restart()
-            }
-        }
-        Timer { id: hideTimer; interval: 320; onTriggered: dock.revealed = false }
     }
+    HoverHandler {
+        id: hover
+        parent: dock.contentItem
+        blocking: false
+        onPointChanged: if (hovered) dock.pointerX = point.position.x
+        onHoveredChanged: {
+            if (hovered) {
+                dock.pointerX = point.position.x
+                hideTimer.stop()
+                dock.revealed = true
+            } else hideTimer.restart()
+        }
+    }
+    Timer { id: hideTimer; interval: 320; onTriggered: dock.revealed = false }
     Item {
         id: shelf
         width: parent.width
@@ -125,14 +159,12 @@ PanelWindow {
             Row {
                 id: row
                 anchors.bottom: parent.bottom
-                height: dock.artworkBottomInset + (dock.hoverSlot > -5 && dock.prefs.magnify
-                    ? Math.ceil(dock.baseSize * 1.4) : dock.baseSize)
+                height: dock.artworkBottomInset + Math.ceil(dock.baseSize * (1 + 0.4 * dock.magnificationStrength))
                 Repeater {
                     model: dock.reference ? dock.referenceApps : []
                     ReferenceTile {
-                        required property int index
                         required property string modelData
-                        dock: dockWindow; slot: index; title: modelData
+                        dock: dockWindow; title: modelData
                         artworkName: modelData.toLowerCase().replace(/ /g, "-")
                         running: ["Finder", "Photos", "Notes", "System Settings"].includes(modelData)
                         menu: settings
@@ -140,7 +172,7 @@ PanelWindow {
                 }
                 DockTile {
                     visible: !dockWindow.reference
-                    dock: dockWindow; slot: 0; title: qsTr("Приложения")
+                    dock: dockWindow; title: qsTr("Приложения")
                     icon: "view-app-grid"; menu: settings
                     onActivated: apps.visible = true
                 }
@@ -154,9 +186,8 @@ PanelWindow {
                     model: dock.recent
                     DockTile {
                         id: lastApp
-                        required property int index
                         required property var modelData
-                        dock: dockWindow; slot: 1 + taskItems.count + index
+                        dock: dockWindow
                         title: modelData.name; icon: modelData.icon; menu: recentMenu
                         onActivated: { launchAnimation(); modelData.execute() }
                         Controls.Menu {
@@ -180,7 +211,7 @@ PanelWindow {
                     ReferenceTile {
                         required property int index
                         required property string modelData
-                        dock: dockWindow; slot: 18 + index; artworkName: modelData
+                        dock: dockWindow; artworkName: modelData
                         title: index === 0 ? qsTr("Загрузки") : qsTr("Корзина")
                         menu: settings
                     }
@@ -191,7 +222,7 @@ PanelWindow {
                         id: mini
                         required property int index
                         required property var model
-                        dock: dockWindow; slot: 1 + taskItems.count + dockWindow.recent.length + index
+                        dock: dockWindow
                         title: model.display || ""; icon: model.decoration
                         artwork: Component {
                             WindowThumbnail { uuid: String(mini.model.WinIdList?.[0] || ""); icon: mini.icon; emblem: true }
@@ -212,22 +243,21 @@ PanelWindow {
                 }
                 StackTile {
                     visible: !dockWindow.reference
-                    dock: dockWindow; slot: dockWindow.tileCount - dockWindow.prefs.folders.length - 2
+                    dock: dockWindow
                     folderUrl: dockWindow.downloads; title: qsTr("Загрузки")
                 }
                 Repeater {
                     model: dock.reference ? [] : dock.prefs.folders
                     StackTile {
-                        required property int index
                         required property string modelData
-                        dock: dockWindow; slot: dockWindow.tileCount - dockWindow.prefs.folders.length - 1 + index
+                        dock: dockWindow
                         folderUrl: modelData; removable: true
                         title: decodeURIComponent(folderUrl.split("/").filter(Boolean).pop() || "/")
                     }
                 }
                 StackTile {
                     visible: !dockWindow.reference
-                    dock: dockWindow; slot: dockWindow.tileCount - 1
+                    dock: dockWindow
                     title: qsTr("Корзина"); trash: true; folderUrl: "trash:/"
                 }
             }

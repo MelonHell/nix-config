@@ -6,7 +6,6 @@ import org.kde.kirigami as Kirigami
 Item {
     id: tile
     required property var dock
-    required property int slot
     required property string title
     required property var icon
     property bool running: false
@@ -24,11 +23,8 @@ Item {
     signal reordered(real sceneX)
     signal filesDropped(var urls)
 
-    readonly property real distance: Math.min(1, Math.abs(dock.hoverSlot - slot) / 2.2)
-    property real zoom: dock.prefs.magnify && dock.hoverSlot > -5
-        ? (1 + Math.cos(Math.PI * distance)) * 0.20 : 0
-    Behavior on zoom { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
-    readonly property int iconHeight: Math.round(dock.baseSize * (1 + zoom))
+    readonly property bool hovered: mouse.containsMouse
+    readonly property int iconHeight: Math.round(dock.baseSize * dock.scaleFor(tile))
     width: iconHeight + dock.spacing + (separatorAfter ? dock.sectionWidth : 0)
     height: iconHeight + dock.artworkBottomInset
     anchors.bottom: parent.bottom
@@ -53,6 +49,7 @@ Item {
         width: tile.iconHeight
         height: width
         source: tile.artwork ? "" : tile.icon
+        roundToIconSize: false
         Loader { anchors.fill: parent; sourceComponent: tile.artwork }
         animated: false
         property real bounceOffset: 0
@@ -121,21 +118,15 @@ Item {
         property real startX: 0
         property bool dragging: false
         onEntered: {
-            dock.hoverSlot = tile.slot
             if (tile.previewAvailable && dock.prefs.windowPreviews) delay.restart()
         }
-        onExited: {
-            delay.stop()
-            if (Math.abs(dock.hoverSlot - tile.slot) <= 0.5) dock.hoverSlot = -10
-        }
+        onExited: delay.stop()
         onPressed: event => {
             delay.stop()
             startX = mapToGlobal(event.x, event.y).x
             dragging = false
         }
         onPositionChanged: event => {
-            if (containsMouse && !pressed)
-                dock.hoverSlot = tile.slot + Math.max(-0.48, Math.min(0.48, event.x / width - 0.5))
             if (tile.reorderable && (pressedButtons & Qt.LeftButton)
                 && Math.abs(mapToGlobal(event.x, event.y).x - startX) >= Qt.styleHints.startDragDistance)
                 dragging = true

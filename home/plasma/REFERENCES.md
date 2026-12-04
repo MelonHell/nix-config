@@ -51,6 +51,12 @@ Quickshell использует экспортированные кривые Б
 | MacShell | Миниатюры свёрнутых окон, значок приложения поверх миниатюры, стек файлов и корзина | Зону справа заполняют свёрнутые окна, «Загрузки», пользовательские папки и корзина KIO. Щелчок по миниатюре восстанавливает окно. [Реализация](https://github.com/0-ss/MacShell/blob/a4144b3db29f/MacShell/MacDock.qml) |
 | Lerp Mac | Разделение данных и отрисовки, веер файлов, обработка мониторов | Каждому экрану принадлежит свой док и свои всплывающие окна. Список приложений, история, настройки и папки общие. У папок есть веер, сетка и список. [Модель](https://github.com/thelerp/mac/blob/ec0aee2dc6b5379a14a4a96ea05fc56d74a892a7/config/quickshell/Mac/Dock.qml) |
 
+Увеличение следует за курсором по всей ширине дока. Расстояние до каждого значка считаем от его центра в покое с учётом ширины разделителей. Поэтому между двумя значками плавно увеличиваются оба, а движение самих иконок не меняет точку отсчёта. [Кривая в Aurora](https://github.com/azateser/aurora/blob/3b181335b275/shell/modules/Dock.qml#L473-L496) · [Координаты в Lerp Mac](https://github.com/thelerp/mac/blob/ec0aee2dc6b5379a14a4a96ea05fc56d74a892a7/config/quickshell/Mac/components/DockWindow.qml#L652-L664)
+
+### Быстрая правка в виртуалке
+
+Из корня рабочего дерева запустите `SHARED_DIR="$PWD/home/plasma" nix run .#plasma-preview`. Сохраняйте файлы в `home/plasma/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Ошибки видны внутри ВМ через `journalctl --user -fu new-ui-dock`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
+
 ### Режим сверки
 
 Для итоговой сверки используем снимок **Dark Multicolor** в 2880 × 1800 с открытыми Notes и System Settings. Точки на нём отмечают Finder, Photos, Notes и System Settings. В ВМ установлены обои Sequoia Sunrise. Положение деревьев на архивном кадре немного отличается. [Снимок](https://media.512pixels.net/downloads/macos-screenshots/15/15-Sequoia-Accents-Dark-Multicolor.png) · [Обои](https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Sunrise.png)

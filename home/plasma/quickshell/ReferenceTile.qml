@@ -53,6 +53,7 @@ DockTile {
             Kirigami.Icon {
                 anchors.centerIn: parent
                 width: parent.width * 1.18; height: width
+                roundToIconSize: false
                 visible: tile.artworkName === "trash"
                 source: visible ? "user-trash-full" : ""
             }
