@@ -5,7 +5,6 @@ Rectangle {
     property bool hovered: false
     property bool active: false
     radius: 4
-    color: active ? Theme.colors.barHover : "transparent"
-    border.width: 1
-    border.color: hovered ? Theme.colors.barHover : "transparent"
+    color: active || hovered ? Theme.colors.barHover : "transparent"
+    opacity: active ? 1 : 0.5
 }
