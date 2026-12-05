@@ -1,4 +1,4 @@
-import Quickshell
+import NewUi.Launcher
 import org.kde.private.desktopcontainment.folder as Folder
 import qs.i18n
 
@@ -20,12 +20,12 @@ Folder.FolderModel {
     onModelReset: fileCount = rowCount()
     onListingCompleted: fileCount = rowCount()
 
-    function openFolder() { Qt.openUrlExternally(url) }
+    function openFolder() { ApplicationLauncher.open(url) }
     function activateFile(row: int, fileUrl: url) {
-        if (trash) Quickshell.execDetached(["ktrash6", "--restore", String(fileUrl)])
+        if (trash) ApplicationLauncher.run("ktrash6", ["--restore", String(fileUrl)])
         else run(row)
     }
     function receive(urls) {
-        if (urls.length) Quickshell.execDetached(["kioclient", trash ? "move" : "copy", ...urls.map(String), folderUrl])
+        if (urls.length) ApplicationLauncher.run("kioclient", [trash ? "move" : "copy", ...urls.map(String), folderUrl])
     }
 }

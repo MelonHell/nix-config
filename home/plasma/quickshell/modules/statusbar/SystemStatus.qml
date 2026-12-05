@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import NewUi.Launcher
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Services.Mpris
@@ -15,5 +16,5 @@ Singleton {
     readonly property var battery: UPower.displayDevice
     readonly property SystemClock clock: SystemClock { precision: SystemClock.Minutes }
 
-    function settings(module: string) { Quickshell.execDetached(["kcmshell6", module]) }
+    function settings(module: string) { ApplicationLauncher.run("kcmshell6", [module]) }
 }

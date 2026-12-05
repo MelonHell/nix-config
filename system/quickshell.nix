@@ -1,5 +1,4 @@
 {
-  lib,
   pkgs,
   ...
 }:
@@ -9,9 +8,9 @@ let
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
   shellHelpers = ../home/plasma/helpers;
   shellHelper =
-    name: script: args:
+    name: script:
     pkgs.writeShellScriptBin name ''
-      exec ${shellPython}/bin/python3 ${lib.escapeShellArgs ([ "${shellHelpers}/${script}" ] ++ args)}
+      exec ${shellPython}/bin/python3 ${shellHelpers}/${script}
     '';
   spotlightDesktopId = "org.melonhell.new-ui-spotlight.desktop";
   spotlight = pkgs.writeShellScript "toggle-spotlight-apps" ''
@@ -35,13 +34,12 @@ in
   ];
 
   environment.systemPackages = [
+    (pkgs.callPackage ../packages/application-launcher { })
     (pkgs.callPackage ../packages/shell-material { })
-    (shellHelper "shell-appmenu" "appmenu.py" [ ])
-    (shellHelper "shell-keep-awake" "keep-awake.py" [ ])
-    (shellHelper "shell-removable-devices" "removable-devices.py" [
-      "${pkgs.kdePackages.dolphin}/bin/dolphin"
-    ])
-    (shellHelper "dock-indicators" "indicators.py" [ ])
+    (shellHelper "shell-appmenu" "appmenu.py")
+    (shellHelper "shell-keep-awake" "keep-awake.py")
+    (shellHelper "shell-removable-devices" "removable-devices.py")
+    (shellHelper "dock-indicators" "indicators.py")
     (pkgs.writeTextDir "share/kglobalaccel/${spotlightDesktopId}" ''
       [Desktop Entry]
       Type=Application
@@ -95,6 +93,8 @@ in
 
   systemd.user.services.new-ui-dock = {
     description = "Quickshell desktop shell";
+    # systemd must release the shell's D-Bus names and helpers before relaunch.
+    environment.QS_DISABLE_CRASH_HANDLER = "1";
     # KDE resolves launchers with TryExec against the graphical session's PATH.
     enableDefaultPath = false;
     partOf = [ "graphical-session.target" ];

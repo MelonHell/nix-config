@@ -1,4 +1,5 @@
 import QtQuick
+import NewUi.Launcher
 import Quickshell
 import qs.services
 
@@ -126,12 +127,8 @@ Scope {
 
     function activate(result): bool {
         switch (result?.kind) {
-        case "application": {
-            const app = DesktopEntries.byId(result.desktopId)
-            if (!app) return false
-            app.execute()
-            return true
-        }
+        case "application":
+            return ApplicationLauncher.launch(result.desktopId)
         case "window": {
             const window = windowRows().find(row => row.result.id === result.id)
             if (!window) return false

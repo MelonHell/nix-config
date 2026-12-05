@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.21)
+project(ApplicationLauncher LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Qml)
+find_package(KF6KIO REQUIRED)
+find_package(KF6Service REQUIRED)
+qt_standard_project_setup(REQUIRES 6.8)
+
+set(module_dir NewUi/Launcher)
+qt_add_qml_module(applicationlauncher URI NewUi.Launcher
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${module_dir}"
+    PLUGIN_TARGET applicationlauncher
+    SOURCES applicationlauncher.h applicationlauncher.cpp)
+target_link_libraries(applicationlauncher PRIVATE Qt6::Qml KF6::KIOGui KF6::Service)
+install(TARGETS applicationlauncher LIBRARY DESTINATION "lib/qt-6/qml/${module_dir}")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${module_dir}/qmldir"
+    "${CMAKE_CURRENT_BINARY_DIR}/${module_dir}/applicationlauncher.qmltypes"
+    DESTINATION "lib/qt-6/qml/${module_dir}")

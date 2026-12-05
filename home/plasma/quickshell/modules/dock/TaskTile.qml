@@ -1,5 +1,6 @@
 import qs.design
 import QtQuick
+import NewUi.Launcher
 import Quickshell
 import org.kde.taskmanager as TaskManager
 import qs.i18n
@@ -92,7 +93,7 @@ DockTile {
             delegate: ShellMenuItem {
                 required property var modelData
                 text: modelData.name
-                onTriggered: modelData.execute()
+                onTriggered: ApplicationLauncher.launch(tile.desktopId, modelData.id)
             }
         }
         ShellMenuItem {

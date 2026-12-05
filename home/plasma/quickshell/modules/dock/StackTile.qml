@@ -1,7 +1,7 @@
 import qs.design
 import QtQuick
 import QtQuick.Controls as Controls
-import Quickshell
+import NewUi.Launcher
 import qs.services
 import qs.i18n
 
@@ -60,7 +60,7 @@ DockTile {
             }
         }
         contentItem: Controls.Label { text: I18n.strings.emptyTrashWarning }
-        onAccepted: Quickshell.execDetached(["ktrash6", "--empty"])
+        onAccepted: ApplicationLauncher.run("ktrash6", ["--empty"])
     }
     FolderPopup { id: stack; owner: tile; folder: tile.folder }
 }

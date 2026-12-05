@@ -4,10 +4,10 @@ import asyncio
 import json
 import os
 from pathlib import Path
-import sys
 
 from dbus_next import BusType, Message, MessageType
 from dbus_next.aio import MessageBus
+from dbus_next.errors import AuthError, InvalidAddressError
 
 from bus_commands import run_commands
 
@@ -21,6 +21,7 @@ BLOCK = f"{UDISKS}.Block"
 DRIVE = f"{UDISKS}.Drive"
 FILESYSTEM = f"{UDISKS}.Filesystem"
 SWAP = f"{UDISKS}.Swapspace"
+FILE_MANAGER = "org.freedesktop.FileManager1"
 
 
 class DeviceError(Exception):
@@ -42,9 +43,8 @@ def emit(**payload):
 
 
 class Devices:
-    def __init__(self, bus, dolphin):
+    def __init__(self, bus):
         self.bus = bus
-        self.dolphin = dolphin
         self.owner = ""
         self.generation = 0
         self.changed = asyncio.Event()
@@ -202,14 +202,26 @@ class Devices:
                 raise DeviceError("changed")
         if owner != self.owner or not paths or not Path(paths[0]).is_absolute():
             raise DeviceError("changed")
-        process = await asyncio.create_subprocess_exec(self.dolphin, Path(paths[0]).as_uri(),
-                                                       stdout=asyncio.subprocess.DEVNULL)
+
+        request = Message(destination=FILE_MANAGER, path="/org/freedesktop/FileManager1",
+                          interface=FILE_MANAGER, member="ShowFolders", signature="ass",
+                          body=[[Path(paths[0]).as_uri()], ""])
+        generation = self.generation
         try:
-            if await asyncio.wait_for(process.wait(), timeout=0.25) != 0:
-                raise DeviceError("failed")
-        except TimeoutError:
-            # The first Dolphin window can own the process until the user closes it.
-            pass
+            session = await MessageBus(bus_type=BusType.SESSION).connect()
+            try:
+                if self.generation != generation:
+                    raise DeviceError("changed")
+                reply = await asyncio.wait_for(session.call(request), timeout=25)
+            finally:
+                if session.connected:
+                    session.disconnect()
+                await asyncio.gather(session.wait_for_disconnect(), return_exceptions=True)
+        except (AuthError, EOFError, InvalidAddressError) as error:
+            raise DeviceError("failed", str(error)) from error
+        if reply.message_type == MessageType.ERROR:
+            detail = reply.body[0] if reply.body and isinstance(reply.body[0], str) else reply.error_name
+            raise DeviceError("failed", detail)
 
     def removal_state(self, objects, drive):
         options = contents(objects, drive, DRIVE)
@@ -306,7 +318,7 @@ class Devices:
 
 async def main():
     bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
-    await run_commands(bus, Devices(bus, sys.argv[1]).run)
+    await run_commands(bus, Devices(bus).run)
 
 
 if __name__ == "__main__":

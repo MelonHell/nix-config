@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import NewUi.Launcher
 import Quickshell
 import qs.design
 import qs.i18n
@@ -58,9 +59,9 @@ Controls.MenuBar {
     ShellMenu {
         id: systemMenu
         title: "\uf8ff"
-        ShellMenuItem { text: I18n.strings.aboutComputer; onTriggered: Quickshell.execDetached(["kinfocenter"]) }
+        ShellMenuItem { text: I18n.strings.aboutComputer; onTriggered: ApplicationLauncher.launch("org.kde.kinfocenter") }
         ShellMenuSeparator {}
-        ShellMenuItem { text: I18n.strings.systemSettings; onTriggered: Quickshell.execDetached(["systemsettings"]) }
+        ShellMenuItem { text: I18n.strings.systemSettings; onTriggered: ApplicationLauncher.launch("systemsettings") }
         ShellMenuItem { text: I18n.strings.applications; onTriggered: bar.applicationsRequested() }
         ShellMenuSeparator {}
         ShellMenuItem { text: I18n.strings.lockScreen; onTriggered: Quickshell.execDetached(["busctl", "--user", "call", "org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver", "Lock"]) }
@@ -75,7 +76,7 @@ Controls.MenuBar {
             text: bar.application.hasWindow ? I18n.strings.minimize : I18n.strings.openInDolphin
             onTriggered: {
                 if (bar.application.hasWindow) bar.application.tasks.requestToggleMinimized(bar.application.tasks.activeTask)
-                else Quickshell.execDetached(["dolphin"])
+                else ApplicationLauncher.launch("org.kde.dolphin")
             }
         }
         ShellMenuItem {

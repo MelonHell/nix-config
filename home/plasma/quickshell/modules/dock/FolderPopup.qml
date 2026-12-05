@@ -30,7 +30,7 @@ DockPopup {
             }
             Controls.ToolButton {
                 id: openFolder; text: I18n.strings.openInDolphin
-                onClicked: { stack.close(); stack.folder.openFolder() }
+                onClicked: { stack.folder.openFolder(); stack.close() }
             }
         }
         GridView {
@@ -59,8 +59,8 @@ DockPopup {
                 rightPadding: stack.fan ? 22 - Math.min(18, index * 2) : 6
                 background: SelectionBackground { radius: 8; highlighted: file.hovered || file.activeFocus }
                 onClicked: {
-                    stack.close()
                     stack.folder.activateFile(index, model.url)
+                    stack.close()
                 }
                 Controls.ToolTip.visible: hovered
                 Controls.ToolTip.text: stack.folder.trash ? I18n.strings.restoreFile.arg(model.display) : model.display

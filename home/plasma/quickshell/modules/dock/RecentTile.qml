@@ -1,12 +1,13 @@
 import qs.design
 import QtQuick
+import NewUi.Launcher
 import qs.i18n
 
 DockTile {
     id: lastApp
     required property var modelData
     title: modelData.name; icon: modelData.icon; menu: recentMenu
-    onActivated: { launchAnimation(); modelData.execute() }
+    onActivated: { launchAnimation(); ApplicationLauncher.launch(modelData.id) }
     DockMenu {
         id: recentMenu
         dock: lastApp.dock
