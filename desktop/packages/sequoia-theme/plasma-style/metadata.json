@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "org.melonhell.sequoia.style",
+    "Name": "Sequoia",
+    "Description": "Sequoia style for Plasma popups and controls",
+    "Authors": [
+      {
+        "Email": "vinceliuice@hotmail.com",
+        "Name": "Vince Liuice"
+      }
+    ],
+    "License": "GPL-3.0",
+    "Website": "https://github.com/vinceliuice"
+  },
+  "X-Plasma-API": "5.0"
+}

@@ -4,7 +4,6 @@
   imports = [
     ./hardware-configuration.nix
     ./desktop.nix
-    ./preview-vm.nix
     ./shell.nix
     ./packages.nix
     ./happ.nix

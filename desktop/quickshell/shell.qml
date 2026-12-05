@@ -1,0 +1,74 @@
+//@ pragma UseQApplication
+import Quickshell
+import Quickshell.Io
+import qs.modules.dock
+import qs.modules.statusbar
+import qs.modules.spotlight
+import qs.modules.notifications as Notifications
+import qs.services
+
+ShellRoot {
+    id: shell
+    property string lastSpotlightOutput: ""
+
+    // Quickshell 0.3 watches QML imports but skips ES module files.
+    FileView {
+        path: Quickshell.shellPath("design/Appearance.mjs")
+        watchChanges: Quickshell.watchFiles
+        onFileChanged: Quickshell.reload(false)
+    }
+
+    DockPreferences { id: dockPreferences }
+    TaskService { id: sharedTasks; preferences: dockPreferences }
+    ApplicationMenu { id: activeApp; taskService: sharedTasks }
+    DockFolders { id: sharedFolders; preferences: dockPreferences }
+    Notifications.NotificationPopups { taskService: sharedTasks }
+
+    function openSpotlight(output: ShellScreen, mode: string): void {
+        if (!output) return
+        lastSpotlightOutput = output.name
+        spotlight.openOn(output, mode)
+    }
+
+    Spotlight {
+        id: spotlight
+        taskService: sharedTasks
+    }
+
+    IpcHandler {
+        target: "spotlight"
+
+        function toggleApps(): void {
+            if (spotlight.visible) {
+                if (spotlight.mode === "apps") spotlight.close()
+                else shell.openSpotlight(spotlight.screen, "apps")
+                return
+            }
+
+            const outputs = sharedTasks.connectedScreens
+            const last = outputs.find(output => output.name === shell.lastSpotlightOutput)
+            shell.openSpotlight(sharedTasks.activeScreen ?? last ?? outputs[0] ?? null, "apps")
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Scope {
+            id: display
+            required property ShellScreen modelData
+            StatusBar {
+                screen: display.modelData
+                application: activeApp
+                onApplicationsRequested: shell.openSpotlight(display.modelData, "apps")
+                onSearchRequested: shell.openSpotlight(display.modelData, "search")
+            }
+            DockWindow {
+                screen: display.modelData
+                prefs: dockPreferences
+                taskService: sharedTasks
+                folders: sharedFolders
+                onApplicationsRequested: shell.openSpotlight(display.modelData, "apps")
+            }
+        }
+    }
+}

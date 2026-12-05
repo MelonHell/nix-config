@@ -34,9 +34,9 @@
       url = "file+https://nix-obtainium.invalid/github/Eugeny/tabby?asset=tabby-*-linux-x64.deb";
       flake = false;
     };
-    mac-tahoe = {
-      url = "github:lestercorderomurillo/macos-tahoe-liquid-kde/v0.85.17";
-      flake = false;
+    apple-fonts = {
+      url = "git+https://github.com/Lyndeno/apple-fonts.nix?shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -44,12 +44,22 @@
     inputs@{ nixpkgs, ... }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      plasmaPreview = nixpkgs.lib.nixosSystem {
+        modules = [
+          inputs.self.nixosModules.sequoia
+          ./desktop/preview
+        ];
+      };
     in
     {
+      nixosModules.sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
+
       nixosConfigurations.main = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [
           ./system
+          ./desktop/preview/vm.nix
+          inputs.self.nixosModules.sequoia
           inputs.nix-index-database.nixosModules.default
           inputs.nix-obtainium.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
@@ -63,35 +73,20 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "before-home-manager";
-              sharedModules = [ inputs.plasma-manager.homeModules.plasma-manager ];
-              extraSpecialArgs = { inherit inputs; };
               users.melonhell = ./home;
             };
           }
         ];
       };
 
-      packages.x86_64-linux.plasma-preview = pkgs.writeShellApplication {
-        name = "plasma-preview";
-        runtimeInputs = [ pkgs.coreutils ];
-        text = ''
-          preview_runner="${nixpkgs.lib.getExe inputs.self.nixosConfigurations.main.config.system.build.vm}"
-          if [[ "''${1:-}" == --fresh ]]; then
-            shift
-            preview_dir="$(mktemp -d)"
-            trap 'rm -rf -- "$preview_dir"' EXIT
-            export NIX_DISK_IMAGE="$preview_dir/desktop.qcow2"
-            "$preview_runner" "$@"
-            exit
-          fi
-
-          preview_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/plasma-preview"
-          export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$preview_dir/desktop.qcow2}"
-          mkdir -p "$(dirname -- "$NIX_DISK_IMAGE")"
-          exec "$preview_runner" "$@"
-        '';
+      packages.x86_64-linux.plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
+        vm = plasmaPreview.config.system.build.vm;
       };
 
+      checks.x86_64-linux.quickshell = import ./desktop/checks {
+        inherit pkgs;
+        shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
+      };
       formatter.x86_64-linux = pkgs.nixfmt;
     };
 }

@@ -6,8 +6,9 @@
 
 - `flake.nix` связывает входы, NixOS-модули и Home Manager. Версии входов закреплены в `flake.lock`.
 - `system/` соответствует `common/system/` в референсе. Здесь службы, оборудование и системные программы. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
-- `home/` соответствует `common/home/`. Настройки пользователя применяет Home Manager вместе с системой. Plasma, KWin и панели настраиваются в `home/plasma/` через plasma-manager.
-- `packages/` соответствует `common/packages/`. Здесь сборка и патчи программ. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
+- `home/` соответствует `common/home/`. Здесь личные настройки пользователя, включая раскладки, питание и правила отдельных приложений.
+- `desktop/` содержит оболочку Sequoia. Хост и тестовая ВМ подключают её через `nixosModules.sequoia`. QML находится в `desktop/quickshell/`, темы и патчи оформления в `desktop/packages/`. Системные модули и настройки Home Manager лежат в `desktop/nixos/` и `desktop/home/`. [Подключение и разработка оболочки](desktop/README.md)
+- `packages/` соответствует `common/packages/`. Здесь сборка и патчи отдельных приложений. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
 
 ## Как выбирать решение
 
