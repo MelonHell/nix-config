@@ -3,7 +3,12 @@
 let
   appearance = import ../appearance.nix { inherit lib; };
   inherit (appearance.metrics) controlRadius dolphinPlaces type;
-  inherit (appearance.scheme.palette) control selection;
+  inherit (appearance.scheme.palette)
+    control
+    selection
+    state
+    surface
+    ;
 in
 {
   environment.plasma6.excludePackages = [ pkgs.kdePackages.dolphin ];
@@ -18,6 +23,9 @@ in
       BodyPixelSize = type.body;
       SectionPixelSize = type.caption;
       AccentColor = control.accent;
+      ContentShadow = state.dolphinPlacesContentShadow;
+      ContentShadowRadius = dolphinPlaces.contentShadowRadius;
+      SidebarTint = surface.dolphinPlacesTint;
       SelectedBackground = selection.dolphinPlacesBackground;
       SelectionInset = dolphinPlaces.selectionInset;
       SelectionRadius = controlRadius;

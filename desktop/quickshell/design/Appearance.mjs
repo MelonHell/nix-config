@@ -50,7 +50,8 @@ export default {
       "iconSize": 16,
       "iconTextGap": 8,
       "rowGap": 12,
-      "selectionInset": 10
+      "selectionInset": 10,
+      "contentShadowRadius": 1
     },
     "cursorSize": 24,
     "blur": {
@@ -106,6 +107,7 @@ export default {
           "content": "#1E1E1E",
           "secondary": "#232323",
           "sidebar": "#282828",
+          "dolphinPlacesTint": "#A6282828",
           "toolbar": "#2C2C2C",
           "window": "#323232",
           "popover": "#363636",
@@ -141,6 +143,7 @@ export default {
           "strongBorder": "#26FFFFFF",
           "hover": "#0FFFFFFF",
           "pressed": "#1AFFFFFF",
+          "dolphinPlacesContentShadow": "#4D000000",
           "popupShadow": "#66000000"
         }
       },

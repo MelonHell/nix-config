@@ -1,9 +1,26 @@
 --- a/src/filewidgets/kfileplacesview.cpp
 +++ b/src/filewidgets/kfileplacesview.cpp
-@@ -64,6 +64,74 @@
+@@ -21,6 +21,7 @@
+ #include <QMenu>
+ #include <QMetaMethod>
+ #include <QMimeData>
++#include <QPaintEvent>
+ #include <QPainter>
+ #include <QPointer>
+ #include <QScrollBar>
+@@ -54,6 +55,7 @@
+
+ #include <chrono>
+ #include <cmath>
++#include <iterator>
+ #include <set>
+
+ #include "kfileplaceeditdialog.h"
+@@ -63,6 +65,114 @@
+
  static constexpr int s_lateralMargin = 4;
  static constexpr auto s_pollFreeSpaceInterval = 1min;
-
++
 +struct SequoiaPlacesStyle {
 +    int leadingInset;
 +    int iconTextGap;
@@ -13,6 +30,9 @@
 +    QColor selectedBackground;
 +    int selectionRadius;
 +    int selectionInset;
++    QColor contentShadow;
++    int contentShadowRadius;
++    QColor sidebarTint;
 +};
 +
 +static const SequoiaPlacesStyle &sequoiaPlacesStyle()
@@ -28,9 +48,46 @@
 +            QColor(group.readEntry("SelectedBackground", QString())),
 +            qMax(0, group.readEntry("SelectionRadius", 0)),
 +            qMax(0, group.readEntry("SelectionInset", 0)),
++            QColor(group.readEntry("ContentShadow", QString())),
++            qMax(0, group.readEntry("ContentShadowRadius", 1)),
++            QColor(group.readEntry("SidebarTint", QString())),
 +        };
 +    }();
 +    return style;
++}
++
++static constexpr QPoint s_contentShadowDirections[] = {
++    {-1, -1}, {0, -1}, {1, -1},
++    {-1, 0},           {1, 0},
++    {-1, 1},  {0, 1},  {1, 1},
++};
++
++static QColor contentShadowSample(QColor color)
++{
++    color.setAlphaF(color.alphaF() / std::size(s_contentShadowDirections));
++    return color;
++}
++
++static QPixmap tintPlacesPixmap(QPixmap pixmap, const QColor &color)
++{
++    QPainter painter(&pixmap);
++    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
++    painter.fillRect(QRectF(QPointF(0, 0), pixmap.deviceIndependentSize()), color);
++    painter.end();
++    return pixmap;
++}
++
++static void drawPlacesText(QPainter *painter, const QRect &rect, Qt::Alignment alignment, const QString &text, const SequoiaPlacesStyle *sequoia)
++{
++    if (sequoia && sequoia->contentShadowRadius > 0 && sequoia->contentShadow.isValid() && sequoia->contentShadow.alpha() > 0) {
++        painter->save();
++        painter->setPen(contentShadowSample(sequoia->contentShadow));
++        for (const QPoint &direction : s_contentShadowDirections) {
++            painter->drawText(rect.translated(direction * sequoia->contentShadowRadius), alignment, text);
++        }
++        painter->restore();
++    }
++    painter->drawText(rect, alignment, text);
 +}
 +
 +static QFont sequoiaSectionFont(QFont font)
@@ -71,11 +128,10 @@
 +    }
 +    return QIcon::fromTheme(*alias);
 +}
-+
+
  KFilePlacesViewDelegate::KFilePlacesViewDelegate(KFilePlacesView *parent)
      : QAbstractItemDelegate(parent)
-     , m_view(parent)
-@@ -92,6 +160,10 @@
+@@ -92,6 +202,10 @@
 
      int height = QApplication::style()->sizeFromContents(QStyle::CT_ItemViewItem, &hintOption, {}, option.widget).height();
 
@@ -86,7 +142,7 @@
      if (m_appearingItems.contains(index)) {
          height *= m_appearingHeightScale;
      } else if (m_disappearingItems.contains(index)) {
-@@ -158,7 +230,36 @@
+@@ -158,7 +272,36 @@
 
      m_dragStarted = false;
 
@@ -124,7 +180,7 @@
 
      const auto accessibility = placesModel->deviceAccessibility(index);
      const bool isBusy = (accessibility == KFilePlacesModel::SetupInProgress || accessibility == KFilePlacesModel::TeardownInProgress)
-@@ -171,13 +272,18 @@
+@@ -171,13 +314,18 @@
          actionIcon = QIcon::fromTheme(QStringLiteral("media-eject"));
      }
 
@@ -144,7 +200,7 @@
 
      const QPalette activePalette = KIconLoader::global()->customPalette();
      const bool changePalette = activePalette != opt.palette;
-@@ -191,7 +297,31 @@
+@@ -191,7 +339,34 @@
      QPixmap pm = icon.pixmap(m_iconSize, m_iconSize, mode);
      QPoint point(isLTR ? opt.rect.left() + s_lateralMargin : opt.rect.right() - s_lateralMargin - m_iconSize,
                   opt.rect.top() + (opt.rect.height() - m_iconSize) / 2);
@@ -159,25 +215,28 @@
 +        if (!symbol.isNull()) {
 +            QPixmap tinted = symbol.pixmap(iconSize, dpr, QIcon::Normal);
 +            if (!tinted.isNull()) {
-+                QPainter tintPainter(&tinted);
-+                tintPainter.setCompositionMode(QPainter::CompositionMode_SourceIn);
 +                const QColor accent = sequoia->accent.isValid() ? sequoia->accent : opt.palette.highlight().color();
-+                tintPainter.fillRect(QRectF(QPointF(0, 0), tinted.deviceIndependentSize()), accent);
-+                tintPainter.end();
-+                pm = tinted;
++                pm = tintPlacesPixmap(tinted, accent);
 +            }
 +        }
 +
 +        const QRect iconRect = QStyle::visualRect(opt.direction, opt.rect, QRect(opt.rect.x() + sequoia->leadingInset, point.y(), m_iconSize, m_iconSize));
 +        const QSizeF pixmapSize = pm.deviceIndependentSize();
-+        painter->drawPixmap(QPointF(iconRect.x() + (m_iconSize - pixmapSize.width()) / 2, iconRect.y() + (m_iconSize - pixmapSize.height()) / 2), pm);
++        const QPointF iconPoint(iconRect.x() + (m_iconSize - pixmapSize.width()) / 2, iconRect.y() + (m_iconSize - pixmapSize.height()) / 2);
++        if (!pm.isNull() && sequoia->contentShadowRadius > 0 && sequoia->contentShadow.isValid() && sequoia->contentShadow.alpha() > 0) {
++            const QPixmap shadow = tintPlacesPixmap(pm, contentShadowSample(sequoia->contentShadow));
++            for (const QPoint &direction : s_contentShadowDirections) {
++                painter->drawPixmap(iconPoint + direction * sequoia->contentShadowRadius, shadow);
++            }
++        }
++        painter->drawPixmap(iconPoint, pm);
 +    } else {
 +        painter->drawPixmap(point, pm);
 +    }
 
      if (!actionIcon.isNull()) {
          const int iconSize = actionIconSize();
-@@ -202,7 +332,8 @@
+@@ -202,7 +377,8 @@
              mode = QIcon::Active;
          }
 
@@ -187,24 +246,25 @@
 
          const QRectF rect(isLTR ? opt.rect.right() - actionAreaWidth : opt.rect.left() + s_lateralMargin,
                            opt.rect.top() + (opt.rect.height() - iconSize) / 2,
-@@ -290,7 +421,8 @@
+@@ -290,7 +466,8 @@
 
      const QString text = index.model()->data(index).toString();
 
 -    painter->drawText(rectText, Qt::AlignLeft | Qt::AlignVCenter, elidedName(persistentIndex, text, opt, rectText.width()));
 +    const auto alignment = sequoia ? QStyle::visualAlignment(opt.direction, Qt::AlignLeading) : Qt::AlignLeft;
-+    painter->drawText(rectText, alignment | Qt::AlignVCenter, elidedName(persistentIndex, text, opt, rectText.width()));
++    drawPlacesText(painter, rectText, alignment | Qt::AlignVCenter, elidedName(persistentIndex, text, opt, rectText.width()), sequoia);
 
      painter->restore();
  }
-@@ -692,8 +824,20 @@
+@@ -692,8 +869,21 @@
      const QColor c2 = baseColor(option);
      QColor penColor = mixedColor(c1, c2, 60);
 
 +    QFontMetrics metrics = option.fontMetrics;
 +    Qt::Alignment alignment = Qt::AlignLeft;
-+    if (m_view->property("sequoiaPlaces").toBool()) {
-+        textRect.setLeft(option.rect.left() + sequoiaPlacesStyle().leadingInset);
++    const auto *sequoia = m_view->property("sequoiaPlaces").toBool() ? &sequoiaPlacesStyle() : nullptr;
++    if (sequoia) {
++        textRect.setLeft(option.rect.left() + sequoia->leadingInset);
 +        textRect.setRight(option.rect.right() - s_lateralMargin);
 +        textRect = QStyle::visualRect(option.direction, option.rect, textRect);
 +        const QFont font = sequoiaSectionFont(option.font);
@@ -215,11 +275,11 @@
 +
      painter->setPen(penColor);
 -    painter->drawText(textRect, Qt::AlignLeft | Qt::AlignBottom, option.fontMetrics.elidedText(category, Qt::ElideRight, textRect.width()));
-+    painter->drawText(textRect, alignment | Qt::AlignBottom, metrics.elidedText(category, Qt::ElideRight, textRect.width()));
++    drawPlacesText(painter, textRect, alignment | Qt::AlignBottom, metrics.elidedText(category, Qt::ElideRight, textRect.width()), sequoia);
      painter->restore();
  }
 
-@@ -730,7 +874,8 @@
+@@ -730,7 +920,8 @@
      Q_UNUSED(index);
      // Account for the spacing between header and item
      const int spacing = (s_lateralMargin + m_view->spacing());
@@ -229,7 +289,7 @@
      height += 2 * spacing;
      return height;
  }
-@@ -1632,20 +1777,32 @@
+@@ -1632,20 +1823,43 @@
 
  void KFilePlacesView::paintEvent(QPaintEvent *event)
  {
@@ -239,6 +299,17 @@
 -        QPainter painter(viewport());
 -
 -        QRect itemRect = visualRect(d->m_dropIndex);
++    const bool sequoia = property("sequoiaPlaces").toBool();
++    if (sequoia && window()->testAttribute(Qt::WA_TranslucentBackground)) {
++        const QColor tint = sequoiaPlacesStyle().sidebarTint;
++        if (tint.isValid()) {
++            QPainter painter(viewport());
++            painter.setClipRegion(event->region());
++            painter.setCompositionMode(QPainter::CompositionMode_Source);
++            painter.fillRect(viewport()->rect(), tint);
++        }
++    }
++
 +    const bool hasDropIndicator = d->m_dragging && !d->m_dropRect.isEmpty();
 +    QRect itemRect;
 +    bool drawInsertIndicator = false;
@@ -255,7 +326,7 @@
 +        drawInsertIndicator = !d->m_dropOnPlace || d->m_dropRect.height() <= d->insertIndicatorHeight(itemRect.height());
 +    }
 +
-+    if (hasDropIndicator && !drawInsertIndicator && property("sequoiaPlaces").toBool()) {
++    if (hasDropIndicator && !drawInsertIndicator && sequoia) {
 +        // Paint an onto-place indicator with the delegate so the icon and text are above it.
 +        d->m_delegate->setDropIndicatorIndex(d->m_dropIndex);
 +        QListView::paintEvent(event);
@@ -270,7 +341,7 @@
          if (drawInsertIndicator) {
              // draw indicator for inserting items
              QStyleOptionViewItem viewOpts;
-@@ -1770,6 +1927,12 @@
+@@ -1770,6 +1984,12 @@
          }
      }
 
