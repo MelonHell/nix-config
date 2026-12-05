@@ -8,33 +8,19 @@
 
 let
   sequoiaTheme = pkgs.callPackage ../../packages/sequoia-theme { inherit (inputs) plasma-manager; };
-  gtkTheme = "Breeze-Dark";
-  cursor = "macOS";
-  icons = "WhiteSur-dark";
-  buttons = ":minimize,maximize,close";
-  gtkFont = font: "${font.family} ${toString font.pointSize}";
   xkb = osConfig.services.xserver.xkb;
-  gtkSettings.Settings = {
-    gtk-theme-name = gtkTheme;
-    gtk-icon-theme-name = icons;
-    gtk-cursor-theme-name = cursor;
-    gtk-decoration-layout = buttons;
-    gtk-font-name = gtkFont sequoiaTheme.fonts.general;
-    gtk-application-prefer-dark-theme = true;
-  };
+  inherit (sequoiaTheme) gtkSettings;
 in
 {
   imports = [ ./kwin.nix ];
-
-  home.packages = [ pkgs.apple-cursor ];
 
   programs.plasma = {
     enable = true;
     fonts = sequoiaTheme.fonts;
     workspace = {
       theme = sequoiaTheme.plasmaStyle;
-      iconTheme = icons;
-      cursor.theme = cursor;
+      inherit (sequoiaTheme) iconTheme;
+      cursor.theme = sequoiaTheme.cursorTheme;
       colorScheme = sequoiaTheme.colorScheme;
       widgetStyle = sequoiaTheme.widgetStyle;
       windowDecorations = sequoiaTheme.decoration.windowDecoration;
@@ -58,20 +44,10 @@ in
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
 
       # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
-      "gtk-3.0/settings.ini" = gtkSettings;
-      "gtk-4.0/settings.ini" = gtkSettings;
+      "gtk-3.0/settings.ini".Settings = gtkSettings;
+      "gtk-4.0/settings.ini".Settings = gtkSettings;
     };
   };
 
-  dconf.settings = {
-    "org/gnome/desktop/interface" = {
-      color-scheme = "prefer-dark";
-      cursor-theme = cursor;
-      gtk-theme = gtkTheme;
-      icon-theme = icons;
-      font-name = gtkFont sequoiaTheme.fonts.general;
-      monospace-font-name = gtkFont sequoiaTheme.fonts.fixedWidth;
-    };
-    "org/gnome/desktop/wm/preferences".button-layout = buttons;
-  };
+  dconf.settings = sequoiaTheme.gtkDconfSettings;
 }

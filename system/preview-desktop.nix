@@ -1,3 +1,5 @@
+{ lib, ... }:
+
 {
   imports = [
     ./preview-vm.nix
@@ -5,6 +7,7 @@
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "apple_cursor";
   networking.networkmanager.enable = true;
   services.desktopManager.plasma6.enable = true;
   services.displayManager.sddm.enable = true;

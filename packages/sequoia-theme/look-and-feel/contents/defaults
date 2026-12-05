@@ -11,13 +11,13 @@ widgetStyle=@widgetStyle@
 ColorScheme=@colorScheme@
 
 [kdeglobals][Icons]
-Theme=WhiteSur-dark
+Theme=@iconTheme@
 
 [plasmarc][Theme]
 name=@plasmaStyle@
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=@cursorTheme@
 
 [kwinrc][org.kde.kdecoration2]
 library=@decorationLibrary@

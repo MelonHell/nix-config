@@ -8,6 +8,7 @@
 let
   desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
   sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit (inputs) plasma-manager; };
+  gtkSettings = lib.generators.toINI { } { Settings = sequoiaTheme.gtkSettings; };
   windowFrame = import ../home/plasma/window-frame.nix;
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
   spotlightDesktopId = "org.melonhell.new-ui-spotlight.desktop";
@@ -42,6 +43,8 @@ in
   environment.systemPackages = [
     sequoiaTheme
     sequoiaTheme.decoration
+    sequoiaTheme.gtkTheme
+    pkgs.apple-cursor
     pkgs.libsForQt5.qtstyleplugin-kvantum
     pkgs.qt6Packages.qtstyleplugin-kvantum
     (pkgs.callPackage ../packages/kde-rounded-corners { })
@@ -72,6 +75,12 @@ in
   ];
 
   environment.etc."xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
+  environment.etc."xdg/kcminputrc".text = lib.generators.toINI { } {
+    Mouse.cursorTheme = sequoiaTheme.cursorTheme;
+  };
+  environment.etc."xdg/gtk-3.0/settings.ini".text = gtkSettings;
+  environment.etc."xdg/gtk-4.0/settings.ini".text = gtkSettings;
+  programs.dconf.profiles.user.databases = [ { settings = sequoiaTheme.gtkDconfSettings; } ];
   environment.etc."xdg/plasmarc".text = lib.generators.toINI { } {
     Theme.name = sequoiaTheme.plasmaStyle;
   };

@@ -11,6 +11,8 @@
 let
   lookAndFeelId = (builtins.fromJSON (builtins.readFile ./look-and-feel/metadata.json)).KPlugin.Id;
   plasmaStyle = (builtins.fromJSON (builtins.readFile ./plasma-style/metadata.json)).KPlugin.Id;
+  cursorTheme = "macOS";
+  iconTheme = "WhiteSur-dark";
   decoration = callPackage ../sequoia-decoration { };
   activeHeader = "363635";
   inactiveHeader = "2A2A28";
@@ -54,6 +56,26 @@ let
       weight = "bold";
     };
   };
+  gtkTheme = callPackage ../sequoia-gtk { inherit palette; };
+  gtkSettings = {
+    gtk-theme-name = gtkTheme.themeName;
+    gtk-icon-theme-name = iconTheme;
+    gtk-cursor-theme-name = cursorTheme;
+    gtk-decoration-layout = ":minimize,maximize,close";
+    gtk-font-name = "${fonts.general.family} ${toString fonts.general.pointSize}";
+    gtk-application-prefer-dark-theme = true;
+  };
+  gtkDconfSettings = {
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-dark";
+      cursor-theme = gtkSettings.gtk-cursor-theme-name;
+      gtk-theme = gtkSettings.gtk-theme-name;
+      icon-theme = gtkSettings.gtk-icon-theme-name;
+      font-name = gtkSettings.gtk-font-name;
+      monospace-font-name = "${fonts.fixedWidth.family} ${toString fonts.fixedWidth.pointSize}";
+    };
+    "org/gnome/desktop/wm/preferences".button-layout = gtkSettings.gtk-decoration-layout;
+  };
   inherit (import "${plasma-manager}/lib/qfont.nix" { inherit lib; }) fontToString;
   fontConfig = lib.generators.toINI { } {
     General = {
@@ -72,7 +94,13 @@ let
   };
   widgetStyle = "kvantum";
   defaults = replaceVars ./look-and-feel/contents/defaults {
-    inherit colorScheme plasmaStyle widgetStyle;
+    inherit
+      colorScheme
+      cursorTheme
+      iconTheme
+      plasmaStyle
+      widgetStyle
+      ;
     decorationLibrary = decoration.windowDecoration.library;
     decorationTheme = decoration.windowDecoration.theme;
   };
@@ -81,14 +109,11 @@ let
     hash = "sha256-E5+AgiNXZzatCQkb4DYVBprtbRtx8AD4okH43nVUZfM=";
   };
   kdeglobals = runCommand "sequoia-kdeglobals" { nativeBuildInputs = [ kdePackages.kconfig ]; } ''
-    iconTheme=$(kreadconfig6 --file "${defaults}" --group kdeglobals --group Icons --key Theme)
-    test -n "$iconTheme"
-
     config="$TMPDIR/kdeglobals"
     install -m644 "${palette}" "$config"
     printf '\n%s' ${lib.escapeShellArg fontConfig} >> "$config"
     kwriteconfig6 --file "$config" --group General --key ColorScheme "${colorScheme}"
-    kwriteconfig6 --file "$config" --group Icons --key Theme "$iconTheme"
+    kwriteconfig6 --file "$config" --group Icons --key Theme "${iconTheme}"
     kwriteconfig6 --file "$config" --group KDE --key AutomaticLookAndFeel false
     kwriteconfig6 --file "$config" --group KDE --key LookAndFeelPackage "${lookAndFeelId}"
     kwriteconfig6 --file "$config" --group KDE --key widgetStyle "${widgetStyle}"
@@ -103,8 +128,13 @@ runCommand "sequoia-theme"
     passthru = {
       inherit
         colorScheme
+        cursorTheme
         decoration
         fonts
+        gtkDconfSettings
+        gtkSettings
+        gtkTheme
+        iconTheme
         kdeglobals
         kvantumTheme
         plasmaStyle
