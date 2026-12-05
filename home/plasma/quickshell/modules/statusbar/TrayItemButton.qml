@@ -13,9 +13,20 @@ StatusButton {
     selected: contextMenu?.visible ?? false
     activeFocusOnTab: true
     background: BarButtonBackground { active: button.selected || button.visualFocus }
-    Controls.ToolTip.visible: hovered && !selected && text.length > 0
-    Controls.ToolTip.delay: 500
-    Controls.ToolTip.text: text
+    Controls.ToolTip {
+        id: toolTip
+        parent: button
+        visible: button.hovered && !button.selected && text.length > 0
+        delay: 500
+        text: button.text
+        contentItem: Text {
+            text: toolTip.text
+            textFormat: Text.PlainText
+            font: toolTip.font
+            color: toolTip.palette.toolTipText
+            wrapMode: Text.Wrap
+        }
+    }
 
     function activateItem() {
         if (modelData?.onlyMenu) showMenu()
@@ -24,7 +35,7 @@ StatusButton {
 
     function showMenu() {
         if (!modelData?.hasMenu) return
-        if (contextMenu) openMenu(contextMenu, 0)
+        if (contextMenu) contextMenu.popupBelow(button, 0)
         else menuRequested()
     }
 

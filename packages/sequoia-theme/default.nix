@@ -93,6 +93,7 @@ let
     inherit activeHeader inactiveHeader;
   };
   widgetStyle = "kvantum";
+  wallpaperId = (builtins.fromJSON (builtins.readFile ./wallpaper.json)).KPlugin.Id;
   defaults = replaceVars ./look-and-feel/contents/defaults {
     inherit
       colorScheme
@@ -100,6 +101,7 @@ let
       iconTheme
       lookAndFeelId
       plasmaStyle
+      wallpaperId
       widgetStyle
       ;
     decorationLibrary = decoration.windowDecoration.library;
@@ -171,7 +173,7 @@ runCommand "sequoia-theme"
     chmod u+w "$look_and_feel/contents/splash"
     ln -s ${sessionArtwork} "$look_and_feel/contents/splash/session"
 
-    package="$out/share/wallpapers/SequoiaSunrise"
+    package="$out/share/wallpapers/${wallpaperId}"
     install -Dm644 ${./wallpaper.json} "$package/metadata.json"
     install -d "$package/contents/images"
     ln -s ${wallpaper} "$package/contents/images/3840x2160.png"

@@ -2,7 +2,7 @@
 Containment=org.kde.plasma.folder
 
 [Wallpaper]
-Image=SequoiaSunrise
+Image=@wallpaperId@
 
 [kdeglobals][KDE]
 widgetStyle=@widgetStyle@

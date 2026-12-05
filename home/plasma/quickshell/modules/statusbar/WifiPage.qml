@@ -4,19 +4,24 @@ import QtQuick.Layouts
 import Quickshell.Networking
 import qs.design
 import qs.i18n
+import qs.services
 
 ColumnLayout {
     id: page
 
     signal dismissRequested()
 
-    readonly property WifiDevice device: SystemStatus.wifi ?? null
-    readonly property bool radioAvailable: !!device && Networking.wifiHardwareEnabled
-    readonly property bool radioOn: radioAvailable && Networking.wifiEnabled
+    readonly property WifiDevice device: NetworkStatus.wifi
+    readonly property bool radioAvailable: NetworkStatus.wifiAvailable
+    readonly property bool radioOn: NetworkStatus.wifiOn
     readonly property list<WifiNetwork> networks: (radioOn ? device.networks.values : [])
         .filter(network => network.connected || network.stateChanging || network.signalStrength > 0)
         .sort((a, b) => Number(b.connected) - Number(a.connected)
             || Number(b.known) - Number(a.known) || a.name.localeCompare(b.name))
+    readonly property string statusMessage: !device ? I18n.strings.wifiUnavailable
+        : !radioAvailable ? I18n.strings.wifiBlocked
+        : !radioOn ? I18n.strings.wifiTurnedOff
+        : !networks.length && !NetworkStatus.wifiScanning ? I18n.strings.wifiNoNetworks : ""
 
     property WifiNetwork pendingNetwork: null
     property WifiNetwork passwordNetwork: null
@@ -24,7 +29,6 @@ ColumnLayout {
     property bool triedPassword: false
     property string operationName: ""
     property string error: ""
-    property WifiDevice scanningDevice: null
 
     spacing: 4
 
@@ -39,28 +43,8 @@ ColumnLayout {
         SystemStatus.settings("kcm_networkmanagement");
     }
 
-    function updateScanner() {
-        const target = radioOn ? device : null;
-        if (scanningDevice === target)
-            return;
-        if (scanningDevice)
-            scanningDevice.scannerEnabled = false;
-        scanningDevice = target;
-        if (scanningDevice)
-            startScan();
-        else
-            scanPeriod.stop();
-    }
-
-    function startScan() {
-        // The native scanner keeps this device's nearby unsaved networks in the model.
-        scanningDevice.scannerEnabled = false;
-        scanningDevice.scannerEnabled = true;
-        scanPeriod.restart();
-    }
-
     function clearPassword() {
-        password.clear();
+        password?.clear();
         passwordNetwork = null;
     }
 
@@ -71,10 +55,10 @@ ColumnLayout {
     }
 
     function pick(network: WifiNetwork) {
-        error = "";
-        clearPassword();
         if (!radioOn || pendingNetwork || network.stateChanging)
             return;
+        error = "";
+        clearPassword();
         if (network.connected || network.known || network.security === WifiSecurityType.Open) {
             startOperation(network, "");
         } else if (hasPersonalSecurity(network)) {
@@ -90,6 +74,8 @@ ColumnLayout {
     }
 
     function startOperation(network: WifiNetwork, psk: string) {
+        if (!radioOn || pendingNetwork || !network || network.stateChanging || !networks.includes(network))
+            return;
         clearPassword();
         error = "";
         disconnecting = network.connected;
@@ -120,27 +106,16 @@ ColumnLayout {
     function selectedNetworkChanged() {
         if (passwordNetwork && !networks.includes(passwordNetwork))
             clearPassword();
-        if (radioOn && operationName && (!pendingNetwork || !device.networks.values.includes(pendingNetwork)))
+        if (radioOn && operationTimeout.running && (!pendingNetwork || !device?.networks.values.includes(pendingNetwork)))
             finishOperation(I18n.strings.connectionUnavailable);
     }
 
-    Component.onCompleted: updateScanner()
-    Component.onDestruction: {
-        if (scanningDevice)
-            scanningDevice.scannerEnabled = false;
-    }
-    onRadioOnChanged: {
-        if (!radioOn)
-            reset();
-        updateScanner();
-    }
-    onDeviceChanged: updateScanner()
-    onNetworksChanged: selectedNetworkChanged()
-
-    Timer {
-        id: scanPeriod
-        interval: 12000
-    }
+    Component.onCompleted: NetworkStatus.openWifiPage()
+    Component.onDestruction: NetworkStatus.closeWifiPage()
+    onRadioOnChanged: if (!radioOn) Qt.callLater(reset)
+    onDeviceChanged: Qt.callLater(reset)
+    // Restarting the scanner briefly removes unsaved networks from the native model.
+    onNetworksChanged: Qt.callLater(selectedNetworkChanged)
 
     Timer {
         id: operationTimeout
@@ -160,7 +135,9 @@ ColumnLayout {
 
         function onConnectionFailed(reason) {
             const network = page.pendingNetwork;
-            if (page.disconnecting) {
+            if (!network) {
+                return;
+            } else if (page.disconnecting) {
                 page.finishOperation(I18n.strings.disconnectFailed);
             } else if (reason === ConnectionFailReason.NoSecrets && page.hasPersonalSecurity(network)) {
                 page.finishOperation(page.triedPassword ? I18n.strings.wifiAuthenticationFailed : "");
@@ -195,11 +172,8 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true
-        visible: !page.passwordNetwork && text.length > 0
-        text: !page.device ? I18n.strings.wifiUnavailable
-            : !page.radioAvailable ? I18n.strings.wifiBlocked
-            : !page.radioOn ? I18n.strings.wifiTurnedOff
-            : !page.networks.length && !scanPeriod.running ? I18n.strings.wifiNoNetworks : ""
+        visible: !page.passwordNetwork && page.statusMessage.length > 0
+        text: page.statusMessage
         font.family: Theme.textFont
         font.pixelSize: 12
         color: Theme.colors.controls.disabledText
@@ -271,12 +245,12 @@ ColumnLayout {
 
             Controls.Button {
                 text: I18n.strings.cancel
-                onClicked: page.clearPassword()
+                onClicked: page.reset()
             }
 
             Controls.Button {
                 text: I18n.strings.connectAction
-                enabled: password.text.length > 0
+                enabled: !!page.passwordNetwork && !page.passwordNetwork.stateChanging && password.text.length > 0
                 onClicked: page.submitPassword()
             }
         }
@@ -295,9 +269,9 @@ ColumnLayout {
 
     ConnectivityRow {
         visible: page.radioOn && !page.passwordNetwork
-        enabled: !!page.scanningDevice && !scanPeriod.running && !page.pendingNetwork
-        text: scanPeriod.running ? I18n.strings.wifiScanning : I18n.strings.wifiScan
-        onClicked: page.startScan()
+        enabled: !NetworkStatus.wifiScanning && !page.pendingNetwork
+        text: NetworkStatus.wifiScanning ? I18n.strings.wifiScanning : I18n.strings.wifiScan
+        onClicked: NetworkStatus.scanWifi()
     }
 
     ConnectivityRow {

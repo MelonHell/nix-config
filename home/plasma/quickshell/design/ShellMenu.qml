@@ -3,6 +3,12 @@ import QtQuick.Controls.Basic as Controls
 
 Controls.Menu {
     id: menu
+
+    function popupBelow(button: Item, x = button.width - width): void {
+        topInset = Theme.menuBarPopupGap
+        popup(button, x, button.height)
+    }
+
     popupType: Controls.Popup.Window
     palette: Theme.controls
     // Qt Controls copies the assigned palette, so bind the changing roles on its copy.

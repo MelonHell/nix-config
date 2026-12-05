@@ -10,6 +10,7 @@ import qs.services
 PanelWindow {
     id: spotlight
     required property TaskService taskService
+    property ShellScreen targetScreen
     property string mode: "search"
     readonly property bool applicationsOnly: mode === "apps"
     readonly property bool searching: search.text.trim().length > 0
@@ -26,8 +27,9 @@ PanelWindow {
     BackgroundEffect.blurRegion: sheet.blurRegion
 
     function openOn(target: ShellScreen, requestedMode: string) {
-        if (!target) return
-        if (visible && screen !== target) close()
+        if (!taskService.connectedScreens.includes(target)) return
+        if (visible && targetScreen !== target) close()
+        targetScreen = target
         screen = target
         mode = requestedMode
         if (visible) reset()
@@ -37,6 +39,7 @@ PanelWindow {
     function close() {
         pinMenu.close()
         visible = false
+        targetScreen = null
     }
 
     function reset() {
@@ -71,8 +74,9 @@ PanelWindow {
 
     function activate(entry: var) {
         if (!entry) return
-        finder.activate(entry)
-        close()
+        const entries = browsing ? finder.applications : finder.results
+        const current = entries.find(result => result.id === entry.id)
+        if (current && finder.activate(current)) close()
     }
 
     function showPinMenu(entry: var, position: point) {
@@ -82,6 +86,14 @@ PanelWindow {
     }
 
     onVisibleChanged: if (visible) reset()
+
+    Connections {
+        target: spotlight.taskService
+        function onConnectedScreensChanged() {
+            if (spotlight.visible && !spotlight.taskService.connectedScreens.includes(spotlight.targetScreen))
+                spotlight.close()
+        }
+    }
 
     SpotlightSearch {
         id: finder

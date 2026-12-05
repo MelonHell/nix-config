@@ -5,6 +5,7 @@ import Quickshell
 PopupWindow {
     id: popup
     required property DockTile owner
+    readonly property ShellScreen ownerScreen: owner?.dock?.screen ?? null
     anchor.item: owner
     DockHold { dock: popup.owner.dock; active: popup.visible }
     anchor.edges: Edges.Top
@@ -14,8 +15,9 @@ PopupWindow {
     contentItem.palette: Theme.controls
     color: "transparent"
 
-    function open() { visible = true }
+    function open() { if (ownerScreen) visible = true }
     function close() { visible = false }
+    onOwnerScreenChanged: if (visible) close()
 
     Rectangle {
         anchors.fill: parent

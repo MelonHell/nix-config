@@ -67,23 +67,27 @@ PanelWindow {
 
                     required property int index
                     required property var model
-                    readonly property var updated: model.updated
+                    readonly property var updated: model?.updated
+                    readonly property var notificationId: model?.notificationId
                     property var handledId: null
                     width: cards.width
                     height: item?.implicitHeight ?? 0
                     visible: active
-                    active: index < 3 && !model.wasAddedDuringInhibition
+                    active: index < 3 && !!model && !model.wasAddedDuringInhibition
                         && !NotificationService.popupsSuppressed && window.targetScreen !== null
 
                     function refreshTimeout() {
                         if (!item)
                             return
-                        const row = NotificationService.popups.index(index, 0)
-                        if (row.valid) {
-                            NotificationService.popups.stopTimeout(row)
-                            if (timer.running)
-                                timer.restart()
+                        const notification = NotificationService.indexForNotification(NotificationService.popups, index, notificationId)
+                        if (!notification) return
+
+                        if (handledId !== notificationId) {
+                            releaseTimeout()
+                            handledId = notificationId
                         }
+                        NotificationService.popups.stopTimeout(notification)
+                        if (timer.running) timer.restart()
                     }
 
                     function releaseTimeout() {
@@ -94,11 +98,10 @@ PanelWindow {
                     }
 
                     onUpdatedChanged: Qt.callLater(refreshTimeout)
+                    onNotificationIdChanged: Qt.callLater(refreshTimeout)
+                    onIndexChanged: if (handledId !== notificationId) Qt.callLater(refreshTimeout)
                     onActiveChanged: if (!active) releaseTimeout()
-                    onLoaded: {
-                        handledId = model.notificationId
-                        refreshTimeout()
-                    }
+                    onLoaded: refreshTimeout()
 
                     sourceComponent: NotificationCard {
                         feed: NotificationService.popups
@@ -109,9 +112,15 @@ PanelWindow {
 
                     Timer {
                         id: timer
-                        interval: banner.model.timeout === -1 ? NotificationService.settings.popupTimeout : banner.model.timeout
+                        readonly property int requestedTimeout: banner.model?.timeout ?? 0
+                        interval: requestedTimeout === -1 ? NotificationService.settings.popupTimeout : requestedTimeout
                         running: window.visible && !!banner.item && interval > 0 && !banner.item.hovered
-                        onTriggered: NotificationService.expirePopup(banner.index)
+                            && banner.handledId !== null && banner.handledId === banner.notificationId
+                        onTriggered: {
+                            const notification = NotificationService.indexForNotification(NotificationService.popups,
+                                banner.index, banner.handledId)
+                            NotificationService.expirePopup(notification)
+                        }
                     }
                 }
             }

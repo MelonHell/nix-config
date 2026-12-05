@@ -41,16 +41,16 @@ Scope {
         finishedRequest = request
     }
 
-    function openFile(id: string): void {
-        if (kind !== "file" || request !== finishedRequest) return
+    function openFile(id: string): bool {
+        if (kind !== "file" || request !== finishedRequest) return false
 
         // The runner can update or remove rows after a query completes.
         for (let row = 0; row < rows.count; ++row) {
             if (rows.objectAt(row)?.result?.id === id) {
-                rows.model.trigger(row, "", null)
-                return
+                return rows.model.trigger(row, "", null)
             }
         }
+        return false
     }
 
     Timer {

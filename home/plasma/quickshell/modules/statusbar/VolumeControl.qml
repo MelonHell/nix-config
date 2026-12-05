@@ -4,12 +4,13 @@ import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.design
 import qs.i18n
+import qs.services
 
 RowLayout {
     id: control
     property bool input: false
-    readonly property PwNodeAudio audio: input ? SystemStatus.inputAudio : SystemStatus.audio
-    readonly property int percent: input ? SystemStatus.inputVolume : SystemStatus.volume
+    readonly property PwNodeAudio audio: input ? AudioService.inputAudio : AudioService.audio
+    readonly property int percent: input ? AudioService.inputVolume : AudioService.volume
     readonly property string label: input ? I18n.strings.inputVolume : I18n.strings.volume
     enabled: !!audio
     spacing: 8
@@ -22,8 +23,8 @@ RowLayout {
         stepSize: 1
         value: control.percent
         onMoved: value => {
-            if (control.input) SystemStatus.setInputVolume(value)
-            else SystemStatus.setVolume(value)
+            if (control.input) AudioService.setInputVolume(value)
+            else AudioService.setVolume(value)
         }
     }
     Controls.ToolButton {
@@ -36,13 +37,13 @@ RowLayout {
             ? (control.audio?.muted ? I18n.strings.unmuteMicrophone : I18n.strings.muteMicrophone)
             : (control.audio?.muted ? I18n.strings.unmute : I18n.strings.mute)
         onClicked: {
-            if (control.input) SystemStatus.toggleInputMute()
-            else SystemStatus.toggleMute()
+            if (control.input) AudioService.toggleInputMute()
+            else AudioService.toggleMute()
         }
         contentItem: Item {
             StatusSymbol {
                 anchors.centerIn: parent
-                symbol: control.input ? (control.audio?.muted ? "microphoneMuted" : "microphone") : SystemStatus.volumeIcon
+                symbol: control.input ? (control.audio?.muted ? "microphoneMuted" : "microphone") : AudioService.volumeIcon
                 opacity: muteButton.enabled ? 1 : 0.5
             }
         }

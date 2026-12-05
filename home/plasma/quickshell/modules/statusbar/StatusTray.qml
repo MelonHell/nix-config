@@ -76,7 +76,7 @@ Row {
             if (tray.openingOverflowMenu) Qt.callLater(() => {
                 // Open from the panel after the grid's popup window releases its grab.
                 if (overflowButton.visible && overflowMenu.trayHandle)
-                    overflowButton.openMenu(overflowMenu, 0)
+                    overflowMenu.popupBelow(overflowButton, 0)
                 else tray.overflowMenuItem = null
                 tray.openingOverflowMenu = false
             })

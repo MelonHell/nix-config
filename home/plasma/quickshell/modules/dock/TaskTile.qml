@@ -40,6 +40,7 @@ DockTile {
             tasks.requestActivate(task())
             return
         }
+        if (!windows) return
         const active = tasks.activeTask
         const next = active.valid && active.parent.valid && active.parent.row === index
             ? (active.row + direction + windows) % windows : 0

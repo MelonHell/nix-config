@@ -14,9 +14,9 @@ DockPopup {
     readonly property bool asGrid: !fan && viewMode !== DockPreferences.List
     readonly property int columns: asGrid ? 4 : 1
     grabFocus: true
-    implicitWidth: Math.min(stack.owner.dock.screen.width - 16, grid.cellWidth * stack.columns + 24)
-    implicitHeight: Math.min(stack.owner.dock.screen.height * 0.65, Math.max(92, grid.cellHeight *
-        Math.ceil(stack.folder.fileCount / stack.columns)) + 60)
+    implicitWidth: Math.max(1, Math.min((ownerScreen?.width ?? 0) - 16, grid.cellWidth * columns + 24))
+    implicitHeight: Math.max(1, Math.min((ownerScreen?.height ?? 0) * 0.65, Math.max(92, grid.cellHeight *
+        Math.ceil(folder.fileCount / columns)) + 60))
     Column {
         anchors.fill: parent
         anchors.margins: 10

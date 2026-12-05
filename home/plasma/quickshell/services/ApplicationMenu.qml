@@ -49,12 +49,15 @@ Scope {
         function onModelReset() { Qt.callLater(active.update) }
     }
     Component.onCompleted: Qt.callLater(update)
-    Process {
+    ServiceProcess {
         id: bridge
         command: ["shell-appmenu"]
         stdinEnabled: true
-        running: true
         onStarted: active.watch()
+        onExited: {
+            active.headings = []
+            active.version++
+        }
         stdout: SplitParser {
             onRead: line => {
                 const data = JSON.parse(line)

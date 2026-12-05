@@ -1,5 +1,6 @@
 module qs.services
 ApplicationMenu 1.0 ApplicationMenu.qml
+singleton AudioService 1.0 AudioService.qml
 singleton CaptureActivity 1.0 CaptureActivity.qml
 DockFolders 1.0 DockFolders.qml
 DockPreferences 1.0 DockPreferences.qml
@@ -7,6 +8,8 @@ EdgeAutoHide 1.0 EdgeAutoHide.qml
 singleton FileOperations 1.0 FileOperations.qml
 FolderContents 1.0 FolderContents.qml
 singleton KeepAwake 1.0 KeepAwake.qml
+singleton NetworkStatus 1.0 NetworkStatus.qml
 singleton NotificationService 1.0 NotificationService.qml
 singleton RemovableDevices 1.0 RemovableDevices.qml
+ServiceProcess 1.0 ServiceProcess.qml
 TaskService 1.0 TaskService.qml

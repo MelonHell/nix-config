@@ -4,12 +4,13 @@ import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.design
 import qs.i18n
+import qs.services
 
 ColumnLayout {
     id: devices
     property bool input: false
-    readonly property list<PwNode> nodes: input ? SystemStatus.soundInputs : SystemStatus.soundOutputs
-    readonly property PwNode activeNode: input ? SystemStatus.source : SystemStatus.sink
+    readonly property list<PwNode> nodes: input ? AudioService.soundInputs : AudioService.soundOutputs
+    readonly property PwNode activeNode: input ? AudioService.source : AudioService.sink
     spacing: 5
 
     Text {
@@ -38,17 +39,18 @@ ColumnLayout {
             verticalPadding: 3
             font.family: Theme.textFont
             font.pixelSize: 13
-            text: SystemStatus.soundDeviceName(modelData)
+            text: AudioService.soundDeviceName(modelData)
             Accessible.role: Accessible.RadioButton
             Accessible.name: text
             Accessible.checkable: true
             Accessible.checked: current
             onClicked: {
-                if (devices.input) SystemStatus.selectSoundInput(modelData)
-                else SystemStatus.selectSoundOutput(modelData)
+                if (devices.input) AudioService.selectSoundInput(modelData)
+                else AudioService.selectSoundOutput(modelData)
             }
             contentItem: Text {
                 text: device.text
+                textFormat: Text.PlainText
                 font: device.font
                 wrapMode: Text.Wrap
                 color: Theme.colors.controls.text

@@ -10,7 +10,7 @@ ColumnLayout {
 
     signal dismissRequested()
 
-    readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter ?? null
+    readonly property BluetoothAdapter adapter: SystemStatus.bluetooth
     readonly property bool blocked: adapter?.state === BluetoothAdapterState.Blocked
     readonly property bool powerChanging: adapter?.state === BluetoothAdapterState.Enabling
         || adapter?.state === BluetoothAdapterState.Disabling
@@ -51,20 +51,20 @@ ColumnLayout {
     }
 
     function checkOperation() {
-        const device = pendingDevice;
-        if (device.connected === connecting) {
-            finishOperation("");
-        } else if (device.state === BluetoothDeviceState.Connected || device.state === BluetoothDeviceState.Disconnected) {
-            finishOperation(connecting ? I18n.strings.connectFailed : I18n.strings.disconnectFailed);
-        }
+        const state = pendingDevice?.state;
+        if (state === BluetoothDeviceState.Connected)
+            finishOperation(connecting ? "" : I18n.strings.disconnectFailed);
+        else if (state === BluetoothDeviceState.Disconnected)
+            finishOperation(connecting ? I18n.strings.connectFailed : "");
     }
 
+    onAdapterChanged: finishOperation("")
     onRadioOnChanged: {
         if (!radioOn)
             finishOperation("");
     }
     onDevicesChanged: {
-        if (radioOn && operationName && (!pendingDevice || !devices.includes(pendingDevice)))
+        if (radioOn && operationTimeout.running && (!pendingDevice || !devices.includes(pendingDevice)))
             finishOperation(I18n.strings.connectionUnavailable);
     }
 

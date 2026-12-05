@@ -5,7 +5,7 @@ mkdir -p "$output_dir"
 # The packaged and live shell use the same module tree. In-place writes preserve
 # Quickshell's file watches and deliver notifications for edits through virtiofs.
 rsync -rt --inplace --modify-window=-1 --delete --prune-empty-dirs --chmod=Du+w,Fu+w \
-  --exclude='.*' --exclude='*~' --exclude='__pycache__/' --exclude='*.py' \
+  --exclude='.*' --exclude='*~' \
   --exclude='*.frag.qsb' --exclude='*.frag.qsb.tmp' "$source_dir/" "$output_dir/"
 
 shopt -s globstar nullglob

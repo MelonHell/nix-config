@@ -23,6 +23,7 @@ Controls.MenuItem {
             id: caption
             anchors { left: parent.left; right: suffix.left; rightMargin: suffix.visible ? 12 : 0; verticalCenter: parent.verticalCenter }
             text: row.text
+            textFormat: Text.PlainText
             font: row.font
             color: row.ink
             elide: Text.ElideRight
@@ -31,6 +32,7 @@ Controls.MenuItem {
             id: suffix
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             text: row.subMenu ? "›" : row.shortcutText
+            textFormat: Text.PlainText
             visible: text.length > 0
             font: row.font
             color: row.ink

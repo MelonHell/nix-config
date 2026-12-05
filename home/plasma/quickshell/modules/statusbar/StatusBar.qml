@@ -149,19 +149,14 @@ PanelWindow {
                     batteryPercent: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
                         ? Math.round(SystemStatus.battery.percentage * 100) : -1
                     batterySelected: power.visible
-                    networkKind: SystemStatus.networkIcon
-                    networkLabel: SystemStatus.networkName
-                    networkLevel: networkKind === "wifi" && SystemStatus.network
-                        ? Math.ceil(SystemStatus.network.signalStrength * 4) : -1
+                    networkKind: NetworkStatus.networkIcon
+                    networkLabel: NetworkStatus.networkName
+                    networkLevel: networkKind === "wifi" && NetworkStatus.network
+                        ? Math.ceil(NetworkStatus.network.signalStrength * 4) : -1
                     networkSelected: controlCenter.visible && controlCenter.opener === networkAnchor
 
-                    function openMenu(menu, button) {
-                        menu.topInset = Theme.menuBarPopupGap
-                        menu.popup(button, button.width - menu.width, button.height)
-                    }
-
-                    onLayoutRequested: button => openMenu(layouts, button)
-                    onBatteryRequested: button => openMenu(power, button)
+                    onLayoutRequested: button => layouts.popupBelow(button)
+                    onBatteryRequested: button => power.popupBelow(button)
                     onNetworkRequested: controlCenter.toggleFrom(networkAnchor, "wifi")
 
                     KeyboardLayoutMenu { id: layouts }

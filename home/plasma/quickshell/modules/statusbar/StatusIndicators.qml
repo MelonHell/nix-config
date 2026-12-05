@@ -54,6 +54,7 @@ RowLayout {
     }
 
     component Caption: Text {
+        textFormat: Text.PlainText
         font.family: "SF Pro Text"
         font.pixelSize: 13
         font.weight: Font.Medium

@@ -14,6 +14,9 @@ ColumnLayout {
     spacing: 3
     Text {
         id: caption
+        Layout.fillWidth: true
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
         font.family: Theme.textFont
         font.pixelSize: 13
         font.weight: Font.DemiBold

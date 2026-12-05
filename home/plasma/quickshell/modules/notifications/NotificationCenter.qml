@@ -26,14 +26,19 @@ Controls.Popup {
     y: parent.height + Theme.menuBarPopupGap + 6
     background: Item {}
 
-    onAboutToShow: NotificationService.centerScreen = targetScreen
-    onAboutToHide: if (NotificationService.centerScreen === targetScreen) NotificationService.centerScreen = null
-    Component.onDestruction: if (targetScreen && NotificationService.centerScreen === targetScreen) NotificationService.centerScreen = null
+    onAboutToShow: NotificationService.activeCenter = center
+    onAboutToHide: releaseCenter()
+    onTargetScreenChanged: if (!targetScreen) close()
+    Component.onDestruction: releaseCenter()
+
+    function releaseCenter() {
+        if (NotificationService.activeCenter === center) NotificationService.activeCenter = null
+    }
 
     Connections {
         target: NotificationService
-        function onCenterScreenChanged() {
-            if (center.visible && NotificationService.centerScreen !== center.targetScreen) center.close()
+        function onActiveCenterChanged() {
+            if (center.visible && NotificationService.activeCenter !== center) center.close()
         }
     }
 

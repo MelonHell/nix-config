@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import org.kde.taskmanager as TaskManager
 import qs.services
 
 Scope {
@@ -88,21 +87,9 @@ Scope {
 
     function windowRows() {
         const tasks = taskService.tasks
-        const roles = TaskManager.AbstractTasksModel
         const rows = []
         for (let row = 0; row < tasks.count; ++row) {
-            const parent = tasks.makeModelIndex(row)
-            const group = tasks.data(parent, roles.IsGroupParent)
-            const childCount = group ? tasks.data(parent, roles.ChildCount) : 1
-            for (let child = 0; child < childCount; ++child) {
-                const index = group ? tasks.makeModelIndex(row, child) : parent
-                if (!tasks.data(index, roles.IsWindow)) continue
-
-                const uuid = String(tasks.data(index, roles.WinIdList)?.[0] || "")
-                if (!uuid) continue
-
-                const app = tasks.data(index, roles.AppName) || tasks.data(parent, roles.AppName) || ""
-                const title = tasks.data(index, Qt.DisplayRole) || app
+            for (const { index, uuid, title, app } of taskService.windowsAt(row)) {
                 if (!title) continue
 
                 rows.push({
@@ -137,22 +124,26 @@ Scope {
         function onLayoutChanged() { Qt.callLater(search.refreshWindows) }
     }
 
-    function activate(result): void {
+    function activate(result): bool {
         switch (result?.kind) {
-        case "application":
-            DesktopEntries.byId(result.desktopId)?.execute()
-            break
+        case "application": {
+            const app = DesktopEntries.byId(result.desktopId)
+            if (!app) return false
+            app.execute()
+            return true
+        }
         case "window": {
             const window = windowRows().find(row => row.result.id === result.id)
-            if (window) taskService.tasks.requestActivate(window.index)
-            break
+            if (!window) return false
+            taskService.tasks.requestActivate(window.index)
+            return true
         }
         case "file":
-            files.openFile(result.id)
-            break
+            return files.openFile(result.id)
         case "calculation":
             Quickshell.clipboardText = result.title
-            break
+            return true
         }
+        return false
     }
 }

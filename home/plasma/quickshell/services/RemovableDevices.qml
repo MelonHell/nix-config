@@ -24,17 +24,10 @@ Singleton {
         onTriggered: devices.feedback = null
     }
 
-    Timer {
-        id: retry
-        interval: 2000
-        onTriggered: bridge.running = true
-    }
-
-    Process {
+    ServiceProcess {
         id: bridge
         command: ["shell-removable-devices"]
         stdinEnabled: true
-        running: true
         onExited: {
             devices.drives = []
             const operation = Object.values(devices.operations)[0]
@@ -43,7 +36,6 @@ Singleton {
                 feedbackTimer.restart()
             }
             devices.operations = {}
-            retry.restart()
         }
         stdout: SplitParser {
             onRead: line => {

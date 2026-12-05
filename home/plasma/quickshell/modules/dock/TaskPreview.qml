@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as Controls
-import org.kde.taskmanager as TaskManager
 import qs.i18n
 
 DockPopup {
@@ -9,23 +8,16 @@ DockPopup {
     owner: taskTile
     grabFocus: false
     readonly property int cardWidth: 176
-    implicitWidth: Math.min(picker.taskTile.dock.screen.width - 12, Math.min(4, picker.taskTile.windows || 1) * cardWidth + 16)
+    implicitWidth: Math.max(1, Math.min((ownerScreen?.width ?? 0) - 12, Math.min(4, taskTile.windows || 1) * cardWidth + 16))
     implicitHeight: 139
     property var rows: []
     function windowRows() {
-        const result = []
-        for (let row = 0; row < taskTile.windows; ++row) {
-            const index = taskTile.group ? taskTile.task(row) : taskTile.task()
-            const ids = taskTile.tasks.data(index, TaskManager.AbstractTasksModel.WinIdList)
-            if (ids?.length)
-                result.push({ index, uuid: String(ids[0]), title: taskTile.tasks.data(index, Qt.DisplayRole) })
-        }
-        return result
+        return taskTile.dock.taskService.windowsAt(taskTile.index)
     }
     function refresh() {
         if (!visible) return
-        if (!taskTile.windows) { close(); return }
         const current = windowRows()
+        if (!current.length) { close(); return }
         if (current.length !== rows.length || current.some((w, i) => w.uuid !== rows[i].uuid || w.title !== rows[i].title))
             rows = current.map(({uuid, title}) => ({uuid, title}))
     }

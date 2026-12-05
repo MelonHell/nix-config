@@ -9,6 +9,8 @@ import sys
 from dbus_next import BusType, Message, MessageType
 from dbus_next.aio import MessageBus
 
+from bus_commands import run_commands
+
 
 UDISKS = "org.freedesktop.UDisks2"
 ROOT = "/org/freedesktop/UDisks2"
@@ -87,16 +89,18 @@ class Devices:
             self.changed.set()
 
     async def subscribe(self):
-        self.bus.add_message_handler(self.handle_signal)
         for rule in (
             f"type='signal',sender='{BUS}',interface='{BUS}',member='NameOwnerChanged',arg0='{UDISKS}'",
             f"type='signal',sender='{UDISKS}',interface='{OBJECTS}',path='{ROOT}'",
             f"type='signal',sender='{UDISKS}',interface='{PROPERTIES}',path_namespace='{ROOT}'",
         ):
             await self.call(BUS, "/org/freedesktop/DBus", BUS, "AddMatch", "s", [rule])
+        generation = self.generation
         try:
             owner, = await self.call(BUS, "/org/freedesktop/DBus", BUS, "GetNameOwner", "s", [UDISKS])
-            self.owner = owner
+            # The bus can deliver a newer NameOwnerChanged alongside the reply.
+            if self.generation == generation:
+                self.owner = owner
         except DeviceError:
             # Plasma usually activates UDisks. Request activation when starting before KDE.
             try:
@@ -281,25 +285,28 @@ class Devices:
             self.in_flight.discard(drive_id)
             self.changed.set()
 
-    async def run(self):
-        await self.subscribe()
-        asyncio.create_task(self.refresh())
-        reader = asyncio.StreamReader()
-        await asyncio.get_running_loop().connect_read_pipe(lambda: asyncio.StreamReaderProtocol(reader), sys.stdin)
-        jobs = set()
-        while line := await reader.readline():
-            request = json.loads(line)
-            operation = request.get("operation")
-            drive_id = request.get("id")
-            if operation in {"open", "remove"} and isinstance(drive_id, int):
-                task = asyncio.create_task(self.operate(operation, drive_id, request.get("volume")))
-                jobs.add(task)
-                task.add_done_callback(jobs.discard)
+    async def run(self, requests):
+        self.bus.add_message_handler(self.handle_signal)
+        try:
+            await self.subscribe()
+            async with asyncio.TaskGroup() as group:
+                jobs = {group.create_task(self.refresh())}
+                async for request in requests:
+                    operation = request.get("operation")
+                    drive_id = request.get("id")
+                    if operation in {"open", "remove"} and isinstance(drive_id, int):
+                        task = group.create_task(self.operate(operation, drive_id, request.get("volume")))
+                        jobs.add(task)
+                        task.add_done_callback(jobs.discard)
+                for job in jobs:
+                    job.cancel()
+        finally:
+            self.bus.remove_message_handler(self.handle_signal)
 
 
 async def main():
     bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
-    await Devices(bus, sys.argv[1]).run()
+    await run_commands(bus, Devices(bus, sys.argv[1]).run)
 
 
 if __name__ == "__main__":

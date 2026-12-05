@@ -8,10 +8,6 @@ Controls.ToolButton {
     property string symbol
     property string imageSource
     property bool selected
-    function openMenu(menu, x = width - menu.width) {
-        menu.topInset = Theme.menuBarPopupGap
-        menu.popup(button, x, height)
-    }
     height: Theme.menuBarHeight
     hoverEnabled: true
     horizontalPadding: 7
@@ -29,6 +25,7 @@ Controls.ToolButton {
             y: Theme.menuBarBaseline - baselineOffset
             visible: !button.imageSource && !button.symbol
             text: button.text
+            textFormat: Text.PlainText
             font: button.font
             color: Theme.colors.barText
         }

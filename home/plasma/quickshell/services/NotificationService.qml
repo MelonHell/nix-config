@@ -6,7 +6,8 @@ import org.kde.notificationmanager as Notifications
 Singleton {
     id: service
 
-    property ShellScreen centerScreen
+    property QtObject activeCenter
+    readonly property ShellScreen centerScreen: activeCenter?.targetScreen ?? null
     readonly property alias quiet: inhibition.quiet
     readonly property alias popupsSuppressed: inhibition.popupsSuppressed
 
@@ -91,7 +92,7 @@ Singleton {
             Notifications.Server.inhibited = suppressed
         if (started && popups)
             for (let row = popups.rowCount() - 1; row >= 0; row--)
-                expirePopup(row)
+                expirePopup(popups.index(row, 0))
     }
 
     function toggleQuiet() {
@@ -99,23 +100,27 @@ Singleton {
         settings.save()
     }
 
-    function dismissPopup(row: int) {
-        retirePopup(row, true)
+    function indexForNotification(feed: Notifications.Notifications, row: int, notificationId: var): var {
+        if (notificationId === undefined || notificationId === null) return null
+        const index = feed.index(row, 0)
+        return index.valid && feed.data(index, Notifications.Notifications.IdRole) === notificationId ? index : null
     }
 
-    function expirePopup(row: int) {
-        retirePopup(row, false)
+    function dismissPopup(index: var) {
+        retirePopup(index, true)
     }
 
-    function retirePopup(row: int, closeTransient: bool) {
-        const index = popups.index(row, 0)
-        const roles = Notifications.Notifications
-        if (!index.valid)
-            return
+    function expirePopup(index: var) {
+        retirePopup(index, false)
+    }
+
+    function retirePopup(index: var, closeTransient: bool) {
+        if (!index?.valid) return
 
         // Retain live actions the same way Plasma does when a banner times out.
+        const roles = Notifications.Notifications
         const keepActions = popups.data(index, roles.ResidentRole) || popups.data(index, roles.HasDefaultActionRole)
-            || popups.data(index, roles.HasReplyActionRole) || popups.data(index, roles.ActionNamesRole).length > 0
+            || popups.data(index, roles.HasReplyActionRole) || (popups.data(index, roles.ActionNamesRole)?.length ?? 0) > 0
         if (popups.data(index, roles.TransientRole)) {
             if (closeTransient)
                 popups.close(index)
@@ -131,8 +136,9 @@ Singleton {
 
     function retireInhibitedPopups() {
         for (let row = popups.rowCount() - 1; row >= 0; row--) {
-            if (popups.data(popups.index(row, 0), Notifications.Notifications.WasAddedDuringInhibitionRole))
-                expirePopup(row)
+            const index = popups.index(row, 0)
+            if (popups.data(index, Notifications.Notifications.WasAddedDuringInhibitionRole))
+                expirePopup(index)
         }
     }
 

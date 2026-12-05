@@ -27,7 +27,7 @@
 
      Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
      Kirigami.Theme.inherit: false
-@@ -39,125 +41,137 @@
+@@ -39,125 +41,133 @@
          key: Qt.Key_CapsLock
      }
 
@@ -121,18 +121,14 @@
 +        readonly property bool uiVisible: !root.startingSession
 +
 +        Sequoia.SessionClock {
-+            id: clock
 +            backdrop: sessionBackdrop
-+            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.round(root.height * 0.09)
-+            screenHeight: root.height
 +        }
 +
 +        Sequoia.SessionProgress {
 +            readonly property Item form: mainStack.currentItem
 +            readonly property Item user: form?.showUsernamePrompt ? null : form?.userList.currentItem ?? null
 +            accountName: user?.name || user?.userName || root.loginAccount
-+            avatarSource: user?.icon || ""
++            avatarSource: user?.avatarPath || ""
 +            anchors.horizontalCenter: parent.horizontalCenter
 +            y: Math.round(root.progressCenter - height / 2)
 +            opacity: root.startingSession ? 1 : 0
@@ -271,18 +267,17 @@
 
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
 
-@@ -175,6 +189,10 @@
+@@ -175,6 +185,9 @@
              initialItem: Login {
                  id: userListComponent
                  userListModel: userModel
 +                compact: userModel.count === 1 && showUserList && !showUsernamePrompt
-+                avatarSize: 56
 +                passwordBackdrop: sessionBackdrop
 +                avatarCenterOffset: Math.round(root.height * 0.862) - Math.round(root.height * 0.91)
                  loginScreenUiVisible: loginScreenRoot.uiVisible
                  userListCurrentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                  lastUserName: userModel.lastUser
-@@ -200,38 +218,14 @@
+@@ -200,38 +213,14 @@
                      if (capsLockState.locked) {
                          parts.push(i18ndc("plasma-desktop-sddm-theme", "@info:status",  "Caps Lock is on"));
                      }
@@ -323,7 +318,7 @@
                      ActionButton {
                          icon.name: "system-user-prompt"
                          text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
-@@ -240,6 +234,7 @@
+@@ -240,6 +229,7 @@
                      }]
 
                  onLoginRequest: {
@@ -331,7 +326,7 @@
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-@@ -251,67 +246,17 @@
+@@ -251,67 +241,17 @@
                  }
              }
 
@@ -410,7 +405,7 @@
          }
 
          VirtualKeyboard {
-@@ -321,8 +266,9 @@
+@@ -321,8 +261,9 @@
 
              screenRoot: root
              mainStack: mainStack
@@ -422,7 +417,7 @@
          }
 
          Component {
-@@ -347,78 +293,19 @@
+@@ -347,78 +288,19 @@
                  }
 
                  onLoginRequest: {
@@ -502,7 +497,7 @@
              }
          }
 
-@@ -430,6 +317,8 @@
+@@ -430,6 +312,8 @@
          // Note for contributors: Keep this in sync with LockScreenUi.qml footer.
          RowLayout {
              id: footer
@@ -511,7 +506,7 @@
              anchors {
                  bottom: parent.bottom
                  left: parent.left
-@@ -442,6 +331,14 @@
+@@ -442,6 +326,14 @@
                  OpacityAnimator {
                      duration: Kirigami.Units.longDuration
                  }
@@ -526,7 +521,7 @@
              }
 
              PlasmaComponents3.ToolButton {
-@@ -461,24 +358,6 @@
+@@ -461,24 +353,6 @@
                  }
              }
 
@@ -551,7 +546,7 @@
              SessionButton {
                  id: sessionButton
 
-@@ -492,17 +371,12 @@
+@@ -492,17 +366,12 @@
                  containmentMask: Item {
                      parent: sessionButton
                      anchors.fill: parent
@@ -570,7 +565,7 @@
          }
      }
 
-@@ -513,14 +387,12 @@
+@@ -513,14 +382,12 @@
              footer.enabled = true
              mainStack.enabled = true
              userListComponent.userList.opacity = 1
@@ -591,7 +586,7 @@
 
 --- a/Login.qml
 +++ b/Login.qml
-@@ -7,10 +7,25 @@
+@@ -7,10 +7,24 @@
  import org.kde.plasma.components as PlasmaComponents3
  import org.kde.plasma.extras as PlasmaExtras
  import org.kde.kirigami as Kirigami
@@ -601,7 +596,6 @@
      id: root
      property Item mainPasswordBox: passwordBox
 +    property bool compact: false
-+    property real avatarSize: 56
 +    property real avatarCenterOffset: 0
 +    property Item passwordBackdrop
 +    property bool passwordRejected: false
@@ -617,7 +611,7 @@
 
      property bool showUsernamePrompt: !showUserList
 
-@@ -18,8 +33,7 @@
+@@ -18,8 +32,7 @@
      property bool loginScreenUiVisible: false
 
      //the y position that should be ensured visible when the on screen keyboard is visible
@@ -627,7 +621,7 @@
 
      property real fontSize: Kirigami.Theme.defaultFont.pointSize
 
-@@ -35,6 +49,7 @@
+@@ -35,6 +48,7 @@
          // Don't startLogin() here, because the signal is connected to the
          // Escape key as well, for which it wouldn't make sense to trigger
          // login.
@@ -635,7 +629,7 @@
          passwordBox.clear()
          focusFirstVisibleFormControl();
      }
-@@ -42,6 +57,16 @@
+@@ -42,6 +56,16 @@
      QQC2.StackView.onActivating: {
          // Controls are not visible yet.
          Qt.callLater(focusFirstVisibleFormControl);
@@ -652,7 +646,7 @@
      }
 
      function focusFirstVisibleFormControl() {
-@@ -93,18 +118,117 @@
+@@ -93,18 +117,110 @@
      }
 
      RowLayout {
@@ -674,7 +668,7 @@
 +            target: root.userList
 +            property: "height"
 +            when: root.compact
-+            value: root.avatarSize
++            value: avatar.height
 +        }
 +
 +        Binding {
@@ -688,7 +682,7 @@
 +            target: root.userList.anchors
 +            property: "bottomMargin"
 +            when: root.compact
-+            value: root.height / 2 - root.passwordCenter - root.avatarCenterOffset - root.avatarSize / 2
++            value: root.height / 2 - root.passwordCenter - root.avatarCenterOffset - avatar.height / 2
 +        }
 +
 +        Binding {
@@ -698,17 +692,10 @@
 +            value: 0
 +        }
 +
-+        Kirigami.Avatar {
++        Sequoia.SessionAvatar {
++            id: avatar
 +            parent: root.userList
-+            anchors.horizontalCenter: parent.horizontalCenter
-+            width: root.avatarSize
-+            height: width
-+            padding: 0
-+            background: null
 +            source: root.compact ? root.userList.currentItem?.avatarPath || "" : ""
-+            sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-+            icon.name: "user-identity"
-+            color: "white"
 +            visible: root.compact && root.userList.visible
 +            Accessible.ignored: true
 +        }
@@ -772,7 +759,7 @@
 
              onAccepted: {
                  if (root.loginScreenUiVisible) {
-@@ -131,20 +255,14 @@
+@@ -131,20 +247,14 @@
                  }
              }
 

@@ -1,5 +1,4 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: progress
@@ -14,17 +13,9 @@ Rectangle {
     Accessible.name: qsTr("Starting session")
     Accessible.role: Accessible.ProgressBar
 
-    Kirigami.Avatar {
-        anchors.horizontalCenter: parent.horizontalCenter
+    SessionAvatar {
         y: Math.round(progress.parent.height * 0.862) - progress.y - height / 2
-        width: 56
-        height: width
-        padding: 0
-        background: null
         source: progress.avatarSource
-        sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-        icon.name: "user-identity"
-        color: "white"
         Accessible.name: progress.accountName
         visible: progress.accountName.length > 0
     }

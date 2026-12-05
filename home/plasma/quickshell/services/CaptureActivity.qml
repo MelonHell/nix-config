@@ -140,16 +140,9 @@ Singleton {
         function onValuesChanged() { graph.refreshDetails() }
     }
 
-    Timer {
-        id: retry
-        interval: 2000
-        onTriggered: monitor.running = true
-    }
-
-    Process {
+    ServiceProcess {
         id: monitor
         command: ["pw-dump", "--monitor", "--no-colors"]
-        running: true
 
         stdout: SplitParser {
             // JSON strings escape newlines and nested arrays are indented.
@@ -170,10 +163,6 @@ Singleton {
         onExited: {
             graph.objects.clear()
             graph.details = graph.emptyDetails()
-        }
-        onRunningChanged: {
-            if (!running)
-                retry.restart()
         }
     }
 }

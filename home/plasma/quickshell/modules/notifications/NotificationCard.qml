@@ -63,8 +63,7 @@ FocusScope {
     }
 
     function currentIndex() {
-        const index = feed.index(row, 0)
-        return index.valid && feed.data(index, KDE.Notifications.IdRole) === notificationId ? index : null
+        return NotificationService.indexForNotification(feed, row, notificationId)
     }
 
     function resetInteraction() {
@@ -253,7 +252,7 @@ FocusScope {
                     text: modelData
                     onClicked: {
                         const row = card.currentIndex()
-                        const name = card.entry.actionNames[index]
+                        const name = card.entry?.actionNames?.[index]
                         if (row && name) {
                             card.feed.window = card.Window.window
                             card.feed.invokeAction(row, name, card.invokeBehavior)
@@ -338,7 +337,7 @@ FocusScope {
             const index = card.currentIndex()
             if (!index) return
             card.cancelReply()
-            if (card.popup) NotificationService.dismissPopup(card.row)
+            if (card.popup) NotificationService.dismissPopup(index)
             else card.feed.close(index)
         }
     }

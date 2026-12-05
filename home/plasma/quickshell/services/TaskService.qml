@@ -30,6 +30,28 @@ Scope {
         applications.requestAddLauncher("applications:" + id + ".desktop")
     }
 
+    function windowsAt(row: int): var {
+        const parent = applications.makeModelIndex(row)
+        if (!parent.valid) return []
+
+        const roles = TaskManager.AbstractTasksModel
+        const group = applications.data(parent, roles.IsGroupParent)
+        const count = group ? applications.rowCount(parent) : 1
+        const windows = []
+        for (let child = 0; child < count; child++) {
+            const index = group ? applications.makeModelIndex(row, child) : parent
+            if (!index.valid || !applications.data(index, roles.IsWindow)) continue
+
+            const uuid = String(applications.data(index, roles.WinIdList)?.[0] || "")
+            if (!uuid) continue
+
+            const app = applications.data(index, roles.AppName) || applications.data(parent, roles.AppName) || ""
+            const title = applications.data(index, Qt.DisplayRole) || app
+            windows.push({ index, uuid, title, app })
+        }
+        return windows
+    }
+
     function updateActiveTaskScreenGeometry() {
         const active = applications.activeTask
         const geometry = active.valid ? applications.data(active, TaskManager.AbstractTasksModel.ScreenGeometry) : null
@@ -113,9 +135,9 @@ Scope {
         function onHistoryChanged() { Qt.callLater(service.refreshRecent) }
     }
     property var indicators: ({})
-    Process {
-        running: true
+    ServiceProcess {
         command: ["dock-indicators"]
+        onExited: service.indicators = ({})
         stdout: SplitParser {
             onRead: line => { service.indicators = JSON.parse(line) }
         }

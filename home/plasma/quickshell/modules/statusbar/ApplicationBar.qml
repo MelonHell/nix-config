@@ -43,6 +43,7 @@ Controls.MenuBar {
                     ? Math.floor((parent.height - metrics.tightBoundingRect.height) / 2 - metrics.tightBoundingRect.y - baselineOffset)
                     : Theme.menuBarBaseline - baselineOffset
                 text: heading.text
+                textFormat: Text.PlainText
                 font: heading.font
                 color: Theme.colors.barText
             }

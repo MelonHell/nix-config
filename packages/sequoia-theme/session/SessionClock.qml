@@ -5,10 +5,13 @@ Item {
     id: clock
 
     property Item backdrop
-    property real screenHeight: parent ? parent.height : 720
+    readonly property real screenHeight: parent ? parent.height : 720
     property date now: new Date()
     readonly property var locale: Qt.locale()
     readonly property bool frosted: backdrop !== null && GraphicsInfo.api !== GraphicsInfo.Software
+
+    anchors.horizontalCenter: parent.horizontalCenter
+    y: Math.round(screenHeight * 0.09)
     implicitWidth: Math.max(dateLabel.implicitWidth, timeLabel.implicitWidth)
     implicitHeight: timeLabel.y + timeLabel.implicitHeight
 

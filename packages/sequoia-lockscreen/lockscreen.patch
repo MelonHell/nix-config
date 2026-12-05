@@ -60,7 +60,7 @@
              state: lockScreenRoot.uiVisible ? "on" : "off"
              mainStack: mainStack
              footer: footer
-@@ -264,13 +262,68 @@
+@@ -264,13 +262,65 @@
              }
          }
 
@@ -69,11 +69,9 @@
              id: clock
              property Item shadow: clockShadow
              visible: y > 0 && config.alwaysShowClock
-             anchors.horizontalCenter: parent.horizontalCenter
+-            anchors.horizontalCenter: parent.horizontalCenter
 -            y: (mainBlock.userList.y + mainStack.y)/2 - height/2
 -            Layout.alignment: Qt.AlignBaseline
-+            y: Math.round(parent.height * 0.09)
-+            screenHeight: parent.height
 +            backdrop: wallpaper
 +        }
 +
@@ -132,23 +130,15 @@
          }
 
          ListModel {
-@@ -287,6 +340,57 @@
+@@ -287,6 +337,49 @@
              }
          }
 
-+        Kirigami.Avatar {
++        Sequoia.SessionAvatar {
 +            id: identity
 +            readonly property string accountName: account.fullName || account.loginName
-+            anchors.horizontalCenter: parent.horizontalCenter
 +            y: Math.round(lockScreenRoot.height * 0.862) - height / 2
-+            width: 56
-+            height: width
-+            padding: 0
-+            background: null
 +            source: account.faceIconUrl
-+            sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-+            icon.name: "user-identity"
-+            color: "white"
 +            Accessible.name: accountName
 +            Accessible.role: Accessible.Button
 +            Accessible.onPressAction: focusPassword()
@@ -190,7 +180,7 @@
          Connections {
              target: authenticator
              function onPamTimeoutChanged(): void {
-@@ -304,6 +408,9 @@
+@@ -304,6 +397,9 @@
                  left: parent.left
                  right: parent.right
              }
@@ -200,7 +190,7 @@
              height: lockScreenRoot.height + Kirigami.Units.gridUnit * 3
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
 
-@@ -313,8 +420,9 @@
+@@ -313,8 +409,9 @@
              initialItem: MainBlock {
                  id: mainBlock
                  lockScreenUiVisible: lockScreenRoot.uiVisible
@@ -212,7 +202,7 @@
 
                  StackView.onStatusChanged: {
                      // prepare for presenting again to the user
-@@ -405,31 +513,9 @@
+@@ -405,31 +502,9 @@
                      }
                  }
 
@@ -247,7 +237,7 @@
 
                  Loader {
                      Layout.topMargin: Kirigami.Units.smallSpacing // some distance to the password field
-@@ -473,6 +559,7 @@
+@@ -473,6 +548,7 @@
 
                  focusPolicy: Qt.TabFocus
                  text: i18ndc("plasma_shell_org.kde.plasma.desktop", "Button to show/hide virtual keyboard", "Virtual Keyboard")
@@ -255,7 +245,7 @@
                  icon.name: Keyboards.KWinVirtualKeyboard.visible ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
                  onClicked: {
                      if (Keyboards.KWinVirtualKeyboard.visible) {
-@@ -494,39 +581,10 @@
+@@ -494,39 +570,10 @@
                  }
              }
 

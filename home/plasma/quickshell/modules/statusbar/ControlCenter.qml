@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
-import Quickshell.Networking
 import qs.design
 import qs.i18n
 import qs.services
@@ -110,7 +109,7 @@ StatusPopover {
                 Controls.Label {
                     text: center.page === "sound" ? I18n.strings.controlCenterSound
                         : center.page === "bluetooth" ? I18n.strings.bluetooth
-                        : SystemStatus.wifi ? I18n.strings.wifi : I18n.strings.network
+                        : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
                     font.weight: Font.DemiBold
                 }
             }
@@ -135,10 +134,11 @@ StatusPopover {
             RowLayout {
                 Layout.fillWidth: true
                 Tile {
-                    text: SystemStatus.wifi ? I18n.strings.wifi : I18n.strings.network
-                    detail: !SystemStatus.wifi ? SystemStatus.networkName
-                        : !Networking.wifiEnabled ? I18n.strings.offState
-                        : SystemStatus.wifi.networks.values.find(network => network.connected)?.name || I18n.strings.disconnected
+                    text: NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
+                    detail: !NetworkStatus.wifi ? NetworkStatus.networkName
+                        : !NetworkStatus.wifiAvailable ? I18n.strings.wifiBlocked
+                        : !NetworkStatus.wifiOn ? I18n.strings.offState
+                        : NetworkStatus.wifiNetwork?.name || I18n.strings.disconnected
                     opensPage: true
                     onClicked: center.page = "wifi"
                 }
@@ -189,7 +189,7 @@ StatusPopover {
             VolumeControl { Layout.fillWidth: true }
             Tile {
                 text: I18n.strings.controlCenterSound
-                detail: SystemStatus.soundOutputName
+                detail: AudioService.soundOutputName
                 opensPage: true
                 onClicked: center.page = "sound"
             }
