@@ -1,13 +1,8 @@
-{
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
+{ apple-fonts, sequoiaTheme }:
+{ lib, pkgs, ... }:
 
 let
-  appearance = import ../home/plasma/appearance.nix { inherit lib; };
-  sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit (inputs) plasma-manager; };
+  appearance = import ../appearance.nix { inherit lib; };
   kvantumThemes = pkgs.buildEnv {
     name = "sequoia-kvantum-themes";
     paths = [
@@ -23,11 +18,11 @@ let
     inherit (sequoiaTheme) sessionArtwork;
   };
   gtkSettings = lib.generators.toINI { } { Settings = sequoiaTheme.gtkSettings; };
-  windowFrame = import ../home/plasma/window-frame.nix { inherit appearance; };
+  windowFrame = import ../window-frame.nix { inherit appearance; };
 in
 {
   fonts = {
-    packages = with inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
+    packages = with apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
       sf-pro
       sf-mono
     ];

@@ -1,14 +1,7 @@
-{
-  inputs,
-  lib,
-  osConfig,
-  pkgs,
-  ...
-}:
+{ sequoiaTheme }:
+{ ... }:
 
 let
-  sequoiaTheme = pkgs.callPackage ../../packages/sequoia-theme { inherit (inputs) plasma-manager; };
-  xkb = osConfig.services.xserver.xkb;
   inherit (sequoiaTheme) gtkSettings;
 in
 {
@@ -26,23 +19,13 @@ in
       widgetStyle = sequoiaTheme.widgetStyle;
       windowDecorations = sequoiaTheme.decoration.windowDecoration;
     };
-    input.keyboard = {
-      layouts = map (layout: { inherit layout; }) (lib.splitString "," xkb.layout);
-      options = lib.splitString "," xkb.options;
-      switchingPolicy = "global";
-    };
     kscreenlocker.appearance.wallpaper = toString sequoiaTheme.wallpaper;
-    powerdevil.AC.turnOffDisplay = {
-      idleTimeout = 3600;
-      idleTimeoutWhenLocked = 60;
-    };
 
     configFile = {
       kdeglobals.KDE = {
         LookAndFeelPackage = sequoiaTheme.lookAndFeelId;
         AutomaticLookAndFeel = false;
       };
-      powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
 
       # A per-user Kvantum selector shadows the system configuration.
       "Kvantum/kvantum.kvconfig".General.theme = sequoiaTheme.kvantumTheme;

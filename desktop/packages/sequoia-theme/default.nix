@@ -9,7 +9,7 @@
 }:
 
 let
-  appearance = import ../../home/plasma/appearance.nix { inherit lib; };
+  appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance) scheme;
   inherit (scheme) desktop;
   inherit (scheme.assets)
@@ -152,8 +152,8 @@ let
   wallpaper = fetchurl { inherit (scheme.assets.wallpaper) url hash; };
   sessionArtwork = runCommand "sequoia-session-artwork" { } ''
     install -Dm644 -t "$out" ${./session}/*.qml ${./session}/qmldir
-    install -m644 ${../../home/plasma/quickshell/design/Appearance.mjs} "$out/Appearance.mjs"
-    install -m644 ${../../home/plasma/quickshell/modules/statusbar/StatusIndicators.qml} "$out/StatusIndicators.qml"
+    install -m644 ${../../quickshell/design/Appearance.mjs} "$out/Appearance.mjs"
+    install -m644 ${../../quickshell/modules/statusbar/StatusIndicators.qml} "$out/StatusIndicators.qml"
     ln -s ${wallpaper} "$out/wallpaper.png"
   '';
   kdeglobals = runCommand "sequoia-kdeglobals" { nativeBuildInputs = [ kdePackages.kconfig ]; } ''

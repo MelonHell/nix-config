@@ -1,12 +1,9 @@
-{
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 
 let
   desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
-  shellHelpers = ../home/plasma/helpers;
+  shellHelpers = ../helpers;
   shellHelper =
     name: script:
     pkgs.writeShellScriptBin name ''
@@ -28,8 +25,6 @@ let
   };
 in
 {
-  imports = [ ./plasma-appearance.nix ];
-
   environment.systemPackages = [
     (pkgs.callPackage ../packages/application-launcher { })
     (pkgs.callPackage ../packages/shell-material { })
@@ -71,7 +66,7 @@ in
   '';
 
   environment.etc."xdg/quickshell/new-ui".source = pkgs.runCommand "new-ui-quickshell" { } ''
-    ${syncShell}/bin/sync-quickshell ${../home/plasma/quickshell} "$out"
+    ${syncShell}/bin/sync-quickshell ${../quickshell} "$out"
   '';
 
   # Folder View and its patched QML plugin must both take precedence in plasmashell.
