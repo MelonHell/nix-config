@@ -1,5 +1,4 @@
 //@ pragma UseQApplication
-//@ pragma IconTheme WhiteSur-dark
 import Quickshell
 import Quickshell.Io
 import qs.modules.dock
@@ -11,6 +10,13 @@ import qs.services
 ShellRoot {
     id: shell
     property string lastSpotlightOutput: ""
+
+    // Quickshell 0.3 watches QML imports but skips ES module files.
+    FileView {
+        path: Quickshell.shellPath("design/Appearance.mjs")
+        watchChanges: Quickshell.watchFiles
+        onFileChanged: Quickshell.reload(false)
+    }
 
     DockPreferences { id: dockPreferences }
     TaskService { id: sharedTasks; preferences: dockPreferences }

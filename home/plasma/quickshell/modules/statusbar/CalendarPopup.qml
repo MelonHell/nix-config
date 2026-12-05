@@ -18,7 +18,7 @@ StatusPopover {
         background: SelectionBackground {
             implicitWidth: 40
             implicitHeight: 40
-            radius: 4
+            radius: Theme.metrics.controlRadius
             highlighted: button.hovered || button.down || button.visualFocus
         }
     }
@@ -39,7 +39,7 @@ StatusPopover {
             Layout.fillWidth: true
             locale: calendar.language
             font.family: Theme.textFont
-            font.pixelSize: 11
+            font.pixelSize: Theme.metrics.type.caption
         }
         Controls.MonthGrid {
             Layout.fillWidth: true
@@ -55,7 +55,7 @@ StatusPopover {
                     anchors.centerIn: parent
                     text: model.day
                     font.family: Theme.textFont
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.metrics.type.body
                     color: model.today ? Theme.controls.highlightedText
                         : model.month === calendar.page.getMonth() ? Theme.colors.controls.text : Theme.colors.controls.disabledText
                 }

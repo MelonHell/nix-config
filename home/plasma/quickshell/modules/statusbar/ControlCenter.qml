@@ -17,7 +17,7 @@ StatusPopover {
     parent: opener
     width: 320
     height: Math.min(pages.implicitHeight, Math.max(48, Math.min(440,
-        screenHeight - Theme.menuBarHeight - topPadding - bottomPadding - 8))) + topPadding + bottomPadding
+        screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))) + topPadding + bottomPadding
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
 
     function toggleFrom(anchor: Item, nextPage: string) {
@@ -81,7 +81,7 @@ StatusPopover {
         background: Rectangle {
             radius: 7
             color: tile.engaged ? Theme.colors.menuEdge
-                : tile.hovered || tile.down ? Theme.colors.barHover : Theme.colors.notificationButton
+                : tile.hovered || tile.down ? Theme.colors.controlHighlight : Theme.colors.notificationButton
             border.color: tile.visualFocus ? Theme.colors.menuEdge : "transparent"
         }
     }
@@ -201,7 +201,7 @@ StatusPopover {
                     text: [SystemStatus.player?.trackTitle, SystemStatus.player?.trackArtist].filter(Boolean).join(" · ") || SystemStatus.player?.identity || ""
                     color: Theme.colors.controls.text
                     font.family: Theme.textFont
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.metrics.type.body
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }

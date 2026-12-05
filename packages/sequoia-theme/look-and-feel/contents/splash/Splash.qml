@@ -24,6 +24,6 @@ Item {
         accountName: account.fullName || account.loginName
         avatarSource: account.faceIconUrl
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.91 - height / 2)
+        y: Math.round(parent.height * Sequoia.SessionStyle.layout.authCenter - height / 2)
     }
 }

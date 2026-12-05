@@ -16,7 +16,8 @@ Item {
 
         ShapePath {
             strokeWidth: 1.75
-            strokeColor: glyph.highlighted ? "#bfffffff" : "#73ffffff"
+            strokeColor: glyph.highlighted
+                ? SessionStyle.colors.passwordArrowHighlight : SessionStyle.colors.passwordArrow
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin

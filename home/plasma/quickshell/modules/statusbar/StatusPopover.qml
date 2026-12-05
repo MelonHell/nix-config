@@ -6,13 +6,13 @@ Controls.Popup {
     popupType: Controls.Popup.Window
     focus: true
     padding: 12
-    topInset: Theme.menuBarPopupGap
+    topInset: Theme.metrics.menuBarPopupGap
     topPadding: padding + topInset
     margins: 4
     x: parent.width - width
     y: 0
     palette: Theme.controls
     font.family: Theme.textFont
-    font.pixelSize: 13
-    background: MenuSurface {}
+    font.pixelSize: Theme.metrics.type.body
+    background: PopupSurface {}
 }

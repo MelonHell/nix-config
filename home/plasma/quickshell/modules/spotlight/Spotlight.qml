@@ -188,7 +188,7 @@ PanelWindow {
             id: divider
             anchors { left: parent.left; right: parent.right; top: search.bottom }
             height: 1
-            color: Qt.alpha(Theme.colors.menuEdge, 0.18)
+            color: Theme.colors.spotlightDivider
         }
 
         Row {
@@ -216,12 +216,12 @@ PanelWindow {
                     rightPadding: 11
                     height: 24
                     font.family: Theme.textFont
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.metrics.type.supporting
                     font.weight: Font.Medium
                     background: Rectangle {
                         radius: 7
-                        color: modeButton.checked ? Theme.colors.barHover
-                            : modeButton.hovered ? Qt.alpha(Theme.colors.barHover, 0.08) : "transparent"
+                        color: modeButton.checked ? Theme.colors.controlHighlight
+                            : modeButton.hovered ? Theme.colors.subtleHover : "transparent"
                         border.color: modeButton.visualFocus ? Theme.colors.menuEdge : "transparent"
                     }
                 }
@@ -288,7 +288,7 @@ PanelWindow {
                 : finder.searching ? I18n.strings.spotlightSearching : I18n.strings.noResults
             color: Theme.colors.controls.disabledText
             font.family: Theme.textFont
-            font.pixelSize: 13
+            font.pixelSize: Theme.metrics.type.body
         }
 
         ShellMenu {
@@ -296,7 +296,7 @@ PanelWindow {
             property string desktopId
             readonly property string pinnedUrl: spotlight.taskService?.launcherFor(desktopId) || ""
             popupType: Controls.Popup.Item
-            background: MenuSurface { color: Theme.colors.popupBackground }
+            background: PopupSurface { color: Theme.colors.popupBackground }
             onClosed: if (spotlight.visible) search.forceActiveFocus()
             ShellMenuItem {
                 text: pinMenu.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin

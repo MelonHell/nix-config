@@ -21,7 +21,7 @@ PopupWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.popupRadius
+        radius: Theme.metrics.popupRadius
         color: Theme.colors.popupBackground
         border.color: Theme.colors.popupBorder
     }

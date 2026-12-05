@@ -1,21 +1,10 @@
-import QtQuick
-import NewUi.Material
 import qs.design
 
-Rectangle {
-    id: surface
+PopupSurface {
     property bool hovered
     property bool keyboardFocus
-    property bool layerWindow
 
-    radius: Theme.notificationCardRadius
-    color: Theme.colors.panelTint
+    radius: Theme.metrics.notificationCardRadius
     border.color: keyboardFocus ? Theme.controls.highlight
         : hovered ? Theme.colors.menuEdge : Theme.colors.notificationStroke
-
-    PopupBlur {
-        anchors.fill: parent
-        radius: surface.radius
-        popupOnly: !surface.layerWindow
-    }
 }

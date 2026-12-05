@@ -48,8 +48,8 @@ RowLayout {
             }
         }
         background: Rectangle {
-            radius: 4
-            color: muteButton.down || muteButton.hovered ? Theme.colors.barHover : "transparent"
+            radius: Theme.metrics.controlRadius
+            color: muteButton.down || muteButton.hovered ? Theme.colors.controlHighlight : "transparent"
             border.color: muteButton.visualFocus ? Theme.controls.highlight : "transparent"
         }
     }

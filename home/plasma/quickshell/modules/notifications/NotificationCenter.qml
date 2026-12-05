@@ -12,18 +12,18 @@ Controls.Popup {
     required property ShellScreen targetScreen
     readonly property var feed: NotificationService.history
     readonly property bool hasHistory: history.count > 0
-    readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.menuBarHeight - 80)
+    readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.metrics.menuBarHeight - 80)
 
     popupType: Controls.Popup.Window
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
     focus: true
     padding: 0
     margins: 4
-    width: Math.max(1, Math.min(Theme.notificationCardWidth + 2 * Theme.notificationSideInset,
+    width: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 370) - 2 * margins))
     height: Math.min(heightLimit, hasHistory ? Math.max(75, history.contentHeight) + 35 : 76)
     x: parent.width - width
-    y: parent.height + Theme.menuBarPopupGap + 6
+    y: parent.height + Theme.metrics.menuBarPopupGap + 6
     background: Item {}
 
     onAboutToShow: NotificationService.activeCenter = center
@@ -77,7 +77,7 @@ Controls.Popup {
 
                 Loader {
                     id: cell
-                    x: Theme.notificationSideInset
+                    x: Theme.metrics.notificationSideInset
                     y: 4
                     width: Math.max(1, historyRow.width - 2 * x)
                     active: !historyRow.group || historyRow.expanded
@@ -157,7 +157,7 @@ Controls.Popup {
 
         NotificationSurface {
             visible: !center.hasHistory
-            anchors { fill: parent; leftMargin: Theme.notificationSideInset; rightMargin: Theme.notificationSideInset; topMargin: 4; bottomMargin: 4 }
+            anchors { fill: parent; leftMargin: Theme.metrics.notificationSideInset; rightMargin: Theme.metrics.notificationSideInset; topMargin: 4; bottomMargin: 4 }
             Text {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                 horizontalAlignment: Text.AlignHCenter
@@ -166,7 +166,7 @@ Controls.Popup {
                 textFormat: Text.PlainText
                 color: Theme.colors.controls.text
                 font.family: Theme.textFont
-                font.pixelSize: 13
+                font.pixelSize: Theme.metrics.type.body
                 font.weight: Font.DemiBold
             }
         }

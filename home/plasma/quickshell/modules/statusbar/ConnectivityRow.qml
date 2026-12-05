@@ -28,7 +28,7 @@ Controls.Button {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 font.family: Theme.textFont
-                font.pixelSize: 13
+                font.pixelSize: Theme.metrics.type.body
                 font.bold: row.connected
                 color: Theme.colors.controls.text
             }
@@ -40,7 +40,7 @@ Controls.Button {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 font.family: Theme.textFont
-                font.pixelSize: 11
+                font.pixelSize: Theme.metrics.type.caption
                 color: Theme.colors.controls.disabledText
             }
         }
@@ -49,14 +49,14 @@ Controls.Button {
             visible: text.length > 0
             text: row.actionLabel
             font.family: Theme.textFont
-            font.pixelSize: 12
+            font.pixelSize: Theme.metrics.type.supporting
             color: row.enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
         }
     }
 
     background: Rectangle {
         radius: 7
-        color: row.enabled && (row.hovered || row.activeFocus || row.down) ? Theme.colors.barHover
+        color: row.enabled && (row.hovered || row.activeFocus || row.down) ? Theme.colors.controlHighlight
             : row.connected ? Theme.colors.selection : "transparent"
     }
 }

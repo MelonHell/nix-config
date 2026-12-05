@@ -26,13 +26,13 @@ PanelWindow {
     }
     screen: targetScreen
     anchors { top: true; right: true }
-    margins { top: Theme.menuBarHeight + 6; right: 8 }
+    margins { top: Theme.metrics.menuBarHeight + 6; right: 8 }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "new-ui-notifications"
     WlrLayershell.keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     visible: targetScreen !== null && !NotificationService.popupsSuppressed && banners.count > 0
-    implicitWidth: Math.max(1, Math.min(Theme.notificationCardWidth + 2 * Theme.notificationSideInset,
+    implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
     implicitHeight: Math.max(1, Math.min(cards.implicitHeight, Math.floor((targetScreen?.height ?? 1) * 0.6)))
 
@@ -53,7 +53,7 @@ PanelWindow {
 
         Column {
             id: cards
-            x: Theme.notificationSideInset
+            x: Theme.metrics.notificationSideInset
             width: Math.max(1, viewport.width - 2 * x)
             spacing: 4
 

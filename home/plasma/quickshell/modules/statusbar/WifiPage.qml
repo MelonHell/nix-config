@@ -157,7 +157,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.strings.wifi
             font.family: Theme.textFont
-            font.pixelSize: 13
+            font.pixelSize: Theme.metrics.type.body
             font.bold: true
             color: Theme.colors.controls.text
         }
@@ -175,7 +175,7 @@ ColumnLayout {
         visible: !page.passwordNetwork && page.statusMessage.length > 0
         text: page.statusMessage
         font.family: Theme.textFont
-        font.pixelSize: 12
+        font.pixelSize: Theme.metrics.type.supporting
         color: Theme.colors.controls.disabledText
         wrapMode: Text.Wrap
     }
@@ -216,7 +216,7 @@ ColumnLayout {
             textFormat: Text.PlainText
             elide: Text.ElideRight
             font.family: Theme.textFont
-            font.pixelSize: 12
+            font.pixelSize: Theme.metrics.type.supporting
             color: Theme.colors.controls.text
         }
 
@@ -229,7 +229,7 @@ ColumnLayout {
             inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             selectByMouse: true
             font.family: Theme.textFont
-            font.pixelSize: 13
+            font.pixelSize: Theme.metrics.type.body
             color: Theme.colors.controls.text
             placeholderTextColor: Theme.colors.controls.disabledText
             background: Rectangle {
@@ -263,7 +263,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         font.family: Theme.textFont
-        font.pixelSize: 12
+        font.pixelSize: Theme.metrics.type.supporting
         color: Theme.colors.controls.text
     }
 

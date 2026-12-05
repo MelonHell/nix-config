@@ -17,7 +17,7 @@ PanelWindow {
 
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
-    implicitHeight: Theme.menuBarHeight + 1
+    implicitHeight: Theme.metrics.menuBarHeight + 1
     // Maximized windows can reach the bar's resting area in either visibility state.
     exclusiveZone: 0
     color: "transparent"
@@ -40,7 +40,7 @@ PanelWindow {
     }
     EdgeAutoHide {
         id: autoHide
-        screenRegion: panel.screen ? Qt.rect(panel.screen.x, panel.screen.y, panel.screen.width, Theme.menuBarHeight)
+        screenRegion: panel.screen ? Qt.rect(panel.screen.x, panel.screen.y, panel.screen.width, Theme.metrics.menuBarHeight)
             : Qt.rect(0, 0, 0, 0)
         dodgeWindows: true
         hovered: hover.hovered || pointerPresence.hovered
@@ -51,7 +51,7 @@ PanelWindow {
     PointerPresence {
         id: pointerPresence
         width: panel.width
-        height: Theme.menuBarHeight
+        height: Theme.metrics.menuBarHeight
     }
 
     StatusPopoverAnchor {
@@ -98,7 +98,7 @@ PanelWindow {
     Rectangle {
         id: bar
         width: parent.width
-        height: Theme.menuBarHeight
+        height: Theme.metrics.menuBarHeight
         y: autoHide.hidden ? -height : 0
         color: Theme.colors.barTint
         Behavior on y { NumberAnimation { duration: autoHide.transitionDuration; easing.type: Easing.OutCubic } }
@@ -136,10 +136,12 @@ PanelWindow {
                     readonly property var currentLayout: layouts.keyboard.layoutsList[layouts.keyboard.layout]
 
                     spacing: 0
-                    buttonHeight: Theme.menuBarHeight
+                    buttonHeight: Theme.metrics.menuBarHeight
                     buttonPadding: 7
                     foreground: Theme.colors.barText
-                    highlight: Theme.colors.barHover
+                    highlight: Theme.colors.controlHighlight
+                    textFont: Theme.textFont
+                    metrics: Theme.metrics
                     highlightOnHover: false
                     layoutVisible: true
                     layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"

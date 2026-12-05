@@ -1,7 +1,7 @@
 import QtQuick
 
 Rectangle {
-    color: "#181c22"
+    color: SessionStyle.colors.backdrop
 
     Image {
         anchors.fill: parent

@@ -42,15 +42,15 @@ Item {
         id: glyphs
 
         anchors.fill: parent
-        opacity: clock.frosted ? 1 : 0.66
+        opacity: clock.frosted ? 1 : SessionStyle.colors.clockOpacity
 
         Text {
             id: dateLabel
 
             anchors.horizontalCenter: parent.horizontalCenter
             text: clock.now.toLocaleDateString(clock.locale, "dddd, d MMMM")
-            color: "white"
-            font.family: "SF Pro Display"
+            color: SessionStyle.colors.foreground
+            font.family: SessionStyle.fonts.display
             font.weight: Font.DemiBold
             font.pixelSize: Math.round(Math.max(16, clock.screenHeight * 0.0286))
         }
@@ -61,8 +61,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Math.round(clock.screenHeight * 0.025)
             text: clock.now.toLocaleTimeString(clock.locale, "hh:mm")
-            color: "white"
-            font.family: "SF Pro Rounded"
+            color: SessionStyle.colors.foreground
+            font.family: SessionStyle.fonts.rounded
             font.weight: Font.Medium
             font.pixelSize: Math.round(Math.max(52, clock.screenHeight * 0.118))
             font.letterSpacing: -0.75
@@ -76,7 +76,7 @@ Item {
         sourceItem: clock.frosted ? glyphs : null
         hideSource: clock.frosted
         visible: clock.frosted
-        opacity: 0.66
+        opacity: SessionStyle.colors.clockOpacity
     }
 
     Timer {

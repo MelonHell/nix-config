@@ -25,7 +25,7 @@ Controls.Button {
     }
     background: Rectangle {
         radius: height / 2
-        color: button.down ? Theme.colors.menuEdge : button.hovered ? Theme.colors.barHover : Theme.colors.notificationButton
+        color: button.down ? Theme.colors.menuEdge : button.hovered ? Theme.colors.controlHighlight : Theme.colors.notificationButton
         border.color: button.visualFocus ? Theme.controls.highlight : Theme.colors.notificationButtonEdge
     }
 }

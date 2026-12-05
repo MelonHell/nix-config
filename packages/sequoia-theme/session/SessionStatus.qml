@@ -5,6 +5,12 @@ import org.kde.plasma.private.battery as Power
 StatusIndicators {
     readonly property var signalMatch: /network-wireless-(?:connected-)?(\d+)(?:-locked)?$/.exec(connection.connectionIcon)
 
+    foreground: SessionStyle.colors.foreground
+    highlight: SessionStyle.colors.statusHighlight
+    textFont: SessionStyle.fonts.text
+    metrics: SessionStyle.metrics
+    buttonHeight: metrics.menuBarHeight
+    spacing: SessionStyle.layout.statusSpacing
     batteryPercent: batteryModel.hasInternalBatteries && batteryModel.hasCumulative ? batteryModel.percent : -1
     batteryInteractive: false
     networkInteractive: false

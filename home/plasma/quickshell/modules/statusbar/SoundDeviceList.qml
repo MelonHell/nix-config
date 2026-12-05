@@ -17,7 +17,7 @@ ColumnLayout {
         text: devices.input ? I18n.strings.soundInput : I18n.strings.soundOutput
         color: Theme.colors.controls.text
         font.family: Theme.textFont
-        font.pixelSize: 13
+        font.pixelSize: Theme.metrics.type.body
         font.weight: Font.DemiBold
     }
     Text {
@@ -25,7 +25,7 @@ ColumnLayout {
         text: devices.input ? I18n.strings.noSoundInput : I18n.strings.noSoundOutput
         color: Theme.colors.controls.disabledText
         font.family: Theme.textFont
-        font.pixelSize: 13
+        font.pixelSize: Theme.metrics.type.body
     }
     Repeater {
         model: devices.nodes
@@ -38,7 +38,7 @@ ColumnLayout {
             rightPadding: 5
             verticalPadding: 3
             font.family: Theme.textFont
-            font.pixelSize: 13
+            font.pixelSize: Theme.metrics.type.body
             text: AudioService.soundDeviceName(modelData)
             Accessible.role: Accessible.RadioButton
             Accessible.name: text
@@ -56,8 +56,8 @@ ColumnLayout {
                 color: Theme.colors.controls.text
             }
             background: Rectangle {
-                radius: 4
-                color: device.down || device.hovered || device.visualFocus ? Theme.colors.barHover : "transparent"
+                radius: Theme.metrics.controlRadius
+                color: device.down || device.hovered || device.visualFocus ? Theme.colors.controlHighlight : "transparent"
                 Text {
                     width: device.leftPadding
                     anchors.verticalCenter: parent.verticalCenter

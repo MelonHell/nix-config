@@ -52,7 +52,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: "#55ffffff"
-        border.color: surface.buttonFocused ? "#a0ffffff" : "transparent"
+        color: SessionStyle.colors.passwordSurface
+        border.color: surface.buttonFocused ? SessionStyle.colors.passwordFocus : "transparent"
     }
 }

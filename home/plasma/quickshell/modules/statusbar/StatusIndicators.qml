@@ -15,9 +15,11 @@ RowLayout {
     property int networkLevel: -1
     property bool powerVisible: false
     property string powerLabel: qsTr("Power")
-    property color foreground: "white"
-    property color highlight: "#30ffffff"
-    property int buttonHeight: 24
+    required property color foreground
+    required property color highlight
+    required property string textFont
+    required property var metrics
+    required property int buttonHeight
     property int buttonPadding: 0
     property bool highlightOnHover: true
     property bool layoutSelected: false
@@ -33,8 +35,6 @@ RowLayout {
     signal networkRequested(Item button)
     signal powerRequested(Item button)
 
-    spacing: 16
-
     component Indicator: Controls.ToolButton {
         id: indicator
 
@@ -47,7 +47,7 @@ RowLayout {
         Accessible.name: text
 
         background: Rectangle {
-            radius: 4
+            radius: status.metrics.controlRadius
             color: indicator.selected || (status.highlightOnHover && (indicator.visualFocus || indicator.hovered))
                 ? status.highlight : "transparent"
         }
@@ -55,8 +55,8 @@ RowLayout {
 
     component Caption: Text {
         textFormat: Text.PlainText
-        font.family: "SF Pro Text"
-        font.pixelSize: 13
+        font.family: status.textFont
+        font.pixelSize: status.metrics.type.body
         font.weight: Font.Medium
         color: status.foreground
     }
@@ -118,7 +118,7 @@ RowLayout {
                     radius: 2.5
                     color: "transparent"
                     border.width: 1
-                    border.color: Qt.alpha(status.foreground, 0.76)
+                    border.color: Qt.alpha(status.foreground, status.metrics.statusIndicators.batteryOutlineOpacity)
 
                     Rectangle {
                         x: 2
@@ -136,7 +136,7 @@ RowLayout {
                     width: 2
                     height: 4
                     radius: 1
-                    color: Qt.alpha(status.foreground, 0.76)
+                    color: Qt.alpha(status.foreground, status.metrics.statusIndicators.batteryOutlineOpacity)
                 }
             }
         }
@@ -164,7 +164,7 @@ RowLayout {
                 component Arc: ShapePath {
                     required property int threshold
                     strokeColor: status.networkLevel === -1 || status.networkLevel >= threshold
-                        ? status.foreground : Qt.alpha(status.foreground, 0.33)
+                        ? status.foreground : Qt.alpha(status.foreground, status.metrics.statusIndicators.networkInactiveOpacity)
                     strokeWidth: 1.5
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"

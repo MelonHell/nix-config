@@ -39,7 +39,7 @@ FocusScope {
     property bool expanded
     property var replyTarget: null
 
-    implicitWidth: Theme.notificationCardWidth
+    implicitWidth: Theme.metrics.notificationCardWidth
     implicitHeight: details.implicitHeight + 22
 
     onNotificationIdChanged: resetInteraction()
@@ -130,7 +130,7 @@ FocusScope {
     HoverHandler { id: pointer }
     NotificationSurface {
         anchors.fill: parent
-        layerWindow: card.popup
+        popupOnly: !card.popup
         hovered: pointer.hovered
         keyboardFocus: activation.visualFocus
     }
@@ -180,7 +180,7 @@ FocusScope {
                         textFormat: Text.PlainText
                         color: Theme.colors.notificationSecondaryText
                         font.family: Theme.textFont
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.metrics.type.caption
                         elide: Text.ElideRight
                     }
                     Text {
@@ -189,7 +189,7 @@ FocusScope {
                         textFormat: Text.PlainText
                         color: Theme.colors.notificationSecondaryText
                         font.family: Theme.textFont
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.metrics.type.caption
                     }
                 }
                 RowLayout {
@@ -202,7 +202,7 @@ FocusScope {
                         text: card.summary
                         textFormat: Text.PlainText
                         font.family: Theme.textFont
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.metrics.type.body
                         font.weight: Font.Bold
                         color: Theme.colors.controls.text
                         wrapMode: Text.Wrap
@@ -215,7 +215,7 @@ FocusScope {
                         textFormat: Text.PlainText
                         color: Theme.colors.notificationSecondaryText
                         font.family: Theme.textFont
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.metrics.type.caption
                     }
                 }
                 Text {
@@ -225,7 +225,7 @@ FocusScope {
                     text: card.body
                     textFormat: Text.PlainText
                     font.family: Theme.textFont
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.metrics.type.body
                     color: Theme.colors.controls.text
                     wrapMode: Text.Wrap
                     maximumLineCount: card.expanded ? 2147483647 : 2
@@ -297,7 +297,7 @@ FocusScope {
                 placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
                 Accessible.name: placeholderText
                 font.family: Theme.textFont
-                font.pixelSize: 13
+                font.pixelSize: Theme.metrics.type.body
                 palette: Theme.controls
                 selectionColor: Theme.controls.highlight
                 selectedTextColor: Theme.controls.highlightedText

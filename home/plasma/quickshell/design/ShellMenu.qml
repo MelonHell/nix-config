@@ -5,7 +5,7 @@ Controls.Menu {
     id: menu
 
     function popupBelow(button: Item, x = button.width - width): void {
-        topInset = Theme.menuBarPopupGap
+        topInset = Theme.metrics.menuBarPopupGap
         popup(button, x, button.height)
     }
 
@@ -22,7 +22,7 @@ Controls.Menu {
     margins: 4
     overlap: 3
     font.family: Theme.textFont
-    font.pixelSize: 13
+    font.pixelSize: Theme.metrics.type.body
     implicitWidth: {
         let widest = 194
         for (let i = 0; i < count; i++)
@@ -30,5 +30,5 @@ Controls.Menu {
         return Math.ceil(widest) + leftPadding + rightPadding
     }
     delegate: ShellMenuItem {}
-    background: MenuSurface {}
+    background: PopupSurface {}
 }

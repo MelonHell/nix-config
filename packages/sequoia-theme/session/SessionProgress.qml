@@ -6,15 +6,15 @@ Rectangle {
     property string accountName
     property url avatarSource
 
-    implicitWidth: 160
-    implicitHeight: 28
+    implicitWidth: SessionStyle.layout.authWidth
+    implicitHeight: SessionStyle.layout.authHeight
     radius: height / 2
-    color: "#40ffffff"
+    color: SessionStyle.colors.progressSurface
     Accessible.name: qsTr("Starting session")
     Accessible.role: Accessible.ProgressBar
 
     SessionAvatar {
-        y: Math.round(progress.parent.height * 0.862) - progress.y - height / 2
+        y: Math.round(progress.parent.height * SessionStyle.layout.avatarCenter) - progress.y - height / 2
         source: progress.avatarSource
         Accessible.name: progress.accountName
         visible: progress.accountName.length > 0
@@ -27,13 +27,13 @@ Rectangle {
         width: parent.width - 26
         height: 2
         radius: 1
-        color: "#55ffffff"
+        color: SessionStyle.colors.progressTrack
 
         Rectangle {
             width: 32
             height: parent.height
             radius: 1
-            color: "#d9ffffff"
+            color: SessionStyle.colors.progressFill
 
             SequentialAnimation on x {
                 running: progress.visible

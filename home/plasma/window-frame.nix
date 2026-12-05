@@ -1,3 +1,10 @@
+{ appearance }:
+
+let
+  inherit (appearance) colorAlpha kconfigRgb;
+  inherit (appearance.metrics.windowFrame) radius outlineWidth outerOutlineWidth;
+  inherit (appearance.scheme.frame) outline outerOutline;
+in
 {
   kwinrc = {
     "org.kde.kdecoration2" = {
@@ -6,17 +13,17 @@
     };
     Plugins.kwin4_effect_shapecornersEnabled = true;
     Round-Corners = {
-      Size = 10;
-      InactiveCornerRadius = 10;
+      Size = radius;
+      InactiveCornerRadius = radius;
       UseSquircleShape = false;
       UseNativeDecorationShadows = true;
 
-      OutlineThickness = 1;
-      InactiveOutlineThickness = 1;
-      OutlineColor = "255,255,255";
-      InactiveOutlineColor = "255,255,255";
-      ActiveOutlineAlpha = 51;
-      InactiveOutlineAlpha = 51;
+      OutlineThickness = outlineWidth;
+      InactiveOutlineThickness = outlineWidth;
+      OutlineColor = kconfigRgb outline;
+      InactiveOutlineColor = kconfigRgb outline;
+      ActiveOutlineAlpha = colorAlpha outline;
+      InactiveOutlineAlpha = colorAlpha outline;
       ActiveOutlineUseCustom = true;
       InactiveOutlineUseCustom = true;
       ActiveOutlineUsePalette = false;
@@ -27,12 +34,12 @@
       SecondOutlineThickness = 0;
       InactiveSecondOutlineThickness = 0;
 
-      OuterOutlineThickness = 1;
-      InactiveOuterOutlineThickness = 1;
-      OuterOutlineColor = "0,0,0";
-      InactiveOuterOutlineColor = "0,0,0";
-      ActiveOuterOutlineAlpha = 255;
-      InactiveOuterOutlineAlpha = 255;
+      OuterOutlineThickness = outerOutlineWidth;
+      InactiveOuterOutlineThickness = outerOutlineWidth;
+      OuterOutlineColor = kconfigRgb outerOutline;
+      InactiveOuterOutlineColor = kconfigRgb outerOutline;
+      ActiveOuterOutlineAlpha = colorAlpha outerOutline;
+      InactiveOuterOutlineAlpha = colorAlpha outerOutline;
       ActiveOuterOutlineUseCustom = true;
       InactiveOuterOutlineUseCustom = true;
       ActiveOuterOutlineUsePalette = false;

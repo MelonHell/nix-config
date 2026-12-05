@@ -13,7 +13,7 @@ Controls.MenuItem {
     rightPadding: 12
     verticalPadding: 0
     font.family: Theme.textFont
-    font.pixelSize: 13
+    font.pixelSize: Theme.metrics.type.body
     font.weight: Font.Medium
     arrow: null
     indicator: null
@@ -40,7 +40,7 @@ Controls.MenuItem {
         }
     }
     background: Rectangle {
-        radius: 4
+        radius: Theme.metrics.controlRadius
         color: row.selected ? Theme.controls.highlight : "transparent"
         Text {
             width: row.leftPadding

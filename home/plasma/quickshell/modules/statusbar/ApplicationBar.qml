@@ -11,10 +11,10 @@ Controls.MenuBar {
     signal applicationsRequested()
     background: null
     padding: 0
-    readonly property int labelGap: 20
+    readonly property int labelGap: Theme.metrics.menuBarLabelGap
     readonly property bool menuVisible: Array.from(menus).some(menu => menu.visible)
     spacing: 0
-    height: Theme.menuBarHeight
+    height: Theme.metrics.menuBarHeight
 
     delegate: Controls.MenuBarItem {
         id: heading
@@ -31,7 +31,7 @@ Controls.MenuBar {
         Accessible.name: menu === systemMenu ? I18n.strings.systemMenu : text
         // Wayland places the popup at the edge of the heading. Inset its glass
         // and content together so that the gap also stays outside the blur region.
-        onMenuChanged: if (menu) menu.topInset = Theme.menuBarPopupGap
+        onMenuChanged: if (menu) menu.topInset = Theme.metrics.menuBarPopupGap
         contentItem: Item {
             implicitWidth: Math.ceil(metrics.tightBoundingRect.width)
             TextMetrics { id: metrics; text: heading.text; font: heading.font }

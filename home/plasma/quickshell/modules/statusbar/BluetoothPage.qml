@@ -89,7 +89,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.strings.bluetooth
             font.family: Theme.textFont
-            font.pixelSize: 13
+            font.pixelSize: Theme.metrics.type.body
             font.bold: true
             color: Theme.colors.controls.text
         }
@@ -115,7 +115,7 @@ ColumnLayout {
             : !page.radioOn ? I18n.strings.bluetoothTurnedOff
             : !page.devices.length ? I18n.strings.bluetoothNoDevices : ""
         font.family: Theme.textFont
-        font.pixelSize: 12
+        font.pixelSize: Theme.metrics.type.supporting
         color: Theme.colors.controls.disabledText
         wrapMode: Text.Wrap
     }
@@ -149,7 +149,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         font.family: Theme.textFont
-        font.pixelSize: 12
+        font.pixelSize: Theme.metrics.type.supporting
         color: Theme.colors.controls.text
     }
 

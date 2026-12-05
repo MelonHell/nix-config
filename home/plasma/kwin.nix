@@ -1,7 +1,9 @@
 { lib, ... }:
 
 let
-  windowFrame = import ./window-frame.nix;
+  appearance = import ./appearance.nix { inherit lib; };
+  windowFrame = import ./window-frame.nix { inherit appearance; };
+  blur = appearance.metrics.blur;
 in
 {
   programs.plasma = {
@@ -23,9 +25,9 @@ in
         DesktopSwitcher.LayoutName = "org.kde.breeze.desktop";
         WindowSwitcher.LayoutName = "org.kde.breeze.desktop";
         Effect-blur = {
-          BlurStrength = 15;
-          Saturation = 100;
-          NoiseStrength = 0;
+          BlurStrength = blur.strength;
+          Saturation = blur.saturation;
+          NoiseStrength = blur.noise;
         };
         Effect-overview.BorderActivate = 9;
       };

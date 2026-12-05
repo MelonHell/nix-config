@@ -83,7 +83,7 @@ ColumnLayout {
             visible: row.hasProgress
             text: I18n.strings.fileOperationPercent.arg(progress.value)
             color: Theme.colors.notificationSecondaryText
-            font.pixelSize: 11
+            font.pixelSize: Theme.metrics.type.caption
         }
     }
 
@@ -93,7 +93,7 @@ ColumnLayout {
         text: row.detail
         textFormat: Text.PlainText
         color: Theme.colors.notificationSecondaryText
-        font.pixelSize: 11
+        font.pixelSize: Theme.metrics.type.caption
         elide: Text.ElideMiddle
     }
 
@@ -130,7 +130,7 @@ ColumnLayout {
         text: row.transferSize && row.transferTime ? row.transferSize + " · " + row.transferTime
             : row.transferSize || row.transferTime
         color: Theme.colors.notificationSecondaryText
-        font.pixelSize: 11
+        font.pixelSize: Theme.metrics.type.caption
         wrapMode: Text.Wrap
     }
 

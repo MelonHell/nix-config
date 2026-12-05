@@ -9,65 +9,77 @@
 }:
 
 let
+  appearance = import ../../home/plasma/appearance.nix { inherit lib; };
+  inherit (appearance) scheme;
+  inherit (scheme) desktop;
+  inherit (scheme.assets)
+    colorScheme
+    cursorTheme
+    iconTheme
+    kvantumTheme
+    ;
   lookAndFeelId = (builtins.fromJSON (builtins.readFile ./look-and-feel/metadata.json)).KPlugin.Id;
-  plasmaStyle = (builtins.fromJSON (builtins.readFile ./plasma-style/metadata.json)).KPlugin.Id;
-  cursorTheme = "macOS";
-  iconTheme = "WhiteSur-dark";
+  plasmaStyleSource = ./. + "/${scheme.assets.plasmaStyleDirectory}";
+  plasmaStyle =
+    (builtins.fromJSON (builtins.readFile (plasmaStyleSource + "/metadata.json"))).KPlugin.Id;
   decoration = callPackage ../sequoia-decoration { };
-  activeHeader = "363635";
-  inactiveHeader = "2A2A28";
-  activeTitle = "B6B6B7";
-  inactiveTitle = "787878";
-  toRgb =
-    hex:
-    lib.concatMapStringsSep "," (offset: toString (lib.fromHexString (builtins.substring offset 2 hex)))
-      [
-        0
-        2
-        4
-      ];
-  paletteSource = ./color-schemes/MacSequoiaDark.colors;
-  colorScheme = lib.removeSuffix ".colors" (builtins.baseNameOf paletteSource);
-  palette = replaceVars paletteSource {
-    activeHeaderRgb = toRgb activeHeader;
-    inactiveHeaderRgb = toRgb inactiveHeader;
-    activeTitleRgb = toRgb activeTitle;
-    inactiveTitleRgb = toRgb inactiveTitle;
-  };
+  renderPalette =
+    template: values:
+    let
+      parts = builtins.split "@([A-Za-z][A-Za-z0-9]*)@" (builtins.readFile template);
+      placeholders = map builtins.head (builtins.filter builtins.isList parts);
+    in
+    replaceVars template (lib.getAttrs placeholders values);
+  colorForKde =
+    color:
+    appearance.kconfigRgb color
+    + lib.optionalString (
+      builtins.stringLength color == 9
+    ) ",${toString (appearance.colorAlpha color)}";
+  colorForKvantum =
+    color:
+    lib.toLower (
+      if builtins.stringLength color == 9 then
+        "#${builtins.substring 3 6 color}${builtins.substring 1 2 color}"
+      else
+        color
+    );
+  palette = renderPalette ./color-schemes/Sequoia.colors (
+    lib.mapAttrs (_: colorForKde) desktop // { inherit colorScheme; }
+  );
   regularFont = {
-    family = "SF Pro Text";
-    pointSize = 10;
+    family = appearance.fonts.text;
+    pointSize = appearance.fonts.regularPointSize;
   };
   fonts = {
     general = regularFont;
     menu = regularFont;
     toolbar = regularFont;
     small = regularFont // {
-      pointSize = 8;
+      pointSize = appearance.fonts.smallPointSize;
     };
-    fixedWidth = {
-      family = "SF Mono";
-      pointSize = 10;
+    fixedWidth = regularFont // {
+      family = appearance.fonts.mono;
       fixedPitch = true;
     };
     windowTitle = {
-      family = "SF Pro Display";
-      pixelSize = 14;
+      family = appearance.fonts.display;
+      pixelSize = appearance.fonts.titlePixelSize;
       weight = "bold";
     };
   };
-  gtkTheme = callPackage ../sequoia-gtk { inherit palette; };
+  gtkTheme = callPackage ../sequoia-gtk { inherit appearance; };
   gtkSettings = {
     gtk-theme-name = gtkTheme.themeName;
     gtk-icon-theme-name = iconTheme;
     gtk-cursor-theme-name = cursorTheme;
     gtk-decoration-layout = ":minimize,maximize,close";
     gtk-font-name = "${fonts.general.family} ${toString fonts.general.pointSize}";
-    gtk-application-prefer-dark-theme = true;
+    gtk-application-prefer-dark-theme = scheme.dark;
   };
   gtkDconfSettings = {
     "org/gnome/desktop/interface" = {
-      color-scheme = "prefer-dark";
+      color-scheme = if scheme.dark then "prefer-dark" else "prefer-light";
       cursor-theme = gtkSettings.gtk-cursor-theme-name;
       gtk-theme = gtkSettings.gtk-theme-name;
       icon-theme = gtkSettings.gtk-icon-theme-name;
@@ -87,13 +99,43 @@ let
     };
     WM.activeFont = fontToString fonts.windowTitle;
   };
-  kvantumConfig = ./kvantum/MacSequoiaDark.kvconfig;
-  kvantumTheme = lib.removeSuffix ".kvconfig" (builtins.baseNameOf kvantumConfig);
-  kvantumSvg = replaceVars (./kvantum + "/${kvantumTheme}.svg") {
-    inherit activeHeader inactiveHeader;
-  };
+  kvantumConfig = renderPalette ./kvantum/Sequoia.kvconfig (
+    lib.mapAttrs (_: colorForKvantum) desktop
+    // {
+      themeTone = if scheme.dark then "dark" else "light";
+      darkTitlebar = lib.boolToString scheme.dark;
+    }
+  );
+  svgRgb = color: lib.toUpper (builtins.substring (builtins.stringLength color - 6) 6 color);
+  svgOpacity =
+    color:
+    let
+      alpha = appearance.colorAlpha color;
+    in
+    if alpha == 255 then "1" else toString (alpha / 255.0);
+  kvantumSvg = renderPalette (./kvantum + "/${scheme.assets.kvantumSvg}") (
+    lib.mapAttrs (_: color: lib.toLower (svgRgb color)) {
+      inherit (desktop)
+        complementaryBackground
+        focus
+        selectionBackground
+        kvantumButtonBackground
+        kvantumControlGlyph
+        kvantumPressedComboBackground
+        kvantumInputBackground
+        kvantumInputFocus
+        ;
+    }
+    // {
+      activeHeader = svgRgb desktop.headerBackground;
+      activeHeaderOpacity = svgOpacity desktop.headerBackground;
+      inactiveHeader = svgRgb desktop.inactiveHeaderBackground;
+      inactiveHeaderOpacity = svgOpacity desktop.inactiveHeaderBackground;
+    }
+  );
   widgetStyle = "kvantum";
-  wallpaperId = (builtins.fromJSON (builtins.readFile ./wallpaper.json)).KPlugin.Id;
+  wallpaperMetadata = ./. + "/${scheme.assets.wallpaper.metadata}";
+  wallpaperId = (builtins.fromJSON (builtins.readFile wallpaperMetadata)).KPlugin.Id;
   defaults = replaceVars ./look-and-feel/contents/defaults {
     inherit
       colorScheme
@@ -107,12 +149,10 @@ let
     decorationLibrary = decoration.windowDecoration.library;
     decorationTheme = decoration.windowDecoration.theme;
   };
-  wallpaper = fetchurl {
-    url = "https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Sunrise.png";
-    hash = "sha256-E5+AgiNXZzatCQkb4DYVBprtbRtx8AD4okH43nVUZfM=";
-  };
+  wallpaper = fetchurl { inherit (scheme.assets.wallpaper) url hash; };
   sessionArtwork = runCommand "sequoia-session-artwork" { } ''
-    install -Dm644 -t "$out" ${./session}/*.qml
+    install -Dm644 -t "$out" ${./session}/*.qml ${./session}/qmldir
+    install -m644 ${../../home/plasma/quickshell/design/Appearance.mjs} "$out/Appearance.mjs"
     install -m644 ${../../home/plasma/quickshell/modules/statusbar/StatusIndicators.qml} "$out/StatusIndicators.qml"
     ln -s ${wallpaper} "$out/wallpaper.png"
   '';
@@ -163,7 +203,7 @@ runCommand "sequoia-theme"
     install -m644 ${kvantumSvg} "$kvantum/${kvantumTheme}.svg"
 
     install -d "$out/share/plasma/desktoptheme"
-    cp -r ${./plasma-style} "$out/share/plasma/desktoptheme/${plasmaStyle}"
+    cp -r ${plasmaStyleSource} "$out/share/plasma/desktoptheme/${plasmaStyle}"
 
     install -d "$out/share/plasma/look-and-feel"
     look_and_feel="$out/share/plasma/look-and-feel/${lookAndFeelId}"
@@ -174,7 +214,7 @@ runCommand "sequoia-theme"
     ln -s ${sessionArtwork} "$look_and_feel/contents/splash/session"
 
     package="$out/share/wallpapers/${wallpaperId}"
-    install -Dm644 ${./wallpaper.json} "$package/metadata.json"
+    install -Dm644 ${wallpaperMetadata} "$package/metadata.json"
     install -d "$package/contents/images"
     ln -s ${wallpaper} "$package/contents/images/3840x2160.png"
   ''

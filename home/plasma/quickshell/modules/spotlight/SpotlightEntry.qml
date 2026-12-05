@@ -29,8 +29,8 @@ Controls.ItemDelegate {
     padding: 8
     background: Rectangle {
         radius: 9
-        color: entry.selected ? Theme.colors.barHover
-            : entry.hovered ? Qt.alpha(Theme.colors.barHover, 0.08) : "transparent"
+        color: entry.selected ? Theme.colors.controlHighlight
+            : entry.hovered ? Theme.colors.subtleHover : "transparent"
     }
 
     contentItem: Item {
@@ -73,7 +73,7 @@ Controls.ItemDelegate {
                 elide: Text.ElideRight
                 color: Theme.colors.controls.disabledText
                 font.family: Theme.textFont
-                font.pixelSize: 11
+                font.pixelSize: Theme.metrics.type.caption
             }
         }
 
@@ -86,7 +86,7 @@ Controls.ItemDelegate {
             elide: Text.ElideRight
             color: Theme.colors.controls.disabledText
             font.family: Theme.textFont
-            font.pixelSize: 11
+            font.pixelSize: Theme.metrics.type.caption
         }
     }
 

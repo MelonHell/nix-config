@@ -8,12 +8,12 @@ Controls.ToolButton {
     property string symbol
     property string imageSource
     property bool selected
-    height: Theme.menuBarHeight
+    height: Theme.metrics.menuBarHeight
     hoverEnabled: true
     horizontalPadding: 7
     verticalPadding: 0
     font.family: Theme.textFont
-    font.pixelSize: 13
+    font.pixelSize: Theme.metrics.type.body
     font.weight: Font.Medium
     implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
     Accessible.name: text

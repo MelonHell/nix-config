@@ -18,7 +18,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         elide: Text.ElideRight
         font.family: Theme.textFont
-        font.pixelSize: 13
+        font.pixelSize: Theme.metrics.type.body
         font.weight: Font.DemiBold
         color: level.enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
     }

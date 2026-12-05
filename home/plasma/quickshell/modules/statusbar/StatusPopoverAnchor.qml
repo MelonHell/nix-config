@@ -6,7 +6,7 @@ Item {
     required property Item button
 
     // Qt Wayland places a plain Popup.Window at its parent item's top edge.
-    y: Theme.menuBarHeight
+    y: Theme.metrics.menuBarHeight
     width: button.width
     height: 1
     containmentMask: QtObject {

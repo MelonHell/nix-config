@@ -1724,19 +1724,19 @@
      r="5"
      id="dial-handle" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-topleft"
      d="m 496,575.95276 c -4.43201,0 -8.00001,3.568 -8.00001,8 H 496 Z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-left"
      d="m 488,583.95276 v 15.90884 0.0912 h 8 v -15.9997 h -8 z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-topright"
      d="m 496,575.95276 c 4.432,0 8,3.568 8,8 h -8 z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-right"
      d="m 496,583.95276 v 15.90884 0.0912 h 8 v -15.9997 h -8 z" />
   <path
@@ -1792,7 +1792,7 @@
      style="fill:#383838;fill-opacity:1;stroke:none" />
   <rect
      id="dock-normal"
-     style="fill:#333333;fill-opacity:1;stroke:none"
+     style="fill:#@complementaryBackground@;fill-opacity:1;stroke:none"
      height="30"
      y="853"
      x="635"
@@ -2053,7 +2053,7 @@
     <path
        d="m 398.5859,91.0859 c -7.80469,7.80469 -15.6094,15.6094 -23.4141,23.4141 8.9427,0 17.8854,0 26.8281,0 0,-8.94271 0,-17.8854 0,-26.8281 -1.13802,1.13802 -2.27604,2.27604 -3.41406,3.41406 z"
        id="path4972"
-       style="fill:#315bef;fill-opacity:1" />
+       style="fill:#@focus@;fill-opacity:1" />
   </g>
   <use
      width="100%"
@@ -2229,7 +2229,7 @@
        d="m 623.62749,577.06786 c 0.6275,-0.58277 1.88036,-0.58277 3.13428,-0.58277 h 7.485 c 1.25107,0 2.50321,0 3.12821,0.58277 0.625,0.58281 0.625,1.75044 0.625,2.91704 v 5.50015 c 0,0 -7.5,8.70003 -7.5,8.70003 0,0 -7.49998,-8.70003 -7.49998,-8.70003 0,0 -2e-5,-5.50015 -2e-5,-5.50015 10e-6,-1.1666 10e-6,-2.33423 0.62751,-2.91704 z" />
   </g>
   <path
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      id="progress-pattern-disabled-topleft"
      d="m 619.99978,739.9999 v -7.5 c -4,0 -7.5,3.5 -7.5,7.5 z" />
   <rect
@@ -2237,7 +2237,7 @@
      x="612.49976"
      y="739.99982"
      height="32.5"
-     style="opacity:0.5;fill:#315bef;stroke-width:1.42522"
+     style="opacity:0.5;fill:#@selectionBackground@;stroke-width:1.42522"
      id="progress-pattern-disabled-left"
      d="m 495.50262,453.85937 -1173.01685,0 m 1176.01685,3 -1173.01685,0 m 1176.01685,3 -1173.01685,0 m 1176.01685,3 -1173.01685,0 m 1164.01685,-9 9,9 m -400.00562,-9 9,9 m -400.00561,-9 9,9 m -400.00562,-9 9,9" />
   <use
@@ -3093,7 +3093,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path7133"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3108,7 +3108,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path7077"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3123,7 +3123,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path7139"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3138,7 +3138,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path7083"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3153,7 +3153,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path7145"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3168,7 +3168,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path7089"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3183,7 +3183,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path7095"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3198,7 +3198,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path7151"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3207,7 +3207,7 @@
   </g>
   <path
      inkscape:connector-curvature="0"
-     style="fill:#656565;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      id="combo-normal"
      d="m 474.00001,245.95274 v 31.99997 h 32 v -31.99997 z" />
   <g
@@ -3336,26 +3336,26 @@
      style="fill:#707070;fill-opacity:1;fill-rule:evenodd;stroke:none"
      inkscape:connector-curvature="0" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      id="combo-toggled"
      d="m 594.00001,277.95275 v -32 h -32 v 32 z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      inkscape:connector-curvature="0"
      id="combo-toggled-left"
      d="m 562.00001,277.95255 v -31.9998 h -6 v 32 z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      inkscape:connector-curvature="0"
      id="combo-toggled-top"
      d="m 562.00011,245.95275 h 31.9998 v -6 h -32 z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      inkscape:connector-curvature="0"
      id="combo-toggled-right"
      d="m 600.00001,277.95255 v -31.9998 h -6 v 32 z" />
   <path
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      inkscape:connector-curvature="0"
      id="combo-toggled-bottom"
      d="m 593.99981,277.95275 h -31.9998 v 6 h 32 z" />
@@ -3363,22 +3363,22 @@
      inkscape:connector-curvature="0"
      d="m 561.99991,239.95274 c -3.3,-4e-5 -6.00002,2.69998 -6,6 h 6 z"
      id="combo-toggled-topleft"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      inkscape:connector-curvature="0"
      d="m 594.00001,239.95274 c 3.3,-4e-5 6.00002,2.69998 6,6 h -6 z"
      id="combo-toggled-topright"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      inkscape:connector-curvature="0"
      d="m 562.00001,283.95271 c -3.3,5e-5 -6.00002,-2.69998 -6,-6 h 6 z"
      id="combo-toggled-bottomleft"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      inkscape:connector-curvature="0"
      d="m 594.00001,283.95271 c 3.3,5e-5 6.00002,-2.69998 6,-6 h -6 z"
      id="combo-toggled-bottomright"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <g
      transform="matrix(0.8,0,0,0.98461538,583.00001,197.95121)"
      id="combo-pressed-left"
@@ -3387,7 +3387,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path12546"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3402,7 +3402,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path12486"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3417,7 +3417,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path12552"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3432,7 +3432,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path12492"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3447,7 +3447,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path12558"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3462,7 +3462,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path12498"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3477,7 +3477,7 @@
        inkscape:connector-curvature="0"
        d="M 28.75,81.2514 V 48.7516 h -7.5 v 32.5 z"
        id="path12564"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 21.25,48.7516 v 32.5 h 2.5 v -32.5 z"
@@ -3492,7 +3492,7 @@
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 7.5 z"
        id="path12504"
-       style="fill:#333333;fill-opacity:1;fill-rule:evenodd" />
+       style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd" />
     <path
        inkscape:connector-curvature="0"
        d="m 28.75,41.2516 c -4.125,-5.1e-5 -7.50003,3.37497 -7.5,7.5 h 2.5 c 0,-3.125 1.875,-5 5,-5 z"
@@ -3502,7 +3502,7 @@
   <path
      d="m 606.00011,245.95275 v 32 h 32 v -32 z"
      id="combo-pressed"
-     style="fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="fill:#@kvantumPressedComboBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none"
      inkscape:connector-curvature="0" />
   <g
      transform="matrix(0.5,0,0,1.2222222,-57,-555.15834)"
@@ -3546,75 +3546,75 @@
   <path
      d="m 560,739.9999 v 32.4998 h -7.5 v -32.5 z"
      id="progress-pattern-normal-left"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 560.0002,780 c -4,0 -7.5,-3.5 -7.5,-7.5 h 7.5 z"
      id="progress-pattern-normal-bottomleft"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 552.5,740 c 0,-4 3.5,-7.5 7.5,-7.5 v 7.5 z"
      id="progress-pattern-normal-topleft"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="M 560.0002,772.5 H 592.5 V 780 H 560 Z"
      id="progress-pattern-normal-bottom"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="M 592.4998,740 H 560 v -7.5 h 32.5 z"
      id="progress-pattern-normal-top"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="M 560,772.5 V 740 h 32.5 v 32.5 z"
      id="progress-pattern-normal"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 592.4998,740 v 32.4998 h 7.5 v -32.5 z"
      id="progress-pattern-normal-right"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 592.4998,779.9998 c 4,0 7.5,-3.5 7.5,-7.5 h -7.5 z"
      id="progress-pattern-normal-bottomright"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 599.9998,740 c 0,-4 -3.5,-7.5 -7.5,-7.5 v 7.5 z"
      id="progress-pattern-normal-topright"
-     style="fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="M 500,740.0002 V 772.5 h -7.5 V 740 Z"
      id="progress-pattern-normal-inactive-left"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 500,780 c -4,0 -7.5,-3.5 -7.5,-7.5 h 7.5 z"
      id="progress-pattern-normal-inactive-bottomleft"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 492.5,740 c 0,-4 3.5,-7.5 7.5,-7.5 v 7.5 z"
      id="progress-pattern-normal-inactive-topleft"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="M 500.0002,772.5001 H 532.5 v 7.5 H 500 Z"
      id="progress-pattern-normal-inactive-bottom"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="M 532.4998,740.0001 H 500 v -7.5 h 32.5 z"
      id="progress-pattern-normal-inactive-top"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 500,772.5001 v -32.5 h 32.5 v 32.5 z"
      id="progress-pattern-normal-inactive"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 532.5,740.0003 v 32.4998 h 7.5 v -32.5 z"
      id="progress-pattern-normal-inactive-right"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 532.5,780.0001 c 4,0 7.5,-3.5 7.5,-7.5 h -7.5 z"
      id="progress-pattern-normal-inactive-bottomright"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      d="m 540,740.0001 c 0,-4 -3.5,-7.5 -7.5,-7.5 v 7.5 z"
      id="progress-pattern-normal-inactive-topright"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <rect
      width="10"
      x="0"
@@ -3869,7 +3869,7 @@
      transform="matrix(-1.6,0,0,0.98461538,187,-31.048818)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path4122" />
     <path
@@ -3883,7 +3883,7 @@
      transform="matrix(0,-1.6,0.98461538,0,60.998431,94.952763)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path4102" />
     <path
@@ -3893,7 +3893,7 @@
        id="path4104" />
   </g>
   <path
-     style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+     style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
      id="button-normal"
      d="m 109,16.952756 v 32 h 32 v -32 z" />
   <g
@@ -3901,7 +3901,7 @@
      transform="matrix(0,-1.6,-1.6,0,219.00123,94.952763)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 28.7499,42.5007 c -3.59365,0 -6.2499,2.6563 -6.24985,6.25078 h 6.24985 z"
        id="path4073" />
     <path
@@ -3915,7 +3915,7 @@
      transform="translate(82,-2.5472441)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 27,19.5 H 59 V 9.5 H 27 Z"
        id="path4045" />
     <g
@@ -3938,7 +3938,7 @@
      transform="translate(82,-2.5472441)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 59,9.5 c 5.75,0 10,4.25 10,10 H 59 Z"
        id="path4017" />
     <g
@@ -3961,7 +3961,7 @@
      transform="matrix(1.6,0,0,0.98461538,63.000006,-31.048818)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path3997" />
     <path
@@ -3975,7 +3975,7 @@
      transform="matrix(0,-1.6,1.6,0,30.998776,94.952763)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 28.7499,42.5007 c -3.59365,0 -6.2499,2.6563 -6.24985,6.25078 h 6.24985 z"
        id="path3977" />
     <path
@@ -3989,7 +3989,7 @@
      transform="matrix(-1,0,0,1,168,-2.5472441)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 59,9.5 c 5.75,0 10,4.25 10,10 H 59 Z"
        id="path3949" />
     <g
@@ -4960,27 +4960,27 @@
      x="0"
      y="0" />
   <path
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-inactive-left"
      d="m 530,583.95276 v 15.90884 0.0912 h 8 v -15.9997 h -8 z" />
   <path
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-inactive-right"
      d="m 538,583.95276 v 15.90884 0.0912 h 8 v -15.9997 h -8 z" />
   <path
      d="m 538,607.95276 c -4.432,0 -8,-3.568 -8,-8 h 8 z"
      id="slider-toggled-inactive-bottomleft"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
   <path
      d="m 538,607.95276 c 4.432,0 8,-3.568 8,-8 h -8 z"
      id="slider-toggled-inactive-bottomright"
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
   <path
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-inactive-topleft"
      d="m 538,575.95276 c -4.432,0 -8,3.568 -8,8.00001 h 8 z" />
   <path
-     style="opacity:0.5;fill:#315bef;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="opacity:0.5;fill:#@selectionBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="slider-toggled-inactive-topright"
      d="m 538,575.95276 c 4.432,0 8.00001,3.568 8.00001,8 H 538 Z" />
   <g
@@ -5131,7 +5131,7 @@
      transform="matrix(-1.6,0,0,0.98461538,577,-31.04882)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path3875-0-7" />
     <path
@@ -5145,7 +5145,7 @@
      transform="matrix(0,-1.6,0.98461538,0,450.99842,94.952756)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path3865-77-7" />
     <path
@@ -5155,7 +5155,7 @@
        id="path3867-4-5" />
   </g>
   <path
-     style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+     style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
      id="button-default-inactive"
      d="m 499,16.952756 v 32 h 32 v -32 z" />
   <g
@@ -5163,7 +5163,7 @@
      transform="matrix(0,-1.6,-1.6,0,609.00123,94.952756)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 28.7499,42.5007 c -3.59365,0 -6.2499,2.6563 -6.24985,6.25078 h 6.24985 z"
        id="path3851-1-1" />
     <path
@@ -5177,7 +5177,7 @@
      transform="translate(472,-2.547244)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 27,19.5 H 59 V 9.5 H 27 Z"
        id="path3837-5-2" />
     <g
@@ -5200,7 +5200,7 @@
      transform="translate(472,-2.547244)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 59,9.5 c 5.75,0 10,4.25 10,10 H 59 Z"
        id="path3823-3-8" />
     <g
@@ -5223,7 +5223,7 @@
      transform="matrix(1.6,0,0,0.98461538,452.99867,-31.04882)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path3813-58-0" />
     <path
@@ -5237,7 +5237,7 @@
      transform="matrix(0,-1.6,1.6,0,420.99744,94.952756)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 28.7499,42.5007 c -3.59365,0 -6.2499,2.6563 -6.24985,6.25078 h 6.24985 z"
        id="path3803-0-1" />
     <path
@@ -5251,7 +5251,7 @@
      transform="matrix(-1,0,0,1,557.99867,-2.547244)">
     <path
        inkscape:connector-curvature="0"
-       style="fill:#656565;fill-opacity:1;fill-rule:evenodd"
+       style="fill:#@kvantumButtonBackground@;fill-opacity:1;fill-rule:evenodd"
        d="m 59,9.5 c 5.75,0 10,4.25 10,10 H 59 Z"
        id="path3789-26-8" />
     <g
@@ -5696,7 +5696,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path471"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -5764,7 +5764,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path491"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -5781,7 +5781,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path496-3"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -5849,7 +5849,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path516"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -5866,7 +5866,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path521"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -5934,7 +5934,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path541"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -5951,7 +5951,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path546"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6019,7 +6019,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path566"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6036,7 +6036,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path571"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6053,7 +6053,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path576"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6070,7 +6070,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path581"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6087,7 +6087,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path586"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6104,7 +6104,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path591"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6121,7 +6121,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path596"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6138,7 +6138,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path601"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6155,7 +6155,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path606"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6172,7 +6172,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path611"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6189,7 +6189,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path616"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6206,7 +6206,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path621"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6223,7 +6223,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path626"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6240,7 +6240,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path631"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6257,7 +6257,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path636"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6274,7 +6274,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path641"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6291,7 +6291,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path646"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6308,7 +6308,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path651"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6325,7 +6325,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path656-5"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6342,7 +6342,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path661"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6359,7 +6359,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path666"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6376,7 +6376,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path721"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6393,7 +6393,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path726"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6410,7 +6410,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path731"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6427,7 +6427,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path736"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6444,7 +6444,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path741"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6461,7 +6461,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path746"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6478,7 +6478,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path751"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6495,7 +6495,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path756"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6512,7 +6512,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path761"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6529,7 +6529,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path766"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6546,7 +6546,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path771"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6563,7 +6563,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path776-6"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6580,7 +6580,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path781-2"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6597,7 +6597,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path786"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6614,7 +6614,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path791"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6631,7 +6631,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path796-9"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6648,7 +6648,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path801-1"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6665,7 +6665,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path806"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6682,7 +6682,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path811"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6699,7 +6699,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path816"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6716,7 +6716,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path821"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6733,7 +6733,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path826"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6750,7 +6750,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path831"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6767,7 +6767,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path836"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6784,7 +6784,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path841"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6801,7 +6801,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path846"
-       style="fill:#dfdfdf"
+       style="fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -6818,7 +6818,7 @@
        transform="matrix(0.72168782,0,0,1,52.663678,0.42535408)"
        d="m 194.45572,532.57465 -3.46411,2 -3.4641,2 v -4 -4 l 3.4641,2 z"
        id="path851-2"
-       style="opacity:0.3;fill:#dfdfdf"
+       style="opacity:0.3;fill:#@kvantumControlGlyph@"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -7774,14 +7774,14 @@
   <path
      d="m 129.7369,721.08119 h 48 v 48.00004 h -48 z"
      id="tooltip-normal"
-     style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
+     style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" />
   <g
      transform="translate(7.4798945,17.328239)"
      id="tooltip-normal-left"
      style="opacity:1;stroke:none">
     <path
        d="m 116.257,703.753 h 6 v 48 h -6 z"
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="path8857" />
   </g>
   <g
@@ -7789,7 +7789,7 @@
      id="tooltip-normal-topleft"
      style="opacity:1;stroke:none;stroke-width:1">
     <path
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
        id="path3597-5" />
   </g>
@@ -7798,7 +7798,7 @@
      id="tooltip-normal-top"
      transform="rotate(90,141.33286,740.15706)">
     <path
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="path4216"
        d="m 116.257,703.753 h 6 v 48 h -6 z" />
   </g>
@@ -7809,7 +7809,7 @@
     <path
        id="path4212"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -7817,7 +7817,7 @@
      id="tooltip-normal-right"
      transform="matrix(-0.99999999,0,0,0.99999999,299.99387,17.328239)">
     <path
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="path4208"
        d="m 116.257,703.753 h 6 v 48 h -6 z" />
   </g>
@@ -7828,7 +7828,7 @@
     <path
        id="path4204"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -7837,7 +7837,7 @@
      transform="rotate(-90,158.66105,732.67712)">
     <path
        inkscape:connector-curvature="0"
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="path4200"
        d="m 116.257,703.753 h 6 v 48 h -6 z" />
   </g>
@@ -7848,7 +7848,7 @@
     <path
        id="path4196"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
-       style="opacity:0.75;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.75;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -8192,7 +8192,7 @@
     </g>
   </g>
   <path
-     style="fill:#262626;fill-rule:evenodd;stroke-width:1"
+     style="fill:#@kvantumInputBackground@;fill-rule:evenodd;stroke-width:1"
      id="lineedit-normal"
      d="m 485,90 v 32 h 32 V 90 Z" />
   <g
@@ -8203,7 +8203,7 @@
        id="path16"
        style="fill:none" />
     <path
-       style="fill:#262626;fill-rule:evenodd"
+       style="fill:#@kvantumInputBackground@;fill-rule:evenodd"
        d="m 28.75,81.2516 v -32.5 h -7.5 v 32.5 z"
        id="path673" />
     <path
@@ -8219,7 +8219,7 @@
        id="path13"
        style="fill:none" />
     <path
-       style="fill:#262626;fill-rule:evenodd"
+       style="fill:#@kvantumInputBackground@;fill-rule:evenodd"
        d="m 394.99998,80.0004 h 32.5 v -7.5 h -32.5 z"
        id="path683" />
     <path
@@ -8239,7 +8239,7 @@
        id="path14"
        style="fill:none" />
     <path
-       style="fill:#262626;fill-rule:evenodd"
+       style="fill:#@kvantumInputBackground@;fill-rule:evenodd"
        d="M 394.96905,112.46871 V 79.968707 h -7.4288 v 32.500003 z"
        id="path692" />
     <path
@@ -8259,7 +8259,7 @@
        id="path12"
        style="fill:none" />
     <path
-       style="fill:#262626;fill-rule:evenodd"
+       style="fill:#@kvantumInputBackground@;fill-rule:evenodd"
        d="m 395.04025,72.468707 c -4.12498,0 -7.5,3.37497 -7.5,7.5 h 7.5 z"
        id="path701" />
     <path
@@ -8279,7 +8279,7 @@
        id="path15"
        style="fill:none" />
     <path
-       style="fill:#262626;fill-rule:evenodd"
+       style="fill:#@kvantumInputBackground@;fill-rule:evenodd"
        d="m 395,119.99998 c -4.12499,0 -7.5,-3.37497 -7.5,-7.5 h 7.5 z"
        id="path710" />
     <path
@@ -8295,11 +8295,11 @@
      id="lineedit-focused-left"
      transform="matrix(1.6,0,0,0.98461538,507,41.998424)">
     <path
-       style="opacity:0.45;fill:#5294e2;fill-opacity:1;fill-rule:evenodd;stroke-width:1.08012"
+       style="opacity:0.45;fill:#@kvantumInputFocus@;fill-opacity:1;fill-rule:evenodd;stroke-width:1.08012"
        d="M 28.75,81.2514 V 48.7516 H 20 v 32.5 z"
        id="path733" />
     <path
-       style="fill:#5294e2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.912868"
+       style="fill:#@kvantumInputFocus@;fill-opacity:1;fill-rule:evenodd;stroke-width:0.912868"
        d="M 28.75,81.2514 V 48.7516 H 22.5 v 32.5 z"
        id="path20" />
     <path
@@ -8311,11 +8311,11 @@
      id="lineedit-focused-topleft"
      transform="matrix(1.6,0,0,1.6,507,9.99744)">
     <path
-       style="opacity:0.45;fill:#5294e2;fill-opacity:1;fill-rule:evenodd;stroke-width:1.16667"
+       style="opacity:0.45;fill:#@kvantumInputFocus@;fill-opacity:1;fill-rule:evenodd;stroke-width:1.16667"
        d="m 28.75,40.0016 c -4.812523,0 -8.75,3.937488 -8.75,8.75 h 8.75 z"
        id="path17" />
     <path
-       style="fill:#5294e2;fill-opacity:1;fill-rule:evenodd;stroke-width:0.833333"
+       style="fill:#@kvantumInputFocus@;fill-opacity:1;fill-rule:evenodd;stroke-width:0.833333"
        d="m 28.75,42.5016 c -3.437517,0 -6.25,2.812492 -6.25,6.25 h 6.25 z"
        id="path738" />
     <path
@@ -8372,7 +8372,7 @@
      xlink:href="#lineedit-focused-left"
      transform="rotate(-90,571,106)" />
   <path
-     style="fill:#262626;fill-rule:evenodd;stroke-width:1"
+     style="fill:#@kvantumInputBackground@;fill-rule:evenodd;stroke-width:1"
      id="lineedit-focused"
      d="m 555,90 v 32 h 32 V 90 Z" />
   <path
@@ -8383,11 +8383,11 @@
      id="tlineedit-focused-top"
      transform="translate(526.99996,140.5)">
     <path
-       style="fill:#5294e2;fill-rule:evenodd;stroke-width:1.18322;fill-opacity:1;opacity:0.45"
+       style="fill:#@kvantumInputFocus@;fill-rule:evenodd;stroke-width:1.18322;fill-opacity:1;opacity:0.45"
        d="M 27,19.5 H 59 V 5.5 H 27 Z"
        id="path11" />
     <path
-       style="color:#000000;fill:#5294e2;fill-opacity:1;stroke-width:2.23573"
+       style="color:#000000;fill:#@kvantumInputFocus@;fill-opacity:1;stroke-width:2.23573"
        d="M 59,9.5 H 27 v 10 h 32 z"
        id="path1003" />
     <path
@@ -8399,11 +8399,11 @@
      id="tlineedit-focused-topright"
      transform="translate(526.99996,140.5)">
     <path
-       style="fill:#5294e2;fill-rule:evenodd;stroke-width:1.4;fill-opacity:1;opacity:0.45"
+       style="fill:#@kvantumInputFocus@;fill-rule:evenodd;stroke-width:1.4;fill-opacity:1;opacity:0.45"
        d="m 59,5.5 c 8.05,0 14,5.95 14,14 H 59 Z"
        id="path9" />
     <path
-       style="fill:#5294e2;fill-rule:evenodd;fill-opacity:1"
+       style="fill:#@kvantumInputFocus@;fill-rule:evenodd;fill-opacity:1"
        d="m 59,9.5 c 5.75,0 10,4.25 10,10 H 59 Z"
        id="path1008" />
     <path
@@ -8578,13 +8578,13 @@
   <path
      d="m 156,515.99998 h 48 v 48.00004 h -48 z"
      id="menu-normal"
-     style="opacity:1;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:1;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <g
      transform="matrix(1.499999,0,0,1,-27.38538,-187.75301)"
      id="menu-normal-left">
     <path
        d="m 116.257,703.753 h 6 v 48 h -6 z"
-       style="opacity:1;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:1;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="path9036" />
   </g>
   <g
@@ -8592,7 +8592,7 @@
      id="menu-normal-topleft"
      style="opacity:1;stroke:none;stroke-width:1">
     <path
-       style="opacity:1;fill:#333333;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:1;fill:#@complementaryBackground@;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
        id="path3597" />
   </g>
@@ -8891,27 +8891,27 @@
      style="opacity:0.15;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <path
      id="toolbar-normal"
-     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:@activeHeaderOpacity@;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="M 41.999826,295.00005 V 319 h 32.00029 v -24 z" />
   <path
      id="toolbar-normal-left"
-     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:@activeHeaderOpacity@;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 10.000125,295 v 2.22227 0 V 319 H 42.000126 V 297.22227 L 41.999966,296 l -1.4e-4,-1 z" />
   <path
      id="toolbar-normal-right"
-     style="fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024"
+     style="fill:#@activeHeader@;fill-opacity:@activeHeaderOpacity@;stroke:none;stroke-width:0.866024"
      d="m 73.999966,295 1.6e-4,2.22227 v 0 V 319 H 106.00013 V 297.22227 L 105.99997,296 v -1 z" />
   <path
      id="toolbar-normal-inactive"
-     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:@inactiveHeaderOpacity@;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="M 41.999666,355.00005 V 379 h 32.00029 v -24 c 0,0 -27.22181,4e-5 -32.00029,5e-5 z" />
   <path
      id="toolbar-normal-inactive-left"
-     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:@inactiveHeaderOpacity@;stroke:none;stroke-width:0.866024;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 9.9999655,355 v 2.22227 0 V 379 H 41.999956 v -21.77773 l 1e-5,-1.22227 -3e-4,-0.99995 z" />
   <path
      id="toolbar-normal-inactive-right"
-     style="fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.866024"
+     style="fill:#@inactiveHeader@;fill-opacity:@inactiveHeaderOpacity@;stroke:none;stroke-width:0.866024"
      d="m 73.999966,355 v 2.22227 0 V 379 H 105.99997 V 357.22227 356 355 Z" />
   <g
      id="toolbar-normal-bottomleft"
@@ -8992,27 +8992,27 @@
   </g>
   <path
      d="M 41.999826,291.00001 V 295 h 32.00029 v -4 c 0,0 -27.22181,0 -32.00029,10e-6 z"
-     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:@activeHeaderOpacity@;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="toolbar-normal-top" />
   <path
      d="m 10.186825,291.00001 -0.1867,0.37036 v 0 V 295 h 32.000001 l -3e-4,-4 z"
-     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@activeHeader@;fill-opacity:@activeHeaderOpacity@;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="toolbar-normal-topleft" />
   <path
      d="m 73.999826,291 3e-4,0.37037 v 0 V 295 h 32.000004 l -3e-4,-4 z"
-     style="fill:#@activeHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553"
+     style="fill:#@activeHeader@;fill-opacity:@activeHeaderOpacity@;stroke:none;stroke-width:0.353553"
      id="toolbar-normal-topright" />
   <path
      id="toolbar-normal-inactive-top"
-     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:@inactiveHeaderOpacity@;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 41.999826,351 v 4 h 32.00029 v -4 c 0,0 -27.22181,0 -32.00029,0 z" />
   <path
      id="toolbar-normal-inactive-topleft"
-     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     style="vector-effect:none;fill:#@inactiveHeader@;fill-opacity:@inactiveHeaderOpacity@;stroke:none;stroke-width:0.353553;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      d="m 9.9998255,351 2.995e-4,0.37036 v 0 V 355 h 32.000001 v -3.62964 L 41.999826,351 Z" />
   <path
      id="toolbar-normal-inactive-topright"
-     style="fill:#@inactiveHeader@;fill-opacity:1;stroke:none;stroke-width:0.353553"
+     style="fill:#@inactiveHeader@;fill-opacity:@inactiveHeaderOpacity@;stroke:none;stroke-width:0.353553"
      d="m 73.999826,351 3e-4,0.37036 v 0 V 355 h 32.000004 l -3e-4,-4 z" />
   <g
      id="menuitem-normal-left"
@@ -9020,7 +9020,7 @@
     <path
        id="menuitem-normal-left2"
        d="M 184,504.00005 V 512 h -8 v -8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="menuitem-normal-bottomleft"
@@ -9028,7 +9028,7 @@
     <path
        id="menuitem-normal-bottomleft2"
        d="m 184,520 c -8,0 -8,-8 -8,-8 h 8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="menuitem-normal-topleft"
@@ -9036,7 +9036,7 @@
     <path
        id="menuitem-normal-topleft2"
        d="m 176,504 c 0,0 0,-8 8,-8 v 8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="menuitem-normal-bottom"
@@ -9044,7 +9044,7 @@
     <path
        id="menuitem-normal-bottom2"
        d="m 209,512 h 7.99995 v 8 h -8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="menuitem-normal-top"
@@ -9052,19 +9052,19 @@
     <path
        id="menuitem-normal-top2"
        d="M 216.99995,504 H 209 v -8 h 8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <path
      id="menuitem-normal"
      d="m 248.41865,544.62801 v -8 h 8 v 8 z"
-     style="fill:#315bef;fill-opacity:1" />
+     style="fill:#@selectionBackground@;fill-opacity:1" />
   <g
      id="menuitem-normal-right"
      transform="translate(64.418654,32.628013)">
     <path
        id="menuitem-normal-right2"
        d="m 192,504 v 7.99995 h 8 v -8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="menuitem-normal-bottomright"
@@ -9072,7 +9072,7 @@
     <path
        id="menuitem-normal-bottomright2"
        d="M 192,519.99989 C 200,520 199.99979,512 199.99979,512 H 192 Z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="menuitem-normal-topright"
@@ -9080,7 +9080,7 @@
     <path
        id="menuitem-normal-topright2"
        d="M 199.99979,503.99989 C 199.99979,503.99989 200,496 192,496 v 7.99978 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
+       style="opacity:1;fill:#@selectionBackground@;fill-opacity:1" />
   </g>
   <g
      id="tab-normal-topleft"

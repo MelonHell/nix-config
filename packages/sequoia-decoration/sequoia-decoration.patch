@@ -49,11 +49,11 @@
 -static constexpr int TitleBar_SideMargin = 2;
 -static constexpr int TitleBar_ButtonSpacing = 2;
 +// Titlebar metrics in logical pixels, independent of the caption font.
-+static constexpr int TitleBar_TopMargin = 4;
-+static constexpr int TitleBar_BottomMargin = 4;
-+static constexpr int TitleBar_SideMargin = 4;
-+static constexpr int TitleBar_ButtonSpacing = 0;
-+static constexpr int TitleBar_DefaultButtonSize = 20;
++static constexpr int TitleBar_TopMargin = @titlebarPadding@;
++static constexpr int TitleBar_BottomMargin = @titlebarPadding@;
++static constexpr int TitleBar_SideMargin = @titlebarPadding@;
++static constexpr int TitleBar_ButtonSpacing = @titlebarButtonSpacing@;
++static constexpr int TitleBar_DefaultButtonSize = @titlebarButtonSize@;
 
  // shadow dimensions (pixels)
  static constexpr int Shadow_Overlap = 3;
@@ -265,7 +265,7 @@
 +        }
 +        const QRectF iconRect = geometry().marginsRemoved(m_padding);
 +        // The 16 px SVG canvas contains a 14 px circle.
-+        constexpr qreal canvasSize = 16.0 * 12.0 / 14.0;
++        constexpr qreal canvasSize = 16.0 * @titlebarButtonDiameter@ / 14.0;
 +        const qreal size = qMin(canvasSize, qMin(iconRect.width(), iconRect.height()));
 +        QRectF bounds(0, 0, size, size);
 +        bounds.moveCenter(iconRect.center());

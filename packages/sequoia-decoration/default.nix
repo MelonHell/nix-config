@@ -1,9 +1,19 @@
 {
   kdePackages,
   lib,
+  replaceVars,
 }:
 
 let
+  appearance = import ../../home/plasma/appearance.nix { inherit lib; };
+  inherit (appearance.metrics) windowFrame;
+  buttonAssets = ./. + "/${appearance.scheme.assets.decorationButtons}";
+  decorationPatch = replaceVars ./sequoia-decoration.patch {
+    titlebarPadding = toString windowFrame.titlebarPadding;
+    titlebarButtonDiameter = toString windowFrame.titlebarButtonDiameter;
+    titlebarButtonSize = toString windowFrame.titlebarButtonSize;
+    titlebarButtonSpacing = toString windowFrame.titlebarButtonSpacing;
+  };
   windowDecoration = {
     library = "org.melonhell.sequoia";
     theme = "Sequoia";
@@ -12,7 +22,7 @@ in
 kdePackages.breeze.overrideAttrs (old: {
   pname = "sequoia-decoration";
   outputs = [ "out" ];
-  patches = (old.patches or [ ]) ++ [ ./sequoia-decoration.patch ];
+  patches = (old.patches or [ ]) ++ [ decorationPatch ];
   cmakeFlags =
     builtins.filter (flag: !(lib.hasPrefix "-DQt5" flag || lib.hasPrefix "-DKF5" flag)) old.cmakeFlags
     ++ [
@@ -21,7 +31,7 @@ kdePackages.breeze.overrideAttrs (old: {
       "-DBUILD_TESTING=OFF"
     ];
   postPatch = (old.postPatch or "") + ''
-    cp -r ${./assets} kdecoration/sequoia-assets
+    install -Dm644 -t kdecoration/sequoia-assets ${buttonAssets}/{close,minimize,maximize,restore}.svg
   '';
   buildPhase = ''
     runHook preBuild
@@ -31,8 +41,8 @@ kdePackages.breeze.overrideAttrs (old: {
   installPhase = ''
     runHook preInstall
     cmake --install . --component SequoiaDecoration
-    install -Dm644 ${./assets/LICENSE} "$out/share/doc/sequoia-decoration/LICENSE"
-    install -Dm644 ${./assets/README.md} "$out/share/doc/sequoia-decoration/README.md"
+    install -Dm644 ${buttonAssets}/LICENSE "$out/share/doc/sequoia-decoration/LICENSE"
+    install -Dm644 ${buttonAssets}/README.md "$out/share/doc/sequoia-decoration/README.md"
     runHook postInstall
   '';
   postInstall = "";

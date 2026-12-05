@@ -68,6 +68,7 @@ Item {
         property var cornerMask: coverage
         property color tint: Theme.colors.panelTint
         property color stroke: Theme.colors.panelStroke
+        property real strokeAlpha: Theme.scheme.additiveGlassStroke ? 0 : stroke.a
         property vector2d surfaceSize: Qt.vector2d(surface.width, surface.height)
         property real cornerScale: surface.cornerScale
         fragmentShader: Qt.resolvedUrl("GlassSurface.frag.qsb")

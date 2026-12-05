@@ -1,4 +1,4 @@
-"""Verify the keys, color values and substitutions used by the shell's QML resources."""
+"""Check that the shell's translations and appearance data match their consumers."""
 
 import json
 import re
@@ -15,34 +15,61 @@ def entries(data, prefix=""):
             yield name, value
 
 
-def validate(directory, keys, *, palette=False):
+def check_keys(label, actual, expected):
+    if actual != expected:
+        sys.exit(f"{label}: missing {sorted(expected - actual)}, extra {sorted(actual - expected)}")
+
+
+def check_translations(directory, qml):
+    keys = {"nativeName", *re.findall(r"\bI18n\.strings\.(\w+)", qml)}
     placeholders = {}
-    files = sorted(directory.glob("*.mjs" if palette else "*.qml.json"))
+    files = sorted(directory.glob("*.qml.json"))
     if not files:
-        sys.exit(f"{directory}: no shell resources found")
+        sys.exit(f"{directory}: no translations found")
     for path in files:
-        source = path.read_text()
-        if palette:
-            source = source.removeprefix("export default ")
-        values = dict(entries(json.loads(source)))
-        if values.keys() != keys:
-            sys.exit(f"{path}: missing {sorted(keys - values.keys())}, extra {sorted(values.keys() - keys)}")
+        values = dict(entries(json.loads(path.read_text())))
+        check_keys(path, values.keys(), keys)
         for key, value in values.items():
             if not isinstance(value, str) or not value.strip():
                 sys.exit(f"{path}: empty or invalid {key}")
-            if palette:
-                if not re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", value):
-                    sys.exit(f"{path}: invalid color for {key}")
-            else:
-                args = sorted(re.findall(r"%[1-9]\d*", value))
-                if placeholders.setdefault(key, args) != args:
-                    sys.exit(f"{path}: substitution parameters differ for {key}")
+            args = sorted(re.findall(r"%[1-9]\d*", value))
+            if placeholders.setdefault(key, args) != args:
+                sys.exit(f"{path}: substitution parameters differ for {key}")
+
+
+def check_appearance(design, qml):
+    path = design / "Appearance.mjs"
+    data = json.loads(path.read_text().removeprefix("export default "))
+    schemes = data["schemes"]
+    if data["defaultScheme"] not in schemes:
+        sys.exit(f"{path}: defaultScheme does not name an available scheme")
+    expected_keys = dict(entries(schemes[data["defaultScheme"]])).keys()
+    metric_keys = dict(entries(data["metrics"])).keys()
+    used_metrics = set(re.findall(r"\bTheme\.metrics\.([\w.]+)", qml))
+    if missing := used_metrics - metric_keys:
+        sys.exit(f"{path}: missing shell metrics {sorted(missing)}")
+    controls = (design / "ShellPalette.qml").read_text()
+    shell_roles = set(re.findall(r"\bTheme\.colors\.([\w.]+)", qml))
+    shell_roles.update(re.findall(r"\bcolors\.(controls\.\w+)", controls))
+    for name, scheme in schemes.items():
+        label = f"{path} ({name})"
+        values = dict(entries(scheme))
+        check_keys(label, values.keys(), expected_keys)
+        check_keys(label, dict(entries(scheme["shell"])).keys(), shell_roles)
+        for key, value in values.items():
+            if key.endswith("Opacity"):
+                if type(value) not in (int, float) or not 0 <= value <= 1:
+                    sys.exit(f"{label}: invalid opacity for {key}")
+            elif key.startswith(("desktop.", "shell.", "session.", "frame.")):
+                if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", value):
+                    sys.exit(f"{label}: invalid color for {key}")
+            elif key.startswith("assets.") and (not isinstance(value, str) or not value.strip()):
+                sys.exit(f"{label}: missing asset for {key}")
+        if not isinstance(scheme["dark"], bool) or not isinstance(scheme["additiveGlassStroke"], bool):
+            sys.exit(f"{label}: dark and additiveGlassStroke must be booleans")
 
 
 root = Path(sys.argv[1])
 qml = "\n".join(path.read_text() for path in root.rglob("*.qml"))
-validate(root / "i18n/catalogs", {"nativeName", *re.findall(r"\bI18n\.strings\.(\w+)", qml)})
-palette_roles = set(re.findall(r"\bTheme\.colors\.([\w.]+)", qml))
-controls = (root / "design/ShellPalette.qml").read_text()
-palette_roles.update(re.findall(r"\bcolors\.(controls\.\w+)", controls))
-validate(root / "design/palettes", palette_roles, palette=True)
+check_translations(root / "i18n/catalogs", qml)
+check_appearance(root / "design", qml)

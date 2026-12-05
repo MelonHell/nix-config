@@ -6,6 +6,7 @@
 }:
 
 let
+  appearance = import ../home/plasma/appearance.nix { inherit lib; };
   sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit (inputs) plasma-manager; };
   lockscreen = pkgs.callPackage ../packages/sequoia-lockscreen {
     inherit (sequoiaTheme) sessionArtwork;
@@ -14,7 +15,7 @@ let
     inherit (sequoiaTheme) sessionArtwork;
   };
   gtkSettings = lib.generators.toINI { } { Settings = sequoiaTheme.gtkSettings; };
-  windowFrame = import ../home/plasma/window-frame.nix;
+  windowFrame = import ../home/plasma/window-frame.nix { inherit appearance; };
 in
 {
   fonts = {
@@ -46,7 +47,7 @@ in
     extraPackages = [ pkgs.kdePackages.plasma-nm ];
     settings.Theme = {
       CursorTheme = sequoiaTheme.cursorTheme;
-      CursorSize = 24;
+      CursorSize = appearance.metrics.cursorSize;
     };
   };
 

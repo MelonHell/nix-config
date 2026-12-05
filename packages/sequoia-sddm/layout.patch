@@ -23,7 +23,7 @@
 +    property bool startingSession: false
 +    property string loginAccount
 +    property string passwordHint: i18ndc("plasma-desktop-sddm-theme", "@info:usagetip", "Enter Password")
-+    readonly property real progressCenter: height * 0.91
++    readonly property real authCenter: height * Sequoia.SessionStyle.layout.authCenter
 
      Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
      Kirigami.Theme.inherit: false
@@ -130,7 +130,7 @@
 +            accountName: user?.name || user?.userName || root.loginAccount
 +            avatarSource: user?.avatarPath || ""
 +            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.round(root.progressCenter - height / 2)
++            y: Math.round(root.authCenter - height / 2)
 +            opacity: root.startingSession ? 1 : 0
 +            visible: opacity > 0
 +
@@ -158,9 +158,9 @@
 +        RowLayout {
 +            anchors.top: parent.top
 +            anchors.right: parent.right
-+            anchors.topMargin: 2
-+            anchors.rightMargin: 22
-+            spacing: 16
++            anchors.topMargin: Sequoia.SessionStyle.layout.statusTopInset
++            anchors.rightMargin: Sequoia.SessionStyle.layout.statusTrailingInset
++            spacing: Sequoia.SessionStyle.layout.statusSpacing
 +            visible: !root.startingSession
 +            z: 2
 +
@@ -247,7 +247,7 @@
 +            }
 +            readonly property real authInset: Math.max(60, Math.round(root.height * 0.071))
 +            readonly property real intendedY: currentItem?.compact
-+                ? Math.round(root.height * 0.91) - currentItem.passwordCenter
++                ? Math.round(root.authCenter) - currentItem.passwordCenter
 +                : root.height - authInset - height
 +            readonly property real restingY: Math.max(0, Math.min(intendedY, footer.y - actionBoundary - 12))
 +            y: restingY
@@ -273,7 +273,7 @@
                  userListModel: userModel
 +                compact: userModel.count === 1 && showUserList && !showUsernamePrompt
 +                passwordBackdrop: sessionBackdrop
-+                avatarCenterOffset: Math.round(root.height * 0.862) - Math.round(root.height * 0.91)
++                avatarCenterOffset: Math.round(root.height * Sequoia.SessionStyle.layout.avatarCenter) - Math.round(root.authCenter)
                  loginScreenUiVisible: loginScreenRoot.uiVisible
                  userListCurrentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                  lastUserName: userModel.lastUser
@@ -395,11 +395,11 @@
 +
 +        Text {
 +            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.max(0, Math.min(Math.round(root.height * 0.936) - height / 2, footer.y - height - 4))
++            y: Math.max(0, Math.min(Math.round(root.height * Sequoia.SessionStyle.layout.passwordHintCenter) - height / 2, footer.y - height - 4))
 +            text: root.passwordHint
-+            color: "#a8ffffff"
-+            font.family: "SF Pro Text"
-+            font.pixelSize: 13
++            color: Sequoia.SessionStyle.colors.loginHint
++            font.family: Sequoia.SessionStyle.fonts.text
++            font.pixelSize: Sequoia.SessionStyle.metrics.type.body
 +            visible: mainStack.currentItem?.compact && !mainStack.currentItem.passwordRejected
 +                && !inputPanel.keyboardVisible && !root.startingSession
          }
@@ -652,9 +652,9 @@
      RowLayout {
 +        id: passwordRow
          Layout.fillWidth: true
-+        Layout.maximumWidth: root.compact ? 160 : Number.POSITIVE_INFINITY
-+        Layout.minimumHeight: root.compact ? 28 : -1
-+        Layout.maximumHeight: root.compact ? 28 : Number.POSITIVE_INFINITY
++        Layout.maximumWidth: root.compact ? Sequoia.SessionStyle.layout.authWidth : Number.POSITIVE_INFINITY
++        Layout.minimumHeight: root.compact ? Sequoia.SessionStyle.layout.authHeight : -1
++        Layout.maximumHeight: root.compact ? Sequoia.SessionStyle.layout.authHeight : Number.POSITIVE_INFINITY
 +        Layout.alignment: Qt.AlignHCenter
 +        spacing: root.compact ? 0 : 5
 +        transform: Translate { x: shakeOffset.x }
@@ -714,18 +714,18 @@
 +        Binding {
 +            when: root.compact
 +            passwordBox.background: null
-+            passwordBox.leftPadding: 14
-+            passwordBox.rightPadding: 1
++            passwordBox.leftPadding: Sequoia.SessionStyle.layout.authLeadingPadding
++            passwordBox.rightPadding: Sequoia.SessionStyle.layout.authTrailingPadding
 +            passwordBox.topPadding: 0
 +            passwordBox.bottomPadding: 0
-+            passwordBox.color: "white"
-+            passwordBox.placeholderTextColor: "#99ffffff"
-+            passwordBox.selectionColor: "#66ffffff"
-+            passwordBox.selectedTextColor: "white"
++            passwordBox.color: Sequoia.SessionStyle.colors.foreground
++            passwordBox.placeholderTextColor: Sequoia.SessionStyle.colors.passwordPlaceholder
++            passwordBox.selectionColor: Sequoia.SessionStyle.colors.passwordSelection
++            passwordBox.selectedTextColor: Sequoia.SessionStyle.colors.foreground
 +            passwordBox.passwordCharacter: "\u25cf"
 +            passwordBox.passwordMaskDelay: 0
-+            passwordBox.font.family: "SF Pro Text"
-+            passwordBox.font.pixelSize: passwordBox.text.length > 0 ? 9 : 13
++            passwordBox.font.family: Sequoia.SessionStyle.fonts.text
++            passwordBox.font.pixelSize: passwordBox.text.length > 0 ? Sequoia.SessionStyle.layout.authBulletSize : Sequoia.SessionStyle.metrics.type.body
 +        }
 +
 +        Binding {
@@ -745,7 +745,7 @@
              Layout.fillWidth: true
 -
 -            placeholderText: i18ndc("plasma-desktop-sddm-theme",  "@info:placeholder in textfield", "Password")
-+            Layout.preferredHeight: root.compact ? 28 : -1
++            Layout.preferredHeight: root.compact ? Sequoia.SessionStyle.layout.authHeight : -1
 +
 +            placeholderText: root.compact
 +                ? i18ndc("plasma-desktop-sddm-theme", "@info:placeholder in textfield", "Enter Password")
@@ -776,7 +776,7 @@
              id: loginButton
              Accessible.name: i18ndc("plasma-desktop-sddm-theme", "@action:button Accessible name", "Log in")
 -            Layout.preferredHeight: passwordBox.implicitHeight
-+            Layout.preferredHeight: root.compact ? 28 : passwordBox.implicitHeight
++            Layout.preferredHeight: root.compact ? Sequoia.SessionStyle.layout.authHeight : passwordBox.implicitHeight
              Layout.preferredWidth: text.length === 0 ? loginButton.Layout.preferredHeight : -1
 +            opacity: !root.compact || !passwordBox.visible || passwordBox.text.length > 0 || activeFocus ? 1 : 0
 
