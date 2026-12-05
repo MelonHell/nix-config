@@ -21,6 +21,17 @@ in
     environment.systemPackages = [ (pkgs.callPackage ./apps/telegram/theme.nix { }) ];
     services.desktopManager.plasma6.enable = true;
     services.displayManager.sddm.enable = true;
+    nixpkgs.overlays = [
+      (final: prev: {
+        kdePackages = prev.kdePackages.overrideScope (
+          _: kprev: {
+            plasma-desktop = final.callPackage ./packages/plasma-desktop {
+              inherit (kprev) plasma-desktop;
+            };
+          }
+        );
+      })
+    ];
   }
   // lib.optionalAttrs (options ? home-manager) {
     home-manager.sharedModules = [

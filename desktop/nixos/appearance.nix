@@ -11,9 +11,6 @@ let
     ];
     pathsToLink = [ "/share/Kvantum" ];
   };
-  lockscreen = pkgs.callPackage ../packages/sequoia-lockscreen {
-    inherit (sequoiaTheme) sessionArtwork;
-  };
   loginScreen = pkgs.callPackage ../packages/sequoia-sddm {
     inherit (sequoiaTheme) sessionArtwork;
   };
@@ -96,10 +93,8 @@ in
     General.theme = sequoiaTheme.kvantumTheme;
   };
 
-  # KScreenLocker checks that the shell's QML resolves inside its package directory.
-  environment.etc."xdg/plasma-workspace/env/sequoia-lockscreen.sh".text = ''
-    export XDG_DATA_DIRS="${lockscreen}/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
-  '';
+  # The patched Plasma lock screen links its artwork from here.
+  environment.etc."sequoia/session".source = sequoiaTheme.sessionArtwork;
 
   environment.etc."xdg/kwinrc".text = lib.generators.toINI { } (
     lib.recursiveUpdate {

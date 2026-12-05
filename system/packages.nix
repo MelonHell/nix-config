@@ -1,7 +1,13 @@
-{ pkgs, inputs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   discord-phoenix = pkgs.callPackage ../packages/discord-phoenix.nix { };
+  sunbird = pkgs.callPackage ../packages/sunbird.nix { inherit discord-phoenix; };
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   orca = pkgs.symlinkJoin {
     name = "${agents.orca.name}-desktop-icon";
@@ -24,8 +30,7 @@ in
     (callPackage ../packages/ayugram.nix { })
     discord
     discord-phoenix
-    (callPackage ../packages/sunbird.nix { inherit discord-phoenix; })
-    fzf
+    sunbird
     gh
     (callPackage ../packages/openwhispr.nix { })
     (callPackage ../packages/photocraft.nix { })
@@ -33,4 +38,7 @@ in
     sourcegit
     vscode
   ];
+
+  # Sunbird enables autostart only for a launcher installed at this path.
+  home-manager.users.melonhell.xdg.dataFile."sunbird/sunbird".source = lib.getExe sunbird;
 }

@@ -3,7 +3,6 @@
   fetchFromGitHub,
   lib,
   llvmPackages,
-  makeWrapper,
   runCommand,
   rustPlatform,
 }:
@@ -26,9 +25,6 @@ let
     pname = "sunbird-loader";
     inherit version src;
     cargoHash = "sha256-96qwaB88DfLdsK2J3CsV0dlGWRa51uuUnP8H9eL1mXs=";
-    patches = [
-      ./sunbird-nix-launcher.patch
-    ];
     nativeBuildInputs = [ llvmPackages.clang ];
     cargoBuildFlags = [
       "-p"
@@ -58,7 +54,6 @@ let
 in
 runCommand "sunbird-${version}"
   {
-    nativeBuildInputs = [ makeWrapper ];
     passthru = { inherit loader; };
     meta = {
       description = "Sunbird plugins for Discord Phoenix";
@@ -69,10 +64,8 @@ runCommand "sunbird-${version}"
     };
   }
   ''
-    makeWrapper ${lib.getExe phoenixWithLoader} "$out/bin/sunbird" \
-      --set SUNBIRD_NIX_LAUNCHER /run/current-system/sw/bin/sunbird
-
-    mkdir -p "$out/share/applications"
+    mkdir -p "$out/bin" "$out/share/applications"
+    ln -s ${lib.getExe phoenixWithLoader} "$out/bin/sunbird"
     substitute ${discord-phoenix}/share/applications/com.discord.libdiscord.desktop \
       "$out/share/applications/sunbird.desktop" \
       --replace-fail 'Name=Discord Phoenix' 'Name=Sunbird' \

@@ -1,11 +1,15 @@
-{ lib, pkgs }:
+{
+  lib,
+  appimageTools,
+  obtainium,
+}:
 
 let
   pname = "openwhispr";
-  inherit (pkgs.obtainium.openwhispr) src version;
-  contents = pkgs.appimageTools.extract { inherit pname src version; };
+  inherit (obtainium.openwhispr) src version;
+  contents = appimageTools.extract { inherit pname src version; };
 in
-pkgs.appimageTools.wrapType2 {
+appimageTools.wrapType2 {
   inherit pname src version;
 
   extraPkgs =

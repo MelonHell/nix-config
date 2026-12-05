@@ -8,6 +8,11 @@
 
   environment.systemPackages = [ pkgs.libnotify ];
 
+  programs.fzf = {
+    keybindings = true;
+    fuzzyCompletion = true;
+  };
+
   programs.zsh = {
     enable = true;
     shellAliases = {
@@ -17,10 +22,6 @@
     };
     interactiveShellInit = ''
       source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
-      if [[ -o zle ]]; then
-        source ${pkgs.fzf}/share/fzf/key-bindings.zsh
-        source ${pkgs.fzf}/share/fzf/completion.zsh
-      fi
 
       nh_rebuild() {
         local action=$1 rc=0

@@ -1,5 +1,5 @@
---- a/contents/lockscreen/LockScreenUi.qml
-+++ b/contents/lockscreen/LockScreenUi.qml
+--- a/desktoppackage/contents/lockscreen/LockScreenUi.qml
++++ b/desktoppackage/contents/lockscreen/LockScreenUi.qml
 @@ -16,6 +16,7 @@
  import org.kde.plasma.components as PlasmaComponents3
  import org.kde.plasma.private.accessibility
@@ -285,8 +285,8 @@
          }
      }
  }
---- a/contents/lockscreen/MainBlock.qml
-+++ b/contents/lockscreen/MainBlock.qml
+--- a/desktoppackage/contents/lockscreen/MainBlock.qml
++++ b/desktoppackage/contents/lockscreen/MainBlock.qml
 @@ -15,6 +15,7 @@
  import org.kde.kscreenlocker as ScreenLocker
 

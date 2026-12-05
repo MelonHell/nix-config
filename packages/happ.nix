@@ -1,7 +1,35 @@
-{ lib, pkgs }:
+{
+  lib,
+  stdenv,
+  obtainium,
+  autoPatchelfHook,
+  dpkg,
+  makeWrapper,
+  cacert,
+  e2fsprogs,
+  fontconfig,
+  freetype,
+  libGL,
+  libICE,
+  libSM,
+  libX11,
+  libXext,
+  libXi,
+  libXtst,
+  libgpg-error,
+  libxkbcommon,
+  qt6,
+  openssl,
+  coreutils,
+  iproute2,
+  iptables,
+  lsb-release,
+  net-tools,
+  procps,
+}:
 
 let
-  runtimeTools = with pkgs; [
+  runtimeTools = [
     coreutils
     iproute2
     iptables
@@ -10,18 +38,18 @@ let
     procps
   ];
 in
-pkgs.stdenv.mkDerivation {
+stdenv.mkDerivation {
   pname = "happ";
-  inherit (pkgs.obtainium.happ) src version;
+  inherit (obtainium.happ) src version;
   unpackCmd = ''dpkg-deb -x "$curSrc" source'';
 
-  nativeBuildInputs = with pkgs; [
+  nativeBuildInputs = [
     autoPatchelfHook
     dpkg
     makeWrapper
   ];
   dontWrapQtApps = true;
-  buildInputs = with pkgs; [
+  buildInputs = [
     stdenv.cc.cc.lib
     e2fsprogs
     fontconfig
@@ -49,13 +77,13 @@ pkgs.stdenv.mkDerivation {
 
     for executable in Happ happd; do
       wrapProgram "$out/happ/bin/$executable" \
-        --prefix LD_LIBRARY_PATH : "$out/happ/lib:${lib.makeLibraryPath [ pkgs.openssl ]}" \
+        --prefix LD_LIBRARY_PATH : "$out/happ/lib:${lib.makeLibraryPath [ openssl ]}" \
         --prefix PATH : "${lib.makeBinPath runtimeTools}" \
         --set QT_PLUGIN_PATH "$out/happ/lib/plugins" \
         --set QT_QPA_PLATFORM_PLUGIN_PATH "$out/happ/lib/plugins/platforms" \
         --set QML_IMPORT_PATH "$out/happ/lib/qml" \
         --set QML2_IMPORT_PATH "$out/happ/lib/qml" \
-        --set-default SSL_CERT_FILE "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+        --set-default SSL_CERT_FILE "${cacert}/etc/ssl/certs/ca-bundle.crt"
     done
     ln -s ../happ/bin/Happ "$out/bin/happ"
     runHook postInstall

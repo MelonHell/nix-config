@@ -16,10 +16,7 @@ in
   systemd.services.happd = {
     description = "Happ Process Control Daemon";
     wantedBy = [ "multi-user.target" ];
-    after = [
-      "network.target"
-      "systemd-tmpfiles-setup.service"
-    ];
+    after = [ "network.target" ];
     serviceConfig = {
       ExecStart = "${happ}/happ/bin/happd";
       Restart = "always";

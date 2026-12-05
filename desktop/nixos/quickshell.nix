@@ -1,7 +1,6 @@
 { pkgs, ... }:
 
 let
-  desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
   shellHelpers = ../helpers;
   shellHelper =
@@ -44,44 +43,15 @@ in
     pkgs.quickshell
   ];
 
-  environment.etc."xdg/new-ui-defaults/plasmanotifyrc".text = ''
+  # Plasma ships plasmanotifyrc that keeps notifications of unknown apps out of history.
+  environment.etc."xdg/plasmanotifyrc".text = ''
     [Applications][@other]
     ShowInHistory=true
-  '';
-
-  environment.etc."xdg/plasma-workspace/env/new-ui-notifications.sh".text = ''
-    new_ui_config_dirs=:''${XDG_CONFIG_DIRS:-/etc/xdg}:
-    while :; do
-      case "$new_ui_config_dirs" in
-        *:/etc/xdg/new-ui-defaults:*)
-          new_ui_config_dirs="''${new_ui_config_dirs%%:/etc/xdg/new-ui-defaults:*}:''${new_ui_config_dirs#*:/etc/xdg/new-ui-defaults:}"
-          ;;
-        *) break ;;
-      esac
-    done
-    new_ui_config_dirs="''${new_ui_config_dirs#:}"
-    new_ui_config_dirs="''${new_ui_config_dirs%:}"
-    export XDG_CONFIG_DIRS="/etc/xdg/new-ui-defaults''${new_ui_config_dirs:+:$new_ui_config_dirs}"
-    unset new_ui_config_dirs
   '';
 
   environment.etc."xdg/quickshell/new-ui".source = pkgs.runCommand "new-ui-quickshell" { } ''
     ${syncShell}/bin/sync-quickshell ${../quickshell} "$out"
   '';
-
-  # Folder View and its patched QML plugin must both take precedence in plasmashell.
-  systemd.user.services.plasma-plasmashell = {
-    overrideStrategy = "asDropin";
-    enableDefaultPath = false;
-    serviceConfig.ExecStart = [
-      ""
-      (pkgs.writeShellScript "start-sequoia-plasmashell" ''
-        export XDG_DATA_DIRS="${desktopMenus}/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
-        export QML2_IMPORT_PATH="${desktopMenus}/lib/qt-6/qml''${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
-        exec ${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn
-      '')
-    ];
-  };
 
   systemd.user.services.new-ui-dock = {
     description = "Quickshell desktop shell";
