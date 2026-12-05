@@ -9,6 +9,8 @@ let
   xkb = osConfig.services.xserver.xkb;
 in
 {
+  imports = [ ./keepassxc.nix ];
+
   home.stateVersion = "26.05";
 
   xdg.userDirs = {
