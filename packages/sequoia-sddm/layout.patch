@@ -1,0 +1,594 @@
+--- a/Main.qml
++++ b/Main.qml
+@@ -8,7 +8,7 @@
+ import QtQuick
+ import QtQuick.Layouts
+ import QtQuick.Controls as QQC2
+-import Qt5Compat.GraphicalEffects
++import "session" as Sequoia
+
+ import org.kde.plasma.components as PlasmaComponents3
+ import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
+@@ -19,9 +19,9 @@
+ Item {
+     id: root
+
+-    // If we're using software rendering, draw outlines instead of shadows
+-    // See https://bugs.kde.org/show_bug.cgi?id=398317
+-    readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
++    property bool startingSession: false
++    property string loginAccount
++    readonly property int lowerInset: Math.round(height * 0.08)
+
+     Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+     Kirigami.Theme.inherit: false
+@@ -39,19 +39,9 @@
+         key: Qt.Key_CapsLock
+     }
+
+-    Item {
+-        id: wallpaper
++    Sequoia.SessionBackdrop {
++        id: sessionBackdrop
+         anchors.fill: parent
+-        Repeater {
+-            model: screenModel
+-
+-            Background {
+-                x: geometry.x; y: geometry.y; width: geometry.width; height: geometry.height
+-                sceneBackgroundType: config.type
+-                sceneBackgroundColor: config.color
+-                sceneBackgroundImage: config.background
+-            }
+-        }
+     }
+
+     RejectPasswordAnimation {
+@@ -63,101 +53,113 @@
+         id: loginScreenRoot
+         anchors.fill: parent
+
+-        property bool uiVisible: true
+-        property bool blockUI: mainStack.depth > 1 || userListComponent.mainPasswordBox.text.length > 0 || inputPanel.keyboardVisible || config.type !== "image"
++        readonly property bool uiVisible: !root.startingSession
+
+-        hoverEnabled: true
+-        drag.filterChildren: true
+-        onPressed: uiVisible = true;
+-        onPositionChanged: uiVisible = true;
+-        onUiVisibleChanged: {
+-            if (blockUI) {
+-                fadeoutTimer.running = false;
+-            } else if (uiVisible) {
+-                fadeoutTimer.restart();
+-            }
+-        }
+-        onBlockUIChanged: {
+-            if (blockUI) {
+-                fadeoutTimer.running = false;
+-                uiVisible = true;
+-            } else {
+-                fadeoutTimer.restart();
+-            }
++        Sequoia.SessionClock {
++            id: clock
++            backdrop: sessionBackdrop
++            anchors.horizontalCenter: parent.horizontalCenter
++            y: Math.round(root.height * 0.09)
++            screenHeight: root.height
+         }
+
+-        Keys.onPressed: event => {
+-            uiVisible = true;
+-            event.accepted = false;
+-        }
++        Sequoia.SessionProgress {
++            readonly property Item form: mainStack.currentItem
++            readonly property Item user: form?.showUsernamePrompt ? null : form?.userList.currentItem ?? null
++            accountName: user?.name || root.loginAccount
++            avatarSource: user?.avatarPath || ""
++            anchors.horizontalCenter: parent.horizontalCenter
++            y: root.height - root.lowerInset - height
++            opacity: root.startingSession ? 1 : 0
++            visible: opacity > 0
+
+-        //takes one full minute for the ui to disappear
+-        Timer {
+-            id: fadeoutTimer
+-            running: true
+-            interval: 60000
+-            onTriggered: {
+-                if (!loginScreenRoot.blockUI) {
+-                    userListComponent.mainPasswordBox.showPassword = false;
+-                    loginScreenRoot.uiVisible = false;
+-                }
++            Behavior on opacity {
++                NumberAnimation { duration: Kirigami.Units.longDuration }
+             }
+         }
+-        WallpaperFader {
+-            visible: config.type === "image"
+-            anchors.fill: parent
+-            state: loginScreenRoot.uiVisible ? "on" : "off"
+-            source: wallpaper
+-            mainStack: mainStack
+-            footer: footer
+-            clock: clock
+-        }
+
+-        DropShadow {
+-            id: clockShadow
+-            anchors.fill: clock
+-            source: clock
+-            visible: !softwareRendering && config.showClock === "true"
+-            radius: 7
+-            verticalOffset: 0.8
+-            samples: 15
+-            spread: 0.2
+-            color : Qt.rgba(0, 0, 0, 0.7)
+-            opacity: loginScreenRoot.uiVisible ? 0 : 1
+-            Behavior on opacity {
+-                OpacityAnimator {
+-                    duration: Kirigami.Units.veryLongDuration * 2
+-                    easing.type: Easing.InOutQuad
++        RowLayout {
++            anchors.top: parent.top
++            anchors.right: parent.right
++            anchors.margins: Kirigami.Units.largeSpacing
++            spacing: Kirigami.Units.largeSpacing
++            visible: !root.startingSession
++            z: 2
++
++            Battery {}
++
++            PlasmaComponents3.ToolButton {
++                id: powerButton
++                icon.name: "system-shutdown"
++                text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Power")
++                display: QQC2.AbstractButton.IconOnly
++                enabled: sddm.canHibernate || sddm.canSuspend || sddm.canReboot || sddm.canPowerOff
++                onClicked: powerMenu.open()
++
++                Sequoia.SessionMenu {
++                    id: powerMenu
++                    x: powerButton.width - width
++                    y: powerButton.height + Kirigami.Units.smallSpacing
++
++                    QQC2.MenuItem {
++                        icon.name: "system-suspend"
++                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button Suspend to RAM", "Sleep")
++                        enabled: sddm.canSuspend
++                        onTriggered: sddm.suspend()
++                    }
++                    QQC2.MenuItem {
++                        icon.name: "system-hibernate"
++                        text: i18ndc("plasma-desktop-sddm-theme", "Suspend to disk", "Hibernate")
++                        enabled: sddm.canHibernate
++                        onTriggered: sddm.hibernate()
++                    }
++                    QQC2.MenuItem {
++                        icon.name: "system-reboot"
++                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Restart")
++                        enabled: sddm.canReboot
++                        onTriggered: sddm.reboot()
++                    }
++                    QQC2.MenuItem {
++                        icon.name: "system-shutdown"
++                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Shut Down")
++                        enabled: sddm.canPowerOff
++                        onTriggered: sddm.powerOff()
++                    }
+                 }
+             }
+         }
+
+-        Clock {
+-            id: clock
+-            property Item shadow: clockShadow
+-            visible: y > 0 && config.showClock === "true"
+-            anchors.horizontalCenter: parent.horizontalCenter
+-            y: (userListComponent.userList.y + mainStack.y)/2 - height/2
+-            Layout.alignment: Qt.AlignBaseline
+-        }
+-
+         QQC2.StackView {
+             id: mainStack
+-            anchors {
+-                left: parent.left
+-                right: parent.right
++            anchors.horizontalCenter: parent.horizontalCenter
++            readonly property real actionBoundary: {
++                const form = currentItem
++                if (!form) {
++                    return height
++                }
++                if (!form.actionItemsVisible) {
++                    return form.visibleBoundary
++                }
++                for (const action of form.actionItems) {
++                    if (action.visible) {
++                        const grid = action.parent
++                        return form.mapFromItem(grid, 0, grid.height).y
++                    }
++                }
++                return form.visibleBoundary
+             }
+-            height: root.height + Kirigami.Units.gridUnit * 3
++            readonly property real authInset: Math.max(60, Math.round(root.height * 0.071))
++            readonly property real intendedY: currentItem?.compact
++                ? Math.round(root.height * 0.82) - currentItem.userList.y - currentItem.avatarSize / 2
++                : root.height - authInset - height
++            readonly property real restingY: Math.max(0, Math.min(intendedY, footer.y - actionBoundary - 12))
++            y: restingY
++            width: Math.max(0, Math.min(360, root.width - 24))
++            // The native user list adds three grid units above its midpoint for wrapped names.
++            height: Math.max(320, Kirigami.Units.gridUnit * (currentItem?.userList.constrainText ? 24 : 18) + 16)
+
+-            // this isn't implicit, otherwise items still get processed for the scenegraph
+             visible: opacity > 0
+-
+-            // If true (depends on the style and environment variables), hover events are always accepted
+-            // and propagation stopped. This means the parent MouseArea won't get them and the UI won't be shown.
+-            // Disable capturing those events while the UI is hidden to avoid that, while still passing events otherwise.
+-            // One issue is that while the UI is visible, mouse activity won't keep resetting the timer, but when it
+-            // finally expires, the next event should immediately set uiVisible = true again.
+-            hoverEnabled: loginScreenRoot.uiVisible ? undefined : false
++            opacity: root.startingSession ? 0 : 1
+
+             focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
+
+@@ -175,6 +177,8 @@
+             initialItem: Login {
+                 id: userListComponent
+                 userListModel: userModel
++                compact: userModel.count === 1 && showUserList && !showUsernamePrompt
++                avatarSize: Math.max(32, Math.min(72, Math.round(root.width * 0.03)))
+                 loginScreenUiVisible: loginScreenRoot.uiVisible
+                 userListCurrentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+                 lastUserName: userModel.lastUser
+@@ -206,33 +210,9 @@
+                     return parts.join(" • ");
+                 }
+
+-                actionItemsVisible: !inputPanel.keyboardVisible
++                actionItemsVisible: !compact && !inputPanel.keyboardVisible
+                 actionItems: [
+                     ActionButton {
+-                        icon.name: "system-hibernate"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "Suspend to disk", "Hibernate")
+-                        onClicked: sddm.hibernate()
+-                        enabled: sddm.canHibernate
+-                    },
+-                    ActionButton {
+-                        icon.name: "system-suspend"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button Suspend to RAM", "Sleep")
+-                        onClicked: sddm.suspend()
+-                        enabled: sddm.canSuspend
+-                    },
+-                    ActionButton {
+-                        icon.name: "system-reboot"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Restart")
+-                        onClicked: sddm.reboot()
+-                        enabled: sddm.canReboot
+-                    },
+-                    ActionButton {
+-                        icon.name: "system-shutdown"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Shut Down")
+-                        onClicked: sddm.powerOff()
+-                        enabled: sddm.canPowerOff
+-                    },
+-                    ActionButton {
+                         icon.name: "system-user-prompt"
+                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
+                         onClicked: mainStack.push(userPromptComponent)
+@@ -240,6 +220,7 @@
+                     }]
+
+                 onLoginRequest: {
++                    root.loginAccount = username
+                     root.notificationMessage = ""
+                     sddm.login(username, password, sessionButton.currentIndex)
+                 }
+@@ -251,67 +232,6 @@
+                 }
+             }
+
+-            readonly property real zoomFactor: 1.5
+-
+-            popEnter: Transition {
+-                ScaleAnimator {
+-                    from: mainStack.zoomFactor
+-                    to: 1
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-                OpacityAnimator {
+-                    from: 0
+-                    to: 1
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-            }
+-
+-            popExit: Transition {
+-                ScaleAnimator {
+-                    from: 1
+-                    to: 1 / mainStack.zoomFactor
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-                OpacityAnimator {
+-                    from: 1
+-                    to: 0
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-            }
+-
+-            pushEnter: Transition {
+-                ScaleAnimator {
+-                    from: 1 / mainStack.zoomFactor
+-                    to: 1
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-                OpacityAnimator {
+-                    from: 0
+-                    to: 1
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-            }
+-
+-            pushExit: Transition {
+-                ScaleAnimator {
+-                    from: 1
+-                    to: mainStack.zoomFactor
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-                OpacityAnimator {
+-                    from: 1
+-                    to: 0
+-                    duration: Kirigami.Units.veryLongDuration
+-                    easing.type: Easing.OutCubic
+-                }
+-            }
+         }
+
+         VirtualKeyboard {
+@@ -321,8 +241,9 @@
+
+             screenRoot: root
+             mainStack: mainStack
+-            mainBlock: userListComponent
+-            passwordField: userListComponent.mainPasswordBox
++            restingY: mainStack.restingY
++            mainBlock: mainStack.currentItem || userListComponent
++            passwordField: mainBlock.mainPasswordBox
+         }
+
+         Component {
+@@ -347,6 +268,7 @@
+                 }
+
+                 onLoginRequest: {
++                    root.loginAccount = username
+                     root.notificationMessage = ""
+                     sddm.login(username, password, sessionButton.currentIndex)
+                 }
+@@ -354,24 +276,6 @@
+                 actionItemsVisible: !inputPanel.keyboardVisible
+                 actionItems: [
+                     ActionButton {
+-                        icon.name: "system-suspend"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button Suspend to RAM", "Sleep")
+-                        onClicked: sddm.suspend()
+-                        enabled: sddm.canSuspend
+-                    },
+-                    ActionButton {
+-                        icon.name: "system-reboot"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Restart")
+-                        onClicked: sddm.reboot()
+-                        enabled: sddm.canReboot
+-                    },
+-                    ActionButton {
+-                        icon.name: "system-shutdown"
+-                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Shut Down")
+-                        onClicked: sddm.powerOff()
+-                        enabled: sddm.canPowerOff
+-                    },
+-                    ActionButton {
+                         icon.name: "system-user-list"
+                         text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "List Users")
+                         onClicked: mainStack.pop()
+@@ -380,48 +284,6 @@
+             }
+         }
+
+-        DropShadow {
+-            id: logoShadow
+-            anchors.fill: logo
+-            source: logo
+-            visible: !softwareRendering && config.showlogo === "shown"
+-            horizontalOffset: 1
+-            verticalOffset: 1
+-            radius: 6
+-            samples: 14
+-            spread: 0.3
+-            color : "black" // shadows should always be black
+-            opacity: loginScreenRoot.uiVisible ? 0 : 1
+-            Behavior on opacity {
+-                //OpacityAnimator when starting from 0 is buggy (it shows one frame with opacity 1)"
+-                NumberAnimation {
+-                    duration: Kirigami.Units.longDuration
+-                    easing.type: Easing.InOutQuad
+-                }
+-            }
+-        }
+-
+-        Image {
+-            id: logo
+-            visible: config.showlogo === "shown"
+-            source: config.logo
+-            anchors.horizontalCenter: parent.horizontalCenter
+-            anchors.bottom: footer.top
+-            anchors.bottomMargin: Kirigami.Units.largeSpacing
+-            asynchronous: true
+-            sourceSize.height: height
+-            opacity: loginScreenRoot.uiVisible ? 0 : 1
+-            fillMode: Image.PreserveAspectFit
+-            height: Math.round(Kirigami.Units.gridUnit * 3.5)
+-            Behavior on opacity {
+-                // OpacityAnimator when starting from 0 is buggy (it shows one frame with opacity 1)"
+-                NumberAnimation {
+-                    duration: Kirigami.Units.longDuration
+-                    easing.type: Easing.InOutQuad
+-                }
+-            }
+-        }
+-
+         // Note: Containment masks stretch clickable area of their buttons to
+         // the screen edges, essentially making them adhere to Fitts's law.
+         // Due to virtual keyboard button having an icon, buttons may have
+@@ -430,6 +292,8 @@
+         // Note for contributors: Keep this in sync with LockScreenUi.qml footer.
+         RowLayout {
+             id: footer
++            opacity: root.startingSession ? 0 : 1
++            visible: opacity > 0
+             anchors {
+                 bottom: parent.bottom
+                 left: parent.left
+@@ -445,6 +309,14 @@
+             }
+
+             PlasmaComponents3.ToolButton {
++                icon.name: "system-user-prompt"
++                text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
++                visible: mainStack.currentItem === userListComponent && userListComponent.compact && !inputPanel.keyboardVisible
++                Layout.fillHeight: true
++                onClicked: mainStack.push(userPromptComponent)
++            }
++
++            PlasmaComponents3.ToolButton {
+                 id: virtualKeyboardButton
+
+                 text: i18ndc("plasma-desktop-sddm-theme", "Button to show/hide virtual keyboard", "Virtual Keyboard")
+@@ -498,11 +370,6 @@
+                 }
+             }
+
+-            Item {
+-                Layout.fillWidth: true
+-            }
+-
+-            Battery {}
+         }
+     }
+
+@@ -516,11 +383,9 @@
+             rejectPasswordAnimation.start()
+         }
+         function onLoginSucceeded() {
+-            //note SDDM will kill the greeter at some random point after this
+-            //there is no certainty any transition will finish, it depends on the time it
+-            //takes to complete the init
+-            mainStack.opacity = 0
+-            footer.opacity = 0
++            // SDDM may close the greeter before the fade ends.
++            powerMenu.close()
++            root.startingSession = true
+         }
+     }
+
+--- a/Login.qml
++++ b/Login.qml
+@@ -11,6 +11,8 @@
+ SessionManagementScreen {
+     id: root
+     property Item mainPasswordBox: passwordBox
++    property bool compact: false
++    property real avatarSize: 56
+
+     property bool showUsernamePrompt: !showUserList
+
+@@ -93,7 +95,50 @@
+     }
+
+     RowLayout {
++        id: passwordRow
+         Layout.fillWidth: true
++        Layout.maximumWidth: root.compact ? 204 : Number.POSITIVE_INFINITY
++        Layout.alignment: Qt.AlignHCenter
++
++        Binding {
++            target: root.userList
++            property: "height"
++            when: root.compact
++            value: root.avatarSize + Kirigami.Units.gridUnit * 2
++        }
++
++        Binding {
++            target: root.userList.currentItem
++            property: "faceSize"
++            when: root.compact && !!root.userList.currentItem
++            value: root.avatarSize
++        }
++
++        readonly property Item pillBackground: Rectangle {
++            parent: passwordBox
++            width: passwordRow.width
++            height: passwordRow.height
++            z: -1
++            visible: root.compact && passwordBox.visible
++            radius: height / 2
++            color: "#58484b54"
++            border.width: 1
++            border.color: passwordBox.activeFocus || loginButton.activeFocus ? "#70ffffff" : "#36ffffff"
++        }
++
++        Binding {
++            target: passwordBox
++            property: "background"
++            when: root.compact
++            value: null
++        }
++
++        Binding {
++            target: loginButton
++            property: "background"
++            when: root.compact && passwordBox.visible
++            value: null
++        }
+
+         PlasmaExtras.PasswordField {
+             id: passwordBox
+--- a/VirtualKeyboard.qml
++++ b/VirtualKeyboard.qml
+@@ -39,6 +39,7 @@
+     required property T.StackView mainStack
+     required property /* MainBlock | Login */ Item mainBlock
+     required property Item passwordField
++    required property real restingY
+
+     // Whether the keyboard is currently on screen.
+     readonly property bool keyboardVisible: active ? state === "visible" : Keyboards.KWinVirtualKeyboard.visible
+@@ -89,7 +90,7 @@
+         State {
+             name: "visible"
+             PropertyChanges {
+-                mainStack.y: Math.min(0, screenRoot.height - loader.height - mainBlock.visibleBoundary)
++                mainStack.y: Math.min(loader.restingY, screenRoot.height - loader.height - mainBlock.visibleBoundary)
+             }
+             PropertyChanges {
+                 loader.y: screenRoot.height - loader.height
+@@ -99,7 +100,7 @@
+         State {
+             name: "hidden"
+             PropertyChanges {
+-                mainStack.y: 0
++                mainStack.y: loader.restingY
+             }
+             PropertyChanges {
+                 loader.y: screenRoot.height

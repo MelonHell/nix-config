@@ -8,6 +8,12 @@
 let
   desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
   sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit (inputs) plasma-manager; };
+  lockscreen = pkgs.callPackage ../packages/sequoia-lockscreen {
+    inherit (sequoiaTheme) sessionArtwork;
+  };
+  loginScreen = pkgs.callPackage ../packages/sequoia-sddm {
+    inherit (sequoiaTheme) sessionArtwork;
+  };
   gtkSettings = lib.generators.toINI { } { Settings = sequoiaTheme.gtkSettings; };
   windowFrame = import ../home/plasma/window-frame.nix;
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
@@ -44,6 +50,7 @@ in
     sequoiaTheme
     sequoiaTheme.decoration
     sequoiaTheme.gtkTheme
+    loginScreen
     pkgs.apple-cursor
     pkgs.libsForQt5.qtstyleplugin-kvantum
     pkgs.qt6Packages.qtstyleplugin-kvantum
@@ -74,6 +81,14 @@ in
     pkgs.quickshell
   ];
 
+  services.displayManager.sddm = {
+    theme = loginScreen.themeName;
+    settings.Theme = {
+      CursorTheme = sequoiaTheme.cursorTheme;
+      CursorSize = 24;
+    };
+  };
+
   environment.etc."xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
   environment.etc."xdg/kcminputrc".text = lib.generators.toINI { } {
     Mouse.cursorTheme = sequoiaTheme.cursorTheme;
@@ -87,6 +102,13 @@ in
   environment.etc."xdg/ksplashrc".text = lib.generators.toINI { } {
     KSplash.Theme = sequoiaTheme.lookAndFeelId;
   };
+  environment.etc."xdg/kscreenlockerrc".text = ''
+    [Greeter]
+    WallpaperPlugin=org.kde.image
+
+    [Greeter][Wallpaper][org.kde.image][General]
+    Image=${sequoiaTheme.wallpaper}
+  '';
   environment.etc."xdg/Kvantum/kvantum.kvconfig".text = lib.generators.toINI { } {
     General.theme = sequoiaTheme.kvantumTheme;
   };
@@ -94,6 +116,11 @@ in
   environment.etc."xdg/new-ui-defaults/plasmanotifyrc".text = ''
     [Applications][@other]
     ShowInHistory=true
+  '';
+
+  # KScreenLocker checks that the shell's QML resolves inside its package directory.
+  environment.etc."xdg/plasma-workspace/env/sequoia-lockscreen.sh".text = ''
+    export XDG_DATA_DIRS="${lockscreen}/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
   '';
 
   environment.etc."xdg/plasma-workspace/env/new-ui-notifications.sh".text = ''

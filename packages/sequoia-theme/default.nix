@@ -109,6 +109,10 @@ let
     url = "https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Sunrise.png";
     hash = "sha256-E5+AgiNXZzatCQkb4DYVBprtbRtx8AD4okH43nVUZfM=";
   };
+  sessionArtwork = runCommand "sequoia-session-artwork" { } ''
+    install -Dm644 -t "$out" ${./session}/*.qml
+    ln -s ${wallpaper} "$out/wallpaper.png"
+  '';
   kdeglobals = runCommand "sequoia-kdeglobals" { nativeBuildInputs = [ kdePackages.kconfig ]; } ''
     config="$TMPDIR/kdeglobals"
     install -m644 "${palette}" "$config"
@@ -140,6 +144,8 @@ runCommand "sequoia-theme"
         kvantumTheme
         lookAndFeelId
         plasmaStyle
+        sessionArtwork
+        wallpaper
         widgetStyle
         ;
     };
@@ -161,6 +167,8 @@ runCommand "sequoia-theme"
     cp -r ${./look-and-feel} "$look_and_feel"
     chmod u+w "$look_and_feel/contents"
     install -m644 ${defaults} "$look_and_feel/contents/defaults"
+    chmod u+w "$look_and_feel/contents/splash"
+    ln -s ${sessionArtwork} "$look_and_feel/contents/splash/session"
 
     package="$out/share/wallpapers/SequoiaSunrise"
     install -Dm644 ${./wallpaper.json} "$package/metadata.json"

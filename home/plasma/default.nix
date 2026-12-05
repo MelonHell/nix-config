@@ -31,7 +31,7 @@ in
       options = lib.splitString "," xkb.options;
       switchingPolicy = "global";
     };
-    kscreenlocker.appearance.wallpaperPlainColor = "0,0,0";
+    kscreenlocker.appearance.wallpaper = toString sequoiaTheme.wallpaper;
     powerdevil.AC.turnOffDisplay = {
       idleTimeout = 3600;
       idleTimeoutWhenLocked = 60;
