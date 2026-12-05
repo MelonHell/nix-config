@@ -10,6 +10,11 @@ let
   sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { };
   windowFrame = import ../home/plasma/window-frame.nix;
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
+  spotlightDesktopId = "org.melonhell.new-ui-spotlight.desktop";
+  spotlight = pkgs.writeShellScript "toggle-spotlight-apps" ''
+    config="$(${pkgs.coreutils}/bin/readlink "$XDG_RUNTIME_DIR/new-ui-shell")" || exit 1
+    exec ${pkgs.quickshell}/bin/qs ipc -p "$config" --any-display call spotlight toggleApps
+  '';
   syncShell = pkgs.writeShellApplication {
     name = "sync-quickshell";
     runtimeInputs = [
@@ -38,6 +43,15 @@ in
     '')
     (pkgs.writeShellScriptBin "dock-indicators" ''
       exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/indicators.py}
+    '')
+    (pkgs.writeTextDir "share/kglobalaccel/${spotlightDesktopId}" ''
+      [Desktop Entry]
+      Type=Application
+      Name=Spotlight
+      Exec=${spotlight}
+      Icon=system-search
+      StartupNotify=false
+      X-KDE-Shortcuts=Meta
     '')
     pkgs.quickshell
   ];
@@ -139,6 +153,9 @@ in
       ) &
       exec ${pkgs.quickshell}/bin/qs -p "$live"
     '';
-    serviceConfig.Restart = "on-failure";
+    serviceConfig = {
+      ExecStartPost = "-${shellPython}/bin/python3 ${./spotlight-shortcut.py} ${spotlightDesktopId}";
+      Restart = "on-failure";
+    };
   };
 }

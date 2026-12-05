@@ -1,28 +1,16 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import org.kde.taskmanager as Tasks
 import qs.design
 import qs.services
 
 PanelWindow {
     id: window
 
-    required property var tasks
-    property rect taskScreenGeometry
+    required property TaskService taskService
     property string lastFocusedScreen
-    readonly property var screens: Quickshell.screens.filter(screen => screen.name && screen.width > 0 && screen.height > 0)
-    readonly property ShellScreen focusedScreen: {
-        for (const screen of ToplevelManager.activeToplevel?.screens ?? []) {
-            const connected = screens.find(output => output === screen)
-            if (connected)
-                return connected
-        }
-
-        const geometry = taskScreenGeometry
-        return screens.find(screen => screen.x === geometry.x && screen.y === geometry.y
-            && screen.width === geometry.width && screen.height === geometry.height) ?? null
-    }
+    readonly property var screens: taskService?.connectedScreens ?? []
+    readonly property ShellScreen focusedScreen: taskService?.activeScreen ?? null
     readonly property ShellScreen targetScreen: focusedScreen ?? screens.find(screen => screen.name === lastFocusedScreen) ?? screens[0] ?? null
     readonly property bool replying: {
         for (let i = 0; i < banners.count; i++) {
@@ -36,11 +24,6 @@ PanelWindow {
         if (focusedScreen)
             lastFocusedScreen = focusedScreen.name
     }
-    function updateTaskScreenGeometry() {
-        const active = tasks.activeTask
-        taskScreenGeometry = active.valid ? tasks.data(active, Tasks.AbstractTasksModel.ScreenGeometry) ?? Qt.rect(0, 0, 0, 0) : Qt.rect(0, 0, 0, 0)
-    }
-
     screen: targetScreen
     anchors { top: true; right: true }
     margins { top: Theme.menuBarHeight + 6; right: 8 }
@@ -52,17 +35,6 @@ PanelWindow {
     implicitWidth: Math.max(1, Math.min(Theme.notificationCardWidth + 2 * Theme.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
     implicitHeight: Math.max(1, Math.min(cards.implicitHeight, Math.floor((targetScreen?.height ?? 1) * 0.6)))
-
-    Connections {
-        target: window.tasks
-        function onActiveTaskChanged() { Qt.callLater(window.updateTaskScreenGeometry) }
-        function onModelReset() { Qt.callLater(window.updateTaskScreenGeometry) }
-        function onDataChanged(topLeft, bottomRight, roles) {
-            if (!roles.length || roles.includes(Tasks.AbstractTasksModel.ScreenGeometry))
-                Qt.callLater(window.updateTaskScreenGeometry)
-        }
-    }
-    Component.onCompleted: Qt.callLater(updateTaskScreenGeometry)
 
     Binding {
         target: NotificationService.popups

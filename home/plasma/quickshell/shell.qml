@@ -1,40 +1,67 @@
 //@ pragma UseQApplication
 //@ pragma IconTheme WhiteSur-dark
 import Quickshell
+import Quickshell.Io
 import qs.modules.dock
 import qs.modules.statusbar
-import qs.modules.launcher
+import qs.modules.spotlight
 import qs.modules.notifications as Notifications
 import qs.services
 
 ShellRoot {
+    id: shell
+    property string lastSpotlightOutput: ""
+
     DockPreferences { id: dockPreferences }
     TaskService { id: sharedTasks; preferences: dockPreferences }
     ApplicationMenu { id: activeApp; tasks: sharedTasks.tasks }
     DockFolders { id: sharedFolders; preferences: dockPreferences }
-    Notifications.NotificationPopups { tasks: sharedTasks.tasks }
+    Notifications.NotificationPopups { taskService: sharedTasks }
+
+    function openSpotlight(output: ShellScreen, mode: string): void {
+        if (!output) return
+        lastSpotlightOutput = output.name
+        spotlight.openOn(output, mode)
+    }
+
+    Spotlight {
+        id: spotlight
+        taskService: sharedTasks
+    }
+
+    IpcHandler {
+        target: "spotlight"
+
+        function toggleApps(): void {
+            if (spotlight.visible) {
+                if (spotlight.mode === "apps") spotlight.close()
+                else shell.openSpotlight(spotlight.screen, "apps")
+                return
+            }
+
+            const outputs = sharedTasks.connectedScreens
+            const last = outputs.find(output => output.name === shell.lastSpotlightOutput)
+            shell.openSpotlight(sharedTasks.activeScreen ?? last ?? outputs[0] ?? null, "apps")
+        }
+    }
 
     Variants {
         model: Quickshell.screens
         Scope {
             id: display
             required property ShellScreen modelData
-            Applications {
-                id: launcher
-                screen: display.modelData
-                taskService: sharedTasks
-            }
             StatusBar {
                 screen: display.modelData
                 application: activeApp
-                onApplicationsRequested: launcher.visible = true
+                onApplicationsRequested: shell.openSpotlight(display.modelData, "apps")
+                onSearchRequested: shell.openSpotlight(display.modelData, "search")
             }
             DockWindow {
                 screen: display.modelData
                 prefs: dockPreferences
                 taskService: sharedTasks
                 folders: sharedFolders
-                onApplicationsRequested: launcher.visible = true
+                onApplicationsRequested: shell.openSpotlight(display.modelData, "apps")
             }
         }
     }

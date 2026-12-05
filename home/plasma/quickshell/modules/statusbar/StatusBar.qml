@@ -11,6 +11,7 @@ PanelWindow {
     id: panel
     required property ApplicationMenu application
     signal applicationsRequested()
+    signal searchRequested()
     readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible
         || layoutButton.selected || volumeButton.selected || power.visible || connections.visible || controlCenter.visible
 
@@ -123,7 +124,7 @@ PanelWindow {
                     ShellMenuItem { text: I18n.strings.networkSettings; onTriggered: SystemStatus.settings("kcm_networkmanagement") }
                 }
             }
-            StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: Quickshell.execDetached(["krunner"]) }
+            StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: panel.searchRequested() }
             StatusButton {
                 id: controlButton
                 symbol: "controls"

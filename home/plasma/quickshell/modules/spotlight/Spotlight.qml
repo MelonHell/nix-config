@@ -1,0 +1,300 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Quickshell
+import Quickshell.Wayland
+import qs.design
+import qs.i18n
+import qs.modules.statusbar
+import qs.services
+
+PanelWindow {
+    id: spotlight
+    required property TaskService taskService
+    property string mode: "search"
+    readonly property bool applicationsOnly: mode === "apps"
+    readonly property bool searching: search.text.trim().length > 0
+    readonly property bool browsing: applicationsOnly && !searching
+
+    visible: false
+    anchors { left: true; right: true; top: true; bottom: true }
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "new-ui-spotlight"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    contentItem.palette: Theme.controls
+    color: "transparent"
+    BackgroundEffect.blurRegion: sheet.blurRegion
+
+    function openOn(target: ShellScreen, requestedMode: string) {
+        if (!target) return
+        if (visible && screen !== target) close()
+        screen = target
+        mode = requestedMode
+        if (visible) reset()
+        else visible = true
+    }
+
+    function close() {
+        pinMenu.close()
+        visible = false
+    }
+
+    function reset() {
+        pinMenu.close()
+        search.clear()
+        apps.currentIndex = -1
+        apps.positionViewAtBeginning()
+        resetResults()
+        search.forceActiveFocus()
+    }
+
+    function showMode(nextMode: string) {
+        mode = nextMode
+        apps.currentIndex = -1
+        apps.positionViewAtBeginning()
+        resetResults()
+        search.forceActiveFocus()
+    }
+
+    function resetResults() {
+        results.currentIndex = results.count > 0 ? 0 : -1
+        results.positionViewAtBeginning()
+    }
+
+    function moveSelection(step: int) {
+        const view = browsing ? apps : results
+        if (!view.count) return
+        const index = view.currentIndex < 0 ? 0 : view.currentIndex + step
+        view.currentIndex = Math.max(0, Math.min(view.count - 1, index))
+        view.positionViewAtIndex(view.currentIndex, browsing ? GridView.Contain : ListView.Contain)
+    }
+
+    function activate(entry: var) {
+        if (!entry) return
+        finder.activate(entry)
+        close()
+    }
+
+    function showPinMenu(entry: var, position: point) {
+        if (!entry?.desktopId) return
+        pinMenu.desktopId = entry.desktopId
+        pinMenu.popup(sheet, position.x, position.y)
+    }
+
+    onVisibleChanged: if (visible) reset()
+
+    SpotlightSearch {
+        id: finder
+        taskService: spotlight.taskService
+        query: search.text
+        active: spotlight.visible
+        applicationsOnly: spotlight.applicationsOnly
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: spotlight.visible && !pinMenu.visible
+        onActivated: spotlight.close()
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: spotlight.close()
+    }
+
+    GlassSurface {
+        id: sheet
+        windowOrigin: Qt.point(x, y)
+        readonly property int inset: 14
+        readonly property int headerHeight: 105
+        readonly property int maxBodyHeight: 4 * apps.cellHeight
+        readonly property int bodyHeight: spotlight.browsing
+            ? Math.max(88, Math.min(maxBodyHeight, Math.ceil(apps.count / apps.columns) * apps.cellHeight))
+            : spotlight.searching ? (results.count ? Math.min(maxBodyHeight, results.count * results.rowHeight) : 88) : 0
+        width: Math.min(624, Math.max(1, spotlight.width - 32))
+        height: Math.min(Math.max(1, spotlight.height - y - 16), headerHeight + bodyHeight + (bodyHeight > 0 ? 10 : 0))
+        y: Math.max(16, Math.round((spotlight.height - headerHeight - maxBodyHeight - 10) / 2))
+        anchors.horizontalCenter: parent.horizontalCenter
+        MouseArea { anchors.fill: parent }
+
+        Controls.TextField {
+            id: search
+            objectName: "spotlightSearch"
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: sheet.inset }
+            height: 44
+            leftPadding: 39
+            rightPadding: 12
+            selectByMouse: true
+            placeholderText: spotlight.applicationsOnly ? I18n.strings.searchApplications : I18n.strings.spotlightPlaceholder
+            placeholderTextColor: Theme.colors.controls.disabledText
+            font.family: Theme.textFont
+            font.pixelSize: 17
+            Accessible.name: placeholderText
+            onTextChanged: Qt.callLater(spotlight.resetResults)
+            onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
+
+            Keys.onPressed: event => {
+                if (inputMethodComposing) return
+                switch (event.key) {
+                case Qt.Key_Up:
+                    spotlight.moveSelection(spotlight.browsing ? -apps.columns : -1)
+                    break
+                case Qt.Key_Down:
+                    spotlight.moveSelection(spotlight.browsing ? apps.columns : 1)
+                    break
+                case Qt.Key_Left:
+                case Qt.Key_Right:
+                    if (!spotlight.browsing || text.length > 0) return
+                    spotlight.moveSelection(event.key === Qt.Key_Left ? -1 : 1)
+                    break
+                case Qt.Key_Menu:
+                case Qt.Key_F10: {
+                    if (event.key === Qt.Key_F10 && !(event.modifiers & Qt.ShiftModifier)) return
+                    const current = (spotlight.browsing ? apps : results).currentItem
+                    if (current) spotlight.showPinMenu(current.modelData, current.mapToItem(sheet, current.width / 2, current.height / 2))
+                    break
+                }
+                default:
+                    return
+                }
+                event.accepted = true
+            }
+
+            background: Rectangle {
+                radius: 11
+                color: Qt.alpha(Theme.controls.base, 0.59)
+                border.color: search.activeFocus ? Theme.controls.highlight : Theme.colors.menuEdge
+                StatusSymbol {
+                    symbol: "search"
+                    x: 13
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+        }
+
+        Row {
+            id: modes
+            anchors { left: search.left; top: search.bottom; topMargin: 9 }
+            spacing: 4
+            Controls.ButtonGroup { id: modeGroup }
+
+            Repeater {
+                model: [
+                    { mode: "search", text: I18n.strings.search },
+                    { mode: "apps", text: I18n.strings.applications }
+                ]
+                delegate: Controls.Button {
+                    id: modeButton
+                    required property var modelData
+                    objectName: "spotlightMode-" + modelData.mode
+                    text: modelData.text
+                    checkable: true
+                    checked: spotlight.mode === modelData.mode
+                    Controls.ButtonGroup.group: modeGroup
+                    focusPolicy: Qt.TabFocus
+                    onClicked: spotlight.showMode(modelData.mode)
+                    leftPadding: 11
+                    rightPadding: 11
+                    height: 26
+                    font.family: Theme.textFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    background: Rectangle {
+                        radius: 7
+                        color: modeButton.checked ? Theme.colors.selection
+                            : modeButton.hovered ? Theme.colors.barHover : "transparent"
+                        border.color: modeButton.visualFocus ? Theme.controls.highlight : "transparent"
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            anchors { left: search.left; right: search.right; bottom: apps.top; bottomMargin: 6 }
+            visible: sheet.bodyHeight > 0
+            height: 1
+            color: Theme.colors.menuEdge
+        }
+
+        GridView {
+            id: apps
+            objectName: "spotlightApps"
+            readonly property int columns: Math.max(1, Math.floor(width / 92))
+            anchors { left: search.left; right: search.right; top: parent.top; bottom: parent.bottom; topMargin: sheet.headerHeight; bottomMargin: 10 }
+            visible: spotlight.browsing
+            clip: true
+            cellWidth: Math.floor(width / columns)
+            cellHeight: 82
+            boundsBehavior: Flickable.StopAtBounds
+            keyNavigationEnabled: false
+            currentIndex: -1
+            model: ScriptModel {
+                objectProp: "id"
+                values: spotlight.visible && spotlight.browsing ? finder.applications : []
+            }
+            Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
+            delegate: SpotlightEntry {
+                id: tile
+                width: apps.cellWidth - 4
+                height: apps.cellHeight - 4
+                asTile: true
+                selected: GridView.isCurrentItem
+                onClicked: spotlight.activate(modelData)
+                onPinRequested: point => spotlight.showPinMenu(modelData, tile.mapToItem(sheet, point))
+            }
+        }
+
+        ListView {
+            id: results
+            objectName: "spotlightResults"
+            readonly property int rowHeight: 47
+            anchors.fill: apps
+            visible: spotlight.searching
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            keyNavigationEnabled: false
+            model: ScriptModel {
+                objectProp: "id"
+                values: spotlight.visible && spotlight.searching ? finder.results : []
+            }
+            onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
+            Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
+            delegate: SpotlightEntry {
+                id: result
+                width: results.width - 7
+                height: results.rowHeight
+                selected: ListView.isCurrentItem
+                onClicked: spotlight.activate(modelData)
+                onPinRequested: point => spotlight.showPinMenu(modelData, result.mapToItem(sheet, point))
+            }
+        }
+
+        Text {
+            anchors.centerIn: apps
+            visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
+            text: spotlight.browsing ? I18n.strings.spotlightNoApplications
+                : finder.searching ? I18n.strings.spotlightSearching : I18n.strings.noResults
+            color: Theme.colors.controls.disabledText
+            font.family: Theme.textFont
+            font.pixelSize: 13
+        }
+
+        ShellMenu {
+            id: pinMenu
+            property string desktopId
+            readonly property string pinnedUrl: spotlight.taskService?.launcherFor(desktopId) || ""
+            popupType: Controls.Popup.Item
+            background: MenuSurface { color: Theme.colors.popupBackground }
+            onClosed: if (spotlight.visible) search.forceActiveFocus()
+            ShellMenuItem {
+                text: pinMenu.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin
+                onTriggered: {
+                    if (pinMenu.pinnedUrl !== "")
+                        spotlight.taskService.tasks.requestRemoveLauncher(pinMenu.pinnedUrl)
+                    else
+                        spotlight.taskService.pin(pinMenu.desktopId)
+                }
+            }
+        }
+    }
+}

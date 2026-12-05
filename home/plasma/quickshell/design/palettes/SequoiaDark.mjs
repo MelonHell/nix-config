@@ -5,7 +5,6 @@ export default {
   "popupBackground": "#f22b2b30",
   "popupBorder": "#646467",
   "selection": "#554f667f",
-  "overlayBackground": "#ed242429",
   "tooltipBackground": "#33333f",
   "tooltipInnerStroke": "#51515c",
   "tooltipOuterStroke": "#000000",

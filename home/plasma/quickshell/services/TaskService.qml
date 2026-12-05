@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import org.kde.taskmanager as TaskManager
 
 Scope {
@@ -8,6 +9,14 @@ Scope {
     required property DockPreferences preferences
     readonly property alias tasks: applications
     readonly property alias minimizedTasks: minimized
+    readonly property var connectedScreens: Quickshell.screens.filter(screen => screen.name && screen.width > 0 && screen.height > 0)
+    property rect activeTaskScreenGeometry
+    readonly property ShellScreen activeScreen: {
+        const geometry = activeTaskScreenGeometry
+        const matchingScreen = connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
+            && screen.width === geometry.width && screen.height === geometry.height)
+        return matchingScreen ?? ToplevelManager.activeToplevel?.screens.find(screen => connectedScreens.includes(screen)) ?? null
+    }
 
     function desktopId(launcher): string {
         return String(launcher || "").split("/").pop().replace(/^applications:/, "").replace(/\.desktop$/, "")
@@ -19,6 +28,12 @@ Scope {
 
     function pin(id: string) {
         applications.requestAddLauncher("applications:" + id + ".desktop")
+    }
+
+    function updateActiveTaskScreenGeometry() {
+        const active = applications.activeTask
+        const geometry = active.valid ? applications.data(active, TaskManager.AbstractTasksModel.ScreenGeometry) : null
+        activeTaskScreenGeometry = geometry ?? Qt.rect(0, 0, 0, 0)
     }
 
     TaskManager.TasksModel {
@@ -39,6 +54,7 @@ Scope {
             ])
             initialized = true
             Qt.callLater(service.refreshRecent)
+            Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
         onLauncherListChanged: {
             if (initialized) {
@@ -47,10 +63,20 @@ Scope {
             }
             Qt.callLater(service.refreshRecent)
         }
-        onActiveTaskChanged: Qt.callLater(service.refreshRecent)
-        onDataChanged: Qt.callLater(service.refreshRecent)
+        onActiveTaskChanged: {
+            Qt.callLater(service.refreshRecent)
+            Qt.callLater(service.updateActiveTaskScreenGeometry)
+        }
+        onDataChanged: (topLeft, bottomRight, roles) => {
+            Qt.callLater(service.refreshRecent)
+            if (!roles.length || roles.includes(TaskManager.AbstractTasksModel.ScreenGeometry))
+                Qt.callLater(service.updateActiveTaskScreenGeometry)
+        }
         onCountChanged: Qt.callLater(service.refreshRecent)
-        onModelReset: Qt.callLater(service.refreshRecent)
+        onModelReset: {
+            Qt.callLater(service.refreshRecent)
+            Qt.callLater(service.updateActiveTaskScreenGeometry)
+        }
         onRowsMoved: Qt.callLater(service.refreshRecent)
     }
 
