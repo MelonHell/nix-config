@@ -16,9 +16,8 @@ let
     headerText = palette.headerText;
     inactiveHeader = palette.inactiveHeaderBackground;
     inactiveHeaderText = palette.inactiveHeaderText;
-    tab = palette.windowAlternateBackground;
     button = palette.complementaryAlternateBackground;
-    field = palette.kvantumInputBackground;
+    field = palette.windowAlternateBackground;
     panel = palette.complementaryBackground;
     border = palette.kvantumMidLightShade;
     accent = palette.accent;

@@ -10,27 +10,36 @@
     --toolbox-background-gradient: none;
     --toolbox-text-color: @headerText@;
     --toolbox-text-color-inactive: @inactiveHeaderText@;
-    --toolbar-background-color: @background@;
+    --toolbar-background-color: var(--toolbox-background-color);
     --toolbar-text-color: @foreground@;
-    --toolbarbutton-background-color-hover: @tab@;
-    --toolbarbutton-background-color-active: @button@;
+    --tabs-navbar-separator-color: transparent;
+    --chrome-content-separator-color: color-mix(in srgb, @header@, @background@);
+    --toolbarbutton-background-color-hover: @button@;
+    --toolbarbutton-background-color-active: color-mix(in srgb, @button@, @border@);
     --toolbar-field-background-color: @field@;
-    --toolbar-field-background-color-focus: @tab@;
-    --toolbar-field-border-color: @border@;
+    --toolbar-field-background-color-focus: @panel@;
+    --toolbar-field-border-color: color-mix(in srgb, @header@, @border@);
     --toolbar-field-border-color-focus: @focus@;
     --toolbar-field-text-color: @foreground@;
     --toolbar-field-text-color-focus: @foreground@;
-    --tab-background-color-selected: @tab@;
+    --tab-background-color-selected: var(--toolbarbutton-background-color-active);
     --tab-text-color-selected: @foreground@;
-    --tab-border-color-selected-leading: @accent@;
-    --tab-border-color-selected-trailing: @focus@;
+    /* Nova paints the gradient in a background layer, Proton uses an outline. */
+    --tab-border-color-accent: none;
+    --tab-border-color-selected: transparent;
+    --tab-box-shadow-selected: none;
     --sidebar-background-color: @background@;
     --sidebar-text-color: @foreground@;
-    --sidebar-border-color: @border@;
+    --sidebar-border-color: var(--chrome-content-separator-color);
     --panel-background-color: @panel@;
     --panel-text-color: @foreground@;
     --popup-background-color: @panel@;
-    --popup-border-color: @border@;
+    --popup-border-color: color-mix(in srgb, @panel@, @border@);
+    --urlbarview-background-color-hover: @button@;
+    --urlbarview-background-color-selected: var(--toolbarbutton-background-color-active);
+    --urlbarview-text-color-selected: @foreground@;
+    --urlbarview-text-color-secondary: color-mix(in srgb, @foreground@ 75%, transparent);
+    --urlbarview-separator-color: var(--popup-border-color);
     --color-accent-primary: @accent@;
     --color-accent-primary-selected: @accent@;
     --color-accent-primary-hover: color-mix(in srgb, @accent@, black 10%);
@@ -38,5 +47,17 @@
     --button-text-color-primary: @accentText@;
     --focus-outline-color: @focus@;
     --link-color: @focus@;
+
+    &:-moz-window-inactive {
+      --toolbar-background-color: var(--toolbox-background-color-inactive);
+    }
+
+    /* Proton drops the field's focus outline when the results view opens. */
+    @media not -moz-pref("browser.nova.enabled") {
+      & #urlbar {
+        --urlbar-input-container-outline-open-focused: 1px solid var(--toolbar-field-border-color-focus);
+        --urlbar-input-container-outline-offset-open: -1px;
+      }
+    }
   }
 }
