@@ -1,0 +1,224 @@
+--- a/src/filewidgets/kfileplacesview.cpp
++++ b/src/filewidgets/kfileplacesview.cpp
+@@ -64,6 +64,72 @@
+ static constexpr int s_lateralMargin = 4;
+ static constexpr auto s_pollFreeSpaceInterval = 1min;
+
++struct SequoiaPlacesStyle {
++    int leadingInset;
++    int iconTextGap;
++    int rowGap;
++    int sectionPixelSize;
++    QColor accent;
++    QColor selectedBackground;
++    int selectionRadius;
++};
++
++static const SequoiaPlacesStyle &sequoiaPlacesStyle()
++{
++    static const SequoiaPlacesStyle style = [] {
++        const KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("SequoiaPlaces"));
++        return SequoiaPlacesStyle{
++            qMax(0, group.readEntry("LeadingInset", s_lateralMargin)),
++            qMax(0, group.readEntry("IconTextGap", s_lateralMargin)),
++            qMax(0, group.readEntry("RowGap", 0)),
++            group.readEntry("SectionPixelSize", 0),
++            QColor(group.readEntry("AccentColor", QString())),
++            QColor(group.readEntry("SelectedBackground", QString())),
++            qMax(0, group.readEntry("SelectionRadius", 0)),
++        };
++    }();
++    return style;
++}
++
++static QFont sequoiaSectionFont(QFont font)
++{
++    const int pixelSize = sequoiaPlacesStyle().sectionPixelSize;
++    if (pixelSize > 0) {
++        font.setPixelSize(pixelSize);
++    }
++    font.setWeight(QFont::DemiBold);
++    return font;
++}
++
++static QIcon sequoiaSymbolicIcon(const QString &name)
++{
++    if (name.isEmpty()) {
++        return {};
++    }
++    const QString symbolicName = name.endsWith(QLatin1String("-symbolic")) ? name : name + QLatin1String("-symbolic");
++    if (QIcon::hasThemeIcon(symbolicName)) {
++        return QIcon::fromTheme(symbolicName);
++    }
++
++    // Some standard KIO places use names with no symbolic counterpart in the icon theme.
++    static const QHash<QString, QString> aliases = {
++        {QStringLiteral("folder-downloads"), QStringLiteral("download-symbolic")},
++        {QStringLiteral("folder-music"), QStringLiteral("emblem-music-symbolic")},
++        {QStringLiteral("folder-pictures"), QStringLiteral("emblem-photos-symbolic")},
++        {QStringLiteral("folder-videos"), QStringLiteral("emblem-videos-symbolic")},
++        {QStringLiteral("folder-network"), QStringLiteral("network-server-symbolic")},
++        {QStringLiteral("folder-open-recent"), QStringLiteral("document-open-recent-symbolic")},
++        {QStringLiteral("go-jump-today"), QStringLiteral("calendar-today-symbolic")},
++        {QStringLiteral("view-calendar-day"), QStringLiteral("calendar-symbolic")},
++        {QStringLiteral("user-trash"), QStringLiteral("selection-trash-symbolic")},
++    };
++    const auto alias = aliases.constFind(name);
++    if (alias == aliases.cend() || !QIcon::hasThemeIcon(*alias)) {
++        return {};
++    }
++    return QIcon::fromTheme(*alias);
++}
++
+ KFilePlacesViewDelegate::KFilePlacesViewDelegate(KFilePlacesView *parent)
+     : QAbstractItemDelegate(parent)
+     , m_view(parent)
+@@ -92,6 +158,10 @@
+
+     int height = QApplication::style()->sizeFromContents(QStyle::CT_ItemViewItem, &hintOption, {}, option.widget).height();
+
++    if (m_view->property("sequoiaPlaces").toBool()) {
++        height = qMax(m_iconSize + sequoiaPlacesStyle().rowGap, height);
++    }
++
+     if (m_appearingItems.contains(index)) {
+         height *= m_appearingHeightScale;
+     } else if (m_disappearingItems.contains(index)) {
+@@ -158,7 +228,17 @@
+
+     m_dragStarted = false;
+
+-    QApplication::style()->drawPrimitive(QStyle::PE_PanelItemViewItem, &opt, painter);
++    const auto *sequoia = m_view->property("sequoiaPlaces").toBool() ? &sequoiaPlacesStyle() : nullptr;
++    if (sequoia && sequoia->selectedBackground.isValid() && (opt.state & QStyle::State_Selected)) {
++        painter->save();
++        painter->setRenderHint(QPainter::Antialiasing, true);
++        painter->setPen(Qt::NoPen);
++        painter->setBrush(sequoia->selectedBackground);
++        painter->drawRoundedRect(QRectF(opt.rect), sequoia->selectionRadius, sequoia->selectionRadius);
++        painter->restore();
++    } else {
++        QApplication::style()->drawPrimitive(QStyle::PE_PanelItemViewItem, &opt, painter);
++    }
+
+     const auto accessibility = placesModel->deviceAccessibility(index);
+     const bool isBusy = (accessibility == KFilePlacesModel::SetupInProgress || accessibility == KFilePlacesModel::TeardownInProgress)
+@@ -171,13 +251,18 @@
+         actionIcon = QIcon::fromTheme(QStringLiteral("media-eject"));
+     }
+
+-    bool isLTR = opt.direction == Qt::LeftToRight;
++    const bool isLTR = opt.direction == Qt::LeftToRight;
+     const int iconAreaWidth = s_lateralMargin + m_iconSize;
+     const int actionAreaWidth = !actionIcon.isNull() ? s_lateralMargin + actionIconSize() : s_lateralMargin;
+     QRect rectText((isLTR ? iconAreaWidth : actionAreaWidth) + s_lateralMargin,
+                    opt.rect.top(),
+                    opt.rect.width() - iconAreaWidth - actionAreaWidth - 2 * s_lateralMargin,
+                    opt.rect.height());
++    if (sequoia) {
++        const int textInset = sequoia->leadingInset + m_iconSize + sequoia->iconTextGap;
++        rectText = QStyle::visualRect(opt.direction, opt.rect, opt.rect.adjusted(textInset, 0, -actionAreaWidth - s_lateralMargin, 0));
++        rectText.setWidth(qMax(0, rectText.width()));
++    }
+
+     const QPalette activePalette = KIconLoader::global()->customPalette();
+     const bool changePalette = activePalette != opt.palette;
+@@ -191,7 +276,32 @@
+     QPixmap pm = icon.pixmap(m_iconSize, m_iconSize, mode);
+     QPoint point(isLTR ? opt.rect.left() + s_lateralMargin : opt.rect.right() - s_lateralMargin - m_iconSize,
+                  opt.rect.top() + (opt.rect.height() - m_iconSize) / 2);
+-    painter->drawPixmap(point, pm);
++    if (sequoia) {
++        const qreal dpr = painter->device()->devicePixelRatioF();
++        const QSize iconSize(m_iconSize, m_iconSize);
++        const QIcon symbol = !placesModel->isDevice(index) && placesModel->groupType(index) != KFilePlacesModel::TagsType
++            ? sequoiaSymbolicIcon(icon.name())
++            : QIcon();
++        pm = icon.pixmap(iconSize, dpr, mode);
++        if (!symbol.isNull()) {
++            QPixmap tinted = symbol.pixmap(iconSize, dpr, QIcon::Normal);
++            if (!tinted.isNull()) {
++                QPainter tintPainter(&tinted);
++                tintPainter.setCompositionMode(QPainter::CompositionMode_SourceIn);
++                const QColor accent = sequoia->accent.isValid() ? sequoia->accent : opt.palette.highlight().color();
++                const QColor tint = opt.state & QStyle::State_Selected ? mixedColor(accent, opt.palette.highlightedText().color(), 50) : accent;
++                tintPainter.fillRect(QRectF(QPointF(0, 0), tinted.deviceIndependentSize()), tint);
++                tintPainter.end();
++                pm = tinted;
++            }
++        }
++
++        const QRect iconRect = QStyle::visualRect(opt.direction, opt.rect, QRect(opt.rect.x() + sequoia->leadingInset, point.y(), m_iconSize, m_iconSize));
++        const QSizeF pixmapSize = pm.deviceIndependentSize();
++        painter->drawPixmap(QPointF(iconRect.x() + (m_iconSize - pixmapSize.width()) / 2, iconRect.y() + (m_iconSize - pixmapSize.height()) / 2), pm);
++    } else {
++        painter->drawPixmap(point, pm);
++    }
+
+     if (!actionIcon.isNull()) {
+         const int iconSize = actionIconSize();
+@@ -202,7 +312,8 @@
+             mode = QIcon::Active;
+         }
+
+-        const QPixmap pixmap = actionIcon.pixmap(iconSize, iconSize, mode);
++        const QPixmap pixmap = sequoia ? actionIcon.pixmap(QSize(iconSize, iconSize), painter->device()->devicePixelRatioF(), mode)
++                                       : actionIcon.pixmap(iconSize, iconSize, mode);
+
+         const QRectF rect(isLTR ? opt.rect.right() - actionAreaWidth : opt.rect.left() + s_lateralMargin,
+                           opt.rect.top() + (opt.rect.height() - iconSize) / 2,
+@@ -290,7 +401,8 @@
+
+     const QString text = index.model()->data(index).toString();
+
+-    painter->drawText(rectText, Qt::AlignLeft | Qt::AlignVCenter, elidedName(persistentIndex, text, opt, rectText.width()));
++    const auto alignment = sequoia ? QStyle::visualAlignment(opt.direction, Qt::AlignLeading) : Qt::AlignLeft;
++    painter->drawText(rectText, alignment | Qt::AlignVCenter, elidedName(persistentIndex, text, opt, rectText.width()));
+
+     painter->restore();
+ }
+@@ -692,8 +804,20 @@
+     const QColor c2 = baseColor(option);
+     QColor penColor = mixedColor(c1, c2, 60);
+
++    QFontMetrics metrics = option.fontMetrics;
++    Qt::Alignment alignment = Qt::AlignLeft;
++    if (m_view->property("sequoiaPlaces").toBool()) {
++        textRect.setLeft(option.rect.left() + sequoiaPlacesStyle().leadingInset);
++        textRect.setRight(option.rect.right() - s_lateralMargin);
++        textRect = QStyle::visualRect(option.direction, option.rect, textRect);
++        const QFont font = sequoiaSectionFont(option.font);
++        metrics = QFontMetrics(font, m_view);
++        painter->setFont(font);
++        alignment = QStyle::visualAlignment(option.direction, Qt::AlignLeading);
++    }
++
+     painter->setPen(penColor);
+-    painter->drawText(textRect, Qt::AlignLeft | Qt::AlignBottom, option.fontMetrics.elidedText(category, Qt::ElideRight, textRect.width()));
++    painter->drawText(textRect, alignment | Qt::AlignBottom, metrics.elidedText(category, Qt::ElideRight, textRect.width()));
+     painter->restore();
+ }
+
+@@ -730,7 +854,8 @@
+     Q_UNUSED(index);
+     // Account for the spacing between header and item
+     const int spacing = (s_lateralMargin + m_view->spacing());
+-    int height = m_view->fontMetrics().height() + spacing;
++    const auto metrics = m_view->property("sequoiaPlaces").toBool() ? QFontMetrics(sequoiaSectionFont(m_view->font()), m_view) : m_view->fontMetrics();
++    int height = metrics.height() + spacing;
+     height += 2 * spacing;
+     return height;
+ }
+@@ -1770,6 +1895,12 @@
+         }
+     }
+
++    if (property("sequoiaPlaces").toBool()) {
++        const auto &sequoia = sequoiaPlacesStyle();
++        const int insets = sequoia.leadingInset + sequoia.iconTextGap + 2 * s_lateralMargin;
++        return QSize(d->m_delegate->iconSize() + insets + textWidth, height);
++    }
++
+     const int iconSize = style()->pixelMetric(QStyle::PM_SmallIconSize) + 3 * s_lateralMargin;
+     return QSize(iconSize + textWidth + fm.height() / 2, height);
+ }

@@ -45,6 +45,12 @@ export default {
       "batteryOutlineOpacity": 0.76,
       "networkInactiveOpacity": 0.33
     },
+    "dolphinPlaces": {
+      "leadingInset": 20,
+      "iconSize": 16,
+      "iconTextGap": 8,
+      "rowGap": 12
+    },
     "cursorSize": 24,
     "blur": {
       "strength": 15,
@@ -124,6 +130,7 @@ export default {
         "selection": {
           "activeBackground": "#0058D0",
           "inactiveBackground": "#464646",
+          "dolphinPlacesBackground": "#33FFFFFF",
           "textBackground": "#004A93",
           "foreground": "#FFFFFF"
         },

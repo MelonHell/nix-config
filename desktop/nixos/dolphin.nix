@@ -1,0 +1,25 @@
+{ lib, pkgs, ... }:
+
+let
+  appearance = import ../appearance.nix { inherit lib; };
+  inherit (appearance.metrics) controlRadius dolphinPlaces type;
+  inherit (appearance.scheme.palette) control selection;
+in
+{
+  environment.plasma6.excludePackages = [ pkgs.kdePackages.dolphin ];
+  environment.systemPackages = [ (pkgs.callPackage ../packages/sequoia-dolphin { }) ];
+
+  environment.etc."xdg/dolphinrc".text = lib.generators.toINI { } {
+    PlacesPanel."IconSize[$i]" = dolphinPlaces.iconSize;
+    SequoiaPlaces = lib.mapAttrs' (name: lib.nameValuePair "${name}[$i]") {
+      LeadingInset = dolphinPlaces.leadingInset;
+      IconTextGap = dolphinPlaces.iconTextGap;
+      RowGap = dolphinPlaces.rowGap;
+      BodyPixelSize = type.body;
+      SectionPixelSize = type.caption;
+      AccentColor = control.accent;
+      SelectedBackground = selection.dolphinPlacesBackground;
+      SelectionRadius = controlRadius;
+    };
+  };
+}

@@ -12,6 +12,7 @@ in
 {
   imports = [
     ./apps/firefox
+    ./nixos/dolphin.nix
     ./nixos/quickshell.nix
     (import ./nixos/appearance.nix { inherit apple-fonts sequoiaTheme; })
   ];
