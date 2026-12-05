@@ -17,7 +17,7 @@ Item {
     property bool previewAvailable: false
     property bool acceptsFileDrops: false
     property bool reorderable: false
-    property ShellMenu menu
+    property DockMenu menu
     property DockPopup preview
     signal activated(int button, int modifiers)
     signal scrolled(int direction)
@@ -38,12 +38,12 @@ Item {
     activeFocusOnTab: true
     Keys.onReturnPressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onSpacePressed: activated(Qt.LeftButton, Qt.NoModifier)
-    Keys.onMenuPressed: showMenu()
+    Keys.onMenuPressed: event => showMenu(event.modifiers)
 
-    function showMenu() {
+    function showMenu(modifiers) {
         delay.stop()
         if (preview) preview.close()
-        if (menu) menu.popup(tile, Math.round((width - menu.implicitWidth) / 2), -menu.implicitHeight - 5)
+        if (menu) menu.popupForTile(tile, modifiers)
     }
 
     Kirigami.Icon {
@@ -136,7 +136,7 @@ Item {
                 dragging = true
         }
         onReleased: event => {
-            if (event.button === Qt.RightButton) tile.showMenu()
+            if (event.button === Qt.RightButton) tile.showMenu(event.modifiers)
             else if (dragging) tile.reordered(mapToGlobal(event.x, event.y).x)
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }

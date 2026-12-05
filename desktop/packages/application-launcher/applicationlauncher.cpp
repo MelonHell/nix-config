@@ -5,7 +5,24 @@
 #include <KIO/OpenUrlJob>
 #include <KService>
 #include <KServiceAction>
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDebug>
+#include <QHash>
+#include <QUuid>
+
+#include <cerrno>
+#include <csignal>
+#include <memory>
+#include <unistd.h>
+
+extern "C" {
+#include <sys/pidfd.h>
+}
 
 namespace
 {
@@ -18,6 +35,14 @@ void startJob(KJob *job, const QString &target)
     });
     job->start();
 }
+
+struct ProcessHandle {
+    explicit ProcessHandle(int pid) : fd(pidfd_open(pid, 0)) {}
+    ~ProcessHandle() { if (fd >= 0) close(fd); }
+
+    const int fd;
+    bool signaled = false;
+};
 }
 
 bool ApplicationLauncher::launch(const QString &desktopId, const QString &actionId)
@@ -55,4 +80,65 @@ void ApplicationLauncher::open(const QUrl &url)
     auto *job = new KIO::OpenUrlJob(target);
     job->setRunExecutables(false);
     startJob(job, target.toDisplayString());
+}
+
+void ApplicationLauncher::forceQuitWindows(const QVariantList &windows)
+{
+    const auto bus = QDBusConnection::sessionBus();
+    auto *services = bus.interface();
+    if (!services) {
+        return;
+    }
+
+    const auto compositor = services->serviceOwner(QStringLiteral("org.kde.KWin"));
+    if (!compositor.isValid()) {
+        return;
+    }
+    const auto compositorPid = services->servicePid(compositor.value());
+    if (!compositorPid.isValid()) {
+        return;
+    }
+    const auto plasmaPid = services->servicePid(QStringLiteral("org.kde.plasmashell"));
+    QHash<int, std::shared_ptr<ProcessHandle>> processes;
+
+    for (const auto &candidate : windows) {
+        const auto window = candidate.toMap();
+        const QUuid uuid(window.value(QStringLiteral("uuid")).toString());
+        const int pid = window.value(QStringLiteral("pid")).toInt();
+        if (uuid.isNull() || pid <= 1 || pid == QCoreApplication::applicationPid()
+            || pid == compositorPid.value() || (plasmaPid.isValid() && pid == plasmaPid.value())) {
+            continue;
+        }
+
+        // Keep the process identity stable while KWin checks that the window still belongs to it.
+        auto &process = processes[pid];
+        if (!process) {
+            process = std::make_shared<ProcessHandle>(pid);
+        }
+        if (process->fd < 0) {
+            continue;
+        }
+        auto request = QDBusMessage::createMethodCall(compositor.value(), QStringLiteral("/KWin"),
+            QStringLiteral("org.kde.KWin"), QStringLiteral("getWindowInfo"));
+        request << uuid.toString();
+        auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(request, 1000), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [process, pid, uuid](QDBusPendingCallWatcher *call) {
+            const QDBusPendingReply<QVariantMap> reply = *call;
+            call->deleteLater();
+            if (process->signaled || reply.isError()) {
+                return;
+            }
+            const auto info = reply.value();
+            if (QUuid(info.value(QStringLiteral("uuid")).toString()) != uuid
+                || !info.value(QStringLiteral("localhost")).toBool()
+                || info.value(QStringLiteral("pid")).toInt() != pid) {
+                return;
+            }
+            if (pidfd_send_signal(process->fd, SIGKILL, nullptr, 0) == 0 || errno == ESRCH) {
+                process->signaled = true;
+            } else {
+                qWarning() << "Could not force quit window" << uuid << "with PID" << pid;
+            }
+        });
+    }
 }

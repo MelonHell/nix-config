@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 class ApplicationLauncher : public QObject
@@ -17,4 +18,5 @@ public:
     Q_INVOKABLE bool launch(const QString &desktopId, const QString &actionId = {});
     Q_INVOKABLE void run(const QString &program, const QStringList &arguments = {});
     Q_INVOKABLE void open(const QUrl &url);
+    Q_INVOKABLE void forceQuitWindows(const QVariantList &windows);
 };

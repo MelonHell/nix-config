@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import NewUi.Launcher
 import org.kde.taskmanager as TaskManager
 
 Scope {
@@ -63,6 +64,78 @@ Scope {
         }
         return windows
     }
+
+    function canHideWindow(index): bool {
+        const roles = TaskManager.AbstractTasksModel
+        return applications.data(index, roles.IsMinimizable) && !applications.data(index, roles.IsMinimized)
+    }
+
+    function otherVisibleWindows(row: int): var {
+        const roles = TaskManager.AbstractTasksModel
+        const selected = applications.makeModelIndex(row)
+        if (!selected.valid) return []
+        const appId = applications.data(selected, roles.AppId)
+        const launcher = String(applications.data(selected, roles.LauncherUrlWithoutIcon) || "")
+        const result = []
+        for (let other = 0; other < applications.count; ++other) {
+            if (other === row) continue
+            const task = applications.makeModelIndex(other)
+            if ((appId && applications.data(task, roles.AppId) === appId)
+                || (launcher && String(applications.data(task, roles.LauncherUrlWithoutIcon)) === launcher)) continue
+
+            for (const window of windowsAt(other)) {
+                const index = window.index
+                const pid = Number(applications.data(index, roles.AppPid))
+                if (pid === Quickshell.processId || !canHideWindow(index)) continue
+
+                const screen = applications.data(index, roles.ScreenGeometry)
+                const desktop = (screen ? desktops.currentDesktopByScreenGeometry(screen) : null) ?? desktops.currentDesktop
+                const windowDesktops = applications.data(index, roles.VirtualDesktops) ?? []
+                if (desktop && windowDesktops.length && !windowDesktops.includes(desktop)) continue
+
+                const windowActivities = applications.data(index, roles.Activities) ?? []
+                if (activities.currentActivity && windowActivities.length && !windowActivities.includes(activities.currentActivity)) continue
+                result.push(window)
+            }
+        }
+        return result
+    }
+
+    function windowCommands(row: int): var {
+        const roles = TaskManager.AbstractTasksModel
+        const windows = windowsAt(row)
+        return {
+            hide: windows.some(window => canHideWindow(window.index)),
+            hideOthers: otherVisibleWindows(row).length > 0,
+            quit: windows.some(window => applications.data(window.index, roles.IsClosable)),
+            forceQuit: windows.some(window => windowProcessId(window.index) > 0)
+        }
+    }
+
+    function windowProcessId(index): int {
+        const pid = Number(applications.data(index, TaskManager.AbstractTasksModel.AppPid))
+        return Number.isInteger(pid) && pid > 1 && pid <= 2147483647 && pid !== Quickshell.processId ? pid : 0
+    }
+
+    function hideWindows(row: int, others: bool) {
+        for (const window of others ? otherVisibleWindows(row) : windowsAt(row)) {
+            if (canHideWindow(window.index)) applications.requestToggleMinimized(window.index)
+        }
+    }
+
+    function quitWindows(row: int, force: bool) {
+        const windows = windowsAt(row)
+        if (force) {
+            ApplicationLauncher.forceQuitWindows(windows.map(window => ({uuid: window.uuid, pid: windowProcessId(window.index)})))
+        } else {
+            for (const window of windows) {
+                if (applications.data(window.index, TaskManager.AbstractTasksModel.IsClosable)) applications.requestClose(window.index)
+            }
+        }
+    }
+
+    TaskManager.VirtualDesktopInfo { id: desktops }
+    TaskManager.ActivityInfo { id: activities }
 
     function updateActiveTaskScreenGeometry() {
         const active = applications.activeTask
