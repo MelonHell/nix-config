@@ -18,7 +18,8 @@ PanelWindow {
     margins.top: Math.max(0, Math.min((targetScreen?.height ?? 0) - bubble.height, Math.round(ownerBottom.y + gap)))
     implicitHeight: bubble.height
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "new-ui-tray-tooltip"
+    // KWin uses the namespace to exclude tooltips from window-scale animations.
+    WlrLayershell.namespace: "tooltip"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
