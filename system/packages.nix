@@ -21,7 +21,7 @@ in
     agents.chatgpt
     agents.codex
     orca
-    ayugram-desktop
+    (callPackage ../packages/ayugram.nix { })
     discord
     discord-phoenix
     (callPackage ../packages/sunbird.nix { inherit discord-phoenix; })
