@@ -1,6 +1,7 @@
-"""Add Sequoia's browser chrome rules and window buttons to Firefox."""
+"""Add Sequoia's stylesheets and window buttons to Firefox's resource archives."""
 
 import io
+import json
 import struct
 import sys
 import xml.etree.ElementTree as ET
@@ -59,23 +60,31 @@ def write_buttons(archive, assets):
             archive.writestr(entry, ET.tostring(icon))
 
 
-def patch_omni(source, stylesheet, assets, output):
-    with open_omni(source) as original:
-        try:
+def patch_omni(path, stylesheets, assets):
+    output = path.with_suffix(".sequoia")
+    with open_omni(path) as original:
+        missing = stylesheets.keys() - set(original.namelist())
+        if missing:
+            raise ValueError(f"Firefox moved {', '.join(sorted(missing))}; update the Sequoia theme")
+
+        if STYLESHEET in stylesheets:
             original_css = original.read(STYLESHEET)
-        except KeyError as error:
-            raise ValueError(f"Firefox moved {STYLESHEET}; update the Sequoia theme") from error
+            if b'@import url("chrome://browser/skin/browser-shared.css");' not in original_css:
+                raise ValueError(f"Firefox changed {STYLESHEET}; update the Sequoia theme")
 
-        if b'@import url("chrome://browser/skin/browser-shared.css");' not in original_css:
-            raise ValueError(f"Firefox changed {STYLESHEET}; update the Sequoia theme")
-
-        replacement = original_css + b"\n" + stylesheet.read_bytes()
+        rules = {name: Path(filename).read_bytes() for name, filename in stylesheets.items()}
         with zipfile.ZipFile(output, "w") as patched:
             for entry in original.infolist():
-                contents = replacement if entry.filename == STYLESHEET else original.read(entry)
+                contents = original.read(entry)
+                if entry.filename in rules:
+                    contents += b"\n" + rules[entry.filename]
                 patched.writestr(entry, contents)
-            write_buttons(patched, assets)
+            if STYLESHEET in stylesheets:
+                write_buttons(patched, assets)
+    output.replace(path)
 
 
 if __name__ == "__main__":
-    patch_omni(*map(Path, sys.argv[1:]))
+    directory, manifest, assets = map(Path, sys.argv[1:])
+    for archive, stylesheets in json.loads(manifest.read_bytes()).items():
+        patch_omni(directory / archive, stylesheets, assets)

@@ -22,7 +22,7 @@
 - Оформление Plasma в стиле macOS Big Sur. В репозитории есть рамки окон Aurorae, цветовые схемы Plasma и стили Kvantum. [WhiteSur-kde](https://github.com/vinceliuice/WhiteSur-kde)
 - Набор иконок для приложений и рабочего стола в стиле macOS Big Sur. [WhiteSur-icon-theme](https://github.com/vinceliuice/WhiteSur-icon-theme)
 - Тема курсоров для Linux с исходниками SVG. [WhiteSur-cursors](https://github.com/vinceliuice/WhiteSur-cursors)
-- Оформление Firefox для Linux. Используем как референс для нейтральных иконок, мягких разделителей и оформления кнопок окна. Кнопки в Firefox и Plasma используют одни исходники и размеры. [WhiteSur-firefox-theme](https://github.com/vinceliuice/WhiteSur-firefox-theme/tree/ecc6465e2d30278a0f76604e622e3df8ac08ae1c)
+- Оформление Firefox для Linux. Используем как референс для размещения навигации над вкладками, сегментов вкладок, меню, боковой панели и встроенных страниц. Кнопки в Firefox и Plasma используют одни исходники и размеры. [WhiteSur-firefox-theme](https://github.com/vinceliuice/WhiteSur-firefox-theme/tree/ecc6465e2d30278a0f76604e622e3df8ac08ae1c)
 
 ## Структура Quickshell
 

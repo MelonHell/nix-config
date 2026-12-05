@@ -11,7 +11,7 @@ let
   inherit (appearance.metrics) windowFrame;
   palette = scheme.desktop;
   buttonAssets = ../../packages/sequoia-decoration + "/${scheme.assets.decorationButtons}";
-  stylesheet = pkgs.replaceVars ./sequoia.css {
+  colors = {
     colorScheme = if scheme.dark then "dark" else "light";
     background = palette.windowBackground;
     foreground = palette.windowText;
@@ -26,20 +26,46 @@ let
     accent = palette.accent;
     accentText = palette.selectionText;
     focus = palette.kvantumInputFocus;
+  };
+  chromeVariables = colors // {
     titlebarPadding = toString windowFrame.titlebarPadding;
     titlebarButtonDiameter = toString windowFrame.titlebarButtonDiameter;
     titlebarButtonSize = toString windowFrame.titlebarButtonSize;
     titlebarButtonSpacing = toString windowFrame.titlebarButtonSpacing;
   };
+  chromeSource = lib.replaceStrings [ "@layout@" "@surfaces@" ] (map builtins.readFile [
+    ./layout.css
+    ./surfaces.css
+  ]) (builtins.readFile ./sequoia.css);
+  renderStylesheet =
+    name: source: variables:
+    let
+      parts = builtins.split "@([A-Za-z][A-Za-z0-9]*)@" source;
+      placeholders = map builtins.head (builtins.filter builtins.isList parts);
+    in
+    pkgs.replaceVars (pkgs.writeText name source) (lib.getAttrs placeholders variables);
+  chrome = renderStylesheet "sequoia-firefox-chrome.css" chromeSource chromeVariables;
+  internal =
+    renderStylesheet "sequoia-firefox-internal.css" (builtins.readFile ./internal.css)
+      colors;
+  stylesheets = pkgs.writeText "sequoia-firefox-stylesheets.json" (
+    builtins.toJSON {
+      "browser/omni.ja" = {
+        "chrome/browser/skin/classic/browser/browser.css" = chrome;
+        "chrome/browser/builtin-addons/newtab/data/css/activity-stream.css" = internal;
+        "chrome/browser/builtin-addons/newtab/data/css/nova/activity-stream.css" = internal;
+        "chrome/browser/skin/classic/browser/privatebrowsing/aboutPrivateBrowsing.css" = internal;
+      };
+      "omni.ja"."chrome/toolkit/skin/classic/global/aboutReader.css" = internal;
+    }
+  );
 in
 {
   config.programs.firefox.package = lib.mkIf config.programs.firefox.enable (
     lib.mkDefault (
       pkgs.firefox.overrideAttrs (previous: {
         buildCommand = previous.buildCommand + ''
-          omni="$out/lib/firefox/browser/omni.ja"
-          ${pkgs.python3}/bin/python ${./patch-omni.py} "$omni" ${stylesheet} ${buttonAssets} "$TMPDIR/omni.ja"
-          mv -T "$TMPDIR/omni.ja" "$omni"
+          ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${stylesheets} ${buttonAssets}
           install -Dm644 -t "$out/share/doc/sequoia-firefox" ${buttonAssets}/{LICENSE,README.md}
         '';
       })

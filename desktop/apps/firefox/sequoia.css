@@ -69,6 +69,16 @@
       }
     }
 
+@surfaces@
+  }
+
+  :root:is(
+    [theme-effective-id="firefox-compact-@colorScheme@@mozilla.org"],
+    [theme-effective-id="default-theme@mozilla.org"],
+    [theme-effective-id="firefox-privatewindow@mozilla.org"]
+  ) {
+@layout@
+
     @media (-moz-platform: linux) {
       /* Firefox and GTK still control placement, visibility and window actions. */
       &[customtitlebar]:not([inFullscreen], [sizemode="fullscreen"]) .titlebar-buttonbox {

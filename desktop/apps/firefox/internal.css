@@ -1,0 +1,112 @@
+/* This sheet is appended only to the stylesheets of Firefox's built-in pages. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-color-scheme: @colorScheme@) {
+  /* Use Firefox's default new tab surfaces when no wallpaper or theme supplies them. */
+  :root:has(> body.activity-stream):not([lwt-newtab], .lightWallpaper, .darkWallpaper) {
+    color-scheme: @colorScheme@;
+    --newtab-background-color: @background@;
+    --newtab-background-color-secondary: @field@;
+    --newtab-background-card: @panel@;
+    --newtab-text-primary-color: @foreground@;
+    --newtab-text-secondary-text: color-mix(in srgb, @foreground@ 72%, @background@);
+    --newtab-element-hover-color: color-mix(in srgb, @background@ 90%, @foreground@);
+    --newtab-element-active-color: color-mix(in srgb, @background@ 82%, @foreground@);
+    --newtab-primary-action-background: color-mix(in srgb, @accent@ 84%, black);
+    --newtab-primary-element-text-color: @accentText@;
+    --newtab-button-focus-border: @focus@;
+
+    /* Nova uses design-system primary buttons for its shortcut and edit controls. */
+    --button-background-color-primary: var(--newtab-primary-action-background);
+    --button-background-color-primary-hover: color-mix(in srgb, @accent@ 90%, black);
+    --button-background-color-primary-active: color-mix(in srgb, @accent@ 72%, black);
+    --button-text-color-primary: @accentText@;
+    --button-text-color-primary-hover: @accentText@;
+    --button-text-color-primary-active: @accentText@;
+
+    & .context-menu {
+      background: @panel@;
+      border-radius: 12px;
+      box-shadow: var(--box-shadow-level-3), 0 0 0 1px @border@;
+
+      & > ul {
+        padding: 5px;
+      }
+
+      & > ul > li > :is(a, button) {
+        border-radius: 6px;
+      }
+
+      & > ul > li.separator {
+        border-block-end-color: @border@;
+      }
+    }
+
+    & panel-list {
+      color-scheme: @colorScheme@;
+      --panel-list-background-color: @panel@;
+      --panel-list-text-color: @foreground@;
+      --panel-list-border-color: @border@;
+      --panel-list-border-radius: 12px;
+    }
+
+    & .confirmation-dialog {
+      --dialog-background-color: @panel@;
+      --dialog-border-color: @border@;
+      --dialog-border-radius: 12px;
+    }
+
+    & .search-wrapper content-search-handoff-ui {
+      --content-search-handoff-ui-border-radius: 12px;
+      --content-search-handoff-ui-unfocused-border-color: @border@;
+      --content-search-handoff-ui-fakefocus-border-color: @focus@;
+    }
+  }
+
+  /* Reader uses the same body classes for Auto and the explicit Light/Dark choices. */
+  body:is(.light, .dark):has(.color-scheme-buttons > .auto-button[checked]) {
+    color-scheme: @colorScheme@;
+    --main-background: @background@;
+    --main-foreground: @foreground@;
+    --primary-color: color-mix(in srgb, @accent@ 64%, @foreground@);
+    --outline-focus-color: @focus@;
+    --toolbar-border: @border@;
+    --toolbar-button-background-hover: @button@;
+    --toolbar-button-background-active: @field@;
+    --popup-background: @panel@;
+    --popup-border: @border@;
+    --popup-line: @border@;
+    --popup-button-background: @field@;
+    --popup-button-border: @border@;
+    --icon-fill: @foreground@;
+    --icon-disabled-fill: color-mix(in srgb, @foreground@ 40%, transparent);
+
+    & .reader-toolbar,
+    & .dropdown .dropdown-popup {
+      border-radius: 12px;
+    }
+  }
+}
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  /* Keep Firefox's private-window artwork visible over a violet-tinted surface. */
+  html.private {
+    color-scheme: dark;
+    --background-color-canvas: color-mix(in srgb, @background@ 76%, #44276e);
+    --link-color: #d7c4ff;
+    --link-color-hover: #ece1ff;
+    --link-color-active: #c4a5ff;
+    background: var(--background-color-canvas);
+
+    & content-search-handoff-ui {
+      --content-search-handoff-ui-background-color: color-mix(in srgb, @field@ 76%, #44276e);
+      --content-search-handoff-ui-color: #fbfbfe;
+      --content-search-handoff-ui-fill: #fbfbfe;
+      --content-search-handoff-ui-caret-color: #fbfbfe;
+      --content-search-handoff-ui-border-width: 1px;
+      --content-search-handoff-ui-border-radius: 12px;
+      --content-search-handoff-ui-unfocused-border-color: color-mix(in srgb, @border@ 72%, #b89be9);
+      --content-search-handoff-ui-fakefocus-border-color: @focus@;
+      --content-search-handoff-ui-fakefocus-box-shadow-inner: @focus@;
+      --content-search-handoff-ui-fakefocus-box-shadow-outer: color-mix(in srgb, @focus@ 30%, transparent);
+    }
+  }
+}
