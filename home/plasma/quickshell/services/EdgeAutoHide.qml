@@ -12,6 +12,15 @@ Scope {
     readonly property bool hidden: hideDelay.expired
     readonly property int revealThickness: 2
     readonly property int transitionDuration: 160
+    property rect filterRegion: Qt.rect(0, 0, 0, 0)
+
+    function publishFilterRegion() {
+        filterRegion = screenRegion
+    }
+
+    // Task delegate changes can update screenRegion while the model is filtering.
+    onScreenRegionChanged: Qt.callLater(publishFilterRegion)
+    Component.onCompleted: Qt.callLater(publishFilterRegion)
 
     readonly property bool hideRequested: !hovered && !held && (alwaysHide || overlap.item?.hasWindow === true)
     onHideRequestedChanged: {
@@ -28,7 +37,7 @@ Scope {
 
     Loader {
         id: overlap
-        active: edge.dodgeWindows && edge.screenRegion.width > 0 && edge.screenRegion.height > 0
+        active: edge.dodgeWindows && edge.filterRegion.width > 0 && edge.filterRegion.height > 0
         sourceComponent: TaskManager.TasksModel {
             id: windows
             property bool hasWindow: false
@@ -39,7 +48,7 @@ Scope {
             activity: activities.currentActivity
             filterMinimized: true
             filterByRegion: TaskManager.RegionFilterMode.Intersect
-            regionGeometry: edge.screenRegion
+            regionGeometry: edge.filterRegion
 
             function updateOverlap() {
                 const roles = TaskManager.AbstractTasksModel
