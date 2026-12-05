@@ -68,7 +68,7 @@ Item {
             anchors.fill: badgeBubble
             visible: badgeBubble.visible
             radius: badgeBubble.radius
-            color: Theme.colors.badgeShadow
+            color: Theme.materials.dock.badgeShadow
             offset.y: 1
             blur: 1.5
         }
@@ -79,16 +79,16 @@ Item {
             radius: height / 2
             width: Math.max(height, label.implicitWidth + 8)
             height: 18
-            color: Theme.colors.badgeBackground
-            Text { id: label; anchors.centerIn: parent; color: Theme.colors.badgeText; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
+            color: Theme.palette.system.red
+            Text { id: label; anchors.centerIn: parent; color: Theme.palette.selection.foreground; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
         }
     }
     Rectangle {
         anchors { horizontalCenter: glyph.horizontalCenter; bottom: glyph.bottom; bottomMargin: 2 }
         width: glyph.width * 0.7; height: 5; radius: 2
         visible: tile.progress >= 0
-        color: Theme.colors.progressTrack
-        Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: 2; color: Theme.colors.progressFill }
+        color: Theme.palette.control.track
+        Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: 2; color: Theme.palette.control.accent }
     }
     DockSeparator {
         visible: tile.separatorAfter
@@ -104,7 +104,7 @@ Item {
         anchors.bottomMargin: dock.metrics.indicatorBottomInset
         width: 4; height: 4; radius: 2
         visible: tile.running
-        color: Theme.colors.runningIndicator
+        color: Theme.materials.dock.runningIndicator
     }
     Rectangle {
         anchors.fill: parent

@@ -338,8 +338,8 @@
 +            leftPadding: Sequoia.SessionStyle.layout.authLeadingPadding
 +            rightPadding: Sequoia.SessionStyle.layout.authTrailingPadding
 +            color: Sequoia.SessionStyle.colors.foreground
-+            selectionColor: Sequoia.SessionStyle.colors.passwordSelection
-+            selectedTextColor: color
++            selectionColor: Sequoia.SessionStyle.palette.selection.textBackground
++            selectedTextColor: Sequoia.SessionStyle.palette.selection.foreground
 +            placeholderTextColor: Sequoia.SessionStyle.colors.passwordPlaceholder
 +            passwordCharacter: "\u25cf"
 +            passwordMaskDelay: 0

@@ -720,8 +720,8 @@
 +            passwordBox.bottomPadding: 0
 +            passwordBox.color: Sequoia.SessionStyle.colors.foreground
 +            passwordBox.placeholderTextColor: Sequoia.SessionStyle.colors.passwordPlaceholder
-+            passwordBox.selectionColor: Sequoia.SessionStyle.colors.passwordSelection
-+            passwordBox.selectedTextColor: Sequoia.SessionStyle.colors.foreground
++            passwordBox.selectionColor: Sequoia.SessionStyle.palette.selection.textBackground
++            passwordBox.selectedTextColor: Sequoia.SessionStyle.palette.selection.foreground
 +            passwordBox.passwordCharacter: "\u25cf"
 +            passwordBox.passwordMaskDelay: 0
 +            passwordBox.font.family: Sequoia.SessionStyle.fonts.text

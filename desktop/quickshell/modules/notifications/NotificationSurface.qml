@@ -5,6 +5,6 @@ PopupSurface {
     property bool keyboardFocus
 
     radius: Theme.metrics.notificationCardRadius
-    border.color: keyboardFocus ? Theme.controls.highlight
-        : hovered ? Theme.colors.menuEdge : Theme.colors.notificationStroke
+    border.color: keyboardFocus ? Theme.palette.control.accent
+        : hovered ? Theme.palette.state.strongBorder : Theme.palette.state.border
 }

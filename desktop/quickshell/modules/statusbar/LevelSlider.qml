@@ -20,7 +20,7 @@ ColumnLayout {
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.body
         font.weight: Font.DemiBold
-        color: level.enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
+        color: level.enabled ? Theme.palette.text.label : Theme.palette.text.tertiaryLabel
     }
     Controls.Slider {
         id: slider
@@ -34,15 +34,15 @@ ColumnLayout {
             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
             height: 17
             radius: height / 2
-            color: Theme.colors.sliderTrack
+            color: Theme.palette.control.track
             opacity: slider.enabled ? 1 : 0.5
-            border.color: slider.visualFocus ? Theme.controls.highlight : "transparent"
+            border.color: slider.visualFocus ? Theme.palette.control.accent : "transparent"
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: slider.visualPosition * parent.width
                 height: parent.height
                 radius: Math.min(width, height) / 2
-                color: Theme.colors.sliderFill
+                color: Theme.palette.text.document
             }
         }
     }

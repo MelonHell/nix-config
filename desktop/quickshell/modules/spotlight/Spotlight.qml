@@ -153,7 +153,7 @@ PanelWindow {
             background: null
             selectByMouse: true
             placeholderText: spotlight.applicationsOnly ? I18n.strings.searchApplications : I18n.strings.spotlightPlaceholder
-            placeholderTextColor: Theme.colors.controls.disabledText
+            placeholderTextColor: Theme.palette.text.placeholder
             font.family: Theme.textFont
             font.pixelSize: 24
             Accessible.name: placeholderText
@@ -199,7 +199,7 @@ PanelWindow {
             id: divider
             anchors { left: parent.left; right: parent.right; top: search.bottom }
             height: 1
-            color: Theme.colors.spotlightDivider
+            color: Theme.palette.state.separator
         }
 
         Row {
@@ -229,11 +229,12 @@ PanelWindow {
                     font.family: Theme.textFont
                     font.pixelSize: Theme.metrics.type.supporting
                     font.weight: Font.Medium
-                    background: Rectangle {
+                    background: ControlBackground {
                         radius: 7
-                        color: modeButton.checked ? Theme.colors.controlHighlight
-                            : modeButton.hovered ? Theme.colors.subtleHover : "transparent"
-                        border.color: modeButton.visualFocus ? Theme.colors.menuEdge : "transparent"
+                        color: modeButton.checked ? Theme.palette.selection.inactiveBackground : "transparent"
+                        pressed: modeButton.down
+                        hovered: modeButton.hovered
+                        focused: modeButton.visualFocus
                     }
                 }
             }
@@ -310,7 +311,7 @@ PanelWindow {
             visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
             text: spotlight.browsing ? I18n.strings.spotlightNoApplications
                 : finder.searching ? I18n.strings.spotlightSearching : I18n.strings.noResults
-            color: Theme.colors.controls.disabledText
+            color: Theme.palette.text.secondaryLabel
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.body
         }
@@ -320,7 +321,9 @@ PanelWindow {
             property string desktopId
             readonly property string pinnedUrl: spotlight.taskService?.launcherFor(desktopId) || ""
             popupType: Controls.Popup.Item
-            background: PopupSurface { color: Theme.colors.popupBackground }
+            background: PopupSurface {
+                color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.unblurredPopupOpacity)
+            }
             onClosed: if (spotlight.visible) search.forceActiveFocus()
             ShellMenuItem {
                 text: pinMenu.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin

@@ -57,7 +57,12 @@ DockPopup {
                 text: model.display
                 leftPadding: stack.fan ? 14 + Math.min(36, index * index) : 6
                 rightPadding: stack.fan ? 22 - Math.min(18, index * 2) : 6
-                background: SelectionBackground { radius: 8; highlighted: file.hovered || file.activeFocus }
+                background: ControlBackground {
+                    radius: 8
+                    hovered: file.hovered
+                    pressed: file.down
+                    focused: file.visualFocus
+                }
                 onClicked: {
                     stack.folder.activateFile(index, model.url)
                     stack.close()

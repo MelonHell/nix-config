@@ -17,15 +17,18 @@ Controls.Button {
     contentItem: Text {
         text: button.text
         textFormat: Text.PlainText
-        color: button.enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
+        color: button.enabled ? Theme.palette.text.label : Theme.palette.text.tertiaryLabel
         font: button.font
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
-    background: Rectangle {
+    background: ControlBackground {
         radius: height / 2
-        color: button.down ? Theme.colors.menuEdge : button.hovered ? Theme.colors.controlHighlight : Theme.colors.notificationButton
-        border.color: button.visualFocus ? Theme.controls.highlight : Theme.colors.notificationButtonEdge
+        color: Theme.materials.floatingControlFill
+        border.color: Theme.palette.state.border
+        pressed: button.down
+        hovered: button.hovered
+        focused: button.visualFocus
     }
 }

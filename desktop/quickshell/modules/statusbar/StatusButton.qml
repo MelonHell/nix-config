@@ -27,7 +27,7 @@ Controls.ToolButton {
             text: button.text
             textFormat: Text.PlainText
             font: button.font
-            color: Theme.colors.barText
+            color: Theme.palette.text.label
         }
         IconImage { anchors.centerIn: parent; visible: !!button.imageSource; implicitSize: 16; source: button.imageSource }
         StatusSymbol { anchors.centerIn: parent; visible: !!button.symbol; symbol: button.symbol }

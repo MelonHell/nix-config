@@ -47,10 +47,10 @@ RowLayout {
                 opacity: muteButton.enabled ? 1 : 0.5
             }
         }
-        background: Rectangle {
-            radius: Theme.metrics.controlRadius
-            color: muteButton.down || muteButton.hovered ? Theme.colors.controlHighlight : "transparent"
-            border.color: muteButton.visualFocus ? Theme.controls.highlight : "transparent"
+        background: ControlBackground {
+            pressed: muteButton.down
+            hovered: muteButton.hovered
+            focused: muteButton.visualFocus
         }
     }
 }

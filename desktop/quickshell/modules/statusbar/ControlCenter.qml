@@ -57,7 +57,7 @@ StatusPopover {
                 Text {
                     Layout.fillWidth: true
                     text: tile.text
-                    color: Theme.colors.controls.text
+                    color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.label
                     font { family: Theme.textFont; pixelSize: 13; bold: true }
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
@@ -65,7 +65,7 @@ StatusPopover {
                 Text {
                     Layout.fillWidth: true
                     text: tile.detail
-                    color: Theme.colors.controls.disabledText
+                    color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.secondaryLabel
                     font { family: Theme.textFont; pixelSize: 12 }
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
@@ -74,15 +74,16 @@ StatusPopover {
             Text {
                 visible: tile.opensPage
                 text: "›"
-                color: Theme.colors.controls.disabledText
+                color: Theme.palette.text.secondaryLabel
                 font.pixelSize: 17
             }
         }
-        background: Rectangle {
+        background: ControlBackground {
             radius: 7
-            color: tile.engaged ? Theme.colors.menuEdge
-                : tile.hovered || tile.down ? Theme.colors.controlHighlight : Theme.colors.notificationButton
-            border.color: tile.visualFocus ? Theme.colors.menuEdge : "transparent"
+            color: tile.engaged ? Theme.palette.control.accentFill : Theme.materials.floatingControlFill
+            hovered: tile.hovered
+            pressed: tile.down
+            focused: tile.visualFocus
         }
     }
 
@@ -199,7 +200,7 @@ StatusPopover {
                 Text {
                     Layout.fillWidth: true
                     text: [SystemStatus.player?.trackTitle, SystemStatus.player?.trackArtist].filter(Boolean).join(" · ") || SystemStatus.player?.identity || ""
-                    color: Theme.colors.controls.text
+                    color: Theme.palette.text.label
                     font.family: Theme.textFont
                     font.pixelSize: Theme.metrics.type.body
                     elide: Text.ElideRight

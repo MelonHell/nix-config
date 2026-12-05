@@ -5,8 +5,8 @@ Controls.MenuItem {
     id: row
     property string shortcutText: ""
     readonly property bool selected: highlighted && enabled
-    readonly property color ink: !enabled ? Theme.colors.controls.disabledText
-        : selected ? Theme.controls.highlightedText : Theme.colors.controls.text
+    readonly property color ink: !enabled ? Theme.palette.text.tertiaryLabel
+        : selected ? Theme.palette.selection.foreground : Theme.palette.text.label
     implicitHeight: 22
     implicitWidth: leftPadding + caption.implicitWidth + rightPadding + (suffix.visible ? suffix.implicitWidth + 18 : 0)
     leftPadding: 21
@@ -41,7 +41,7 @@ Controls.MenuItem {
     }
     background: Rectangle {
         radius: Theme.metrics.controlRadius
-        color: row.selected ? Theme.controls.highlight : "transparent"
+        color: row.selected ? Theme.palette.selection.activeBackground : "transparent"
         Text {
             width: row.leftPadding
             anchors.verticalCenter: parent.verticalCenter

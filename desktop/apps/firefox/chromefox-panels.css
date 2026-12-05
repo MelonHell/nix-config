@@ -1,8 +1,8 @@
     /* ChromeFox's compact panel edge with more space inside each menu row.
        The menu's own scrollbox still controls long lists and submenus. */
     & menupopup:not(menulist > menupopup) {
-      --panel-background-color: @panel@;
-      --panel-text-color: @foreground@;
+      --panel-background-color: @menuBackground@;
+      --panel-text-color: @label@;
       --panel-border-color: var(--popup-border-color);
       --panel-padding-block: 4px;
       --menuitem-border-radius: 5px;
@@ -12,11 +12,11 @@
 
       > :is(menu, menuitem)[_moz-menuactive]:not([disabled]),
       > #context-navigation > menuitem[_moz-menuactive]:not([disabled]) {
-        color: @foreground@;
-        background-color: var(--toolbarbutton-background-color-hover);
+        color: @selectedText@;
+        background-color: @activeSelectionBackground@;
 
         &:active {
-          background-color: var(--toolbarbutton-background-color-active);
+          background-color: @pressedSelectionBackground@;
         }
       }
     }
@@ -27,7 +27,7 @@
 
       @media (-moz-gtk-csd-transparency-available) {
         --panel-box-shadow-margin: 12px;
-        --panel-box-shadow: 0 5px 12px rgb(0 0 0 / 28%), 0 2px 4px rgb(0 0 0 / 22%);
+        --panel-box-shadow: 0 5px 12px @popupShadow@;
       }
     }
 
@@ -39,10 +39,10 @@
     /* Give the field and its navigation buttons one neutral surface. The
        input still owns the focus outline and the not-found color. */
     & findbar {
-      color: @foreground@;
+      color: @label@;
 
       & [anonid="findbar-textbox-wrapper"] {
-        background-color: @field@;
+        background-color: @controlBackground@;
         border-radius: 999px;
       }
 

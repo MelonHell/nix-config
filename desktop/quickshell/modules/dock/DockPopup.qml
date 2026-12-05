@@ -22,8 +22,8 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: Theme.metrics.popupRadius
-        color: Theme.colors.popupBackground
-        border.color: Theme.colors.popupBorder
+        color: Qt.alpha(Theme.palette.surface.popover, Theme.materials.unblurredPopupOpacity)
+        border.color: Theme.palette.state.strongBorder
     }
     Shortcut { sequence: "Escape"; enabled: popup.visible && popup.grabFocus; onActivated: popup.close() }
 }

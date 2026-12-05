@@ -2,9 +2,8 @@
        out the field, its page actions and the expanded results. */
     &:not([cropped-mini-window]) #urlbar:not([in-page]) {
       --urlbar-border-radius: calc(var(--urlbar-height) / 2);
-      --urlbar-background-color: color-mix(in srgb, @header@, @button@ 55%);
-      --sequoia-urlbar-focus-fill: color-mix(in srgb, @button@, @border@ 55%);
-      --urlbar-background-color-focus: var(--sequoia-urlbar-focus-fill);
+      --urlbar-background-color: @controlBackground@;
+      --urlbar-background-color-focus: @focusedFieldBackground@;
       --urlbar-background-border-radius: var(--urlbar-border-radius);
       --urlbar-background-border: none;
       --urlbar-background-border-focused: none;
@@ -12,7 +11,7 @@
       --urlbar-input-container-outline-open: none;
       --urlbar-input-container-outline-open-focused: none;
       --urlbar-background-border-open: none;
-      --chrome-box-shadow: rgb(0 0 0 / 30%);
+      --chrome-box-shadow: @popupShadow@;
 
       /* Standard suggestions have a roomier label and favicon gutter.
          Firefox still chooses the narrow, rich and special result layouts. */
@@ -82,16 +81,21 @@
       }
 
       & .urlbar-input {
-        caret-color: @focus@;
+        caret-color: @controlAccent@;
+
+        &::selection {
+          background-color: @textSelectionBackground@;
+          color: @selectedText@;
+        }
       }
 
       &[popover-open] {
-        --urlbar-background-color-focus: @panel@;
+        --urlbar-background-color-focus: @popoverBackground@;
         --urlbar-background-border-radius: 12px;
         --urlbar-background-border-top-radius-open: var(--urlbar-background-border-radius);
 
         &[focused] > .urlbar-input-container {
-          background-color: var(--sequoia-urlbar-focus-fill);
+          background-color: @focusedFieldBackground@;
         }
       }
     }

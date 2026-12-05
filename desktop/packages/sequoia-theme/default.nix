@@ -11,7 +11,14 @@
 let
   appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance) scheme;
-  inherit (scheme) desktop;
+  inherit (scheme.palette)
+    control
+    selection
+    state
+    surface
+    system
+    text
+    ;
   inherit (scheme.assets)
     colorScheme
     cursorTheme
@@ -36,16 +43,42 @@ let
     + lib.optionalString (
       builtins.stringLength color == 9
     ) ",${toString (appearance.colorAlpha color)}";
-  colorForKvantum =
-    color:
-    lib.toLower (
-      if builtins.stringLength color == 9 then
-        "#${builtins.substring 3 6 color}${builtins.substring 1 2 color}"
-      else
-        color
-    );
+  colors = {
+    windowBackground = surface.window;
+    contentBackground = surface.content;
+    secondaryBackground = surface.secondary;
+    sidebarBackground = surface.sidebar;
+    toolbarBackground = surface.toolbar;
+    popoverBackground = surface.popover;
+    menuBackground = surface.menu;
+    controlBackground = surface.control;
+    pressedControlBackground = surface.pressedControl;
+    hoveredControlBackground = appearance.composite state.hover surface.control;
+    controlAccent = control.accent;
+    accentFill = control.accentFill;
+    activeSelectionBackground = selection.activeBackground;
+    inactiveSelectionBackground = selection.inactiveBackground;
+    selectionForeground = selection.foreground;
+    label = text.label;
+    secondaryLabel = text.secondaryLabel;
+    tertiaryLabel = text.tertiaryLabel;
+    # Plasma's inactive palette processing discards alpha even with TintFactor=0.
+    inactiveToolbarLabel = appearance.composite text.secondaryLabel surface.secondary;
+    inactiveToolbarSecondaryLabel = appearance.composite text.tertiaryLabel surface.secondary;
+    inactiveSelectionLabel = appearance.composite text.label selection.inactiveBackground;
+    placeholder = text.placeholder;
+    documentText = text.document;
+    link = text.link;
+    visitedLink = text.visitedLink;
+    success = system.green;
+    warning = system.orange;
+    error = system.red;
+    separator = state.separator;
+    hoverOverlay = state.hover;
+    pressedOverlay = state.pressed;
+  };
   palette = renderPalette ./color-schemes/Sequoia.colors (
-    lib.mapAttrs (_: colorForKde) desktop // { inherit colorScheme; }
+    lib.mapAttrs (_: colorForKde) colors // { inherit colorScheme; }
   );
   regularFont = {
     family = appearance.fonts.text;
@@ -100,37 +133,17 @@ let
     WM.activeFont = fontToString fonts.windowTitle;
   };
   kvantumConfig = renderPalette ./kvantum/Sequoia.kvconfig (
-    lib.mapAttrs (_: colorForKvantum) desktop
+    lib.mapAttrs (_: color: lib.toLower (appearance.cssColor color)) colors
     // {
       themeTone = if scheme.dark then "dark" else "light";
       darkTitlebar = lib.boolToString scheme.dark;
     }
   );
-  svgRgb = color: lib.toUpper (builtins.substring (builtins.stringLength color - 6) 6 color);
-  svgOpacity =
-    color:
-    let
-      alpha = appearance.colorAlpha color;
-    in
-    if alpha == 255 then "1" else toString (alpha / 255.0);
   kvantumSvg = renderPalette (./kvantum + "/${scheme.assets.kvantumSvg}") (
-    lib.mapAttrs (_: color: lib.toLower (svgRgb color)) {
-      inherit (desktop)
-        accent
-        complementaryBackground
-        kvantumButtonBackground
-        kvantumControlGlyph
-        kvantumPressedComboBackground
-        kvantumInputBackground
-        kvantumInputFocus
-        ;
-    }
-    // {
-      activeHeader = svgRgb desktop.headerBackground;
-      activeHeaderOpacity = svgOpacity desktop.headerBackground;
-      inactiveHeader = svgRgb desktop.inactiveHeaderBackground;
-      inactiveHeaderOpacity = svgOpacity desktop.inactiveHeaderBackground;
-    }
+    lib.concatMapAttrs (name: color: {
+      ${name} = lib.toLower (builtins.substring (builtins.stringLength color - 6) 6 color);
+      "${name}Opacity" = toString (appearance.colorAlpha color / 255.0);
+    }) colors
   );
   widgetStyle = "kvantum";
   wallpaperMetadata = ./. + "/${scheme.assets.wallpaper.metadata}";

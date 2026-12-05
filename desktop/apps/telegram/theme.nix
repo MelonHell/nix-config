@@ -7,214 +7,205 @@
 }:
 
 let
-  inherit ((import ../../appearance.nix { inherit lib; }).scheme) desktop shell;
-  inherit (desktop)
-    windowBackground
-    windowAlternateBackground
-    windowText
-    complementaryAlternateBackground
-    headerBackground
-    headerText
-    buttonMutedText
-    accent
-    selectionText
-    kvantumInputFocus
-    error
-    success
+  appearance = import ../../appearance.nix { inherit lib; };
+  inherit (appearance.scheme.palette)
+    control
+    selection
+    state
+    surface
+    system
+    text
     ;
-  canvasBackground = desktop.kvantumDarkShade;
-  hover = desktop.viewAlternateBackground;
-  pressed = desktop.complementaryBackground;
-  chatListBackground = windowAlternateBackground;
-  railBackground = desktop.kvantumInactiveAlternateBase;
-  searchBackground = desktop.complementaryBackground;
-  accentText = desktop.kvantumSelectionBackground;
-  selected = desktop.selectionAlternateBackground;
-  mutedText = desktop.kvantumInactiveToolbarText;
-  activeHover = desktop.kvantumLink;
-  activePressed = selected;
-  # Convert Qt #AARRGGBB to Telegram #RRGGBBAA.
-  selectionOverlay =
-    "#" + builtins.substring 3 6 shell.selection + builtins.substring 1 2 shell.selection;
-  palette = {
-    windowBg = canvasBackground;
-    windowFg = windowText;
-    windowBgOver = hover;
-    windowBgRipple = pressed;
-    windowFgOver = windowText;
-    windowSubTextFg = mutedText;
-    windowSubTextFgOver = buttonMutedText;
-    windowBoldFg = windowText;
-    windowBoldFgOver = windowText;
-    windowBgActive = accent;
-    windowFgActive = selectionText;
-    windowActiveTextFg = accentText;
-    windowShadowFgFallback = canvasBackground;
+  inherit (appearance) composite;
+  hoverOn = composite state.hover;
+  pressOn = composite state.pressed;
+  # A media selection overlays the image or sticker so its contents remain visible.
+  mediaSelection = "#66${lib.removePrefix "#" selection.activeBackground}";
+  colors = {
+    windowBg = surface.content;
+    windowFg = text.label;
+    windowBgOver = hoverOn surface.content;
+    windowBgRipple = pressOn surface.content;
+    windowFgOver = text.label;
+    windowSubTextFg = text.secondaryLabel;
+    windowSubTextFgOver = text.secondaryLabel;
+    windowBoldFg = text.label;
+    windowBoldFgOver = text.label;
+    windowBgActive = control.accentFill;
+    windowFgActive = selection.foreground;
+    windowActiveTextFg = text.link;
+    windowShadowFgFallback = surface.content;
+    shadowFg = state.popupShadow;
 
-    activeButtonBg = accent;
-    activeButtonBgOver = activeHover;
-    activeButtonBgRipple = activePressed;
-    activeButtonFg = selectionText;
-    activeButtonFgOver = selectionText;
-    activeButtonSecondaryFg = selectionText;
-    activeLineFg = accent;
-    activeLineFgError = error;
-    lightButtonBg = windowBackground;
-    lightButtonBgOver = hover;
-    lightButtonBgRipple = pressed;
-    lightButtonFg = accentText;
-    attentionButtonFg = error;
-    attentionButtonFgOver = error;
-    outlineButtonBgOver = hover;
-    outlineButtonBgRipple = pressed;
-    outlineButtonOutlineFg = kvantumInputFocus;
-    menuBg = windowAlternateBackground;
-    menuBgOver = hover;
-    menuBgRipple = pressed;
-    menuIconFg = buttonMutedText;
-    menuIconFgOver = windowText;
-    menuSubmenuArrowFg = headerText;
-    menuFgDisabled = mutedText;
-    menuSeparatorFg = complementaryAlternateBackground;
-    placeholderFg = mutedText;
-    placeholderFgActive = buttonMutedText;
-    inputBorderFg = complementaryAlternateBackground;
-    filterInputBorderFg = searchBackground;
-    filterInputInactiveBg = searchBackground;
-    filterInputActiveBg = searchBackground;
-    checkboxFg = mutedText;
-    sliderBgInactive = complementaryAlternateBackground;
-    sliderBgActive = accent;
-    tooltipBg = shell.tooltipBackground;
-    tooltipFg = shell.tooltipText;
-    tooltipBorderFg = shell.tooltipInnerStroke;
-    titleBg = desktop.inactiveHeaderBackground;
-    titleBgActive = headerBackground;
-    titleButtonBgActive = headerBackground;
-    titleButtonCloseBgActive = headerBackground;
-    titleButtonBgOver = hover;
-    titleButtonBgActiveOver = complementaryAlternateBackground;
-    titleButtonFg = headerText;
-    titleFg = headerText;
-    titleFgActive = windowText;
-    trayCounterBg = shell.badgeBackground;
-    trayCounterFg = shell.badgeText;
-    cancelIconFg = buttonMutedText;
-    cancelIconFgOver = windowText;
-    boxBg = windowBackground;
-    boxTextFgGood = success;
-    boxTextFgError = error;
-    boxTitleFg = windowText;
-    boxSearchBg = windowBackground;
-    boxTitleAdditionalFg = mutedText;
-    contactsBg = canvasBackground;
-    contactsBgOver = hover;
-    contactsStatusFg = mutedText;
-    contactsStatusFgOver = buttonMutedText;
-    contactsStatusFgOnline = accentText;
-    introTitleFg = windowText;
-    introDescriptionFg = buttonMutedText;
-    introErrorFg = error;
+    activeButtonBg = control.accentFill;
+    activeButtonBgOver = hoverOn control.accentFill;
+    activeButtonBgRipple = pressOn control.accentFill;
+    activeButtonFg = selection.foreground;
+    activeButtonFgOver = selection.foreground;
+    activeButtonSecondaryFg = selection.foreground;
+    activeLineFg = control.accent;
+    activeLineFgError = system.red;
+    lightButtonBg = surface.secondary;
+    lightButtonBgOver = hoverOn surface.secondary;
+    lightButtonBgRipple = pressOn surface.secondary;
+    lightButtonFg = text.link;
+    attentionButtonFg = system.red;
+    attentionButtonFgOver = system.red;
+    outlineButtonBgOver = state.hover;
+    outlineButtonBgRipple = state.pressed;
+    outlineButtonOutlineFg = control.accent;
+    menuBg = surface.menu;
+    menuBgOver = hoverOn surface.menu;
+    menuBgRipple = pressOn surface.menu;
+    menuIconFg = text.secondaryLabel;
+    menuIconFgOver = text.label;
+    menuSubmenuArrowFg = text.secondaryLabel;
+    menuFgDisabled = text.tertiaryLabel;
+    menuSeparatorFg = state.separator;
+    placeholderFg = text.placeholder;
+    placeholderFgActive = text.placeholder;
+    inputBorderFg = state.border;
+    filterInputBorderFg = control.accent;
+    filterInputInactiveBg = surface.window;
+    filterInputActiveBg = surface.window;
+    checkboxFg = text.secondaryLabel;
+    sliderBgInactive = surface.control;
+    sliderBgActive = control.accent;
+    tooltipBg = surface.popover;
+    tooltipFg = text.label;
+    tooltipBorderFg = state.strongBorder;
+    titleBg = surface.secondary;
+    titleBgActive = surface.toolbar;
+    titleButtonBgActive = surface.toolbar;
+    titleButtonCloseBgActive = surface.toolbar;
+    titleButtonBgOver = hoverOn surface.secondary;
+    titleButtonBgActiveOver = hoverOn surface.toolbar;
+    titleButtonFg = text.secondaryLabel;
+    titleFg = text.secondaryLabel;
+    titleFgActive = text.label;
+    trayCounterBg = system.red;
+    trayCounterFg = selection.foreground;
+    cancelIconFg = text.secondaryLabel;
+    cancelIconFgOver = text.label;
+    boxBg = surface.window;
+    boxTextFgGood = system.green;
+    boxTextFgError = system.red;
+    boxTitleFg = text.label;
+    boxSearchBg = surface.window;
+    boxTitleAdditionalFg = text.secondaryLabel;
+    contactsBg = surface.content;
+    contactsBgOver = hoverOn surface.content;
+    contactsStatusFg = text.secondaryLabel;
+    contactsStatusFgOver = text.secondaryLabel;
+    contactsStatusFgOnline = text.link;
+    introTitleFg = text.label;
+    introDescriptionFg = text.secondaryLabel;
+    introErrorFg = system.red;
 
-    dialogsBg = chatListBackground;
-    dialogsNameFg = windowText;
-    dialogsDateFg = mutedText;
-    dialogsTextFg = buttonMutedText;
-    dialogsTextFgService = accentText;
-    dialogsDraftFg = error;
-    dialogsVerifiedIconBg = accentText;
-    dialogsVerifiedIconFg = chatListBackground;
-    dialogsSendingIconFg = mutedText;
-    dialogsSentIconFg = accentText;
-    dialogsUnreadBg = accent;
-    dialogsUnreadBgMuted = complementaryAlternateBackground;
-    dialogsUnreadFg = selectionText;
-    dialogsBgOver = searchBackground;
-    dialogsOnlineBadgeFg = success;
-    dialogsDateFgOver = buttonMutedText;
-    dialogsTextFgOver = buttonMutedText;
-    dialogsTextFgServiceOver = accentText;
-    dialogsVerifiedIconBgOver = accentText;
-    dialogsSentIconFgOver = accentText;
-    dialogsUnreadBgOver = accent;
-    dialogsUnreadBgMutedOver = complementaryAlternateBackground;
-    dialogsBgActive = accent;
-    dialogsDateFgActive = selectionText;
-    dialogsTextFgActive = selectionText;
-    dialogsDraftFgActive = selectionText;
-    dialogsUnreadBgMutedActive = windowText;
-    dialogsUnreadFgActive = accent;
-    dialogsRippleBg = searchBackground;
-    dialogsRippleBgActive = activePressed;
-    searchedBarBg = searchBackground;
-    searchedBarFg = buttonMutedText;
-    topBarBg = desktop.viewAlternateBackground;
-    emojiPanCategories = windowBackground;
-    emojiPanHeaderFg = buttonMutedText;
-    emojiPanHeaderBg = windowAlternateBackground;
-    emojiIconFg = buttonMutedText;
-    emojiIconFgActive = accentText;
-    sideBarBg = railBackground;
-    sideBarBgActive = searchBackground;
-    sideBarBgRipple = searchBackground;
-    sideBarTextFg = buttonMutedText;
-    sideBarTextFgActive = accentText;
-    sideBarIconFg = buttonMutedText;
-    sideBarIconFgActive = accentText;
-    sideBarBadgeBg = accent;
-    sideBarBadgeBgMuted = complementaryAlternateBackground;
+    dialogsBg = surface.sidebar;
+    dialogsNameFg = text.label;
+    dialogsDateFg = text.secondaryLabel;
+    dialogsTextFg = text.secondaryLabel;
+    dialogsTextFgService = text.link;
+    dialogsDraftFg = system.red;
+    dialogsVerifiedIconBg = text.link;
+    dialogsVerifiedIconFg = surface.sidebar;
+    dialogsSendingIconFg = text.secondaryLabel;
+    dialogsSentIconFg = text.link;
+    dialogsUnreadBg = control.accentFill;
+    dialogsUnreadBgMuted = surface.control;
+    dialogsUnreadFg = selection.foreground;
+    dialogsBgOver = hoverOn surface.sidebar;
+    dialogsOnlineBadgeFg = system.green;
+    dialogsDateFgOver = text.secondaryLabel;
+    dialogsTextFgOver = text.secondaryLabel;
+    dialogsTextFgServiceOver = text.link;
+    dialogsVerifiedIconBgOver = text.link;
+    dialogsVerifiedIconFgOver = hoverOn surface.sidebar;
+    dialogsSentIconFgOver = text.link;
+    dialogsUnreadBgOver = control.accentFill;
+    dialogsUnreadBgMutedOver = surface.control;
+    dialogsBgActive = selection.activeBackground;
+    dialogsDateFgActive = selection.foreground;
+    dialogsTextFgActive = selection.foreground;
+    dialogsDraftFgActive = selection.foreground;
+    dialogsUnreadBgMutedActive = composite text.label selection.activeBackground;
+    dialogsUnreadFgActive = selection.activeBackground;
+    dialogsRippleBg = pressOn surface.sidebar;
+    dialogsRippleBgActive = pressOn selection.activeBackground;
+    searchedBarBg = surface.window;
+    searchedBarFg = text.secondaryLabel;
+    topBarBg = surface.toolbar;
+    emojiPanCategories = surface.popover;
+    emojiPanHeaderFg = text.secondaryLabel;
+    emojiPanHeaderBg = surface.popover;
+    emojiIconFg = text.secondaryLabel;
+    emojiIconFgActive = text.link;
+    sideBarBg = surface.secondary;
+    sideBarBgActive = selection.activeBackground;
+    sideBarBgRipple = pressOn surface.secondary;
+    sideBarTextFg = text.secondaryLabel;
+    sideBarTextFgActive = selection.foreground;
+    sideBarIconFg = text.secondaryLabel;
+    sideBarIconFgActive = selection.foreground;
+    sideBarBadgeBg = control.accentFill;
+    sideBarBadgeBgMuted = surface.control;
 
-    profileStatusFgOver = mutedText;
-    profileAdminStartFg = accentText;
-    historyTextOutFg = selectionText;
-    historyLinkInFg = accentText;
-    historyLinkInFgSelected = selectionText;
-    historyLinkOutFg = selectionText;
-    historyLinkOutFgSelected = selectionText;
-    historyOutIconFg = selectionText;
-    historySendingOutIconFg = selectionText;
-    historySendingInIconFg = buttonMutedText;
-    historyCallArrowInFg = accentText;
-    historyUnreadBarBg = windowAlternateBackground;
-    historyUnreadBarFg = windowText;
-    msgInBg = desktop.kvantumMidShade;
-    msgOutBg = accent;
-    msgInBgSelected = selected;
-    msgOutBgSelected = selected;
-    msgSelectOverlay = selectionOverlay;
-    msgStickerOverlay = selectionOverlay;
-    msgInServiceFg = accentText;
-    msgOutServiceFg = selectionText;
-    msgInDateFg = buttonMutedText;
-    msgOutDateFg = selectionText;
-    msgServiceBg = pressed;
-    msgServiceBgSelected = selected;
-    msgInReplyBarColor = accentText;
-    msgOutReplyBarColor = selectionText;
-    msgInMonoFg = accentText;
-    msgOutMonoFg = selectionText;
-    msgInMonoFgSelected = selectionText;
-    msgOutMonoFgSelected = selectionText;
-    msgFileThumbLinkOutFg = selectionText;
-    msgFileInBg = accent;
-    msgFileInBgOver = activeHover;
-    msgFileInBgSelected = accent;
-    msgFileOutBg = accent;
-    msgFileOutBgOver = activeHover;
-    msgFileOutBgSelected = accent;
-    historyToDownBg = windowAlternateBackground;
-    historyToDownBgOver = hover;
-    historyToDownBgRipple = pressed;
-    historyToDownFg = buttonMutedText;
-    historyComposeAreaBg = canvasBackground;
-    historySendIconFg = accentText;
-    historySendIconFgOver = selectionText;
-    historyPinnedBg = windowAlternateBackground;
-    historyReplyIconFg = accentText;
-    historyComposeButtonBgOver = hover;
-    historyComposeButtonBgRipple = pressed;
+    profileStatusFgOver = text.secondaryLabel;
+    profileAdminStartFg = text.link;
+    historyTextInFg = text.document;
+    historyTextOutFg = text.document;
+    historyLinkInFg = text.link;
+    historyLinkInFgSelected = selection.foreground;
+    historyLinkOutFg = selection.foreground;
+    historyLinkOutFgSelected = selection.foreground;
+    historyOutIconFg = text.document;
+    historySendingOutIconFg = text.document;
+    historySendingInIconFg = text.secondaryLabel;
+    historyCallArrowInFg = text.link;
+    historyUnreadBarBg = surface.secondary;
+    historyUnreadBarFg = text.label;
+    msgInBg = surface.window;
+    msgOutBg = control.accentFill;
+    # Telegram uses the same background for selected messages and selected text.
+    msgInBgSelected = selection.textBackground;
+    msgOutBgSelected = selection.textBackground;
+    msgSelectOverlay = mediaSelection;
+    msgStickerOverlay = mediaSelection;
+    msgInServiceFg = text.link;
+    msgOutServiceFg = selection.foreground;
+    msgInDateFg = text.secondaryLabel;
+    msgOutDateFg = selection.foreground;
+    msgServiceBg = surface.secondary;
+    msgServiceBgSelected = selection.textBackground;
+    msgInReplyBarColor = text.link;
+    msgOutReplyBarColor = selection.foreground;
+    msgInMonoFg = text.link;
+    msgOutMonoFg = text.document;
+    msgInMonoFgSelected = selection.foreground;
+    msgOutMonoFgSelected = selection.foreground;
+    msgFileThumbLinkOutFg = selection.foreground;
+    msgFileInBg = control.accentFill;
+    msgFileInBgOver = hoverOn control.accentFill;
+    msgFileInBgSelected = pressOn control.accentFill;
+    msgFileOutBg = hoverOn control.accentFill;
+    msgFileOutBgOver = pressOn control.accentFill;
+    msgFileOutBgSelected = control.accentFill;
+    historyToDownBg = surface.control;
+    historyToDownBgOver = hoverOn surface.control;
+    historyToDownBgRipple = pressOn surface.control;
+    historyToDownFg = text.secondaryLabel;
+    historyComposeAreaBg = surface.content;
+    historySendIconFg = control.accent;
+    historySendIconFgOver = text.link;
+    historyPinnedBg = surface.secondary;
+    historyReplyIconFg = text.link;
+    historyComposeButtonBgOver = hoverOn surface.content;
+    historyComposeButtonBgRipple = pressOn surface.content;
   };
-  colors = writeText "sequoia-telegram-colors.json" (builtins.toJSON palette);
+  palette = writeText "sequoia-telegram-colors.json" (
+    builtins.toJSON (lib.mapAttrs (_: appearance.cssColor) colors)
+  );
 in
 runCommand "sequoia-telegram-theme"
   {
@@ -227,5 +218,5 @@ runCommand "sequoia-telegram-theme"
     mkdir -p "$out/share/themes"
     python3 ${./build-theme.py} \
       ${ayugram-desktop.unwrapped.src}/Telegram/Resources/night.tdesktop-theme \
-      ${colors} '${canvasBackground}' "$out/share/themes/Sequoia.tdesktop-theme"
+      ${palette} '${surface.content}' "$out/share/themes/Sequoia.tdesktop-theme"
   ''

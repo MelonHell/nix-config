@@ -9,7 +9,14 @@
 
 let
   inherit (appearance) scheme;
-  inherit (scheme) desktop;
+  inherit (scheme.palette)
+    system
+    surface
+    text
+    control
+    selection
+    state
+    ;
   themeName = scheme.assets.gtkTheme;
   variant = if scheme.dark then "Dark" else "Light";
   sassColor =
@@ -24,21 +31,37 @@ let
   palette = writeText "sequoia-palette.scss" (
     lib.concatStrings (
       lib.mapAttrsToList (name: color: "$sequoia_${name}: ${sassColor color};\n") {
-        window_background = desktop.windowBackground;
-        window_text = desktop.windowText;
-        view_background = desktop.viewBackground;
-        view_text = desktop.viewText;
-        view_muted = desktop.viewMutedText;
-        warning = desktop.warning;
-        error = desktop.error;
-        success = desktop.success;
-        accent = desktop.accent;
-        link_visited = desktop.visitedLink;
-        selection_text = desktop.selectionText;
-        header_background = desktop.headerBackground;
-        header_text = desktop.headerText;
-        inactive_header_background = desktop.inactiveHeaderBackground;
-        inactive_header_text = desktop.inactiveHeaderText;
+        surface_content = surface.content;
+        surface_secondary = surface.secondary;
+        surface_sidebar = surface.sidebar;
+        surface_toolbar = surface.toolbar;
+        surface_window = surface.window;
+        surface_popover = surface.popover;
+        surface_menu = surface.menu;
+        surface_control = surface.control;
+        surface_pressed_control = surface.pressedControl;
+        text_label = text.label;
+        text_secondary_label = text.secondaryLabel;
+        text_placeholder = text.placeholder;
+        text_document = text.document;
+        text_link = text.link;
+        text_visited_link = text.visitedLink;
+        system_orange = system.orange;
+        system_red = system.red;
+        system_green = system.green;
+        control_accent = control.accent;
+        control_accent_fill = control.accentFill;
+        control_hover_background = appearance.composite state.hover surface.control;
+        selection_active_background = selection.activeBackground;
+        selection_inactive_background = selection.inactiveBackground;
+        selection_text_background = selection.textBackground;
+        selection_foreground = selection.foreground;
+        state_separator = state.separator;
+        state_border = state.border;
+        state_strong_border = state.strongBorder;
+        state_hover = state.hover;
+        state_pressed = state.pressed;
+        state_popup_shadow = state.popupShadow;
       }
     )
   );

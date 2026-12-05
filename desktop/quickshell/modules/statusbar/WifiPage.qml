@@ -159,7 +159,7 @@ ColumnLayout {
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.body
             font.bold: true
-            color: Theme.colors.controls.text
+            color: Theme.palette.text.label
         }
 
         Controls.Switch {
@@ -176,7 +176,7 @@ ColumnLayout {
         text: page.statusMessage
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.supporting
-        color: Theme.colors.controls.disabledText
+        color: Theme.palette.text.secondaryLabel
         wrapMode: Text.Wrap
     }
 
@@ -217,7 +217,7 @@ ColumnLayout {
             elide: Text.ElideRight
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.supporting
-            color: Theme.colors.controls.text
+            color: Theme.palette.text.label
         }
 
         Controls.TextField {
@@ -230,12 +230,12 @@ ColumnLayout {
             selectByMouse: true
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.body
-            color: Theme.colors.controls.text
-            placeholderTextColor: Theme.colors.controls.disabledText
+            color: Theme.palette.text.label
+            placeholderTextColor: Theme.palette.text.placeholder
             background: Rectangle {
                 radius: 6
-                color: Theme.colors.controls.base
-                border.color: password.activeFocus ? Theme.controls.highlight : Theme.colors.menuDivider
+                color: Theme.palette.surface.content
+                border.color: password.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
             }
             onAccepted: page.submitPassword()
         }
@@ -264,7 +264,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.supporting
-        color: Theme.colors.controls.text
+        color: Theme.palette.text.label
     }
 
     ConnectivityRow {

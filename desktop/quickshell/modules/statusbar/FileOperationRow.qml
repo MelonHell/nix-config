@@ -82,7 +82,7 @@ ColumnLayout {
         Controls.Label {
             visible: row.hasProgress
             text: I18n.strings.fileOperationPercent.arg(progress.value)
-            color: Theme.colors.notificationSecondaryText
+            color: Theme.palette.text.secondaryLabel
             font.pixelSize: Theme.metrics.type.caption
         }
     }
@@ -92,7 +92,7 @@ ColumnLayout {
         visible: !!text && text !== row.title
         text: row.detail
         textFormat: Text.PlainText
-        color: Theme.colors.notificationSecondaryText
+        color: Theme.palette.text.secondaryLabel
         font.pixelSize: Theme.metrics.type.caption
         elide: Text.ElideMiddle
     }
@@ -110,7 +110,7 @@ ColumnLayout {
 
         background: Rectangle {
             radius: height / 2
-            color: Theme.colors.progressTrack
+            color: Theme.palette.control.track
         }
         contentItem: Item {
             Rectangle {
@@ -119,7 +119,7 @@ ColumnLayout {
                 height: parent.height
                 width: progress.indeterminate ? 0 : progress.position * parent.width
                 radius: height / 2
-                color: Theme.colors.progressFill
+                color: Theme.palette.control.accent
             }
         }
     }
@@ -129,7 +129,7 @@ ColumnLayout {
         visible: !!text
         text: row.transferSize && row.transferTime ? row.transferSize + " · " + row.transferTime
             : row.transferSize || row.transferTime
-        color: Theme.colors.notificationSecondaryText
+        color: Theme.palette.text.secondaryLabel
         font.pixelSize: Theme.metrics.type.caption
         wrapMode: Text.Wrap
     }

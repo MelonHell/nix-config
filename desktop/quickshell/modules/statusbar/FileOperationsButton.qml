@@ -43,7 +43,7 @@ StatusButton {
                     Layout.fillWidth: true
                     visible: FileOperations.jobs.activeJobsCount === 0
                     text: I18n.strings.noFileOperations
-                    color: Theme.colors.notificationSecondaryText
+                    color: Theme.palette.text.secondaryLabel
                     wrapMode: Text.Wrap
                 }
 

@@ -30,7 +30,7 @@ Controls.Button {
                 font.family: Theme.textFont
                 font.pixelSize: Theme.metrics.type.body
                 font.bold: row.connected
-                color: Theme.colors.controls.text
+                color: Theme.palette.text.label
             }
 
             Text {
@@ -41,7 +41,7 @@ Controls.Button {
                 elide: Text.ElideRight
                 font.family: Theme.textFont
                 font.pixelSize: Theme.metrics.type.caption
-                color: Theme.colors.controls.disabledText
+                color: Theme.palette.text.secondaryLabel
             }
         }
 
@@ -50,13 +50,15 @@ Controls.Button {
             text: row.actionLabel
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.supporting
-            color: row.enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
+            color: row.enabled ? Theme.palette.text.label : Theme.palette.text.tertiaryLabel
         }
     }
 
-    background: Rectangle {
+    background: ControlBackground {
         radius: 7
-        color: row.enabled && (row.hovered || row.activeFocus || row.down) ? Theme.colors.controlHighlight
-            : row.connected ? Theme.colors.selection : "transparent"
+        color: row.connected ? Theme.palette.selection.inactiveBackground : "transparent"
+        hovered: row.enabled && row.hovered
+        pressed: row.down
+        focused: row.visualFocus
     }
 }

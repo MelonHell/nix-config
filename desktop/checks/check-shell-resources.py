@@ -48,25 +48,30 @@ def check_appearance(design, qml):
     used_metrics = set(re.findall(r"\bTheme\.metrics\.([\w.]+)", qml))
     if missing := used_metrics - metric_keys:
         sys.exit(f"{path}: missing shell metrics {sorted(missing)}")
-    controls = (design / "ShellPalette.qml").read_text()
-    shell_roles = set(re.findall(r"\bTheme\.colors\.([\w.]+)", qml))
-    shell_roles.update(re.findall(r"\bcolors\.(controls\.\w+)", controls))
+    used_palette = set(re.findall(r"\bTheme\.palette\.([\w.]+)", qml))
+    used_palette.update(re.findall(r"\btokens\.([\w.]+)", (design / "ShellPalette.qml").read_text()))
+    used_materials = set(re.findall(r"\bTheme\.materials\.([\w.]+)", qml))
     for name, scheme in schemes.items():
         label = f"{path} ({name})"
         values = dict(entries(scheme))
         check_keys(label, values.keys(), expected_keys)
-        check_keys(label, dict(entries(scheme["shell"])).keys(), shell_roles)
+        if missing := used_palette - dict(entries(scheme["palette"])).keys():
+            sys.exit(f"{label}: missing palette roles {sorted(missing)}")
+        check_keys(label, dict(entries(scheme["materials"])).keys(), used_materials)
         for key, value in values.items():
             if key.endswith("Opacity"):
                 if type(value) not in (int, float) or not 0 <= value <= 1:
                     sys.exit(f"{label}: invalid opacity for {key}")
-            elif key.startswith(("desktop.", "shell.", "session.", "frame.")):
+            elif key == "materials.dock.additiveStroke":
+                if not isinstance(value, bool):
+                    sys.exit(f"{label}: invalid additiveStroke")
+            elif key.startswith(("palette.", "materials.", "session.", "frame.")):
                 if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", value):
                     sys.exit(f"{label}: invalid color for {key}")
             elif key.startswith("assets.") and (not isinstance(value, str) or not value.strip()):
                 sys.exit(f"{label}: missing asset for {key}")
-        if not isinstance(scheme["dark"], bool) or not isinstance(scheme["additiveGlassStroke"], bool):
-            sys.exit(f"{label}: dark and additiveGlassStroke must be booleans")
+        if not isinstance(scheme["dark"], bool):
+            sys.exit(f"{label}: dark must be a boolean")
 
 
 root = Path(sys.argv[1])

@@ -15,11 +15,13 @@ StatusPopover {
 
     component NavigationButton: Controls.ToolButton {
         id: button
-        background: SelectionBackground {
+        background: ControlBackground {
             implicitWidth: 40
             implicitHeight: 40
             radius: Theme.metrics.controlRadius
-            highlighted: button.hovered || button.down || button.visualFocus
+            hovered: button.hovered
+            pressed: button.down
+            focused: button.visualFocus
         }
     }
 
@@ -50,14 +52,14 @@ StatusPopover {
             delegate: Rectangle {
                 required property var model
                 radius: 6
-                color: model.today ? Theme.controls.highlight : "transparent"
+                color: model.today ? Theme.palette.control.accentFill : "transparent"
                 Text {
                     anchors.centerIn: parent
                     text: model.day
                     font.family: Theme.textFont
                     font.pixelSize: Theme.metrics.type.body
-                    color: model.today ? Theme.controls.highlightedText
-                        : model.month === calendar.page.getMonth() ? Theme.colors.controls.text : Theme.colors.controls.disabledText
+                    color: model.today ? Theme.palette.selection.foreground
+                        : model.month === calendar.page.getMonth() ? Theme.palette.text.label : Theme.palette.text.secondaryLabel
                 }
             }
         }

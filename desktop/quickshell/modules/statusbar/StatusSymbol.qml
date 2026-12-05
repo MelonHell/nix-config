@@ -29,7 +29,7 @@ Shape {
         screenCapture: "M 2.5,3 H 13.5 A 1,1 0 0 1 14.5,4 V 10 A 1,1 0 0 1 13.5,11 H 2.5 A 1,1 0 0 1 1.5,10 V 4 A 1,1 0 0 1 2.5,3 Z M 8,11 V 14 M 5.4,14 H 10.6 M 6.4,7 H 9.6"
     })
     ShapePath {
-        strokeColor: Theme.colors.barText
+        strokeColor: Theme.palette.text.label
         strokeWidth: 1.5
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin

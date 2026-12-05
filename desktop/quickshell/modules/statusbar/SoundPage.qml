@@ -11,7 +11,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 1
-        color: Theme.colors.menuDivider
+        color: Theme.palette.state.separator
     }
 
     SoundDeviceList {

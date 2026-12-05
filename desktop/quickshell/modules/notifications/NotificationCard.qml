@@ -178,7 +178,7 @@ FocusScope {
                         Layout.fillWidth: true
                         text: card.entry?.originName ? card.sourceName + " · " + card.entry.originName : card.sourceName
                         textFormat: Text.PlainText
-                        color: Theme.colors.notificationSecondaryText
+                        color: Theme.palette.text.secondaryLabel
                         font.family: Theme.textFont
                         font.pixelSize: Theme.metrics.type.caption
                         elide: Text.ElideRight
@@ -187,7 +187,7 @@ FocusScope {
                         visible: !!text
                         text: card.formattedTime
                         textFormat: Text.PlainText
-                        color: Theme.colors.notificationSecondaryText
+                        color: Theme.palette.text.secondaryLabel
                         font.family: Theme.textFont
                         font.pixelSize: Theme.metrics.type.caption
                     }
@@ -204,7 +204,7 @@ FocusScope {
                         font.family: Theme.textFont
                         font.pixelSize: Theme.metrics.type.body
                         font.weight: Font.Bold
-                        color: Theme.colors.controls.text
+                        color: Theme.palette.text.label
                         wrapMode: Text.Wrap
                         maximumLineCount: card.expanded ? 2147483647 : 1
                         elide: card.expanded ? Text.ElideNone : Text.ElideRight
@@ -213,7 +213,7 @@ FocusScope {
                         visible: !card.showSource && !!text
                         text: card.formattedTime
                         textFormat: Text.PlainText
-                        color: Theme.colors.notificationSecondaryText
+                        color: Theme.palette.text.secondaryLabel
                         font.family: Theme.textFont
                         font.pixelSize: Theme.metrics.type.caption
                     }
@@ -226,7 +226,7 @@ FocusScope {
                     textFormat: Text.PlainText
                     font.family: Theme.textFont
                     font.pixelSize: Theme.metrics.type.body
-                    color: Theme.colors.controls.text
+                    color: Theme.palette.text.label
                     wrapMode: Text.Wrap
                     maximumLineCount: card.expanded ? 2147483647 : 2
                     elide: card.expanded ? Text.ElideNone : Text.ElideRight
@@ -299,12 +299,10 @@ FocusScope {
                 font.family: Theme.textFont
                 font.pixelSize: Theme.metrics.type.body
                 palette: Theme.controls
-                selectionColor: Theme.controls.highlight
-                selectedTextColor: Theme.controls.highlightedText
                 background: Rectangle {
                     radius: 8
-                    color: Theme.colors.notificationReplyField
-                    border.color: replyField.activeFocus ? Theme.controls.highlight : Theme.colors.notificationStroke
+                    color: Theme.materials.floatingInputTint
+                    border.color: replyField.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
                 }
                 onAccepted: if (!inputMethodComposing) card.submitReply()
             }

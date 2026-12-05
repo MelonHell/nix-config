@@ -93,7 +93,7 @@ Controls.MenuBar {
                 text: heading.text
                 textFormat: Text.PlainText
                 font: heading.font
-                color: Theme.colors.barText
+                color: Theme.palette.text.label
             }
         }
         background: BarButtonBackground {

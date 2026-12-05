@@ -6,7 +6,7 @@ StatusIndicators {
     readonly property var signalMatch: /network-wireless-(?:connected-)?(\d+)(?:-locked)?$/.exec(connection.connectionIcon)
 
     foreground: SessionStyle.colors.foreground
-    highlight: SessionStyle.colors.statusHighlight
+    highlight: SessionStyle.palette.state.pressed
     textFont: SessionStyle.fonts.text
     metrics: SessionStyle.metrics
     buttonHeight: metrics.menuBarHeight

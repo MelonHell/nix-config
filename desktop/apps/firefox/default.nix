@@ -9,24 +9,51 @@ let
   appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance) scheme;
   inherit (appearance.metrics) windowFrame;
-  palette = scheme.desktop;
+  inherit (scheme.palette)
+    control
+    selection
+    state
+    surface
+    text
+    ;
   buttonAssets = ../../packages/sequoia-decoration + "/${scheme.assets.decorationButtons}";
-  colors = {
-    colorScheme = if scheme.dark then "dark" else "light";
-    background = palette.windowBackground;
-    foreground = palette.windowText;
-    header = palette.headerBackground;
-    headerText = palette.headerText;
-    inactiveHeader = palette.inactiveHeaderBackground;
-    inactiveHeaderText = palette.inactiveHeaderText;
-    button = palette.complementaryAlternateBackground;
-    field = palette.windowAlternateBackground;
-    panel = palette.complementaryBackground;
-    border = palette.kvantumMidLightShade;
-    accent = palette.accent;
-    accentText = palette.selectionText;
-    focus = palette.kvantumInputFocus;
-  };
+  colors =
+    lib.mapAttrs (_: appearance.cssColor) {
+      contentBackground = surface.content;
+      secondaryBackground = surface.secondary;
+      sidebarBackground = surface.sidebar;
+      toolbarBackground = surface.toolbar;
+      windowBackground = surface.window;
+      popoverBackground = surface.popover;
+      menuBackground = surface.menu;
+      controlBackground = surface.control;
+      focusedFieldBackground = appearance.composite state.hover surface.control;
+      label = text.label;
+      secondaryLabel = text.secondaryLabel;
+      disabledLabel = text.tertiaryLabel;
+      documentText = text.document;
+      link = text.link;
+      visitedLink = text.visitedLink;
+      controlAccent = control.accent;
+      accentFill = control.accentFill;
+      accentFillHover = appearance.composite state.hover control.accentFill;
+      accentFillPressed = appearance.composite state.pressed control.accentFill;
+      activeSelectionBackground = selection.activeBackground;
+      pressedSelectionBackground = appearance.composite state.pressed selection.activeBackground;
+      textSelectionBackground = selection.textBackground;
+      selectedText = selection.foreground;
+      inherit (state)
+        border
+        hover
+        popupShadow
+        pressed
+        separator
+        strongBorder
+        ;
+    }
+    // {
+      colorScheme = if scheme.dark then "dark" else "light";
+    };
   chromeVariables = colors // {
     titlebarPadding = toString windowFrame.titlebarPadding;
     titlebarButtonDiameter = toString windowFrame.titlebarButtonDiameter;

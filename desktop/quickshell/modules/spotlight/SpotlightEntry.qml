@@ -10,6 +10,7 @@ Controls.ItemDelegate {
     required property bool selected
     property bool asTile: false
     readonly property bool titleTruncated: caption.truncated
+    readonly property color detailColor: selected ? Theme.palette.text.label : Theme.palette.text.secondaryLabel
     signal pinRequested(point position)
     readonly property string kindLabel: {
         switch (modelData.kind) {
@@ -30,8 +31,8 @@ Controls.ItemDelegate {
     padding: 8
     background: Rectangle {
         radius: 9
-        color: entry.selected ? Theme.colors.controlHighlight
-            : entry.hovered ? Theme.colors.subtleHover : "transparent"
+        color: entry.selected ? Theme.palette.selection.activeBackground
+            : entry.hovered ? Theme.palette.state.hover : "transparent"
     }
 
     contentItem: Item {
@@ -62,7 +63,7 @@ Controls.ItemDelegate {
                 textFormat: Text.PlainText
                 horizontalAlignment: entry.asTile ? Text.AlignHCenter : Text.AlignLeft
                 elide: Text.ElideRight
-                color: Theme.colors.controls.text
+                color: entry.selected ? Theme.palette.selection.foreground : Theme.palette.text.label
                 font.family: Theme.textFont
                 font.pixelSize: entry.asTile ? 12 : 14
             }
@@ -72,7 +73,7 @@ Controls.ItemDelegate {
                 textFormat: Text.PlainText
                 visible: !entry.asTile && text.length > 0
                 elide: Text.ElideRight
-                color: Theme.colors.controls.disabledText
+                color: entry.detailColor
                 font.family: Theme.textFont
                 font.pixelSize: Theme.metrics.type.caption
             }
@@ -85,7 +86,7 @@ Controls.ItemDelegate {
             visible: !entry.asTile && text.length > 0
             text: entry.kindLabel
             elide: Text.ElideRight
-            color: Theme.colors.controls.disabledText
+            color: entry.detailColor
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.caption
         }

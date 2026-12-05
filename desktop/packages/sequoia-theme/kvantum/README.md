@@ -1,21 +1,17 @@
 The Kvantum theme is based on
 [MacSequoia-kde, Kvantum/MacSequoia](https://github.com/vinceliuice/MacSequoia-kde/tree/9d689859b541deb49731c900ef168c4985589b10/Kvantum/MacSequoia).
-The build fills the palette and widget text colors in `Sequoia.kvconfig` from
-the selected desktop scheme. The active and inactive toolbar fills in the
-selected SVG use the same background colors as the KDE headers. The generated
-theme is installed as `Sequoia-Dark`, as named in `Appearance.mjs`.
+The build fills `Sequoia.kvconfig` and the SVG with semantic colors from
+`Appearance.mjs`. The toolbar fills use the same backgrounds as the KDE
+headers. The generated theme is installed as `Sequoia-Dark`.
 
-`MacSequoiaDark.svg` uses the desktop's `accent` for active slider and
-progress fills, toggled combo boxes, the menu item highlight, and the
-highlighted resize grip. Menu, tooltip, and dock widget surfaces use
-`complementaryBackground`.
+The control accent marks focus rings and sliders. The filled accent is used
+for controls that carry white text, including toggled combo boxes. Menus and
+item views use the shared selection role. Menus, tooltips and dock widgets
+use the menu, popover and sidebar surfaces.
 
-`kvantumButtonBackground` supplies the neutral button and combo box fill.
-`kvantumPressedComboBackground` supplies the pressed combo box fill.
-`kvantumControlGlyph` colors chevrons and tree expanders, and
-`kvantumInputBackground` and `kvantumInputFocus` supply the line edit surface
-and focus paint. The SVG retains its opacity, gradients, shadows, and geometry
-hints. An alternate SVG can use these same placeholders or supply its own
-paint values.
+Neutral buttons and combo boxes share their normal, hovered and pressed
+fills. Chevrons and tree expanders use the label color, and line edits use
+the content background. The SVG retains the original geometry, shadows and
+other artwork details.
 
 See the [upstream license](../color-schemes/LICENSE) from the same revision.

@@ -5,52 +5,60 @@
     [theme-effective-id="firefox-compact-@colorScheme@@mozilla.org"],
     [theme-effective-id="default-theme@mozilla.org"]
   ) {
-    --toolbox-background-color: @header@;
-    --toolbox-background-color-inactive: @inactiveHeader@;
+    --toolbox-background-color: @toolbarBackground@;
+    --toolbox-background-color-inactive: @secondaryBackground@;
     --toolbox-background-gradient: none;
-    --toolbox-text-color: @headerText@;
-    --toolbox-text-color-inactive: @inactiveHeaderText@;
+    --toolbox-text-color: @label@;
+    --toolbox-text-color-inactive: @secondaryLabel@;
     --toolbar-background-color: var(--toolbox-background-color);
-    --toolbar-text-color: @foreground@;
+    --toolbar-text-color: @label@;
     --tabs-navbar-separator-color: transparent;
-    --chrome-content-separator-color: color-mix(in srgb, @header@, @background@);
+    --chrome-content-separator-color: @separator@;
     --toolbarbutton-icon-fill: currentColor;
-    --toolbarbutton-background-color-hover: @button@;
-    --toolbarbutton-background-color-active: color-mix(in srgb, @button@, @border@);
-    --toolbar-field-background-color: @field@;
-    --toolbar-field-background-color-focus: @panel@;
-    --toolbar-field-border-color: color-mix(in srgb, @header@, @border@);
-    --toolbar-field-border-color-focus: @focus@;
-    --toolbar-field-text-color: @foreground@;
-    --toolbar-field-text-color-focus: @foreground@;
-    --tab-background-color-selected: var(--toolbarbutton-background-color-active);
-    --tab-text-color-selected: @foreground@;
+    --toolbarbutton-background-color-hover: @hover@;
+    --toolbarbutton-background-color-active: @pressed@;
+    --toolbar-field-background-color: @controlBackground@;
+    --toolbar-field-background-color-focus: @focusedFieldBackground@;
+    --toolbar-field-border-color: @border@;
+    --toolbar-field-border-color-focus: @controlAccent@;
+    --toolbar-field-text-color: @documentText@;
+    --toolbar-field-text-color-focus: @documentText@;
+    --tab-background-color-selected: @activeSelectionBackground@;
+    --tab-text-color-selected: @selectedText@;
     /* Nova paints the gradient in a background layer, Proton uses an outline. */
     --tab-border-color-accent: none;
     --tab-border-color-selected: transparent;
     --tab-box-shadow-selected: none;
-    --sidebar-background-color: @background@;
-    --sidebar-text-color: @foreground@;
-    --sidebar-border-color: var(--chrome-content-separator-color);
-    --panel-background-color: @panel@;
-    --panel-text-color: @foreground@;
-    --popup-background-color: @panel@;
-    --popup-border-color: color-mix(in srgb, @panel@, @border@);
-    --urlbarview-background-color-hover: @button@;
-    --urlbarview-background-color-selected: var(--toolbarbutton-background-color-active);
-    --urlbarview-text-color-selected: @foreground@;
-    --urlbarview-text-color-secondary: color-mix(in srgb, @foreground@ 75%, transparent);
-    --urlbarview-separator-color: var(--popup-border-color);
-    --color-accent-primary: @accent@;
-    --color-accent-primary-selected: @accent@;
-    --color-accent-primary-hover: color-mix(in srgb, @accent@, black 10%);
-    --color-accent-primary-active: color-mix(in srgb, @accent@, black 20%);
-    --button-text-color-primary: @accentText@;
-    --focus-outline-color: @focus@;
-    --link-color: @focus@;
+    --sidebar-background-color: @sidebarBackground@;
+    --sidebar-text-color: @label@;
+    --sidebar-border-color: @separator@;
+    --panel-background-color: @popoverBackground@;
+    --panel-text-color: @label@;
+    --popup-background-color: @popoverBackground@;
+    --popup-border-color: @strongBorder@;
+    --urlbarview-background-color-hover: @hover@;
+    --urlbarview-background-color-selected: @activeSelectionBackground@;
+    --urlbarview-text-color-selected: @selectedText@;
+    --urlbarview-text-color-secondary: @secondaryLabel@;
+    --urlbarview-separator-color: @separator@;
+    --color-accent-primary: @accentFill@;
+    --color-accent-primary-selected: @accentFill@;
+    --color-accent-primary-hover: @accentFillHover@;
+    --color-accent-primary-active: @accentFillPressed@;
+    --button-text-color-primary: @selectedText@;
+    --focus-outline-color: @controlAccent@;
+    --link-color: @link@;
+    --link-color-visited: @visitedLink@;
+    --sequoia-tab-strip-background: @contentBackground@;
+    --sequoia-tab-hover: @hover@;
+    --sequoia-tab-divider: @separator@;
 
     &:-moz-window-inactive {
       --toolbar-background-color: var(--toolbox-background-color-inactive);
+    }
+
+    & #tabbrowser-tabs[orient="horizontal"] {
+      --tab-text-color-selected: var(--toolbar-text-color);
     }
 
 @urlbar@

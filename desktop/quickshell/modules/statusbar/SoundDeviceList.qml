@@ -15,7 +15,7 @@ ColumnLayout {
 
     Text {
         text: devices.input ? I18n.strings.soundInput : I18n.strings.soundOutput
-        color: Theme.colors.controls.text
+        color: Theme.palette.text.label
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.body
         font.weight: Font.DemiBold
@@ -23,7 +23,7 @@ ColumnLayout {
     Text {
         visible: devices.nodes.length === 0
         text: devices.input ? I18n.strings.noSoundInput : I18n.strings.noSoundOutput
-        color: Theme.colors.controls.disabledText
+        color: Theme.palette.text.secondaryLabel
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.body
     }
@@ -53,18 +53,19 @@ ColumnLayout {
                 textFormat: Text.PlainText
                 font: device.font
                 wrapMode: Text.Wrap
-                color: Theme.colors.controls.text
+                color: Theme.palette.text.label
             }
-            background: Rectangle {
-                radius: Theme.metrics.controlRadius
-                color: device.down || device.hovered || device.visualFocus ? Theme.colors.controlHighlight : "transparent"
+            background: ControlBackground {
+                pressed: device.down
+                hovered: device.hovered
+                focused: device.visualFocus
                 Text {
                     width: device.leftPadding
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: device.current ? "✓" : ""
                     font: device.font
-                    color: Theme.colors.controls.text
+                    color: Theme.palette.text.label
                 }
             }
         }

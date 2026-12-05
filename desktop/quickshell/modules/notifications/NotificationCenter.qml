@@ -96,7 +96,7 @@ Controls.Popup {
                             font.family: Theme.textFont
                             font.pixelSize: 16
                             font.weight: Font.Bold
-                            color: Theme.colors.controls.text
+                            color: Theme.palette.text.label
                             elide: Text.ElideRight
                         }
                         CapsuleButton {
@@ -164,7 +164,7 @@ Controls.Popup {
                 wrapMode: Text.Wrap
                 text: I18n.strings.noNotifications
                 textFormat: Text.PlainText
-                color: Theme.colors.controls.text
+                color: Theme.palette.text.label
                 font.family: Theme.textFont
                 font.pixelSize: Theme.metrics.type.body
                 font.weight: Font.DemiBold

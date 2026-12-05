@@ -15,7 +15,7 @@ StatusPopover {
             Layout.fillWidth: true
             Layout.topMargin: 3
             implicitHeight: 1
-            color: Theme.colors.menuDivider
+            color: Theme.palette.state.separator
         }
         SoundDeviceList { Layout.fillWidth: true }
         ShellMenuItem {

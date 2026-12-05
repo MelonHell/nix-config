@@ -50,8 +50,8 @@ Item {
             yScale: bubble.arrowUp ? -1 : 1
         }
         preferredRendererType: Shape.CurveRenderer
-        Outline { strokeWidth: 3; strokeColor: Theme.colors.tooltipOuterStroke; fillColor: Theme.colors.tooltipOuterStroke }
-        Outline { strokeWidth: 1; strokeColor: Theme.colors.tooltipInnerStroke; fillColor: Theme.colors.tooltipBackground }
+        Outline { strokeWidth: 3; strokeColor: Theme.palette.state.popupShadow; fillColor: "transparent" }
+        Outline { strokeWidth: 1; strokeColor: Theme.palette.state.strongBorder; fillColor: Theme.palette.surface.popover }
     }
 
     Text {
@@ -61,7 +61,7 @@ Item {
         height: bubble.titleHeight
         text: bubble.title
         textFormat: Text.PlainText
-        color: Theme.colors.tooltipText
+        color: Theme.palette.text.label
         font.family: Theme.textFont
         font.pixelSize: 14
         horizontalAlignment: Text.AlignHCenter
@@ -78,7 +78,7 @@ Item {
         visible: text.length > 0
         text: bubble.description
         textFormat: Text.PlainText
-        color: Theme.colors.tooltipText
+        color: Theme.palette.text.secondaryLabel
         font.family: Theme.textFont
         font.pixelSize: 12
         horizontalAlignment: Text.AlignHCenter

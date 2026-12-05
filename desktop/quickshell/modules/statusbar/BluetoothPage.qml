@@ -91,7 +91,7 @@ ColumnLayout {
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.body
             font.bold: true
-            color: Theme.colors.controls.text
+            color: Theme.palette.text.label
         }
 
         Controls.Switch {
@@ -116,7 +116,7 @@ ColumnLayout {
             : !page.devices.length ? I18n.strings.bluetoothNoDevices : ""
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.supporting
-        color: Theme.colors.controls.disabledText
+        color: Theme.palette.text.secondaryLabel
         wrapMode: Text.Wrap
     }
 
@@ -150,7 +150,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.textFont
         font.pixelSize: Theme.metrics.type.supporting
-        color: Theme.colors.controls.text
+        color: Theme.palette.text.label
     }
 
     ConnectivityRow {

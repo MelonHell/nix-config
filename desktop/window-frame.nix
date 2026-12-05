@@ -3,7 +3,8 @@
 let
   inherit (appearance) colorAlpha kconfigRgb;
   inherit (appearance.metrics.windowFrame) radius outlineWidth outerOutlineWidth;
-  inherit (appearance.scheme.frame) outline outerOutline;
+  inherit (appearance.scheme.frame) outerOutline;
+  outline = appearance.scheme.palette.state.strongBorder;
 in
 {
   kwinrc = {

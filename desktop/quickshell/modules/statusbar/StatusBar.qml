@@ -100,7 +100,7 @@ PanelWindow {
         width: parent.width
         height: Theme.metrics.menuBarHeight
         y: autoHide.hidden ? -height : 0
-        color: Theme.colors.barTint
+        color: Theme.materials.menuBarTint
         Behavior on y { NumberAnimation { duration: autoHide.transitionDuration; easing.type: Easing.OutCubic } }
 
         Flickable {
@@ -144,8 +144,8 @@ PanelWindow {
                     spacing: 0
                     buttonHeight: Theme.metrics.menuBarHeight
                     buttonPadding: 7
-                    foreground: Theme.colors.barText
-                    highlight: Theme.colors.controlHighlight
+                    foreground: Theme.palette.text.label
+                    highlight: Theme.palette.state.pressed
                     textFont: Theme.textFont
                     metrics: Theme.metrics
                     highlightOnHover: false
