@@ -69,7 +69,7 @@ export default {
         "cursorTheme": "macOS",
         "colorScheme": "MacSequoiaDark",
         "gtkTheme": "Sequoia-Dark",
-        "kvantumTheme": "MacSequoiaDark",
+        "kvantumTheme": "Sequoia-Dark",
         "kvantumSvg": "MacSequoiaDark.svg",
         "plasmaStyleDirectory": "plasma-style",
         "decorationButtons": "assets",

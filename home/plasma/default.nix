@@ -44,6 +44,9 @@ in
       };
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
 
+      # A per-user Kvantum selector shadows the system configuration.
+      "Kvantum/kvantum.kvconfig".General.theme = sequoiaTheme.kvantumTheme;
+
       # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
       "gtk-3.0/settings.ini".Settings = gtkSettings;
       "gtk-4.0/settings.ini".Settings = gtkSettings;

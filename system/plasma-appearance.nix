@@ -8,6 +8,14 @@
 let
   appearance = import ../home/plasma/appearance.nix { inherit lib; };
   sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit (inputs) plasma-manager; };
+  kvantumThemes = pkgs.buildEnv {
+    name = "sequoia-kvantum-themes";
+    paths = [
+      pkgs.qt6Packages.qtstyleplugin-kvantum
+      sequoiaTheme
+    ];
+    pathsToLink = [ "/share/Kvantum" ];
+  };
   lockscreen = pkgs.callPackage ../packages/sequoia-lockscreen {
     inherit (sequoiaTheme) sessionArtwork;
   };
@@ -36,7 +44,8 @@ in
     loginScreen
     pkgs.kdePackages.plasma-nm
     pkgs.apple-cursor
-    pkgs.libsForQt5.qtstyleplugin-kvantum
+    # Qt5 looks in the plugin’s share directory, which this package links to qt6Kvantum.
+    (pkgs.libsForQt5.qtstyleplugin-kvantum.override { qt6Kvantum = kvantumThemes; })
     pkgs.qt6Packages.qtstyleplugin-kvantum
     (pkgs.callPackage ../packages/kde-rounded-corners { })
     (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
