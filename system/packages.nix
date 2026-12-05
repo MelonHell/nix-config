@@ -22,6 +22,7 @@ in
     orca
     ayugram-desktop
     discord
+    (callPackage ../packages/discord-phoenix.nix { })
     fzf
     gh
     (callPackage ../packages/openwhispr.nix { })
