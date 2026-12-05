@@ -181,16 +181,21 @@ PanelWindow {
             }
         }
     }
-    DockTooltip {
+    TooltipBubble {
         id: tooltip
+        readonly property int gap: 14
+        wrapTitle: false
+        maximumWidth: panel.width
         title: panel.tooltipTile?.title ?? ""
-        iconPosition: {
+        readonly property point iconPosition: {
             const tile = panel.tooltipTile
             if (!tile) return Qt.point(0, 0)
             const anchor = tile.tooltipAnchor
             return Qt.point(panel.rowLeft + tile.x + anchor.x,
                 shelf.y + viewport.y + row.y + tile.y + anchor.y)
         }
+        anchorX: iconPosition.x
+        y: Math.round(iconPosition.y - height - gap)
         visible: panel.tooltipTile !== null && !tooltipDelay.running
     }
     onTooltipTileChanged: {

@@ -1,31 +1,34 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import Quickshell
 import Quickshell.Services.SystemTray
 
 StatusButton {
     id: button
     required property SystemTrayItem modelData
+    required property bool tooltipEnabled
     property ExportedMenu contextMenu
     signal menuRequested()
+    readonly property string tooltipDescription: {
+        const description = modelData?.tooltipDescription?.trim() ?? ""
+        return description === text ? "" : description
+    }
+    property bool tooltipReady: false
     imageSource: modelData?.icon || Quickshell.iconPath("application-x-executable")
-    text: modelData?.tooltipTitle || modelData?.title || modelData?.id || ""
+    text: modelData?.tooltipTitle?.trim() || modelData?.title?.trim() || modelData?.id || ""
     selected: contextMenu?.visible ?? false
     activeFocusOnTab: true
     background: BarButtonBackground { active: button.selected || button.visualFocus }
-    Controls.ToolTip {
-        id: toolTip
-        parent: button
-        visible: button.hovered && !button.selected && text.length > 0
-        delay: 500
-        text: button.text
-        contentItem: Text {
-            text: toolTip.text
-            textFormat: Text.PlainText
-            font: toolTip.font
-            color: toolTip.palette.toolTipText
-            wrapMode: Text.Wrap
+    Timer {
+        id: tooltipDelay
+        readonly property bool eligible: button.tooltipEnabled && button.visible && button.hovered
+            && !button.selected && !button.pressed && button.text.length > 0
+        interval: 500
+        onEligibleChanged: {
+            button.tooltipReady = false
+            if (eligible) restart()
+            else stop()
         }
+        onTriggered: button.tooltipReady = eligible
     }
 
     function activateItem() {

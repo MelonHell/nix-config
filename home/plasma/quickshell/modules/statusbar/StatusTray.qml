@@ -7,7 +7,8 @@ import qs.i18n
 Row {
     id: tray
     required property real availableWidth
-    required property real screenHeight
+    required property ShellScreen screen
+    required property Item panelContent
     required property Item popupAnchor
     property alias overflowButton: overflowButton
     property SystemTrayItem overflowMenuItem
@@ -27,7 +28,9 @@ Row {
         TrayItemButton {
             id: inlineButton
             width: tray.cellWidth
+            tooltipEnabled: !tray.menuVisible
             contextMenu: ExportedMenu { trayHandle: inlineButton.modelData?.menu ?? null }
+            onTooltipReadyChanged: if (tooltipReady) tooltip.owner = inlineButton
         }
     }
 
@@ -66,6 +69,8 @@ Row {
         }
     }
 
+    TrayTooltip { id: tooltip; targetScreen: tray.screen; panelContent: tray.panelContent }
+
     StatusPopover {
         id: overflow
         parent: tray.popupAnchor
@@ -87,7 +92,7 @@ Row {
             readonly property int columnCount: Math.max(1, Math.min(6, hiddenItems.values.length))
             implicitWidth: columnCount * cellWidth
             implicitHeight: Math.min(Math.ceil(count / columnCount) * cellHeight,
-                Math.max(cellHeight, Math.floor((tray.screenHeight - 90) / cellHeight) * cellHeight))
+                Math.max(cellHeight, Math.floor(((tray.screen?.height ?? 0) - 90) / cellHeight) * cellHeight))
             cellWidth: tray.cellWidth
             cellHeight: overflowButton.height
             clip: true
@@ -97,9 +102,12 @@ Row {
             onCurrentItemChanged: if (overflow.opened) currentItem?.forceActiveFocus()
             Controls.ScrollBar.vertical: Controls.ScrollBar {}
             delegate: TrayItemButton {
+                id: overflowItem
                 required property int index
                 width: grid.cellWidth
+                tooltipEnabled: overflow.opened && !grid.moving
                 onActiveFocusChanged: if (activeFocus) grid.currentIndex = index
+                onTooltipReadyChanged: if (tooltipReady) tooltip.owner = overflowItem
                 onMenuRequested: {
                     tray.overflowMenuItem = modelData
                     tray.openingOverflowMenu = true

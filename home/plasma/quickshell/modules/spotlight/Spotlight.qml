@@ -232,6 +232,16 @@ PanelWindow {
             id: apps
             objectName: "spotlightApps"
             readonly property int columns: Math.max(1, Math.floor(width / 92))
+            readonly property SpotlightEntry tooltipEntry: {
+                if (!spotlight.visible || !visible || moving || pinMenu.visible || !appHover.hovered)
+                    return null
+                // GridView places its hover handler on the scrolling content item.
+                const position = appHover.point.position
+                if (position.y < contentY || position.y >= contentY + height)
+                    return null
+                const tile = itemAt(position.x, position.y)
+                return tile?.titleTruncated ? tile : null
+            }
             anchors { left: search.left; right: search.right; top: parent.top; bottom: parent.bottom; topMargin: sheet.headerHeight; bottomMargin: 10 }
             visible: spotlight.browsing
             clip: true
@@ -244,6 +254,11 @@ PanelWindow {
                 objectProp: "id"
                 values: spotlight.visible && spotlight.browsing ? finder.applications : []
             }
+            onTooltipEntryChanged: {
+                if (tooltipEntry) tooltipDelay.restart()
+                else tooltipDelay.stop()
+            }
+            HoverHandler { id: appHover }
             Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: tile
@@ -308,5 +323,25 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    Timer {
+        id: tooltipDelay
+        interval: 700
+    }
+
+    TooltipBubble {
+        readonly property SpotlightEntry tile: apps.tooltipEntry
+        readonly property real gridTop: sheet.y + apps.y
+        readonly property real visibleTop: Math.max(gridTop, gridTop + (tile?.y ?? 0) - apps.contentY)
+        readonly property real visibleBottom: Math.min(gridTop + apps.height, gridTop + (tile ? tile.y + tile.height : 0) - apps.contentY)
+        readonly property int gap: 3
+
+        visible: !!tile && !tooltipDelay.running
+        title: tile?.text ?? ""
+        anchorX: sheet.x + apps.x + (tile ? tile.x + tile.width / 2 : 0) - apps.contentX
+        arrowUp: visibleTop < height + gap
+        y: Math.round(Math.max(0, Math.min(spotlight.height - height,
+            arrowUp ? visibleBottom + gap : visibleTop - height - gap)))
     }
 }

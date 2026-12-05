@@ -123,7 +123,8 @@ PanelWindow {
                         + Math.min(appBar.implicitWidth, bar.width / 2)
                     return Math.max(Math.min(cellWidth, remaining), remaining - headingsWidth)
                 }
-                screenHeight: panel.screen?.height ?? 0
+                screen: panel.screen
+                panelContent: panel.contentItem
                 popupAnchor: trayAnchor
             }
             Row {

@@ -9,6 +9,7 @@ Controls.ItemDelegate {
     required property var modelData
     required property bool selected
     property bool asTile: false
+    readonly property bool titleTruncated: caption.truncated
     signal pinRequested(point position)
     readonly property string kindLabel: {
         switch (modelData.kind) {
@@ -95,8 +96,4 @@ Controls.ItemDelegate {
         acceptedButtons: Qt.RightButton
         onTapped: point => entry.pinRequested(point.position)
     }
-
-    Controls.ToolTip.visible: asTile && hovered && caption.truncated
-    Controls.ToolTip.delay: 700
-    Controls.ToolTip.text: text
 }
