@@ -12,7 +12,7 @@ PanelWindow {
     required property ApplicationMenu application
     signal applicationsRequested()
     signal searchRequested()
-    readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible
+    readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible || devicesButton.selected
         || layoutButton.selected || volumeButton.selected || power.visible || connections.visible || controlCenter.visible
 
     anchors { top: true; left: true; right: true }
@@ -24,7 +24,7 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: clockButton.selected
+    WlrLayershell.keyboardFocus: clockButton.selected || tray.overflowVisible || devicesButton.selected
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
@@ -54,18 +54,28 @@ PanelWindow {
     }
 
     StatusPopoverAnchor {
+        id: trayAnchor
+        x: indicators.x + tray.x + tray.overflowButton.x
+        button: tray.overflowButton
+    }
+    StatusPopoverAnchor {
+        id: devicesAnchor
+        x: indicators.x + fixedIndicators.x + devicesButton.x
+        button: devicesButton
+    }
+    StatusPopoverAnchor {
         id: volumeAnchor
-        x: indicators.x + volumeButton.x
+        x: indicators.x + fixedIndicators.x + volumeButton.x
         button: volumeButton
     }
     StatusPopoverAnchor {
         id: controlAnchor
-        x: indicators.x + controlButton.x
+        x: indicators.x + fixedIndicators.x + controlButton.x
         button: controlButton
     }
     StatusPopoverAnchor {
         id: clockAnchor
-        x: indicators.x + clockButton.x
+        x: indicators.x + fixedIndicators.x + clockButton.x
         button: clockButton
     }
 
@@ -88,58 +98,73 @@ PanelWindow {
         Row {
             id: indicators
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-            StatusTray { id: tray }
-            VolumeButton { id: volumeButton; popupAnchor: volumeAnchor }
-            KeyboardLayoutButton { id: layoutButton }
-            StatusButton {
-                id: batteryButton
-                visible: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
-                symbol: "battery"
-                text: I18n.strings.battery.arg(Math.round(SystemStatus.battery.percentage * 100))
-                selected: power.visible
-                onClicked: openMenu(power)
-                ShellMenu {
-                    id: power
-                    ShellMenuItem { text: batteryButton.text; enabled: false }
-                    ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
+            StatusTray {
+                id: tray
+                // Keep room for application headings, capped so the tray can use half the panel.
+                availableWidth: {
+                    const remaining = bar.width - indicators.anchors.rightMargin - fixedIndicators.width
+                    const headingsWidth = headings.anchors.leftMargin + headings.anchors.rightMargin
+                        + Math.min(appBar.implicitWidth, bar.width / 2)
+                    return Math.max(Math.min(cellWidth, remaining), remaining - headingsWidth)
                 }
+                screenHeight: panel.screen?.height ?? 0
+                popupAnchor: trayAnchor
             }
-            StatusButton {
-                symbol: SystemStatus.networkIcon
-                text: SystemStatus.networkName
-                selected: connections.visible
-                onClicked: openMenu(connections)
-                ShellMenu {
-                    id: connections
-                    ShellMenuItem { text: SystemStatus.networkName; enabled: false }
-                    ShellMenuItem {
-                        visible: !!SystemStatus.wifi
-                        height: visible ? implicitHeight : 0
-                        text: I18n.strings.wifi
-                        checkable: true
-                        checked: Networking.wifiEnabled
-                        onTriggered: Networking.wifiEnabled = !Networking.wifiEnabled
+            Row {
+                id: fixedIndicators
+                RemovableDevicesButton { id: devicesButton; popupAnchor: devicesAnchor }
+                VolumeButton { id: volumeButton; popupAnchor: volumeAnchor }
+                KeyboardLayoutButton { id: layoutButton }
+                StatusButton {
+                    id: batteryButton
+                    visible: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
+                    symbol: "battery"
+                    text: I18n.strings.battery.arg(Math.round(SystemStatus.battery.percentage * 100))
+                    selected: power.visible
+                    onClicked: openMenu(power)
+                    ShellMenu {
+                        id: power
+                        ShellMenuItem { text: batteryButton.text; enabled: false }
+                        ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                     }
-                    ShellMenuSeparator {}
-                    ShellMenuItem { text: I18n.strings.networkSettings; onTriggered: SystemStatus.settings("kcm_networkmanagement") }
                 }
-            }
-            StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: panel.searchRequested() }
-            StatusButton {
-                id: controlButton
-                symbol: "controls"
-                text: I18n.strings.controlCenter
-                selected: controlCenter.visible
-                onClicked: controlCenter.open()
-                ControlCenter { id: controlCenter; parent: controlAnchor }
-            }
-            ClockButton {
-                id: clockButton
-                tasks: panel.application.tasks
-                targetScreen: panel.screen
-                popupAnchor: clockAnchor
-                otherPopupVisible: panel.otherPopupVisible
-                onPopupClosedByPointer: Qt.callLater(pointerPresence.retainHover)
+                StatusButton {
+                    symbol: SystemStatus.networkIcon
+                    text: SystemStatus.networkName
+                    selected: connections.visible
+                    onClicked: openMenu(connections)
+                    ShellMenu {
+                        id: connections
+                        ShellMenuItem { text: SystemStatus.networkName; enabled: false }
+                        ShellMenuItem {
+                            visible: !!SystemStatus.wifi
+                            height: visible ? implicitHeight : 0
+                            text: I18n.strings.wifi
+                            checkable: true
+                            checked: Networking.wifiEnabled
+                            onTriggered: Networking.wifiEnabled = !Networking.wifiEnabled
+                        }
+                        ShellMenuSeparator {}
+                        ShellMenuItem { text: I18n.strings.networkSettings; onTriggered: SystemStatus.settings("kcm_networkmanagement") }
+                    }
+                }
+                StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: panel.searchRequested() }
+                StatusButton {
+                    id: controlButton
+                    symbol: "controls"
+                    text: I18n.strings.controlCenter
+                    selected: controlCenter.visible
+                    onClicked: controlCenter.open()
+                    ControlCenter { id: controlCenter; parent: controlAnchor }
+                }
+                ClockButton {
+                    id: clockButton
+                    tasks: panel.application.tasks
+                    targetScreen: panel.screen
+                    popupAnchor: clockAnchor
+                    otherPopupVisible: panel.otherPopupVisible
+                    onPopupClosedByPointer: Qt.callLater(pointerPresence.retainHover)
+                }
             }
         }
     }

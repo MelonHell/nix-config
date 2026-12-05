@@ -5,4 +5,5 @@ DockPreferences 1.0 DockPreferences.qml
 EdgeAutoHide 1.0 EdgeAutoHide.qml
 FolderContents 1.0 FolderContents.qml
 singleton NotificationService 1.0 NotificationService.qml
+singleton RemovableDevices 1.0 RemovableDevices.qml
 TaskService 1.0 TaskService.qml

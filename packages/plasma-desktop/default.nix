@@ -6,7 +6,10 @@ kdePackages.plasma-desktop.overrideAttrs (old: {
   pname = "sequoia-desktop-menus";
   outputs = [ "out" ];
   separateDebugInfo = false;
-  patches = (old.patches or [ ]) ++ [ ./folder-menus.patch ];
+  patches = (old.patches or [ ]) ++ [
+    ./folder-menus.patch
+    ./clipboard.patch
+  ];
   postPatch = (old.postPatch or "") + ''
     cp ${./desktopmenu.h} containments/desktop/plugins/folder/desktopmenu.h
     cp ${./desktopmenu.cpp} containments/desktop/plugins/folder/desktopmenu.cpp

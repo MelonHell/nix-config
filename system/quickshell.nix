@@ -41,6 +41,9 @@ in
     (pkgs.writeShellScriptBin "shell-appmenu" ''
       exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/appmenu.py}
     '')
+    (pkgs.writeShellScriptBin "shell-removable-devices" ''
+      exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/removable-devices.py} ${pkgs.kdePackages.dolphin}/bin/dolphin
+    '')
     (pkgs.writeShellScriptBin "dock-indicators" ''
       exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/indicators.py}
     '')
