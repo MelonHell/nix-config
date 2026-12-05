@@ -45,7 +45,6 @@
         --tab-background-color-selected: var(--toolbar-background-color);
         --tab-background-color-hover: color-mix(in srgb, var(--toolbar-background-color), currentColor 12%);
         --tab-border-radius: 4px;
-        --tab-max-width: 100vw;
 
         :root:not([uidensity="touch"]) & {
           --tab-margin-block: 2px;
