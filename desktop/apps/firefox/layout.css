@@ -1,42 +1,26 @@
     &:not([inFullscreen], [sizemode="fullscreen"], [popup-window], [mini-window], [taskbartab]) #navigator-toolbox:not([tabs-hidden]) {
-      & > #nav-bar {
-        order: 1;
-      }
-
-      & > #PersonalToolbar {
-        order: 2;
-      }
-
       & > #TabsToolbar {
-        order: 3;
-        background-color: color-mix(in srgb, var(--toolbar-background-color) 35%, @background@);
+        background-color: color-mix(in srgb, var(--toolbar-background-color) 56%, black);
 
-        & > :is(.titlebar-buttonbox-container, .titlebar-spacer) {
-          display: none;
+        /* Leave a small drag area before the tab strip. */
+        & > .titlebar-spacer[type="pre-tabs"] {
+          width: 14px;
         }
       }
 
-      /* Use Firefox's existing navigation toolbar controls. The menubar still
-         owns the controls when it is permanently visible. */
-      :root[customtitlebar] &:has(> #toolbar-menubar:is([autohide], [collapsed])) > #nav-bar > .titlebar-buttonbox-container {
-        display: flex;
+      & > #PersonalToolbar {
+        background-image: none;
+
+        :root:not([uidensity="compact"], [uidensity="touch"]) & toolbarbutton.bookmark-item:not(.subviewbutton) {
+          padding: 6px;
+        }
       }
 
-      :root[customtitlebar] & > #nav-bar:not([customizing]) #nav-bar-customization-target > toolbarspring {
-        -moz-window-dragging: drag;
-      }
-
-      /* Firefox's flexible spacers center the field around customized buttons
-         and collapse on narrow windows. Keep their normal behavior when moved. */
+      /* Give extra width to the address field as the window grows.
+         Firefox still handles spring sizing and toolbar overflow. */
       @media (min-width: 850px) {
-        & > #nav-bar:not([customizing]) #nav-bar-customization-target:has(> toolbarspring:not(#vertical-spacer) ~ #urlbar-container ~ toolbarspring:not(#vertical-spacer)) {
-          & > toolbarspring:not(#vertical-spacer) {
-            max-width: none;
-          }
-
-          & > #urlbar-container {
-            max-width: min(70vw, 850px);
-          }
+        & > #nav-bar:not([customizing]) #nav-bar-customization-target > toolbarspring:not(#vertical-spacer) {
+          max-width: max(24px, calc(112px - (100vw - 850px) / 2));
         }
       }
 
@@ -44,24 +28,19 @@
         --tab-background-color: transparent;
         --tab-background-color-selected: var(--toolbar-background-color);
         --tab-background-color-hover: color-mix(in srgb, var(--toolbar-background-color), currentColor 12%);
-        --tab-border-radius: 4px;
+        --tab-border-radius: 8px;
 
-        :root:not([uidensity="touch"]) & {
-          --tab-margin-block: 2px;
-          --tab-min-height: 30px;
+        & .tab-content:not([pinned]) {
+          padding-inline: 12px 8px;
         }
 
-        /* Inset dividers between idle tabs don't affect their hit or drag areas. */
-        & .tabbrowser-tab:not([selected], [multiselected], [pinned], :hover)
-          + .tabbrowser-tab:not([selected], [multiselected], [pinned], :hover)
-          > .tab-stack::before {
-          position: absolute;
-          inset-block: 7px;
-          inset-inline-start: 0;
-          width: 1px;
-          background-color: color-mix(in srgb, currentColor 14%, transparent);
-          content: "";
-          pointer-events: none;
+        /* Join the selected tab to the navigation surface with square lower
+           corners. Dragged tabs retain their own outline and full shape. */
+        &:not([movingtab]) .tab-background[selected] {
+          margin-block-end: 0;
+          border-block-end-width: 0;
+          border-end-start-radius: 0;
+          border-end-end-radius: 0;
         }
       }
     }

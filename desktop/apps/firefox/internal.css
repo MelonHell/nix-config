@@ -8,8 +8,9 @@
     --newtab-background-card: @panel@;
     --newtab-text-primary-color: @foreground@;
     --newtab-text-secondary-text: color-mix(in srgb, @foreground@ 72%, @background@);
-    --newtab-element-hover-color: color-mix(in srgb, @background@ 90%, @foreground@);
-    --newtab-element-active-color: color-mix(in srgb, @background@ 82%, @foreground@);
+    --newtab-text-secondary-color: color-mix(in srgb, @foreground@ 80%, transparent);
+    --newtab-element-hover-color: color-mix(in srgb, @background@ 95%, @foreground@);
+    --newtab-element-active-color: color-mix(in srgb, @background@ 90%, @foreground@);
     --newtab-primary-action-background: color-mix(in srgb, @accent@ 84%, black);
     --newtab-primary-element-text-color: @accentText@;
     --newtab-button-focus-border: @focus@;
@@ -24,16 +25,6 @@
 
     & .context-menu {
       background: @panel@;
-      border-radius: 12px;
-      box-shadow: var(--box-shadow-level-3), 0 0 0 1px @border@;
-
-      & > ul {
-        padding: 5px;
-      }
-
-      & > ul > li > :is(a, button) {
-        border-radius: 6px;
-      }
 
       & > ul > li.separator {
         border-block-end-color: @border@;
@@ -45,20 +36,75 @@
       --panel-list-background-color: @panel@;
       --panel-list-text-color: @foreground@;
       --panel-list-border-color: @border@;
-      --panel-list-border-radius: 12px;
     }
 
     & .confirmation-dialog {
       --dialog-background-color: @panel@;
       --dialog-border-color: @border@;
-      --dialog-border-radius: 12px;
     }
 
     & .search-wrapper content-search-handoff-ui {
-      --content-search-handoff-ui-border-radius: 12px;
+      --box-shadow-level-3: 0 1px 5px rgb(0 0 0 / 18%);
+      --content-search-handoff-ui-border-radius: var(--border-radius-circle);
       --content-search-handoff-ui-unfocused-border-color: @border@;
       --content-search-handoff-ui-fakefocus-border-color: @focus@;
+
+      &:hover {
+        --box-shadow-level-3: 0 2px 7px rgb(0 0 0 / 24%);
+      }
     }
+
+    & .top-site-outer .tile {
+      inline-size: 56px;
+      block-size: 56px;
+      border-radius: 50%;
+      box-shadow: 0 2px 3px rgb(0 0 0 / 24%);
+
+      & .icon-wrapper:has(.rich-icon) {
+        inline-size: 32px;
+        block-size: 32px;
+        border-radius: 50%;
+      }
+    }
+
+    /* Nova end-aligns the tile in its row. Keep the smaller badge level with Add. */
+    & .nova-enabled .top-site-outer .tile {
+      margin-block-end: 4px;
+    }
+
+    & .top-sites-list:not(.dnd-active) .top-site-outer:not(.add-button-tile):is(.active, :hover, :has(:focus-visible)) {
+      background-color: var(--newtab-element-hover-color);
+    }
+
+    & :is(.card-outer .card, .ds-card-grid-border .ds-card:not(.placeholder)) {
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+    }
+
+    & :is(.card-outer .card-preview-image-outer, .ds-card-grid-border .ds-card:not(.placeholder) .img-wrapper img) {
+      border-start-start-radius: 6px;
+      border-start-end-radius: 6px;
+    }
+  }
+
+  /* Firefox View's shadow components inherit the page's surface and fade. */
+  :root:has(> body > main#pages):not([lwt-newtab]) {
+    --fxview-background-color: @background@;
+    --fxview-background-color-secondary: @panel@;
+    --fxview-text-primary-color: @foreground@;
+    --fxview-text-color-hover: var(--fxview-text-primary-color);
+    --fxview-primary-action-background: color-mix(in srgb, @accent@ 64%, @foreground@);
+    --focus-outline-color: @focus@;
+    --sequoia-fxview-card-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+    --sequoia-fxview-sticky-fade: 40%;
+  }
+
+  details.card-container {
+    box-shadow: var(--sequoia-fxview-card-shadow, 0 2px 6px rgb(0 0 0 / 15%));
+  }
+
+  .sticky-container.bottom-fade {
+    background: linear-gradient(to bottom, var(--fxview-background-color) var(--sequoia-fxview-sticky-fade, 95%), transparent);
   }
 
   /* Reader uses the same body classes for Auto and the explicit Light/Dark choices. */
@@ -78,11 +124,6 @@
     --popup-button-border: @border@;
     --icon-fill: @foreground@;
     --icon-disabled-fill: color-mix(in srgb, @foreground@ 40%, transparent);
-
-    & .reader-toolbar,
-    & .dropdown .dropdown-popup {
-      border-radius: 12px;
-    }
   }
 }
 
@@ -101,8 +142,6 @@
       --content-search-handoff-ui-color: #fbfbfe;
       --content-search-handoff-ui-fill: #fbfbfe;
       --content-search-handoff-ui-caret-color: #fbfbfe;
-      --content-search-handoff-ui-border-width: 1px;
-      --content-search-handoff-ui-border-radius: 12px;
       --content-search-handoff-ui-unfocused-border-color: color-mix(in srgb, @border@ 72%, #b89be9);
       --content-search-handoff-ui-fakefocus-border-color: @focus@;
       --content-search-handoff-ui-fakefocus-box-shadow-inner: @focus@;

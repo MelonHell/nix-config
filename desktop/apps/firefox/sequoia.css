@@ -49,27 +49,13 @@
     --focus-outline-color: @focus@;
     --link-color: @focus@;
 
-    @media (prefers-contrast: no-preference) {
-      --panel-separator-color: color-mix(in srgb, currentColor 12%, transparent);
-    }
-
     &:-moz-window-inactive {
       --toolbar-background-color: var(--toolbox-background-color-inactive);
     }
 
-    & #urlbar {
-      @media -moz-pref("browser.nova.enabled") {
-        --chrome-box-shadow: rgb(0 0 0 / 30%);
-      }
-
-      /* Proton drops the field's focus outline when the results view opens. */
-      @media not -moz-pref("browser.nova.enabled") {
-        --urlbar-input-container-outline-open-focused: 1px solid var(--toolbar-field-border-color-focus);
-        --urlbar-input-container-outline-offset-open: -1px;
-      }
-    }
-
-@surfaces@
+@urlbar@
+@panels@
+@icons@
   }
 
   :root:is(

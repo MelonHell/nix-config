@@ -33,10 +33,15 @@ let
     titlebarButtonSize = toString windowFrame.titlebarButtonSize;
     titlebarButtonSpacing = toString windowFrame.titlebarButtonSpacing;
   };
-  chromeSource = lib.replaceStrings [ "@layout@" "@surfaces@" ] (map builtins.readFile [
-    ./layout.css
-    ./surfaces.css
-  ]) (builtins.readFile ./sequoia.css);
+  chromeSource = lib.replaceStrings [ "@layout@" "@urlbar@" "@panels@" "@icons@" ] (map
+    builtins.readFile
+    [
+      ./layout.css
+      ./urlbar.css
+      ./chromefox-panels.css
+      ./chromefox-icons.css
+    ]
+  ) (builtins.readFile ./sequoia.css);
   renderStylesheet =
     name: source: variables:
     let
@@ -55,6 +60,8 @@ let
         "chrome/browser/builtin-addons/newtab/data/css/activity-stream.css" = internal;
         "chrome/browser/builtin-addons/newtab/data/css/nova/activity-stream.css" = internal;
         "chrome/browser/skin/classic/browser/privatebrowsing/aboutPrivateBrowsing.css" = internal;
+        "chrome/browser/content/browser/firefoxview/firefoxview.css" = internal;
+        "chrome/browser/content/browser/firefoxview/card-container.css" = internal;
       };
       "omni.ja"."chrome/toolkit/skin/classic/global/aboutReader.css" = internal;
     }
@@ -65,8 +72,9 @@ in
     lib.mkDefault (
       pkgs.firefox.overrideAttrs (previous: {
         buildCommand = previous.buildCommand + ''
-          ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${stylesheets} ${buttonAssets}
+          ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${stylesheets} ${buttonAssets} ${./chromefox/icons}
           install -Dm644 -t "$out/share/doc/sequoia-firefox" ${buttonAssets}/{LICENSE,README.md}
+          install -Dm644 ${./chromefox/LICENSE} "$out/share/doc/sequoia-firefox/ChromeFox-LICENSE"
         '';
       })
     )

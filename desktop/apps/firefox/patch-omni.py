@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 
 STYLESHEET = "chrome/browser/skin/classic/browser/browser.css"
+BROWSER_SKIN = PurePosixPath(STYLESHEET).parent
 END_RECORD = struct.Struct("<4s4H2IH")
 SVG = "http://www.w3.org/2000/svg"
 BUTTONS = ("close", "minimize", "maximize", "restore")
@@ -35,7 +36,7 @@ def open_omni(path):
 
 
 def write_buttons(archive, assets):
-    destination = PurePosixPath(STYLESHEET).parent / "sequoia-buttons"
+    destination = BROWSER_SKIN / "sequoia-buttons"
     for button in BUTTONS:
         source = ET.parse(assets / f"{button}.svg").getroot()
         definitions = source.find(f"{{{SVG}}}defs")
@@ -60,7 +61,7 @@ def write_buttons(archive, assets):
             archive.writestr(entry, ET.tostring(icon))
 
 
-def patch_omni(path, stylesheets, assets):
+def patch_omni(path, stylesheets, assets, chromefox_icons):
     output = path.with_suffix(".sequoia")
     with open_omni(path) as original:
         missing = stylesheets.keys() - set(original.namelist())
@@ -81,10 +82,13 @@ def patch_omni(path, stylesheets, assets):
                 patched.writestr(entry, contents)
             if STYLESHEET in stylesheets:
                 write_buttons(patched, assets)
+                for icon in sorted(chromefox_icons.glob("*.svg")):
+                    entry = zipfile.ZipInfo(str(BROWSER_SKIN / "chromefox-icons" / icon.name))
+                    patched.writestr(entry, icon.read_bytes())
     output.replace(path)
 
 
 if __name__ == "__main__":
-    directory, manifest, assets = map(Path, sys.argv[1:])
+    directory, manifest, assets, chromefox_icons = map(Path, sys.argv[1:])
     for archive, stylesheets in json.loads(manifest.read_bytes()).items():
-        patch_omni(directory / archive, stylesheets, assets)
+        patch_omni(directory / archive, stylesheets, assets, chromefox_icons)

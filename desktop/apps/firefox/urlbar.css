@@ -1,0 +1,52 @@
+    /* Keep the address field rounded at each toolbar density. Firefox lays
+       out the field, its page actions and the expanded results. */
+    &:not([cropped-mini-window]) #urlbar:not([in-page]) {
+      --urlbar-border-radius: calc(var(--urlbar-height) / 2);
+      --urlbar-background-color: color-mix(in srgb, @header@, @button@ 55%);
+      --sequoia-urlbar-focus-fill: color-mix(in srgb, @button@, @border@ 55%);
+      --urlbar-background-color-focus: var(--sequoia-urlbar-focus-fill);
+      --urlbar-background-border-radius: var(--urlbar-border-radius);
+      --urlbar-background-border: none;
+      --urlbar-background-border-focused: none;
+      --urlbar-background-outline-focused: none;
+      --urlbar-input-container-outline-open: none;
+      --urlbar-input-container-outline-open-focused: none;
+      --urlbar-background-border-open: none;
+      --chrome-box-shadow: rgb(0 0 0 / 30%);
+
+      /* Standard suggestions have a roomier label and favicon gutter.
+         Firefox still chooses the narrow, rich and special result layouts. */
+      & .urlbarView-row:not([type="tip"], [type="dynamic"]) {
+        border-radius: 8px;
+
+        @media (min-width: 680px) {
+          --urlbarview-row-padding-inline: 12px;
+        }
+      }
+
+      @media not -moz-pref("browser.nova.enabled") {
+        :root:not([uidensity="compact"], [uidensity="touch"]) & {
+          --urlbarview-row-padding-block: 8px;
+        }
+      }
+
+      @media -moz-pref("browser.nova.enabled") {
+        :root:not([uidensity="compact"], [uidensity="touch"]) & .urlbarView-row:not([type="tip"], [type="dynamic"]) {
+          --urlbarview-row-extra-padding-block: 2px;
+        }
+      }
+
+      & .urlbar-input {
+        caret-color: @focus@;
+      }
+
+      &[popover-open] {
+        --urlbar-background-color-focus: @panel@;
+        --urlbar-background-border-radius: 12px;
+        --urlbar-background-border-top-radius-open: var(--urlbar-background-border-radius);
+
+        &[focused] > .urlbar-input-container {
+          background-color: var(--sequoia-urlbar-focus-fill);
+        }
+      }
+    }
