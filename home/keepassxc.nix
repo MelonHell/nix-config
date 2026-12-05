@@ -10,9 +10,11 @@ let
   configPath = lib.escapeShellArg "${configDir}/keepassxc.ini";
   settingsFile = config.xdg.configFile."keepassxc/keepassxc.ini";
   secretServiceEnabled = lib.boolToString config.programs.keepassxc.settings.FdoSecrets.Enabled;
+  sshAgentEnabled = lib.boolToString config.programs.keepassxc.settings.SSHAgent.Enabled;
 in
 {
   xdg.autostart.enable = true;
+  systemd.user.sessionVariables.SSH_AUTH_SOCK = "\${XDG_RUNTIME_DIR}/ssh-agent";
 
   programs.keepassxc = {
     enable = true;
@@ -20,6 +22,7 @@ in
     settings = {
       General.ConfigVersion = 2;
       FdoSecrets.Enabled = true;
+      SSHAgent.Enabled = true;
       Browser = {
         Enabled = true;
         BestMatchOnly = true;
@@ -73,5 +76,6 @@ in
       )
     fi
     run ${lib.getExe pkgs.crudini} --set ${configPath} FdoSecrets Enabled ${secretServiceEnabled}
+    run ${lib.getExe pkgs.crudini} --set ${configPath} SSHAgent Enabled ${sshAgentEnabled}
   '';
 }
