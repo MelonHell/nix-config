@@ -1,8 +1,15 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   configDir = "${config.xdg.configHome}/keepassxc";
+  configPath = lib.escapeShellArg "${configDir}/keepassxc.ini";
   settingsFile = config.xdg.configFile."keepassxc/keepassxc.ini";
+  secretServiceEnabled = lib.boolToString config.programs.keepassxc.settings.FdoSecrets.Enabled;
 in
 {
   xdg.autostart.enable = true;
@@ -12,6 +19,7 @@ in
     autostart = true;
     settings = {
       General.ConfigVersion = 2;
+      FdoSecrets.Enabled = true;
       Browser = {
         Enabled = true;
         BestMatchOnly = true;
@@ -40,18 +48,30 @@ in
     };
   };
 
+  xdg.dataFile."dbus-1/services/org.freedesktop.secrets.service".text = ''
+    [D-BUS Service]
+    Name=org.freedesktop.secrets
+    Exec=${lib.getExe config.programs.keepassxc.package}
+  '';
+
+  programs.plasma.configFile.kwalletrc = {
+    Wallet.Enabled = false;
+    "org.freedesktop.secrets".apiEnabled = false;
+  };
+
   # Seed a writable INI on first use so KeePassXC can persist settings and browser associations.
   xdg.configFile."keepassxc/keepassxc.ini".enable = lib.mkForce false;
 
   home.activation.seedKeePassXCSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [[ ! -e ${lib.escapeShellArg "${configDir}/keepassxc.ini"} ]]; then
+    if [[ ! -e ${configPath} ]]; then
       (
         umask 077
         run mkdir -p -- ${lib.escapeShellArg configDir}
         run cp --update=none --no-preserve=mode -- \
           ${lib.escapeShellArg settingsFile.source} \
-          ${lib.escapeShellArg "${configDir}/keepassxc.ini"}
+          ${configPath}
       )
     fi
+    run ${lib.getExe pkgs.crudini} --set ${configPath} FdoSecrets Enabled ${secretServiceEnabled}
   '';
 }

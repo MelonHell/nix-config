@@ -1,3 +1,4 @@
+{ lib, ... }:
 {
   services.xserver.xkb = {
     layout = "us,ru";
@@ -5,6 +6,11 @@
   };
 
   hardware.bluetooth.enable = true;
+  security.pam.services = {
+    sddm.kwallet.enable = false;
+    login.kwallet.enable = lib.mkForce false;
+    kde.kwallet.enable = lib.mkForce false;
+  };
   programs.gpu-screen-recorder.ui.enable = true;
   security.rtkit.enable = true;
   services.pipewire.pulse.enable = true;
