@@ -55,7 +55,13 @@
   hardware.uinput.enable = true;
 
   programs.git.enable = true;
-  programs.firefox.enable = true;
+  programs.firefox = {
+    enable = true;
+    preferences = {
+      "widget.gtk.global-menu.enabled" = true;
+      "widget.gtk.global-menu.wayland.enabled" = true;
+    };
+  };
   programs.nix-index-database.comma.enable = true;
 
   nixpkgs.config.allowUnfree = true;
