@@ -30,8 +30,8 @@
       url = "file+https://nix-obtainium.invalid/github/OpenWhispr/openwhispr?asset=OpenWhispr-*-linux-x86_64.AppImage";
       flake = false;
     };
-    tabby = {
-      url = "file+https://nix-obtainium.invalid/github/Eugeny/tabby?asset=tabby-*-linux-x64.deb";
+    photocraft = {
+      url = "file+https://nix-obtainium.invalid/github/storytold/photocraft?asset=photocraft-*-linux-x86_64.deb";
       flake = false;
     };
     apple-fonts = {

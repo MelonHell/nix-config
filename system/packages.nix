@@ -28,9 +28,9 @@ in
     fzf
     gh
     (callPackage ../packages/openwhispr.nix { })
+    (callPackage ../packages/photocraft.nix { })
     prismlauncher
     sourcegit
     vscode
-    (callPackage ../packages/tabby.nix { })
   ];
 }
