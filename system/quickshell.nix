@@ -92,6 +92,8 @@ in
     description = "Quickshell desktop shell";
     # systemd must release the shell's D-Bus names and helpers before relaunch.
     environment.QS_DISABLE_CRASH_HANDLER = "1";
+    # Keep Qt Quick rendering and Wayland popup handling on the same thread.
+    environment.QSG_RENDER_LOOP = "basic";
     # KDE resolves launchers with TryExec against the graphical session's PATH.
     enableDefaultPath = false;
     partOf = [ "graphical-session.target" ];
