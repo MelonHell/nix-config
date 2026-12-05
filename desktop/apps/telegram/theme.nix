@@ -25,36 +25,17 @@ let
   canvasBackground = desktop.kvantumDarkShade;
   hover = desktop.viewAlternateBackground;
   pressed = desktop.complementaryBackground;
-  mix =
-    percent: background: foreground:
-    "#"
-    +
-      lib.concatMapStrings
-        (
-          start:
-          let
-            channel = color: lib.fromHexString (builtins.substring start 2 color);
-            value = (channel background * (100 - percent) + channel foreground * percent) / 100;
-          in
-          lib.fixedWidthString 2 "0" (lib.toHexString value)
-        )
-        [
-          1
-          3
-          5
-        ];
-  # The reference passes a warm wallpaper tint through the chat list and rail.
-  chatListBackground = mix 45 windowBackground "#423641";
-  railBackground = mix 63 canvasBackground chatListBackground;
-  searchBackground = mix 30 chatListBackground complementaryAlternateBackground;
-  # The full accent works for glyphs. A darker fill keeps white text legible.
-  accentFill = mix 79 canvasBackground accent;
-  accentText = mix 40 accent selectionText;
-  accentSecondaryText = mix 10 selectionText accent;
-  selected = mix 65 canvasBackground accent;
-  mutedText = mix 20 desktop.viewMutedText windowText;
-  activeHover = mix 85 canvasBackground accent;
-  activePressed = mix 70 canvasBackground accent;
+  chatListBackground = windowAlternateBackground;
+  railBackground = desktop.kvantumInactiveAlternateBase;
+  searchBackground = desktop.complementaryBackground;
+  accentText = desktop.kvantumSelectionBackground;
+  selected = desktop.selectionAlternateBackground;
+  mutedText = desktop.kvantumInactiveToolbarText;
+  activeHover = desktop.kvantumLink;
+  activePressed = selected;
+  # Convert Qt #AARRGGBB to Telegram #RRGGBBAA.
+  selectionOverlay =
+    "#" + builtins.substring 3 6 shell.selection + builtins.substring 1 2 shell.selection;
   palette = {
     windowBg = canvasBackground;
     windowFg = windowText;
@@ -65,12 +46,12 @@ let
     windowSubTextFgOver = buttonMutedText;
     windowBoldFg = windowText;
     windowBoldFgOver = windowText;
-    windowBgActive = accentFill;
+    windowBgActive = accent;
     windowFgActive = selectionText;
     windowActiveTextFg = accentText;
     windowShadowFgFallback = canvasBackground;
 
-    activeButtonBg = accentFill;
+    activeButtonBg = accent;
     activeButtonBgOver = activeHover;
     activeButtonBgRipple = activePressed;
     activeButtonFg = selectionText;
@@ -95,7 +76,7 @@ let
     menuSubmenuArrowFg = headerText;
     menuFgDisabled = mutedText;
     menuSeparatorFg = complementaryAlternateBackground;
-    placeholderFg = mix 30 desktop.viewMutedText windowText;
+    placeholderFg = mutedText;
     placeholderFgActive = buttonMutedText;
     inputBorderFg = complementaryAlternateBackground;
     filterInputBorderFg = searchBackground;
@@ -145,7 +126,7 @@ let
     dialogsVerifiedIconFg = chatListBackground;
     dialogsSendingIconFg = mutedText;
     dialogsSentIconFg = accentText;
-    dialogsUnreadBg = accentFill;
+    dialogsUnreadBg = accent;
     dialogsUnreadBgMuted = complementaryAlternateBackground;
     dialogsUnreadFg = selectionText;
     dialogsBgOver = searchBackground;
@@ -155,14 +136,14 @@ let
     dialogsTextFgServiceOver = accentText;
     dialogsVerifiedIconBgOver = accentText;
     dialogsSentIconFgOver = accentText;
-    dialogsUnreadBgOver = accentFill;
+    dialogsUnreadBgOver = accent;
     dialogsUnreadBgMutedOver = complementaryAlternateBackground;
-    dialogsBgActive = accentFill;
-    dialogsDateFgActive = accentSecondaryText;
-    dialogsTextFgActive = accentSecondaryText;
+    dialogsBgActive = accent;
+    dialogsDateFgActive = selectionText;
+    dialogsTextFgActive = selectionText;
     dialogsDraftFgActive = selectionText;
     dialogsUnreadBgMutedActive = windowText;
-    dialogsUnreadFgActive = activePressed;
+    dialogsUnreadFgActive = accent;
     dialogsRippleBg = searchBackground;
     dialogsRippleBgActive = activePressed;
     searchedBarBg = searchBackground;
@@ -180,7 +161,7 @@ let
     sideBarTextFgActive = accentText;
     sideBarIconFg = buttonMutedText;
     sideBarIconFgActive = accentText;
-    sideBarBadgeBg = accentFill;
+    sideBarBadgeBg = accent;
     sideBarBadgeBgMuted = complementaryAlternateBackground;
 
     profileStatusFgOver = mutedText;
@@ -190,37 +171,37 @@ let
     historyLinkInFgSelected = selectionText;
     historyLinkOutFg = selectionText;
     historyLinkOutFgSelected = selectionText;
-    historyOutIconFg = accentSecondaryText;
-    historySendingOutIconFg = accentSecondaryText;
+    historyOutIconFg = selectionText;
+    historySendingOutIconFg = selectionText;
     historySendingInIconFg = buttonMutedText;
     historyCallArrowInFg = accentText;
     historyUnreadBarBg = windowAlternateBackground;
     historyUnreadBarFg = windowText;
     msgInBg = desktop.kvantumMidShade;
-    msgOutBg = accentFill;
+    msgOutBg = accent;
     msgInBgSelected = selected;
     msgOutBgSelected = selected;
-    msgSelectOverlay = desktop.selectionAlternateBackground + "4c";
-    msgStickerOverlay = desktop.selectionAlternateBackground + "7f";
+    msgSelectOverlay = selectionOverlay;
+    msgStickerOverlay = selectionOverlay;
     msgInServiceFg = accentText;
-    msgOutServiceFg = accentSecondaryText;
+    msgOutServiceFg = selectionText;
     msgInDateFg = buttonMutedText;
-    msgOutDateFg = accentSecondaryText;
-    msgServiceBg = pressed + "d5";
+    msgOutDateFg = selectionText;
+    msgServiceBg = pressed;
     msgServiceBgSelected = selected;
     msgInReplyBarColor = accentText;
-    msgOutReplyBarColor = accentSecondaryText;
+    msgOutReplyBarColor = selectionText;
     msgInMonoFg = accentText;
-    msgOutMonoFg = accentSecondaryText;
+    msgOutMonoFg = selectionText;
     msgInMonoFgSelected = selectionText;
     msgOutMonoFgSelected = selectionText;
     msgFileThumbLinkOutFg = selectionText;
-    msgFileInBg = accentFill;
+    msgFileInBg = accent;
     msgFileInBgOver = activeHover;
-    msgFileInBgSelected = accentFill;
-    msgFileOutBg = accentFill;
+    msgFileInBgSelected = accent;
+    msgFileOutBg = accent;
     msgFileOutBgOver = activeHover;
-    msgFileOutBgSelected = accentFill;
+    msgFileOutBgSelected = accent;
     historyToDownBg = windowAlternateBackground;
     historyToDownBgOver = hover;
     historyToDownBgRipple = pressed;
