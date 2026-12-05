@@ -1,21 +1,30 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
+import Quickshell.Services.Pipewire
 import qs.design
 import qs.i18n
 
 RowLayout {
-    enabled: !!SystemStatus.audio
+    id: control
+    property bool input: false
+    readonly property PwNodeAudio audio: input ? SystemStatus.inputAudio : SystemStatus.audio
+    readonly property int percent: input ? SystemStatus.inputVolume : SystemStatus.volume
+    readonly property string label: input ? I18n.strings.inputVolume : I18n.strings.volume
+    enabled: !!audio
     spacing: 8
 
     LevelSlider {
         Layout.fillWidth: true
-        title: enabled ? I18n.strings.volumeLevel.arg(SystemStatus.volume) : I18n.strings.volume
-        accessibleName: I18n.strings.volume
+        title: enabled ? (control.input ? I18n.strings.inputVolumeLevel : I18n.strings.volumeLevel).arg(control.percent) : control.label
+        accessibleName: control.label
         maximum: 100
         stepSize: 1
-        value: SystemStatus.volume
-        onMoved: value => SystemStatus.setVolume(value)
+        value: control.percent
+        onMoved: value => {
+            if (control.input) SystemStatus.setInputVolume(value)
+            else SystemStatus.setVolume(value)
+        }
     }
     Controls.ToolButton {
         id: muteButton
@@ -23,12 +32,17 @@ RowLayout {
         implicitWidth: 22
         implicitHeight: 21
         padding: 0
-        Accessible.name: SystemStatus.audio?.muted ? I18n.strings.unmute : I18n.strings.mute
-        onClicked: SystemStatus.toggleMute()
+        Accessible.name: control.input
+            ? (control.audio?.muted ? I18n.strings.unmuteMicrophone : I18n.strings.muteMicrophone)
+            : (control.audio?.muted ? I18n.strings.unmute : I18n.strings.mute)
+        onClicked: {
+            if (control.input) SystemStatus.toggleInputMute()
+            else SystemStatus.toggleMute()
+        }
         contentItem: Item {
             StatusSymbol {
                 anchors.centerIn: parent
-                symbol: SystemStatus.volumeIcon
+                symbol: control.input ? (control.audio?.muted ? "microphoneMuted" : "microphone") : SystemStatus.volumeIcon
                 opacity: muteButton.enabled ? 1 : 0.5
             }
         }

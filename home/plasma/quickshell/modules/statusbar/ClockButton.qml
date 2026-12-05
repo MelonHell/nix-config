@@ -1,17 +1,11 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import Quickshell
-import Quickshell.Wayland
-import org.kde.taskmanager as Tasks
 import qs.i18n
 import qs.modules.notifications as Notifications
-import qs.services
 
 StatusButton {
     id: clockButton
-    property string previousWindowId: ""
-    property var previousToplevel: null
-    property bool focusChanged: false
     required property var tasks
     required property ShellScreen targetScreen
     required property Item popupAnchor
@@ -21,45 +15,17 @@ StatusButton {
     Accessible.name: text + ", " + I18n.strings.notificationCenter
     Accessible.description: I18n.strings.clockCalendarHint
     selected: notificationCenter.visible || calendar.visible
-    function windowId(index) {
-        if (!index?.valid || !tasks.data(index, Tasks.AbstractTasksModel.IsWindow)) return ""
-        return String(tasks.data(index, Tasks.AbstractTasksModel.WinIdList)?.[0] || "")
-    }
-    function rememberFocus() {
-        previousWindowId = windowId(tasks.activeTask)
-        previousToplevel = ToplevelManager.activeToplevel
-        focusChanged = false
-    }
-    function findWindow(id) {
-        for (let row = 0; row < tasks.count; ++row) {
-            const index = tasks.makeModelIndex(row)
-            if (windowId(index) === id) return index
-            const children = tasks.data(index, Tasks.AbstractTasksModel.ChildCount) || 0
-            for (let child = 0; child < children; ++child) {
-                const index = tasks.makeModelIndex(row, child)
-                if (windowId(index) === id) return index
-            }
-        }
-        return null
-    }
-    function restoreFocus() {
-        const id = previousWindowId
-        const toplevel = previousToplevel
-        Qt.callLater(() => {
-            const active = windowId(tasks.activeTask)
-            if (!id || focusChanged || (active && active !== id) || notificationCenter.visible || calendar.visible
-                    || otherPopupVisible || NotificationService.centerScreen
-                    || (ToplevelManager.activeToplevel && ToplevelManager.activeToplevel !== toplevel)) return
-            const index = findWindow(id)
-            if (index?.valid) tasks.requestActivate(index)
-        })
+    PopupFocus {
+        id: popupFocus
+        tasks: clockButton.tasks
+        blocked: clockButton.selected || clockButton.otherPopupVisible
     }
     function toggleNotifications(fromPointer = false) {
         if (notificationCenter.visible) {
             notificationCenter.close()
             if (fromPointer) popupClosedByPointer()
         } else {
-            if (!calendar.visible) rememberFocus()
+            if (!calendar.visible) popupFocus.remember()
             calendar.close()
             notificationCenter.open()
         }
@@ -69,16 +35,9 @@ StatusButton {
             calendar.close()
             if (fromPointer) popupClosedByPointer()
         } else {
-            if (!notificationCenter.visible) rememberFocus()
+            if (!notificationCenter.visible) popupFocus.remember()
             notificationCenter.close()
             calendar.open()
-        }
-    }
-    Connections {
-        target: clockButton.tasks
-        function onActiveTaskChanged() {
-            const active = clockButton.windowId(clockButton.tasks.activeTask)
-            if (active && active !== clockButton.previousWindowId) clockButton.focusChanged = true
         }
     }
     onClicked: toggleNotifications()
@@ -106,7 +65,7 @@ StatusButton {
         parent: clockButton.popupAnchor
         targetScreen: clockButton.targetScreen
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        onClosed: clockButton.restoreFocus()
+        onClosed: popupFocus.restore()
         Shortcut {
             sequence: "Escape"
             enabled: notificationCenter.visible
@@ -118,7 +77,7 @@ StatusButton {
         id: calendar
         parent: clockButton.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        onClosed: clockButton.restoreFocus()
+        onClosed: popupFocus.restore()
         Shortcut {
             sequence: "Escape"
             enabled: calendar.visible

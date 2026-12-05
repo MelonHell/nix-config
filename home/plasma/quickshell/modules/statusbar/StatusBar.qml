@@ -2,7 +2,6 @@ import QtQuick
 import NewUi.Material
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Networking
 import qs.design
 import qs.i18n
 import qs.services
@@ -13,7 +12,8 @@ PanelWindow {
     signal applicationsRequested()
     signal searchRequested()
     readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible || operationsButton.selected || devicesButton.selected
-        || layoutButton.selected || volumeButton.selected || power.visible || connections.visible || controlCenter.visible
+        || layoutButton.selected || volumeButton.selected || power.visible || controlCenter.visible || captureButton.selected
+    readonly property bool popupVisible: otherPopupVisible || clockButton.selected
 
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
@@ -25,6 +25,7 @@ PanelWindow {
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: clockButton.selected || tray.overflowVisible || operationsButton.selected || devicesButton.selected
+        || controlCenter.visible || captureButton.selected
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
@@ -43,7 +44,7 @@ PanelWindow {
             : Qt.rect(0, 0, 0, 0)
         dodgeWindows: true
         hovered: hover.hovered || pointerPresence.hovered
-        held: panel.otherPopupVisible || clockButton.selected
+        held: panel.popupVisible
     }
     HoverHandler { id: hover; parent: panel.contentItem; blocking: false }
     // A native popup grab can suppress Enter even when its closing click reaches the bar.
@@ -72,6 +73,16 @@ PanelWindow {
         id: volumeAnchor
         x: indicators.x + fixedIndicators.x + volumeButton.x
         button: volumeButton
+    }
+    StatusPopoverAnchor {
+        id: networkAnchor
+        x: indicators.x + fixedIndicators.x + networkButton.x
+        button: networkButton
+    }
+    StatusPopoverAnchor {
+        id: captureAnchor
+        x: indicators.x + fixedIndicators.x + captureButton.x
+        button: captureButton
     }
     StatusPopoverAnchor {
         id: controlAnchor
@@ -135,33 +146,36 @@ PanelWindow {
                     }
                 }
                 StatusButton {
+                    id: networkButton
                     symbol: SystemStatus.networkIcon
                     text: SystemStatus.networkName
-                    selected: connections.visible
-                    onClicked: openMenu(connections)
-                    ShellMenu {
-                        id: connections
-                        ShellMenuItem { text: SystemStatus.networkName; enabled: false }
-                        ShellMenuItem {
-                            visible: !!SystemStatus.wifi
-                            height: visible ? implicitHeight : 0
-                            text: I18n.strings.wifi
-                            checkable: true
-                            checked: Networking.wifiEnabled
-                            onTriggered: Networking.wifiEnabled = !Networking.wifiEnabled
-                        }
-                        ShellMenuSeparator {}
-                        ShellMenuItem { text: I18n.strings.networkSettings; onTriggered: SystemStatus.settings("kcm_networkmanagement") }
-                    }
+                    selected: controlCenter.visible && controlCenter.opener === networkAnchor
+                    onClicked: controlCenter.toggleFrom(networkAnchor, "wifi")
                 }
                 StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: panel.searchRequested() }
+                CaptureActivityButton {
+                    id: captureButton
+                    popupAnchor: captureAnchor
+                    popupFocus: PopupFocus {
+                        tasks: panel.application.tasks
+                        blocked: panel.popupVisible
+                    }
+                }
                 StatusButton {
                     id: controlButton
                     symbol: "controls"
                     text: I18n.strings.controlCenter
-                    selected: controlCenter.visible
-                    onClicked: controlCenter.open()
-                    ControlCenter { id: controlCenter; parent: controlAnchor }
+                    selected: controlCenter.visible && controlCenter.opener === controlAnchor
+                    onClicked: controlCenter.toggleFrom(controlAnchor, "overview")
+                    ControlCenter {
+                        id: controlCenter
+                        defaultAnchor: controlAnchor
+                        screenHeight: panel.screen?.height ?? 480
+                        popupFocus: PopupFocus {
+                            tasks: panel.application.tasks
+                            blocked: panel.popupVisible
+                        }
+                    }
                 }
                 ClockButton {
                     id: clockButton

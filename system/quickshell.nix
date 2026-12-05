@@ -41,6 +41,9 @@ in
     (pkgs.writeShellScriptBin "shell-appmenu" ''
       exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/appmenu.py}
     '')
+    (pkgs.writeShellScriptBin "shell-keep-awake" ''
+      exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/keep-awake.py}
+    '')
     (pkgs.writeShellScriptBin "shell-removable-devices" ''
       exec ${shellPython}/bin/python3 ${../home/plasma/quickshell/services/removable-devices.py} ${pkgs.kdePackages.dolphin}/bin/dolphin
     '')
