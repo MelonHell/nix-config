@@ -144,7 +144,7 @@
 
      const QPalette activePalette = KIconLoader::global()->customPalette();
      const bool changePalette = activePalette != opt.palette;
-@@ -191,7 +297,32 @@
+@@ -191,7 +297,31 @@
      QPixmap pm = icon.pixmap(m_iconSize, m_iconSize, mode);
      QPoint point(isLTR ? opt.rect.left() + s_lateralMargin : opt.rect.right() - s_lateralMargin - m_iconSize,
                   opt.rect.top() + (opt.rect.height() - m_iconSize) / 2);
@@ -155,15 +155,14 @@
 +        const QIcon symbol = !placesModel->isDevice(index) && placesModel->groupType(index) != KFilePlacesModel::TagsType
 +            ? sequoiaSymbolicIcon(icon.name())
 +            : QIcon();
-+        pm = icon.pixmap(iconSize, dpr, mode);
++        pm = icon.pixmap(iconSize, dpr, QIcon::Normal);
 +        if (!symbol.isNull()) {
 +            QPixmap tinted = symbol.pixmap(iconSize, dpr, QIcon::Normal);
 +            if (!tinted.isNull()) {
 +                QPainter tintPainter(&tinted);
 +                tintPainter.setCompositionMode(QPainter::CompositionMode_SourceIn);
 +                const QColor accent = sequoia->accent.isValid() ? sequoia->accent : opt.palette.highlight().color();
-+                const QColor tint = opt.state & QStyle::State_Selected ? mixedColor(accent, opt.palette.highlightedText().color(), 50) : accent;
-+                tintPainter.fillRect(QRectF(QPointF(0, 0), tinted.deviceIndependentSize()), tint);
++                tintPainter.fillRect(QRectF(QPointF(0, 0), tinted.deviceIndependentSize()), accent);
 +                tintPainter.end();
 +                pm = tinted;
 +            }
@@ -178,7 +177,7 @@
 
      if (!actionIcon.isNull()) {
          const int iconSize = actionIconSize();
-@@ -202,7 +333,8 @@
+@@ -202,7 +332,8 @@
              mode = QIcon::Active;
          }
 
@@ -188,7 +187,7 @@
 
          const QRectF rect(isLTR ? opt.rect.right() - actionAreaWidth : opt.rect.left() + s_lateralMargin,
                            opt.rect.top() + (opt.rect.height() - iconSize) / 2,
-@@ -290,7 +422,8 @@
+@@ -290,7 +421,8 @@
 
      const QString text = index.model()->data(index).toString();
 
@@ -198,7 +197,7 @@
 
      painter->restore();
  }
-@@ -692,8 +825,20 @@
+@@ -692,8 +824,20 @@
      const QColor c2 = baseColor(option);
      QColor penColor = mixedColor(c1, c2, 60);
 
@@ -220,7 +219,7 @@
      painter->restore();
  }
 
-@@ -730,7 +875,8 @@
+@@ -730,7 +874,8 @@
      Q_UNUSED(index);
      // Account for the spacing between header and item
      const int spacing = (s_lateralMargin + m_view->spacing());
@@ -230,7 +229,7 @@
      height += 2 * spacing;
      return height;
  }
-@@ -1632,20 +1778,32 @@
+@@ -1632,20 +1777,32 @@
 
  void KFilePlacesView::paintEvent(QPaintEvent *event)
  {
@@ -271,7 +270,7 @@
          if (drawInsertIndicator) {
              // draw indicator for inserting items
              QStyleOptionViewItem viewOpts;
-@@ -1770,6 +1928,12 @@
+@@ -1770,6 +1927,12 @@
          }
      }
 
