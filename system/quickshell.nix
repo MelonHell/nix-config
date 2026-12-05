@@ -51,6 +51,7 @@ in
     sequoiaTheme.decoration
     sequoiaTheme.gtkTheme
     loginScreen
+    pkgs.kdePackages.plasma-nm
     pkgs.apple-cursor
     pkgs.libsForQt5.qtstyleplugin-kvantum
     pkgs.qt6Packages.qtstyleplugin-kvantum
@@ -83,6 +84,7 @@ in
 
   services.displayManager.sddm = {
     theme = loginScreen.themeName;
+    extraPackages = [ pkgs.kdePackages.plasma-nm ];
     settings.Theme = {
       CursorTheme = sequoiaTheme.cursorTheme;
       CursorSize = 24;

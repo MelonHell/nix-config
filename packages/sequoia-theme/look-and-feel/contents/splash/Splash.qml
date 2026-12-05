@@ -10,6 +10,14 @@ Item {
         id: account
     }
 
+    Sequoia.SessionAccount {
+        id: presentation
+
+        loginName: account.loginName
+        displayName: account.fullName
+        avatarSource: account.faceIconUrl
+    }
+
     Sequoia.SessionBackdrop {
         id: sessionBackdrop
 
@@ -23,9 +31,9 @@ Item {
     }
 
     Sequoia.SessionProgress {
-        accountName: account.fullName || account.loginName
-        avatarSource: account.faceIconUrl
+        accountName: presentation.presentedName
+        avatarSource: presentation.presentedAvatar
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height - Math.round(parent.height * 0.08) - height
+        y: Math.round(parent.height * 0.91 - height / 2)
     }
 }

@@ -9,10 +9,8 @@ Item {
     property date now: new Date()
     readonly property var locale: Qt.locale()
     readonly property bool frosted: backdrop !== null && GraphicsInfo.api !== GraphicsInfo.Software
-    readonly property string dayPeriod: now.getHours() < 12 ? locale.amText : locale.pmText
-
-    implicitWidth: glyphs.implicitWidth
-    implicitHeight: glyphs.implicitHeight
+    implicitWidth: Math.max(dateLabel.implicitWidth, timeLabel.implicitWidth)
+    implicitHeight: timeLabel.y + timeLabel.implicitHeight
 
     ShaderEffectSource {
         id: backdropSlice
@@ -32,34 +30,39 @@ Item {
         autoPaddingEnabled: false
         blurEnabled: true
         blur: 0.8
-        blurMax: 24
+        blurMax: Math.round(Math.max(12, Math.min(64, clock.screenHeight * 0.028)))
         maskEnabled: true
         maskSource: glyphLayer
     }
 
-    Column {
+    Item {
         id: glyphs
 
         anchors.fill: parent
-        spacing: 4
         opacity: clock.frosted ? 1 : 0.66
 
         Text {
+            id: dateLabel
+
             anchors.horizontalCenter: parent.horizontalCenter
-            text: clock.now.toLocaleDateString(clock.locale, clock.locale.name === "en_US" ? "dddd, MMMM d" : "dddd, d MMMM")
+            text: clock.now.toLocaleDateString(clock.locale, "dddd, d MMMM")
             color: "white"
-            font.family: "SF Pro Text"
+            font.family: "SF Pro Display"
             font.weight: Font.DemiBold
-            font.pixelSize: Math.round(Math.max(16, Math.min(67, clock.screenHeight * 0.035)))
+            font.pixelSize: Math.round(Math.max(16, clock.screenHeight * 0.0286))
         }
 
         Text {
+            id: timeLabel
+
             anchors.horizontalCenter: parent.horizontalCenter
-            text: clock.now.toLocaleTimeString(clock.locale, Locale.ShortFormat).replace(clock.dayPeriod, "").trim()
+            y: Math.round(clock.screenHeight * 0.025)
+            text: clock.now.toLocaleTimeString(clock.locale, "hh:mm")
             color: "white"
             font.family: "SF Pro Rounded"
-            font.weight: Font.Bold
-            font.pixelSize: Math.round(Math.max(52, Math.min(216, clock.screenHeight * 0.118)))
+            font.weight: Font.Medium
+            font.pixelSize: Math.round(Math.max(52, clock.screenHeight * 0.118))
+            font.letterSpacing: -0.75
         }
     }
 

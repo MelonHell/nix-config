@@ -110,7 +110,8 @@ let
     hash = "sha256-E5+AgiNXZzatCQkb4DYVBprtbRtx8AD4okH43nVUZfM=";
   };
   sessionArtwork = runCommand "sequoia-session-artwork" { } ''
-    install -Dm644 -t "$out" ${./session}/*.qml
+    install -Dm644 -t "$out" ${./session}/*.qml ${./session}/avatar.png
+    install -m644 ${../../home/plasma/quickshell/modules/statusbar/StatusIndicators.qml} "$out/StatusIndicators.qml"
     ln -s ${wallpaper} "$out/wallpaper.png"
   '';
   kdeglobals = runCommand "sequoia-kdeglobals" { nativeBuildInputs = [ kdePackages.kconfig ]; } ''

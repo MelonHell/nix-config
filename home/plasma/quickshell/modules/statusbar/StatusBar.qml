@@ -12,7 +12,7 @@ PanelWindow {
     signal applicationsRequested()
     signal searchRequested()
     readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible || operationsButton.selected || devicesButton.selected
-        || layoutButton.selected || volumeButton.selected || power.visible || controlCenter.visible || captureButton.selected
+        || layouts.visible || volumeButton.selected || power.visible || controlCenter.visible || captureButton.selected
     readonly property bool popupVisible: otherPopupVisible || clockButton.selected
 
     anchors { top: true; left: true; right: true }
@@ -76,8 +76,8 @@ PanelWindow {
     }
     StatusPopoverAnchor {
         id: networkAnchor
-        x: indicators.x + fixedIndicators.x + networkButton.x
-        button: networkButton
+        x: indicators.x + fixedIndicators.x + systemIndicators.x + button.x
+        button: systemIndicators.networkButton
     }
     StatusPopoverAnchor {
         id: captureAnchor
@@ -131,26 +131,45 @@ PanelWindow {
                 FileOperationsButton { id: operationsButton; popupAnchor: operationsAnchor }
                 RemovableDevicesButton { id: devicesButton; popupAnchor: devicesAnchor }
                 VolumeButton { id: volumeButton; popupAnchor: volumeAnchor }
-                KeyboardLayoutButton { id: layoutButton }
-                StatusButton {
-                    id: batteryButton
-                    visible: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
-                    symbol: "battery"
-                    text: I18n.strings.battery.arg(Math.round(SystemStatus.battery.percentage * 100))
-                    selected: power.visible
-                    onClicked: openMenu(power)
+                StatusIndicators {
+                    id: systemIndicators
+                    readonly property var currentLayout: layouts.keyboard.layoutsList[layouts.keyboard.layout]
+
+                    spacing: 0
+                    buttonHeight: Theme.menuBarHeight
+                    buttonPadding: 7
+                    foreground: Theme.colors.barText
+                    highlight: Theme.colors.barHover
+                    highlightOnHover: false
+                    layoutVisible: true
+                    layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"
+                        ? "U.S." : (currentLayout?.displayName?.trim() || currentLayout?.shortName?.trim() || "").toUpperCase()
+                    layoutDescription: currentLayout?.longName?.trim() || layoutLabel || I18n.strings.keyboardLayouts
+                    layoutSelected: layouts.visible
+                    batteryPercent: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
+                        ? Math.round(SystemStatus.battery.percentage * 100) : -1
+                    batterySelected: power.visible
+                    networkKind: SystemStatus.networkIcon
+                    networkLabel: SystemStatus.networkName
+                    networkLevel: networkKind === "wifi" && SystemStatus.network
+                        ? Math.ceil(SystemStatus.network.signalStrength * 4) : -1
+                    networkSelected: controlCenter.visible && controlCenter.opener === networkAnchor
+
+                    function openMenu(menu, button) {
+                        menu.topInset = Theme.menuBarPopupGap
+                        menu.popup(button, button.width - menu.width, button.height)
+                    }
+
+                    onLayoutRequested: button => openMenu(layouts, button)
+                    onBatteryRequested: button => openMenu(power, button)
+                    onNetworkRequested: controlCenter.toggleFrom(networkAnchor, "wifi")
+
+                    KeyboardLayoutMenu { id: layouts }
                     ShellMenu {
                         id: power
-                        ShellMenuItem { text: batteryButton.text; enabled: false }
+                        ShellMenuItem { text: I18n.strings.battery.arg(systemIndicators.batteryPercent); enabled: false }
                         ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                     }
-                }
-                StatusButton {
-                    id: networkButton
-                    symbol: SystemStatus.networkIcon
-                    text: SystemStatus.networkName
-                    selected: controlCenter.visible && controlCenter.opener === networkAnchor
-                    onClicked: controlCenter.toggleFrom(networkAnchor, "wifi")
                 }
                 StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: panel.searchRequested() }
                 CaptureActivityButton {

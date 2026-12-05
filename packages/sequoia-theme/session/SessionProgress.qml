@@ -7,8 +7,8 @@ Rectangle {
     property string accountName
     property url avatarSource
 
-    implicitWidth: 150
-    implicitHeight: 26
+    implicitWidth: 160
+    implicitHeight: 28
     radius: height / 2
     color: "#40ffffff"
     Accessible.name: qsTr("Starting session")
@@ -16,16 +16,16 @@ Rectangle {
 
     Breeze.UserDelegate {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(progress.parent.height * 0.825) - progress.y - faceSize / 2
+        y: Math.round(progress.parent.height * 0.862) - progress.y - faceSize / 2
         width: Math.max(faceSize + 32, progress.width)
         height: faceSize + 30
-        faceSize: Math.max(32, Math.min(72, Math.round(progress.parent.width * 0.03)))
+        faceSize: 56
         fontSize: 10
         constrainText: false
         avatarPath: progress.avatarSource
         iconSource: "user-identity"
-        name: progress.accountName
-        visible: name.length > 0
+        Accessible.name: progress.accountName
+        visible: progress.accountName.length > 0
     }
 
     Rectangle {
