@@ -19,16 +19,33 @@ let
   };
   gtkSettings = lib.generators.toINI { } { Settings = sequoiaTheme.gtkSettings; };
   windowFrame = import ../window-frame.nix { inherit appearance; };
+  # The upstream flake needs a local macOS font to build. The release ships the Linux TTF.
+  appleColorEmoji =
+    pkgs.runCommand "apple-color-emoji"
+      {
+        src = pkgs.fetchurl {
+          url = "https://github.com/samuelngs/apple-emoji-ttf/releases/download/macos-26-20260722-484daf4e/AppleColorEmoji-Linux.ttf";
+          hash = "sha256-43x69iZaxKCvbVe8ZehhCad22ZZug0MzRVf2PaSCUW8=";
+        };
+      }
+      ''
+        install -Dm644 "$src" "$out/share/fonts/truetype/AppleColorEmoji.ttf"
+      '';
 in
 {
   fonts = {
     packages = with apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
       sf-pro
       sf-mono
+      appleColorEmoji
     ];
     fontconfig.defaultFonts = {
       sansSerif = lib.mkBefore [ sequoiaTheme.fonts.general.family ];
       monospace = lib.mkBefore [ sequoiaTheme.fonts.fixedWidth.family ];
+      emoji = lib.mkBefore [
+        "Apple Color Emoji"
+        "Noto Color Emoji"
+      ];
     };
   };
 
