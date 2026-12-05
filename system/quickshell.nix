@@ -28,10 +28,7 @@ let
   };
 in
 {
-  imports = [
-    ./plasma-appearance.nix
-    ./quickshell-migration.nix
-  ];
+  imports = [ ./plasma-appearance.nix ];
 
   environment.systemPackages = [
     (pkgs.callPackage ../packages/application-launcher { })
