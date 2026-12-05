@@ -5,6 +5,7 @@
   };
 
   hardware.bluetooth.enable = true;
+  programs.gpu-screen-recorder.ui.enable = true;
   security.rtkit.enable = true;
   services.pipewire.pulse.enable = true;
   # Larger buffers prevent audio popping on this host.

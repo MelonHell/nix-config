@@ -1,4 +1,9 @@
-{ lib, osConfig, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  ...
+}:
 
 let
   xkb = osConfig.services.xserver.xkb;
@@ -10,6 +15,16 @@ in
     enable = true;
     createDirectories = true;
   };
+
+  xdg.configFile."gpu-screen-recorder/config_ui".source =
+    config.lib.file.mkOutOfStoreSymlink "${osConfig.programs.nh.flake}/home/gpu-screen-recorder.json";
+
+  xdg.configFile."autostart/gpu-screen-recorder-ui.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=GPU Screen Recorder
+    Exec=gsr-ui launch-daemon
+  '';
 
   programs.plasma = {
     input.keyboard = {
