@@ -12,7 +12,7 @@ PanelWindow {
     required property ApplicationMenu application
     signal applicationsRequested()
     readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible
-        || layouts.visible || power.visible || connections.visible || controlCenter.visible
+        || layoutButton.selected || volumeButton.selected || power.visible || connections.visible || controlCenter.visible
 
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
@@ -53,6 +53,11 @@ PanelWindow {
     }
 
     StatusPopoverAnchor {
+        id: volumeAnchor
+        x: indicators.x + volumeButton.x
+        button: volumeButton
+    }
+    StatusPopoverAnchor {
         id: controlAnchor
         x: indicators.x + controlButton.x
         button: controlButton
@@ -83,30 +88,8 @@ PanelWindow {
             id: indicators
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             StatusTray { id: tray }
-            StatusButton {
-                id: layoutButton
-                readonly property var keyboard: SystemStatus.keyboard
-                readonly property var current: keyboard.layoutsList[keyboard.layout]
-                visible: keyboard.layoutsList.length > 1
-                text: (current?.displayName || current?.shortName || "").toUpperCase()
-                Accessible.name: current?.longName || text
-                selected: layouts.visible
-                onClicked: openMenu(layouts)
-                ShellMenu {
-                    id: layouts
-                    Repeater {
-                        model: layoutButton.keyboard.layoutsList
-                        ShellMenuItem {
-                            required property var modelData
-                            required property int index
-                            text: modelData.longName
-                            checkable: true
-                            checked: layoutButton.keyboard.layout === index
-                            onTriggered: layoutButton.keyboard.layout = index
-                        }
-                    }
-                }
-            }
+            VolumeButton { id: volumeButton; popupAnchor: volumeAnchor }
+            KeyboardLayoutButton { id: layoutButton }
             StatusButton {
                 id: batteryButton
                 visible: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery

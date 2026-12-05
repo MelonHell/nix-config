@@ -8,6 +8,8 @@ ColumnLayout {
     property alias title: caption.text
     property alias value: slider.value
     property alias maximum: slider.to
+    property alias stepSize: slider.stepSize
+    property string accessibleName: title
     signal moved(real value)
     spacing: 3
     Text {
@@ -15,14 +17,14 @@ ColumnLayout {
         font.family: Theme.textFont
         font.pixelSize: 13
         font.weight: Font.DemiBold
-        color: Theme.colors.controls.text
+        color: level.enabled ? Theme.colors.controls.text : Theme.colors.controls.disabledText
     }
     Controls.Slider {
         id: slider
         Layout.fillWidth: true
         implicitHeight: 21
         horizontalPadding: 0
-        Accessible.name: level.title
+        Accessible.name: level.accessibleName
         onMoved: level.moved(value)
         handle: null
         background: Rectangle {
@@ -30,12 +32,13 @@ ColumnLayout {
             height: 17
             radius: height / 2
             color: Theme.colors.sliderTrack
+            opacity: slider.enabled ? 1 : 0.5
             border.color: slider.visualFocus ? Theme.controls.highlight : "transparent"
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(parent.height, slider.visualPosition * parent.width)
+                width: slider.visualPosition * parent.width
                 height: parent.height
-                radius: height / 2
+                radius: Math.min(width, height) / 2
                 color: Theme.colors.sliderFill
             }
         }

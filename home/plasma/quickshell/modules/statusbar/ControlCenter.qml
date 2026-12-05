@@ -63,22 +63,7 @@ StatusPopover {
             }
             id: outputs
         }
-        RowLayout {
-            Layout.fillWidth: true
-            LevelSlider {
-                Layout.fillWidth: true
-                title: I18n.strings.volume
-                enabled: !!SystemStatus.audio
-                value: SystemStatus.audio?.volume ?? 0
-                onMoved: value => SystemStatus.audio.volume = value
-            }
-            Controls.ToolButton {
-                text: SystemStatus.audio?.muted ? "♩" : "♪"
-                Accessible.name: SystemStatus.audio?.muted ? I18n.strings.unmute : I18n.strings.mute
-                enabled: !!SystemStatus.audio
-                onClicked: SystemStatus.audio.muted = !SystemStatus.audio.muted
-            }
-        }
+        VolumeControl { Layout.fillWidth: true }
         ColumnLayout {
             visible: !!SystemStatus.player
             Layout.fillWidth: true
