@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls as Controls
+import QtQuick.Controls.Fusion as Controls
 import org.kde.kirigami as Kirigami
 import qs.services
 import qs.design

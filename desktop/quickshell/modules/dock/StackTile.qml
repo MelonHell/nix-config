@@ -1,6 +1,6 @@
 import qs.design
 import QtQuick
-import QtQuick.Controls as Controls
+import QtQuick.Controls.Fusion as Controls
 import NewUi.Launcher
 import qs.services
 import qs.i18n

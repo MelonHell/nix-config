@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma RespectSystemStyle
 import Quickshell
 import Quickshell.Io
 import qs.modules.dock

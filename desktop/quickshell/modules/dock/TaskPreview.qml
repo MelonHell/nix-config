@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls as Controls
+import QtQuick.Controls.Fusion as Controls
 import qs.i18n
 
 DockPopup {
