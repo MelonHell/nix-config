@@ -116,9 +116,8 @@ let
   kvantumSvg = renderPalette (./kvantum + "/${scheme.assets.kvantumSvg}") (
     lib.mapAttrs (_: color: lib.toLower (svgRgb color)) {
       inherit (desktop)
+        accent
         complementaryBackground
-        focus
-        selectionBackground
         kvantumButtonBackground
         kvantumControlGlyph
         kvantumPressedComboBackground

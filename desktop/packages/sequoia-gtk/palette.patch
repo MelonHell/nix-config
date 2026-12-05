@@ -25,7 +25,7 @@
 -$selected_fg_color:                 $light_fg_color;
 -$selected_bg_color:                 if($scheme == 'nord', $nord_color_default, $theme_color_default);
 +$selected_fg_color:                 $sequoia_selection_text;
-+$selected_bg_color:                 $sequoia_selection_background;
++$selected_bg_color:                 $sequoia_accent;
 
  @if $theme == 'blue' {
    $selected_bg_color:               if($scheme == 'nord', $nord_color_blue, $theme_color_blue);
@@ -34,7 +34,7 @@
  }
 
 -$primary_color:                     $selected_bg_color;
-+$primary_color:                     $sequoia_focus;
++$primary_color:                     $sequoia_accent;
 
  $selected_borders_color:            darken($selected_bg_color, 10%);
  $borders_color:                     if($variant == 'light', rgba(black, 0.12), rgba(white, 0.12));
@@ -44,7 +44,7 @@
  // Link colors
 -$link_color:                        if($scheme == 'nord', #5e81ac, #3484e2);
 -$link_visited_color:                if($variant == 'light', lighten($text_color, 10%), darken($text_color, 15%));
-+$link_color:                        $sequoia_link;
++$link_color:                        $sequoia_accent;
 +$link_visited_color:                $sequoia_link_visited;
 
  // Theme colors

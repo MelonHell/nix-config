@@ -21,7 +21,7 @@ let
     field = palette.kvantumInputBackground;
     panel = palette.complementaryBackground;
     border = palette.kvantumMidLightShade;
-    accent = palette.selectionBackground;
+    accent = palette.accent;
     accentText = palette.selectionText;
     focus = palette.kvantumInputFocus;
   };

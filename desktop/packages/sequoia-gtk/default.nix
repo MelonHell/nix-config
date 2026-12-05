@@ -32,11 +32,9 @@ let
         warning = desktop.warning;
         error = desktop.error;
         success = desktop.success;
-        link = desktop.link;
+        accent = desktop.accent;
         link_visited = desktop.visitedLink;
-        selection_background = desktop.selectionBackground;
         selection_text = desktop.selectionText;
-        focus = desktop.focus;
         header_background = desktop.headerBackground;
         header_text = desktop.headerText;
         inactive_header_background = desktop.inactiveHeaderBackground;

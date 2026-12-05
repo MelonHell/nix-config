@@ -7,7 +7,7 @@ Menu {
     palette.text: SessionStyle.desktop.windowText
     palette.windowText: SessionStyle.desktop.windowText
     palette.buttonText: SessionStyle.desktop.windowText
-    palette.highlight: SessionStyle.desktop.selectionBackground
+    palette.highlight: SessionStyle.desktop.accent
     palette.highlightedText: SessionStyle.desktop.selectionText
 
     background: Rectangle {

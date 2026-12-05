@@ -5,10 +5,10 @@ the selected desktop scheme. The active and inactive toolbar fills in the
 selected SVG use the same background colors as the KDE headers. The generated
 theme is installed as `Sequoia-Dark`, as named in `Appearance.mjs`.
 
-`MacSequoiaDark.svg` uses the desktop's `selectionBackground` for active
-slider and progress fills, toggled combo boxes, and the menu item highlight.
-The highlighted resize grip uses `focus`. Menu, tooltip, and dock widget
-surfaces use `complementaryBackground`.
+`MacSequoiaDark.svg` uses the desktop's `accent` for active slider and
+progress fills, toggled combo boxes, the menu item highlight, and the
+highlighted resize grip. Menu, tooltip, and dock widget surfaces use
+`complementaryBackground`.
 
 `kvantumButtonBackground` supplies the neutral button and combo box fill.
 `kvantumPressedComboBackground` supplies the pressed combo box fill.

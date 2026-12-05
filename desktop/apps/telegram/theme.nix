@@ -16,7 +16,7 @@ let
     headerBackground
     headerText
     buttonMutedText
-    selectionBackground
+    accent
     selectionText
     kvantumInputFocus
     error
@@ -44,11 +44,11 @@ let
           3
           5
         ];
-  outgoing = mix 25 windowAlternateBackground selectionBackground;
-  selected = mix 68 windowAlternateBackground selectionBackground;
+  outgoing = mix 25 windowAlternateBackground accent;
+  selected = mix 68 windowAlternateBackground accent;
   mutedText = mix 20 desktop.viewMutedText windowText;
-  activeHover = mix 8 selectionBackground windowText;
-  activePressed = mix 12 selectionBackground canvasBackground;
+  activeHover = mix 8 accent windowText;
+  activePressed = mix 12 accent canvasBackground;
   palette = {
     windowBg = windowBackground;
     windowFg = windowText;
@@ -59,12 +59,12 @@ let
     windowSubTextFgOver = buttonMutedText;
     windowBoldFg = windowText;
     windowBoldFgOver = windowText;
-    windowBgActive = selectionBackground;
+    windowBgActive = accent;
     windowFgActive = selectionText;
     windowActiveTextFg = accentText;
     windowShadowFgFallback = windowBackground;
 
-    activeButtonBg = selectionBackground;
+    activeButtonBg = accent;
     activeButtonBgOver = activeHover;
     activeButtonBgRipple = activePressed;
     activeButtonFg = selectionText;
@@ -96,7 +96,7 @@ let
     filterInputInactiveBg = hover;
     checkboxFg = mutedText;
     sliderBgInactive = complementaryAlternateBackground;
-    sliderBgActive = selectionBackground;
+    sliderBgActive = accent;
     tooltipBg = shell.tooltipBackground;
     tooltipFg = shell.tooltipText;
     tooltipBorderFg = shell.tooltipInnerStroke;
@@ -137,7 +137,7 @@ let
     dialogsVerifiedIconFg = windowBackground;
     dialogsSendingIconFg = mutedText;
     dialogsSentIconFg = accentText;
-    dialogsUnreadBg = selectionBackground;
+    dialogsUnreadBg = accent;
     dialogsUnreadBgMuted = complementaryAlternateBackground;
     dialogsUnreadFg = selectionText;
     dialogsBgOver = hover;
@@ -147,9 +147,9 @@ let
     dialogsTextFgServiceOver = accentText;
     dialogsVerifiedIconBgOver = accentText;
     dialogsSentIconFgOver = accentText;
-    dialogsUnreadBgOver = selectionBackground;
+    dialogsUnreadBgOver = accent;
     dialogsUnreadBgMutedOver = complementaryAlternateBackground;
-    dialogsBgActive = selectionBackground;
+    dialogsBgActive = accent;
     dialogsDraftFgActive = selectionText;
     dialogsUnreadBgMutedActive = windowText;
     dialogsUnreadFgActive = activePressed;
@@ -170,7 +170,7 @@ let
     sideBarTextFgActive = accentText;
     sideBarIconFg = buttonMutedText;
     sideBarIconFgActive = accentText;
-    sideBarBadgeBg = selectionBackground;
+    sideBarBadgeBg = accent;
     sideBarBadgeBgMuted = mutedText;
 
     historyTextOutFg = windowText;
@@ -203,12 +203,12 @@ let
     msgInMonoFgSelected = selectionText;
     msgOutMonoFgSelected = selectionText;
     msgFileThumbLinkOutFg = accentText;
-    msgFileInBg = selectionBackground;
+    msgFileInBg = accent;
     msgFileInBgOver = activeHover;
-    msgFileInBgSelected = selectionBackground;
-    msgFileOutBg = selectionBackground;
+    msgFileInBgSelected = accent;
+    msgFileOutBg = accent;
     msgFileOutBgOver = activeHover;
-    msgFileOutBgSelected = selectionBackground;
+    msgFileOutBgSelected = accent;
     historyToDownBg = windowAlternateBackground;
     historyToDownBgOver = hover;
     historyToDownBgRipple = pressed;
