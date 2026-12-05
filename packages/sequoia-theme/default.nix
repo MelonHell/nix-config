@@ -98,6 +98,7 @@ let
       colorScheme
       cursorTheme
       iconTheme
+      lookAndFeelId
       plasmaStyle
       widgetStyle
       ;
@@ -137,6 +138,7 @@ runCommand "sequoia-theme"
         iconTheme
         kdeglobals
         kvantumTheme
+        lookAndFeelId
         plasmaStyle
         widgetStyle
         ;

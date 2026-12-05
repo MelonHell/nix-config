@@ -24,4 +24,4 @@ library=@decorationLibrary@
 theme=@decorationTheme@
 
 [ksplashrc][KSplash]
-Theme=org.kde.breeze.desktop
+Theme=@lookAndFeelId@

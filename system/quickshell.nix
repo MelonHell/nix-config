@@ -84,6 +84,9 @@ in
   environment.etc."xdg/plasmarc".text = lib.generators.toINI { } {
     Theme.name = sequoiaTheme.plasmaStyle;
   };
+  environment.etc."xdg/ksplashrc".text = lib.generators.toINI { } {
+    KSplash.Theme = sequoiaTheme.lookAndFeelId;
+  };
   environment.etc."xdg/Kvantum/kvantum.kvconfig".text = lib.generators.toINI { } {
     General.theme = sequoiaTheme.kvantumTheme;
   };

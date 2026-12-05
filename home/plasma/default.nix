@@ -22,6 +22,7 @@ in
       inherit (sequoiaTheme) iconTheme;
       cursor.theme = sequoiaTheme.cursorTheme;
       colorScheme = sequoiaTheme.colorScheme;
+      splashScreen.theme = sequoiaTheme.lookAndFeelId;
       widgetStyle = sequoiaTheme.widgetStyle;
       windowDecorations = sequoiaTheme.decoration.windowDecoration;
     };
@@ -38,7 +39,7 @@ in
 
     configFile = {
       kdeglobals.KDE = {
-        LookAndFeelPackage = "org.melonhell.sequoia.desktop";
+        LookAndFeelPackage = sequoiaTheme.lookAndFeelId;
         AutomaticLookAndFeel = false;
       };
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
