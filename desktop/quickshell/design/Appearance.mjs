@@ -49,7 +49,8 @@ export default {
       "leadingInset": 20,
       "iconSize": 16,
       "iconTextGap": 8,
-      "rowGap": 12
+      "rowGap": 12,
+      "selectionInset": 10
     },
     "cursorSize": 24,
     "blur": {

@@ -1,6 +1,5 @@
 {
   kdePackages,
-  lib,
   replaceDirectDependencies,
 }:
 
@@ -11,14 +10,10 @@ let
   dolphin = kdePackages.dolphin.overrideAttrs (old: {
     pname = "sequoia-dolphin";
     patches = (old.patches or [ ]) ++ [ ./dolphin-places.patch ];
-
-    propagatedBuildInputs = map (
-      package: if package == kdePackages.kio then placesKio else package
-    ) old.propagatedBuildInputs;
-    cmakeFlags = old.cmakeFlags ++ [ "-DKF6KIO_DIR=${lib.getDev placesKio}/lib/cmake/KF6KIO" ];
   });
 in
-# Transitive dependencies also put stock KIO on Dolphin's runtime search path.
+# The Places styling uses Qt widget properties and leaves KIO's ABI intact.
+# Replace the runtime dependency so KIO styling changes can reuse the Dolphin build.
 (replaceDirectDependencies {
   drv = dolphin;
   replacements = [

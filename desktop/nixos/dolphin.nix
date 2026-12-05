@@ -19,6 +19,7 @@ in
       SectionPixelSize = type.caption;
       AccentColor = control.accent;
       SelectedBackground = selection.dolphinPlacesBackground;
+      SelectionInset = dolphinPlaces.selectionInset;
       SelectionRadius = controlRadius;
     };
   };

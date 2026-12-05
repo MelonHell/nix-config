@@ -1,6 +1,6 @@
 --- a/src/filewidgets/kfileplacesview.cpp
 +++ b/src/filewidgets/kfileplacesview.cpp
-@@ -64,6 +64,72 @@
+@@ -64,6 +64,74 @@
  static constexpr int s_lateralMargin = 4;
  static constexpr auto s_pollFreeSpaceInterval = 1min;
 
@@ -12,6 +12,7 @@
 +    QColor accent;
 +    QColor selectedBackground;
 +    int selectionRadius;
++    int selectionInset;
 +};
 +
 +static const SequoiaPlacesStyle &sequoiaPlacesStyle()
@@ -26,6 +27,7 @@
 +            QColor(group.readEntry("AccentColor", QString())),
 +            QColor(group.readEntry("SelectedBackground", QString())),
 +            qMax(0, group.readEntry("SelectionRadius", 0)),
++            qMax(0, group.readEntry("SelectionInset", 0)),
 +        };
 +    }();
 +    return style;
@@ -73,7 +75,7 @@
  KFilePlacesViewDelegate::KFilePlacesViewDelegate(KFilePlacesView *parent)
      : QAbstractItemDelegate(parent)
      , m_view(parent)
-@@ -92,6 +158,10 @@
+@@ -92,6 +160,10 @@
 
      int height = QApplication::style()->sizeFromContents(QStyle::CT_ItemViewItem, &hintOption, {}, option.widget).height();
 
@@ -84,26 +86,29 @@
      if (m_appearingItems.contains(index)) {
          height *= m_appearingHeightScale;
      } else if (m_disappearingItems.contains(index)) {
-@@ -158,7 +228,17 @@
+@@ -158,7 +230,20 @@
 
      m_dragStarted = false;
 
 -    QApplication::style()->drawPrimitive(QStyle::PE_PanelItemViewItem, &opt, painter);
 +    const auto *sequoia = m_view->property("sequoiaPlaces").toBool() ? &sequoiaPlacesStyle() : nullptr;
 +    if (sequoia && sequoia->selectedBackground.isValid() && (opt.state & QStyle::State_Selected)) {
-+        painter->save();
-+        painter->setRenderHint(QPainter::Antialiasing, true);
-+        painter->setPen(Qt::NoPen);
-+        painter->setBrush(sequoia->selectedBackground);
-+        painter->drawRoundedRect(QRectF(opt.rect), sequoia->selectionRadius, sequoia->selectionRadius);
-+        painter->restore();
++        const QRectF selection = QRectF(opt.rect).adjusted(sequoia->selectionInset, 0, -sequoia->selectionInset, 0);
++        if (selection.width() > 0) {
++            painter->save();
++            painter->setRenderHint(QPainter::Antialiasing, true);
++            painter->setPen(Qt::NoPen);
++            painter->setBrush(sequoia->selectedBackground);
++            painter->drawRoundedRect(selection, sequoia->selectionRadius, sequoia->selectionRadius);
++            painter->restore();
++        }
 +    } else {
 +        QApplication::style()->drawPrimitive(QStyle::PE_PanelItemViewItem, &opt, painter);
 +    }
 
      const auto accessibility = placesModel->deviceAccessibility(index);
      const bool isBusy = (accessibility == KFilePlacesModel::SetupInProgress || accessibility == KFilePlacesModel::TeardownInProgress)
-@@ -171,13 +251,18 @@
+@@ -171,13 +256,18 @@
          actionIcon = QIcon::fromTheme(QStringLiteral("media-eject"));
      }
 
@@ -123,7 +128,7 @@
 
      const QPalette activePalette = KIconLoader::global()->customPalette();
      const bool changePalette = activePalette != opt.palette;
-@@ -191,7 +276,32 @@
+@@ -191,7 +281,32 @@
      QPixmap pm = icon.pixmap(m_iconSize, m_iconSize, mode);
      QPoint point(isLTR ? opt.rect.left() + s_lateralMargin : opt.rect.right() - s_lateralMargin - m_iconSize,
                   opt.rect.top() + (opt.rect.height() - m_iconSize) / 2);
@@ -157,7 +162,7 @@
 
      if (!actionIcon.isNull()) {
          const int iconSize = actionIconSize();
-@@ -202,7 +312,8 @@
+@@ -202,7 +317,8 @@
              mode = QIcon::Active;
          }
 
@@ -167,7 +172,7 @@
 
          const QRectF rect(isLTR ? opt.rect.right() - actionAreaWidth : opt.rect.left() + s_lateralMargin,
                            opt.rect.top() + (opt.rect.height() - iconSize) / 2,
-@@ -290,7 +401,8 @@
+@@ -290,7 +406,8 @@
 
      const QString text = index.model()->data(index).toString();
 
@@ -177,7 +182,7 @@
 
      painter->restore();
  }
-@@ -692,8 +804,20 @@
+@@ -692,8 +809,20 @@
      const QColor c2 = baseColor(option);
      QColor penColor = mixedColor(c1, c2, 60);
 
@@ -199,7 +204,7 @@
      painter->restore();
  }
 
-@@ -730,7 +854,8 @@
+@@ -730,7 +859,8 @@
      Q_UNUSED(index);
      // Account for the spacing between header and item
      const int spacing = (s_lateralMargin + m_view->spacing());
@@ -209,7 +214,7 @@
      height += 2 * spacing;
      return height;
  }
-@@ -1770,6 +1895,12 @@
+@@ -1770,6 +1900,12 @@
          }
      }
 
