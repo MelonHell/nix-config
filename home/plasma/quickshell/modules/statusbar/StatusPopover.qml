@@ -10,7 +10,7 @@ Controls.Popup {
     topPadding: padding + topInset
     margins: 4
     x: parent.width - width
-    y: parent.height
+    y: 0
     palette: Theme.controls
     font.family: Theme.textFont
     font.pixelSize: 13

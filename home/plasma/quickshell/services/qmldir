@@ -2,6 +2,7 @@ module qs.services
 ApplicationMenu 1.0 ApplicationMenu.qml
 DockFolders 1.0 DockFolders.qml
 DockPreferences 1.0 DockPreferences.qml
+EdgeAutoHide 1.0 EdgeAutoHide.qml
 FolderContents 1.0 FolderContents.qml
 singleton NotificationService 1.0 NotificationService.qml
 TaskService 1.0 TaskService.qml

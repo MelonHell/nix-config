@@ -12,6 +12,7 @@ Controls.MenuBar {
     background: null
     padding: 0
     readonly property int labelGap: 20
+    readonly property bool menuVisible: Array.from(menus).some(menu => menu.visible)
     spacing: 0
     height: Theme.menuBarHeight
 

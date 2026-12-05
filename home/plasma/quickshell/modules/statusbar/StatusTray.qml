@@ -3,6 +3,8 @@ import Quickshell.Services.SystemTray
 import qs.i18n
 
 Row {
+    readonly property bool menuVisible: Array.from(children).some(child => child instanceof StatusButton && child.selected)
+
     Repeater {
         model: SystemTray.items
         StatusButton {

@@ -14,7 +14,9 @@ StatusButton {
     property bool focusChanged: false
     required property var tasks
     required property ShellScreen targetScreen
+    required property Item popupAnchor
     property bool otherPopupVisible: false
+    signal popupClosedByPointer()
     text: SystemStatus.clock.date.toLocaleString(Qt.locale(I18n.language), "ddd d MMM  HH:mm")
     Accessible.name: text + ", " + I18n.strings.notificationCenter
     Accessible.description: I18n.strings.clockCalendarHint
@@ -52,17 +54,21 @@ StatusButton {
             if (index?.valid) tasks.requestActivate(index)
         })
     }
-    function toggleNotifications() {
-        if (notificationCenter.visible) notificationCenter.close()
-        else {
+    function toggleNotifications(fromPointer = false) {
+        if (notificationCenter.visible) {
+            notificationCenter.close()
+            if (fromPointer) popupClosedByPointer()
+        } else {
             if (!calendar.visible) rememberFocus()
             calendar.close()
             notificationCenter.open()
         }
     }
-    function toggleCalendar() {
-        if (calendar.visible) calendar.close()
-        else {
+    function toggleCalendar(fromPointer = false) {
+        if (calendar.visible) {
+            calendar.close()
+            if (fromPointer) popupClosedByPointer()
+        } else {
             if (!notificationCenter.visible) rememberFocus()
             notificationCenter.close()
             calendar.open()
@@ -87,11 +93,17 @@ StatusButton {
     }
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: Qt.RightButton
-        onPressed: clockButton.toggleCalendar()
+        acceptedButtons: Qt.RightButton | (notificationCenter.visible ? Qt.LeftButton : Qt.NoButton)
+        onPressed: mouse => {
+            if (mouse.button === Qt.RightButton) clockButton.toggleCalendar(mouse.source === Qt.MouseEventNotSynthesized)
+        }
+        onClicked: mouse => {
+            if (mouse.button === Qt.LeftButton) clockButton.toggleNotifications(mouse.source === Qt.MouseEventNotSynthesized)
+        }
     }
     Notifications.NotificationCenter {
         id: notificationCenter
+        parent: clockButton.popupAnchor
         targetScreen: clockButton.targetScreen
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         onClosed: clockButton.restoreFocus()
@@ -104,6 +116,7 @@ StatusButton {
     }
     CalendarPopup {
         id: calendar
+        parent: clockButton.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         onClosed: clockButton.restoreFocus()
         Shortcut {

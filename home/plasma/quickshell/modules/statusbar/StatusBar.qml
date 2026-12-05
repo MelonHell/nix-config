@@ -1,4 +1,5 @@
 import QtQuick
+import NewUi.Material
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Networking
@@ -10,97 +11,152 @@ PanelWindow {
     id: panel
     required property ApplicationMenu application
     signal applicationsRequested()
+    readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible
+        || layouts.visible || power.visible || connections.visible || controlCenter.visible
+
     anchors { top: true; left: true; right: true }
-    implicitHeight: Theme.menuBarHeight
-    exclusiveZone: implicitHeight
-    color: Theme.colors.barTint
+    // Keep the popup anchor's transparent row inside the layer surface.
+    implicitHeight: Theme.menuBarHeight + 1
+    // Maximized windows can reach the bar's resting area in either visibility state.
+    exclusiveZone: 0
+    color: "transparent"
+    contentItem.clip: true
     WlrLayershell.namespace: "dock"
+    WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: clockButton.selected
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: panel.contentItem }
-
-    Flickable {
-        id: headings
-        anchors { left: parent.left; leftMargin: appBar.labelGap / 2; right: indicators.left; rightMargin: 4; top: parent.top; bottom: parent.bottom }
-        clip: true
-        contentWidth: appBar.implicitWidth
-        boundsBehavior: Flickable.StopAtBounds
-        ApplicationBar { id: appBar; application: panel.application; onApplicationsRequested: panel.applicationsRequested() }
+    mask: Region {
+        width: panel.width
+        height: Math.max(autoHide.revealThickness, barRegion.height)
     }
-    Row {
-        id: indicators
-        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        StatusTray {}
-        StatusButton {
-            id: layoutButton
-            readonly property var keyboard: SystemStatus.keyboard
-            readonly property var current: keyboard.layoutsList[keyboard.layout]
-            visible: keyboard.layoutsList.length > 1
-            text: (current?.displayName || current?.shortName || "").toUpperCase()
-            Accessible.name: current?.longName || text
-            selected: layouts.visible
-            onClicked: openMenu(layouts)
-            ShellMenu {
-                id: layouts
-                Repeater {
-                    model: layoutButton.keyboard.layoutsList
-                    ShellMenuItem {
-                        required property var modelData
-                        required property int index
-                        text: modelData.longName
-                        checkable: true
-                        checked: layoutButton.keyboard.layout === index
-                        onTriggered: layoutButton.keyboard.layout = index
+    BackgroundEffect.blurRegion: barRegion.height > 0 ? barRegion : null
+
+    Region {
+        id: barRegion
+        width: panel.width
+        height: Math.max(0, Math.round(bar.height + bar.y))
+    }
+    EdgeAutoHide {
+        id: autoHide
+        screenRegion: panel.screen ? Qt.rect(panel.screen.x, panel.screen.y, panel.screen.width, Theme.menuBarHeight)
+            : Qt.rect(0, 0, 0, 0)
+        dodgeWindows: true
+        hovered: hover.hovered || pointerPresence.hovered
+        held: panel.otherPopupVisible || clockButton.selected
+    }
+    HoverHandler { id: hover; parent: panel.contentItem; blocking: false }
+    // A native popup grab can suppress Enter even when its closing click reaches the bar.
+    PointerPresence {
+        id: pointerPresence
+        width: panel.width
+        height: Theme.menuBarHeight
+    }
+
+    StatusPopoverAnchor {
+        id: controlAnchor
+        x: indicators.x + controlButton.x
+        button: controlButton
+    }
+    StatusPopoverAnchor {
+        id: clockAnchor
+        x: indicators.x + clockButton.x
+        button: clockButton
+    }
+
+    Rectangle {
+        id: bar
+        width: parent.width
+        height: Theme.menuBarHeight
+        y: autoHide.hidden ? -height : 0
+        color: Theme.colors.barTint
+        Behavior on y { NumberAnimation { duration: autoHide.transitionDuration; easing.type: Easing.OutCubic } }
+
+        Flickable {
+            id: headings
+            anchors { left: parent.left; leftMargin: appBar.labelGap / 2; right: indicators.left; rightMargin: 4; top: parent.top; bottom: parent.bottom }
+            clip: true
+            contentWidth: appBar.implicitWidth
+            boundsBehavior: Flickable.StopAtBounds
+            ApplicationBar { id: appBar; application: panel.application; onApplicationsRequested: panel.applicationsRequested() }
+        }
+        Row {
+            id: indicators
+            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+            StatusTray { id: tray }
+            StatusButton {
+                id: layoutButton
+                readonly property var keyboard: SystemStatus.keyboard
+                readonly property var current: keyboard.layoutsList[keyboard.layout]
+                visible: keyboard.layoutsList.length > 1
+                text: (current?.displayName || current?.shortName || "").toUpperCase()
+                Accessible.name: current?.longName || text
+                selected: layouts.visible
+                onClicked: openMenu(layouts)
+                ShellMenu {
+                    id: layouts
+                    Repeater {
+                        model: layoutButton.keyboard.layoutsList
+                        ShellMenuItem {
+                            required property var modelData
+                            required property int index
+                            text: modelData.longName
+                            checkable: true
+                            checked: layoutButton.keyboard.layout === index
+                            onTriggered: layoutButton.keyboard.layout = index
+                        }
                     }
                 }
             }
-        }
-        StatusButton {
-            id: batteryButton
-            visible: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
-            symbol: "battery"
-            text: I18n.strings.battery.arg(Math.round(SystemStatus.battery.percentage * 100))
-            selected: power.visible
-            onClicked: openMenu(power)
-            ShellMenu {
-                id: power
-                ShellMenuItem { text: batteryButton.text; enabled: false }
-                ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
-            }
-        }
-        StatusButton {
-            symbol: SystemStatus.networkIcon
-            text: SystemStatus.networkName
-            selected: connections.visible
-            onClicked: openMenu(connections)
-            ShellMenu {
-                id: connections
-                ShellMenuItem { text: SystemStatus.networkName; enabled: false }
-                ShellMenuItem {
-                    visible: !!SystemStatus.wifi
-                    height: visible ? implicitHeight : 0
-                    text: I18n.strings.wifi
-                    checkable: true
-                    checked: Networking.wifiEnabled
-                    onTriggered: Networking.wifiEnabled = !Networking.wifiEnabled
+            StatusButton {
+                id: batteryButton
+                visible: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
+                symbol: "battery"
+                text: I18n.strings.battery.arg(Math.round(SystemStatus.battery.percentage * 100))
+                selected: power.visible
+                onClicked: openMenu(power)
+                ShellMenu {
+                    id: power
+                    ShellMenuItem { text: batteryButton.text; enabled: false }
+                    ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                 }
-                ShellMenuSeparator {}
-                ShellMenuItem { text: I18n.strings.networkSettings; onTriggered: SystemStatus.settings("kcm_networkmanagement") }
             }
-        }
-        StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: Quickshell.execDetached(["krunner"]) }
-        StatusButton {
-            symbol: "controls"
-            text: I18n.strings.controlCenter
-            selected: controlCenter.visible
-            onClicked: controlCenter.open()
-            ControlCenter { id: controlCenter }
-        }
-        ClockButton {
-            id: clockButton
-            tasks: panel.application.tasks
-            targetScreen: panel.screen
-            otherPopupVisible: controlCenter.visible || layouts.visible || power.visible || connections.visible
+            StatusButton {
+                symbol: SystemStatus.networkIcon
+                text: SystemStatus.networkName
+                selected: connections.visible
+                onClicked: openMenu(connections)
+                ShellMenu {
+                    id: connections
+                    ShellMenuItem { text: SystemStatus.networkName; enabled: false }
+                    ShellMenuItem {
+                        visible: !!SystemStatus.wifi
+                        height: visible ? implicitHeight : 0
+                        text: I18n.strings.wifi
+                        checkable: true
+                        checked: Networking.wifiEnabled
+                        onTriggered: Networking.wifiEnabled = !Networking.wifiEnabled
+                    }
+                    ShellMenuSeparator {}
+                    ShellMenuItem { text: I18n.strings.networkSettings; onTriggered: SystemStatus.settings("kcm_networkmanagement") }
+                }
+            }
+            StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: Quickshell.execDetached(["krunner"]) }
+            StatusButton {
+                id: controlButton
+                symbol: "controls"
+                text: I18n.strings.controlCenter
+                selected: controlCenter.visible
+                onClicked: controlCenter.open()
+                ControlCenter { id: controlCenter; parent: controlAnchor }
+            }
+            ClockButton {
+                id: clockButton
+                tasks: panel.application.tasks
+                targetScreen: panel.screen
+                popupAnchor: clockAnchor
+                otherPopupVisible: panel.otherPopupVisible
+                onPopupClosedByPointer: Qt.callLater(pointerPresence.retainHover)
+            }
         }
     }
 }

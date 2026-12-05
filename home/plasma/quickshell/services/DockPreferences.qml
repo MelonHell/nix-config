@@ -10,7 +10,7 @@ Settings {
     property bool magnify: true
     property bool showRecent: true
     property bool windowPreviews: true
-    property int hideMode: DockPreferences.AlwaysVisible
+    property int hideMode: DockPreferences.DodgeWindows
     property list<string> history: []
     property list<string> folders: []
     property list<string> separators: []
