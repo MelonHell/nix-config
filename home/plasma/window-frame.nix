@@ -1,5 +1,9 @@
 {
   kwinrc = {
+    "org.kde.kdecoration2" = {
+      ButtonsOnLeft = "";
+      ButtonsOnRight = "IAX";
+    };
     Plugins.kwin4_effect_shapecornersEnabled = true;
     Round-Corners = {
       Size = 10;

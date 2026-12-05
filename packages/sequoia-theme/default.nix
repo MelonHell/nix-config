@@ -3,6 +3,7 @@
   fetchurl,
   kdePackages,
   lib,
+  plasma-manager,
   replaceVars,
   runCommand,
 }:
@@ -13,6 +14,8 @@ let
   decoration = callPackage ../sequoia-decoration { };
   activeHeader = "363635";
   inactiveHeader = "2A2A28";
+  activeTitle = "B6B6B7";
+  inactiveTitle = "787878";
   toRgb =
     hex:
     lib.concatMapStringsSep "," (offset: toString (lib.fromHexString (builtins.substring offset 2 hex)))
@@ -26,6 +29,41 @@ let
   palette = replaceVars paletteSource {
     activeHeaderRgb = toRgb activeHeader;
     inactiveHeaderRgb = toRgb inactiveHeader;
+    activeTitleRgb = toRgb activeTitle;
+    inactiveTitleRgb = toRgb inactiveTitle;
+  };
+  regularFont = {
+    family = "SF Pro Text";
+    pointSize = 10;
+  };
+  fonts = {
+    general = regularFont;
+    menu = regularFont;
+    toolbar = regularFont;
+    small = regularFont // {
+      pointSize = 8;
+    };
+    fixedWidth = {
+      family = "SF Mono";
+      pointSize = 10;
+      fixedPitch = true;
+    };
+    windowTitle = {
+      family = "SF Pro Display";
+      pixelSize = 14;
+      weight = "bold";
+    };
+  };
+  inherit (import "${plasma-manager}/lib/qfont.nix" { inherit lib; }) fontToString;
+  fontConfig = lib.generators.toINI { } {
+    General = {
+      font = fontToString fonts.general;
+      fixed = fontToString fonts.fixedWidth;
+      smallestReadableFont = fontToString fonts.small;
+      toolBarFont = fontToString fonts.toolbar;
+      menuFont = fontToString fonts.menu;
+    };
+    WM.activeFont = fontToString fonts.windowTitle;
   };
   kvantumConfig = ./kvantum/MacSequoiaDark.kvconfig;
   kvantumTheme = lib.removeSuffix ".kvconfig" (builtins.baseNameOf kvantumConfig);
@@ -48,6 +86,7 @@ let
 
     config="$TMPDIR/kdeglobals"
     install -m644 "${palette}" "$config"
+    printf '\n%s' ${lib.escapeShellArg fontConfig} >> "$config"
     kwriteconfig6 --file "$config" --group General --key ColorScheme "${colorScheme}"
     kwriteconfig6 --file "$config" --group Icons --key Theme "$iconTheme"
     kwriteconfig6 --file "$config" --group KDE --key AutomaticLookAndFeel false
@@ -65,6 +104,7 @@ runCommand "sequoia-theme"
       inherit
         colorScheme
         decoration
+        fonts
         kdeglobals
         kvantumTheme
         plasmaStyle

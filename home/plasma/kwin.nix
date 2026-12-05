@@ -5,17 +5,7 @@ let
 in
 {
   programs.plasma = {
-    kwin = {
-      borderlessMaximizedWindows = false;
-      titlebarButtons = {
-        left = [ ];
-        right = [
-          "minimize"
-          "maximize"
-          "close"
-        ];
-      };
-    };
+    kwin.borderlessMaximizedWindows = false;
     window-rules = [
       {
         # The Wayland app ID "orca" also matches the screen reader's desktop file.

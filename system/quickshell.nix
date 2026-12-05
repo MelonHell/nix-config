@@ -7,7 +7,7 @@
 
 let
   desktopMenus = pkgs.callPackage ../packages/plasma-desktop { };
-  sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { };
+  sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit (inputs) plasma-manager; };
   windowFrame = import ../home/plasma/window-frame.nix;
   shellPython = pkgs.python3.withPackages (ps: [ ps.dbus-next ]);
   spotlightDesktopId = "org.melonhell.new-ui-spotlight.desktop";
@@ -28,7 +28,16 @@ in
 {
   imports = [ ./quickshell-migration.nix ];
 
-  fonts.packages = [ inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}.sf-pro ];
+  fonts = {
+    packages = with inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
+      sf-pro
+      sf-mono
+    ];
+    fontconfig.defaultFonts = {
+      sansSerif = lib.mkBefore [ sequoiaTheme.fonts.general.family ];
+      monospace = lib.mkBefore [ sequoiaTheme.fonts.fixedWidth.family ];
+    };
+  };
 
   environment.systemPackages = [
     sequoiaTheme
