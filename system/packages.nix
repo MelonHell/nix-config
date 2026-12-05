@@ -1,6 +1,7 @@
 { pkgs, inputs, ... }:
 
 let
+  discord-phoenix = pkgs.callPackage ../packages/discord-phoenix.nix { };
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   orca = pkgs.symlinkJoin {
     name = "${agents.orca.name}-desktop-icon";
@@ -22,7 +23,8 @@ in
     orca
     ayugram-desktop
     discord
-    (callPackage ../packages/discord-phoenix.nix { })
+    discord-phoenix
+    (callPackage ../packages/sunbird.nix { inherit discord-phoenix; })
     fzf
     gh
     (callPackage ../packages/openwhispr.nix { })
