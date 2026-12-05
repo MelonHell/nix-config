@@ -36,6 +36,51 @@
         }
       }
 
+      /* Give ordinary history results their own URL line in roomy windows.
+         Use the same row structure as Firefox's built-in wrapped layout. */
+      @media (min-width: 800px) and (min-height: 600px) {
+        & .urlbarView-row[has-url]:is([type="history"], [type="adaptive-history"]):not([sponsored], [restyled-search], [has-explanation], [rich-suggestion]):has(.urlbarView-title:not([is-url], :empty)):has(.urlbarView-url:not(:empty)) {
+          & .urlbarView-title-separator {
+            display: none;
+          }
+
+          @media -moz-pref("browser.nova.enabled") {
+            & .urlbarView-row-body-top {
+              display: grid;
+              grid-template-columns: minmax(0, 1fr);
+            }
+
+            & .urlbarView-row-body-top-no-wrap {
+              max-width: 100%;
+              justify-self: start;
+            }
+          }
+
+          @media not -moz-pref("browser.nova.enabled") {
+            & > .urlbarView-row-inner {
+              flex-wrap: wrap;
+
+              > .urlbarView-no-wrap {
+                max-width: 100%;
+                flex-basis: 100%;
+              }
+
+              > .urlbarView-url {
+                margin-block-start: 2px;
+
+                &:dir(ltr) {
+                  margin-left: var(--urlbarview-second-line-indent);
+                }
+
+                &:dir(rtl) {
+                  margin-right: var(--urlbarview-second-line-indent);
+                }
+              }
+            }
+          }
+        }
+      }
+
       & .urlbar-input {
         caret-color: @focus@;
       }
