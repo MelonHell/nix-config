@@ -14,6 +14,7 @@
     --toolbar-text-color: @foreground@;
     --tabs-navbar-separator-color: transparent;
     --chrome-content-separator-color: color-mix(in srgb, @header@, @background@);
+    --toolbarbutton-icon-fill: currentColor;
     --toolbarbutton-background-color-hover: @button@;
     --toolbarbutton-background-color-active: color-mix(in srgb, @button@, @border@);
     --toolbar-field-background-color: @field@;
@@ -48,15 +49,92 @@
     --focus-outline-color: @focus@;
     --link-color: @focus@;
 
+    @media (prefers-contrast: no-preference) {
+      --panel-separator-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
     &:-moz-window-inactive {
       --toolbar-background-color: var(--toolbox-background-color-inactive);
     }
 
-    /* Proton drops the field's focus outline when the results view opens. */
-    @media not -moz-pref("browser.nova.enabled") {
-      & #urlbar {
+    & #urlbar {
+      @media -moz-pref("browser.nova.enabled") {
+        --chrome-box-shadow: rgb(0 0 0 / 30%);
+      }
+
+      /* Proton drops the field's focus outline when the results view opens. */
+      @media not -moz-pref("browser.nova.enabled") {
         --urlbar-input-container-outline-open-focused: 1px solid var(--toolbar-field-border-color-focus);
         --urlbar-input-container-outline-offset-open: -1px;
+      }
+    }
+
+    @media (-moz-platform: linux) {
+      /* Firefox and GTK still control placement, visibility and window actions. */
+      &[customtitlebar]:not([inFullscreen], [sizemode="fullscreen"]) .titlebar-buttonbox {
+        --titlebar-button-size: @titlebarButtonSize@px;
+        --titlebar-button-spacing: calc(@titlebarButtonSpacing@px / 2);
+        --titlebar-button-end-spacing: @titlebarPadding@px;
+
+        & .titlebar-min {
+          --sequoia-button-active: url("sequoia-buttons/minimize-active.svg");
+          --sequoia-button-inactive: url("sequoia-buttons/minimize-inactive.svg");
+          --sequoia-button-hover: url("sequoia-buttons/minimize-hover.svg");
+          --sequoia-button-hover-inactive: url("sequoia-buttons/minimize-hover-inactive.svg");
+          --sequoia-button-pressed: url("sequoia-buttons/minimize-pressed.svg");
+        }
+
+        & .titlebar-max {
+          --sequoia-button-active: url("sequoia-buttons/maximize-active.svg");
+          --sequoia-button-inactive: url("sequoia-buttons/maximize-inactive.svg");
+          --sequoia-button-hover: url("sequoia-buttons/maximize-hover.svg");
+          --sequoia-button-hover-inactive: url("sequoia-buttons/maximize-hover-inactive.svg");
+          --sequoia-button-pressed: url("sequoia-buttons/maximize-pressed.svg");
+        }
+
+        & .titlebar-restore {
+          --sequoia-button-active: url("sequoia-buttons/restore-active.svg");
+          --sequoia-button-inactive: url("sequoia-buttons/restore-inactive.svg");
+          --sequoia-button-hover: url("sequoia-buttons/restore-hover.svg");
+          --sequoia-button-hover-inactive: url("sequoia-buttons/restore-hover-inactive.svg");
+          --sequoia-button-pressed: url("sequoia-buttons/restore-pressed.svg");
+        }
+
+        & .titlebar-close {
+          --sequoia-button-active: url("sequoia-buttons/close-active.svg");
+          --sequoia-button-inactive: url("sequoia-buttons/close-inactive.svg");
+          --sequoia-button-hover: url("sequoia-buttons/close-hover.svg");
+          --sequoia-button-hover-inactive: url("sequoia-buttons/close-hover-inactive.svg");
+          --sequoia-button-pressed: url("sequoia-buttons/close-pressed.svg");
+        }
+
+        & :is(.titlebar-min, .titlebar-max, .titlebar-restore, .titlebar-close) {
+          --sequoia-button-image: var(--sequoia-button-active);
+
+          &:-moz-window-inactive,
+          &[disabled] {
+            --sequoia-button-image: var(--sequoia-button-inactive);
+          }
+
+          &:is(:hover, :focus-visible):not([disabled]) {
+            --sequoia-button-image: var(--sequoia-button-hover);
+
+            &:-moz-window-inactive {
+              --sequoia-button-image: var(--sequoia-button-hover-inactive);
+            }
+
+            &:active {
+              --sequoia-button-image: var(--sequoia-button-pressed);
+            }
+          }
+
+          > .toolbarbutton-icon {
+            background-color: transparent;
+            background-image: var(--sequoia-button-image);
+            /* The 16px SVG canvas contains a 14px circle. */
+            background-size: calc(@titlebarButtonDiameter@px * 16 / 14);
+          }
+        }
       }
     }
   }

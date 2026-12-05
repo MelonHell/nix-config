@@ -6,8 +6,11 @@
 }:
 
 let
-  inherit (import ../../appearance.nix { inherit lib; }) scheme;
+  appearance = import ../../appearance.nix { inherit lib; };
+  inherit (appearance) scheme;
+  inherit (appearance.metrics) windowFrame;
   palette = scheme.desktop;
+  buttonAssets = ../../packages/sequoia-decoration + "/${scheme.assets.decorationButtons}";
   stylesheet = pkgs.replaceVars ./sequoia.css {
     colorScheme = if scheme.dark then "dark" else "light";
     background = palette.windowBackground;
@@ -23,6 +26,10 @@ let
     accent = palette.accent;
     accentText = palette.selectionText;
     focus = palette.kvantumInputFocus;
+    titlebarPadding = toString windowFrame.titlebarPadding;
+    titlebarButtonDiameter = toString windowFrame.titlebarButtonDiameter;
+    titlebarButtonSize = toString windowFrame.titlebarButtonSize;
+    titlebarButtonSpacing = toString windowFrame.titlebarButtonSpacing;
   };
 in
 {
@@ -31,8 +38,9 @@ in
       pkgs.firefox.overrideAttrs (previous: {
         buildCommand = previous.buildCommand + ''
           omni="$out/lib/firefox/browser/omni.ja"
-          ${pkgs.python3}/bin/python ${./patch-omni.py} "$omni" ${stylesheet} "$TMPDIR/omni.ja"
+          ${pkgs.python3}/bin/python ${./patch-omni.py} "$omni" ${stylesheet} ${buttonAssets} "$TMPDIR/omni.ja"
           mv -T "$TMPDIR/omni.ja" "$omni"
+          install -Dm644 -t "$out/share/doc/sequoia-firefox" ${buttonAssets}/{LICENSE,README.md}
         '';
       })
     )

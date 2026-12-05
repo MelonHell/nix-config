@@ -1,14 +1,19 @@
-"""Append Sequoia's browser chrome rules to Firefox's packaged stylesheet."""
+"""Add Sequoia's browser chrome rules and window buttons to Firefox."""
 
 import io
 import struct
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 STYLESHEET = "chrome/browser/skin/classic/browser/browser.css"
 END_RECORD = struct.Struct("<4s4H2IH")
+SVG = "http://www.w3.org/2000/svg"
+BUTTONS = ("close", "minimize", "maximize", "restore")
+BUTTON_STATES = ("active", "inactive", "hover", "hover-inactive", "pressed")
+ET.register_namespace("", SVG)
 
 
 def open_omni(path):
@@ -28,7 +33,33 @@ def open_omni(path):
     return zipfile.ZipFile(io.BytesIO(archive + directory + END_RECORD.pack(*record)))
 
 
-def patch_omni(source, stylesheet, output):
+def write_buttons(archive, assets):
+    destination = PurePosixPath(STYLESHEET).parent / "sequoia-buttons"
+    for button in BUTTONS:
+        source = ET.parse(assets / f"{button}.svg").getroot()
+        definitions = source.find(f"{{{SVG}}}defs")
+        for state in BUTTON_STATES:
+            group = source.find(f".//{{{SVG}}}g[@id='{state}-center']")
+            bounds = group.find(f"{{{SVG}}}rect") if group is not None else None
+            if (
+                bounds is None
+                or not {"x", "y"} <= bounds.attrib.keys()
+                or any(bounds.get(key) != "16" for key in ("width", "height"))
+            ):
+                raise ValueError(f"Expected a 16px canvas for Sequoia's {button} ({state})")
+
+            # KDE renders each named group separately. The transparent
+            # rectangle defines its local canvas before the sheet offset.
+            del group.attrib["transform"]
+            icon = ET.Element(f"{{{SVG}}}svg", viewBox=f"{bounds.get('x')} {bounds.get('y')} 16 16")
+            if definitions is not None:
+                icon.append(definitions)
+            icon.append(group)
+            entry = zipfile.ZipInfo(str(destination / f"{button}-{state}.svg"))
+            archive.writestr(entry, ET.tostring(icon))
+
+
+def patch_omni(source, stylesheet, assets, output):
     with open_omni(source) as original:
         try:
             original_css = original.read(STYLESHEET)
@@ -43,6 +74,7 @@ def patch_omni(source, stylesheet, output):
             for entry in original.infolist():
                 contents = replacement if entry.filename == STYLESHEET else original.read(entry)
                 patched.writestr(entry, contents)
+            write_buttons(patched, assets)
 
 
 if __name__ == "__main__":
