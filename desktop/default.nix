@@ -11,11 +11,13 @@ let
 in
 {
   imports = [
+    ./apps/firefox
     ./nixos/quickshell.nix
     (import ./nixos/appearance.nix { inherit apple-fonts sequoiaTheme; })
   ];
 
   config = {
+    environment.systemPackages = [ (pkgs.callPackage ./apps/telegram/theme.nix { }) ];
     services.desktopManager.plasma6.enable = true;
     services.displayManager.sddm.enable = true;
   }

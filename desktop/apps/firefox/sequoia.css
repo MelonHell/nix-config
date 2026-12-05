@@ -1,0 +1,42 @@
+/* Follow the system scheme in Firefox's Auto mode. Keep standalone themes
+   and accessibility color overrides under Firefox's control. */
+@media (prefers-color-scheme: @colorScheme@) and (not (forced-colors)) {
+  :root:is(
+    [theme-effective-id="firefox-compact-@colorScheme@@mozilla.org"],
+    [theme-effective-id="default-theme@mozilla.org"]
+  ) {
+    --toolbox-background-color: @header@;
+    --toolbox-background-color-inactive: @inactiveHeader@;
+    --toolbox-background-gradient: none;
+    --toolbox-text-color: @headerText@;
+    --toolbox-text-color-inactive: @inactiveHeaderText@;
+    --toolbar-background-color: @background@;
+    --toolbar-text-color: @foreground@;
+    --toolbarbutton-background-color-hover: @tab@;
+    --toolbarbutton-background-color-active: @button@;
+    --toolbar-field-background-color: @field@;
+    --toolbar-field-background-color-focus: @tab@;
+    --toolbar-field-border-color: @border@;
+    --toolbar-field-border-color-focus: @focus@;
+    --toolbar-field-text-color: @foreground@;
+    --toolbar-field-text-color-focus: @foreground@;
+    --tab-background-color-selected: @tab@;
+    --tab-text-color-selected: @foreground@;
+    --tab-border-color-selected-leading: @accent@;
+    --tab-border-color-selected-trailing: @focus@;
+    --sidebar-background-color: @background@;
+    --sidebar-text-color: @foreground@;
+    --sidebar-border-color: @border@;
+    --panel-background-color: @panel@;
+    --panel-text-color: @foreground@;
+    --popup-background-color: @panel@;
+    --popup-border-color: @border@;
+    --color-accent-primary: @accent@;
+    --color-accent-primary-selected: @accent@;
+    --color-accent-primary-hover: color-mix(in srgb, @accent@, black 10%);
+    --color-accent-primary-active: color-mix(in srgb, @accent@, black 20%);
+    --button-text-color-primary: @accentText@;
+    --focus-outline-color: @focus@;
+    --link-color: @focus@;
+  }
+}
