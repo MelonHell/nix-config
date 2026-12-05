@@ -106,7 +106,7 @@ PanelWindow {
         id: sheet
         windowOrigin: Qt.point(x, y)
         readonly property int inset: 14
-        readonly property int headerHeight: 105
+        readonly property int headerHeight: modes.y + modes.height + 8
         readonly property int maxBodyHeight: 4 * apps.cellHeight
         readonly property int bodyHeight: spotlight.browsing
             ? Math.max(88, Math.min(maxBodyHeight, Math.ceil(apps.count / apps.columns) * apps.cellHeight))
@@ -120,15 +120,19 @@ PanelWindow {
         Controls.TextField {
             id: search
             objectName: "spotlightSearch"
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: sheet.inset }
-            height: 44
-            leftPadding: 39
-            rightPadding: 12
+            anchors {
+                left: parent.left; right: parent.right; top: parent.top
+                leftMargin: sheet.inset; rightMargin: sheet.inset
+            }
+            height: 54
+            leftPadding: 31
+            verticalAlignment: TextInput.AlignVCenter
+            background: null
             selectByMouse: true
             placeholderText: spotlight.applicationsOnly ? I18n.strings.searchApplications : I18n.strings.spotlightPlaceholder
             placeholderTextColor: Theme.colors.controls.disabledText
             font.family: Theme.textFont
-            font.pixelSize: 17
+            font.pixelSize: 24
             Accessible.name: placeholderText
             onTextChanged: Qt.callLater(spotlight.resetResults)
             onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
@@ -160,21 +164,24 @@ PanelWindow {
                 event.accepted = true
             }
 
-            background: Rectangle {
-                radius: 11
-                color: Qt.alpha(Theme.controls.base, 0.59)
-                border.color: search.activeFocus ? Theme.controls.highlight : Theme.colors.menuEdge
-                StatusSymbol {
-                    symbol: "search"
-                    x: 13
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            StatusSymbol {
+                symbol: "search"
+                x: 4
+                scale: 1.25
+                anchors.verticalCenter: parent.verticalCenter
             }
+        }
+
+        Rectangle {
+            id: divider
+            anchors { left: parent.left; right: parent.right; top: search.bottom }
+            height: 1
+            color: Qt.alpha(Theme.colors.menuEdge, 0.18)
         }
 
         Row {
             id: modes
-            anchors { left: search.left; top: search.bottom; topMargin: 9 }
+            anchors { left: search.left; top: divider.bottom; topMargin: 6 }
             spacing: 4
             Controls.ButtonGroup { id: modeGroup }
 
@@ -195,25 +202,18 @@ PanelWindow {
                     onClicked: spotlight.showMode(modelData.mode)
                     leftPadding: 11
                     rightPadding: 11
-                    height: 26
+                    height: 24
                     font.family: Theme.textFont
                     font.pixelSize: 12
                     font.weight: Font.Medium
                     background: Rectangle {
                         radius: 7
-                        color: modeButton.checked ? Theme.colors.selection
-                            : modeButton.hovered ? Theme.colors.barHover : "transparent"
-                        border.color: modeButton.visualFocus ? Theme.controls.highlight : "transparent"
+                        color: modeButton.checked ? Theme.colors.barHover
+                            : modeButton.hovered ? Qt.alpha(Theme.colors.barHover, 0.08) : "transparent"
+                        border.color: modeButton.visualFocus ? Theme.colors.menuEdge : "transparent"
                     }
                 }
             }
-        }
-
-        Rectangle {
-            anchors { left: search.left; right: search.right; bottom: apps.top; bottomMargin: 6 }
-            visible: sheet.bodyHeight > 0
-            height: 1
-            color: Theme.colors.menuEdge
         }
 
         GridView {

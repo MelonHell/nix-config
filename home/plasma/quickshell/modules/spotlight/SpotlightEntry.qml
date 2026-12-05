@@ -27,10 +27,10 @@ Controls.ItemDelegate {
     Accessible.selectable: true
     Accessible.selected: selected
     padding: 8
-    background: SelectionBackground {
+    background: Rectangle {
         radius: 9
-        highlighted: entry.selected || entry.hovered
-        border.color: entry.selected ? Theme.controls.highlight : "transparent"
+        color: entry.selected ? Theme.colors.barHover
+            : entry.hovered ? Qt.alpha(Theme.colors.barHover, 0.08) : "transparent"
     }
 
     contentItem: Item {
