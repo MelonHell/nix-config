@@ -33,6 +33,9 @@ in
       # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
       "gtk-3.0/settings.ini".Settings = gtkSettings;
       "gtk-4.0/settings.ini".Settings = gtkSettings;
+
+      # Plasma's packaged defaults take precedence over /etc/xdg.
+      plasmanotifyrc."Applications/@other".ShowInHistory = true;
     };
   };
 

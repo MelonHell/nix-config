@@ -43,12 +43,6 @@ in
     pkgs.quickshell
   ];
 
-  # Plasma ships plasmanotifyrc that keeps notifications of unknown apps out of history.
-  environment.etc."xdg/plasmanotifyrc".text = ''
-    [Applications][@other]
-    ShowInHistory=true
-  '';
-
   environment.etc."xdg/quickshell/new-ui".source = pkgs.runCommand "new-ui-quickshell" { } ''
     ${syncShell}/bin/sync-quickshell ${../quickshell} "$out"
   '';
