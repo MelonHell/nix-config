@@ -14,8 +14,15 @@ Item {
         + "C4.073003 6.367711 6.367711 4.073003 9.190143 2.634902 "
         + "C10.736968 1.846755 12.566471 1.4276 15.172664 1.214666 "
         + "C17.790531 1.000778 21.103081 1 25.6 1"
-    readonly property real cornerScale: Math.max(0, Math.min(1, width / 51.2, height / 51.2))
-    readonly property int cornerRows: Math.ceil(25.6 * cornerScale)
+    readonly property real cornerExtent: 25.6
+    readonly property real cornerScale: Math.max(0, Math.min(1, width / (2 * cornerExtent), height / (2 * cornerExtent)))
+    readonly property rect blurBounds: {
+        const left = Math.round(windowOrigin.x)
+        const top = Math.round(windowOrigin.y)
+        return Qt.rect(left, top, Math.max(0, Math.round(windowOrigin.x + width) - left),
+            Math.max(0, Math.round(windowOrigin.y + height) - top))
+    }
+    readonly property int cornerRows: Math.min(blurBounds.height, Math.ceil(cornerExtent * cornerScale))
     Path { id: contour; PathSvg { path: surface.outerCorner } }
 
     function insetAt(y: real): int {
@@ -29,25 +36,26 @@ Item {
     }
 
     readonly property Region blurRegion: Region {
-        x: Math.round(surface.windowOrigin.x)
-        y: Math.round(surface.windowOrigin.y) + surface.cornerRows
-        width: Math.round(surface.width)
-        height: Math.max(0, Math.round(surface.height) - 2 * surface.cornerRows)
+        x: surface.blurBounds.x
+        y: surface.blurBounds.y + surface.cornerRows
+        width: surface.blurBounds.width
+        height: Math.max(0, surface.blurBounds.height - 2 * surface.cornerRows)
     }
     Instantiator {
-        model: surface.cornerRows
+        // Quickshell removes destroyed children without marking the blur region dirty.
+        model: Math.ceil(surface.cornerExtent)
         onObjectAdded: (index, band) => surface.blurRegion.regions.push(band)
         delegate: Region {
             id: band
             required property int index
             readonly property int inset: surface.insetAt(index + 0.5)
-            x: Math.round(surface.windowOrigin.x) + inset
-            y: Math.round(surface.windowOrigin.y) + index
-            width: Math.round(surface.width) - 2 * inset
-            height: 1
+            x: surface.blurBounds.x + inset
+            y: surface.blurBounds.y + index
+            width: Math.max(0, surface.blurBounds.width - 2 * inset)
+            height: index < surface.cornerRows ? 1 : 0
             Region {
-                x: band.x; width: band.width; height: 1
-                y: Math.round(surface.windowOrigin.y + surface.height) - band.index - 1
+                x: band.x; width: band.width; height: band.height
+                y: surface.blurBounds.y + surface.blurBounds.height - band.index - 1
             }
         }
     }

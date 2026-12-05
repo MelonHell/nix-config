@@ -118,11 +118,22 @@ PanelWindow {
         id: sheet
         windowOrigin: Qt.point(x, y)
         readonly property int inset: 14
+        readonly property int appColumns: Math.max(1, Math.floor((width - 2 * inset) / 92))
+        readonly property int appCellHeight: 82
+        readonly property int resultRowHeight: 47
         readonly property int headerHeight: modes.y + modes.height + 8
-        readonly property int maxBodyHeight: 4 * apps.cellHeight
-        readonly property int bodyHeight: spotlight.browsing
-            ? Math.max(88, Math.min(maxBodyHeight, Math.ceil(apps.count / apps.columns) * apps.cellHeight))
-            : spotlight.searching ? (results.count ? Math.min(maxBodyHeight, results.count * results.rowHeight) : 88) : 0
+        readonly property int maxBodyHeight: 4 * appCellHeight
+        readonly property int emptyBodyHeight: 88
+        // Size the sheet from the data before either view lays out its delegates.
+        readonly property int bodyHeight: {
+            if (spotlight.browsing) {
+                const rows = Math.ceil(finder.applications.length / appColumns)
+                return Math.max(emptyBodyHeight, Math.min(maxBodyHeight, rows * appCellHeight))
+            }
+            if (!spotlight.searching) return 0
+            const count = finder.results.length
+            return count ? Math.min(maxBodyHeight, count * resultRowHeight) : emptyBodyHeight
+        }
         width: Math.min(624, Math.max(1, spotlight.width - 32))
         height: Math.min(Math.max(1, spotlight.height - y - 16), headerHeight + bodyHeight + (bodyHeight > 0 ? 10 : 0))
         y: Math.max(16, Math.round((spotlight.height - headerHeight - maxBodyHeight - 10) / 2))
@@ -153,10 +164,10 @@ PanelWindow {
                 if (inputMethodComposing) return
                 switch (event.key) {
                 case Qt.Key_Up:
-                    spotlight.moveSelection(spotlight.browsing ? -apps.columns : -1)
+                    spotlight.moveSelection(spotlight.browsing ? -sheet.appColumns : -1)
                     break
                 case Qt.Key_Down:
-                    spotlight.moveSelection(spotlight.browsing ? apps.columns : 1)
+                    spotlight.moveSelection(spotlight.browsing ? sheet.appColumns : 1)
                     break
                 case Qt.Key_Left:
                 case Qt.Key_Right:
@@ -231,7 +242,6 @@ PanelWindow {
         GridView {
             id: apps
             objectName: "spotlightApps"
-            readonly property int columns: Math.max(1, Math.floor(width / 92))
             readonly property SpotlightEntry tooltipEntry: {
                 if (!spotlight.visible || !visible || moving || pinMenu.visible || !appHover.hovered)
                     return null
@@ -245,8 +255,8 @@ PanelWindow {
             anchors { left: search.left; right: search.right; top: parent.top; bottom: parent.bottom; topMargin: sheet.headerHeight; bottomMargin: 10 }
             visible: spotlight.browsing
             clip: true
-            cellWidth: Math.floor(width / columns)
-            cellHeight: 82
+            cellWidth: Math.floor(width / sheet.appColumns)
+            cellHeight: sheet.appCellHeight
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             currentIndex: -1
@@ -274,7 +284,6 @@ PanelWindow {
         ListView {
             id: results
             objectName: "spotlightResults"
-            readonly property int rowHeight: 47
             anchors.fill: apps
             visible: spotlight.searching
             clip: true
@@ -289,7 +298,7 @@ PanelWindow {
             delegate: SpotlightEntry {
                 id: result
                 width: results.width - 7
-                height: results.rowHeight
+                height: sheet.resultRowHeight
                 selected: ListView.isCurrentItem
                 onClicked: spotlight.activate(modelData)
                 onPinRequested: point => spotlight.showPinMenu(modelData, result.mapToItem(sheet, point))
