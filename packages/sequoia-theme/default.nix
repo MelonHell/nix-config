@@ -9,6 +9,7 @@
 
 let
   lookAndFeelId = (builtins.fromJSON (builtins.readFile ./look-and-feel/metadata.json)).KPlugin.Id;
+  plasmaStyle = (builtins.fromJSON (builtins.readFile ./plasma-style/metadata.json)).KPlugin.Id;
   decoration = callPackage ../sequoia-decoration { };
   activeHeader = "363635";
   inactiveHeader = "2A2A28";
@@ -33,7 +34,7 @@ let
   };
   widgetStyle = "kvantum";
   defaults = replaceVars ./look-and-feel/contents/defaults {
-    inherit colorScheme widgetStyle;
+    inherit colorScheme plasmaStyle widgetStyle;
     decorationLibrary = decoration.windowDecoration.library;
     decorationTheme = decoration.windowDecoration.theme;
   };
@@ -66,6 +67,7 @@ runCommand "sequoia-theme"
         decoration
         kdeglobals
         kvantumTheme
+        plasmaStyle
         widgetStyle
         ;
     };
@@ -78,6 +80,9 @@ runCommand "sequoia-theme"
     kvantum="$out/share/Kvantum/${kvantumTheme}"
     install -Dm644 ${kvantumConfig} "$kvantum/${kvantumTheme}.kvconfig"
     install -m644 ${kvantumSvg} "$kvantum/${kvantumTheme}.svg"
+
+    install -d "$out/share/plasma/desktoptheme"
+    cp -r ${./plasma-style} "$out/share/plasma/desktoptheme/${plasmaStyle}"
 
     install -d "$out/share/plasma/look-and-feel"
     look_and_feel="$out/share/plasma/look-and-feel/${lookAndFeelId}"

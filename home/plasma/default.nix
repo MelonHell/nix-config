@@ -28,7 +28,7 @@ in
   programs.plasma = {
     enable = true;
     workspace = {
-      theme = "breeze-dark";
+      theme = sequoiaTheme.plasmaStyle;
       iconTheme = icons;
       cursor.theme = cursor;
       colorScheme = sequoiaTheme.colorScheme;

@@ -14,7 +14,7 @@ ColorScheme=@colorScheme@
 Theme=WhiteSur-dark
 
 [plasmarc][Theme]
-name=default
+name=@plasmaStyle@
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

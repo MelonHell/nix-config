@@ -63,6 +63,9 @@ in
   ];
 
   environment.etc."xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
+  environment.etc."xdg/plasmarc".text = lib.generators.toINI { } {
+    Theme.name = sequoiaTheme.plasmaStyle;
+  };
   environment.etc."xdg/Kvantum/kvantum.kvconfig".text = lib.generators.toINI { } {
     General.theme = sequoiaTheme.kvantumTheme;
   };
