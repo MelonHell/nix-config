@@ -9,13 +9,56 @@ import qs.services
 Controls.MenuBar {
     id: bar
     required property ApplicationMenu application
+    required property bool popupVisible
     signal applicationsRequested()
     background: null
     padding: 0
     readonly property int labelGap: Theme.metrics.menuBarLabelGap
     readonly property bool menuVisible: Array.from(menus).some(menu => menu.visible)
+    property bool menuSession: false
     spacing: 0
     height: Theme.metrics.menuBarHeight
+
+    function beginMenuSession(): void {
+        if (menuSession) return
+        popupFocus.remember()
+        popupFocus.previousWindowId = application.beginMenu(bar, popupFocus.previousWindowId)
+        menuSession = true
+    }
+
+    function endMenuSession(): void {
+        if (menuVisible || !menuSession) return
+        menuSession = false
+        const ownsSession = application.menuOwner === bar
+        application.endMenu(bar)
+        if (ownsSession) popupFocus.restore()
+    }
+
+    function closeMenus(): void {
+        for (const menu of Array.from(menus)) {
+            if (menu.visible) menu.dismiss()
+        }
+    }
+
+    function windowAction(close: bool): void {
+        const index = application.menuWindow(bar)
+        if (!index?.valid) return
+        popupFocus.previousWindowId = ""
+        // Let KWin choose the next window after this one is minimized or closed.
+        application.tasks.requestActivate(index)
+        if (close) application.tasks.requestClose(index)
+        else application.tasks.requestToggleMinimized(index)
+    }
+
+    // A native hover switch closes one window before it opens the next.
+    onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
+    Component.onDestruction: if (menuSession && application) application.endMenu(bar)
+
+    PopupFocus {
+        id: popupFocus
+        taskService: bar.application.taskService
+        blocked: bar.menuSession || bar.popupVisible || !!bar.application.menuOwner
+    }
 
     delegate: Controls.MenuBarItem {
         id: heading
@@ -33,6 +76,10 @@ Controls.MenuBar {
         // Wayland places the popup at the edge of the heading. Inset its glass
         // and content together so that the gap also stays outside the blur region.
         onMenuChanged: if (menu) menu.topInset = Theme.metrics.menuBarPopupGap
+        Connections {
+            target: heading.menu
+            function onAboutToShow() { bar.beginMenuSession() }
+        }
         contentItem: Item {
             implicitWidth: Math.ceil(metrics.tightBoundingRect.width)
             TextMetrics { id: metrics; text: heading.text; font: heading.font }
@@ -75,7 +122,7 @@ Controls.MenuBar {
         ShellMenuItem {
             text: bar.application.hasWindow ? I18n.strings.minimize : I18n.strings.openInDolphin
             onTriggered: {
-                if (bar.application.hasWindow) bar.application.tasks.requestToggleMinimized(bar.application.tasks.activeTask)
+                if (bar.application.hasWindow) bar.windowAction(false)
                 else ApplicationLauncher.launch("org.kde.dolphin")
             }
         }
@@ -83,7 +130,7 @@ Controls.MenuBar {
             visible: bar.application.hasWindow
             height: visible ? implicitHeight : 0
             text: I18n.strings.closeWindow
-            onTriggered: bar.application.tasks.requestClose(bar.application.tasks.activeTask)
+            onTriggered: bar.windowAction(true)
         }
     }
     Instantiator {

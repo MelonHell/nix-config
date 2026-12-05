@@ -30,6 +30,20 @@ Scope {
         applications.requestAddLauncher("applications:" + id + ".desktop")
     }
 
+    function windowId(index): string {
+        const roles = TaskManager.AbstractTasksModel
+        if (!index?.valid || !applications.data(index, roles.IsWindow)) return ""
+        return String(applications.data(index, roles.WinIdList)?.[0] || "")
+    }
+
+    function windowIndex(id: string): var {
+        for (let row = 0; row < applications.count; ++row) {
+            const match = windowsAt(row).find(window => window.uuid === id)
+            if (match) return match.index
+        }
+        return applications.makeModelIndex(-1)
+    }
+
     function windowsAt(row: int): var {
         const parent = applications.makeModelIndex(row)
         if (!parent.valid) return []
@@ -40,9 +54,7 @@ Scope {
         const windows = []
         for (let child = 0; child < count; child++) {
             const index = group ? applications.makeModelIndex(row, child) : parent
-            if (!index.valid || !applications.data(index, roles.IsWindow)) continue
-
-            const uuid = String(applications.data(index, roles.WinIdList)?.[0] || "")
+            const uuid = windowId(index)
             if (!uuid) continue
 
             const app = applications.data(index, roles.AppName) || applications.data(parent, roles.AppName) || ""

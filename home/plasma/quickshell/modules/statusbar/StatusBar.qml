@@ -11,7 +11,7 @@ PanelWindow {
     required property ApplicationMenu application
     signal applicationsRequested()
     signal searchRequested()
-    readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible || operationsButton.selected || devicesButton.selected
+    readonly property bool otherPopupVisible: appBar.menuSession || tray.menuVisible || operationsButton.selected || devicesButton.selected
         || layouts.visible || volumeButton.selected || power.visible || controlCenter.visible || captureButton.selected
     readonly property bool popupVisible: otherPopupVisible || clockButton.selected
 
@@ -24,7 +24,7 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: clockButton.selected || tray.overflowVisible || operationsButton.selected || devicesButton.selected
+    WlrLayershell.keyboardFocus: appBar.menuSession || clockButton.selected || tray.overflowVisible || operationsButton.selected || devicesButton.selected
         || controlCenter.visible || captureButton.selected
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
@@ -109,7 +109,12 @@ PanelWindow {
             clip: true
             contentWidth: appBar.implicitWidth
             boundsBehavior: Flickable.StopAtBounds
-            ApplicationBar { id: appBar; application: panel.application; onApplicationsRequested: panel.applicationsRequested() }
+            ApplicationBar {
+                id: appBar
+                application: panel.application
+                popupVisible: panel.popupVisible
+                onApplicationsRequested: panel.applicationsRequested()
+            }
         }
         Row {
             id: indicators
@@ -174,7 +179,7 @@ PanelWindow {
                     id: captureButton
                     popupAnchor: captureAnchor
                     popupFocus: PopupFocus {
-                        tasks: panel.application.tasks
+                        taskService: panel.application.taskService
                         blocked: panel.popupVisible
                     }
                 }
@@ -189,14 +194,14 @@ PanelWindow {
                         defaultAnchor: controlAnchor
                         screenHeight: panel.screen?.height ?? 480
                         popupFocus: PopupFocus {
-                            tasks: panel.application.tasks
+                            taskService: panel.application.taskService
                             blocked: panel.popupVisible
                         }
                     }
                 }
                 ClockButton {
                     id: clockButton
-                    tasks: panel.application.tasks
+                    taskService: panel.application.taskService
                     targetScreen: panel.screen
                     popupAnchor: clockAnchor
                     otherPopupVisible: panel.otherPopupVisible

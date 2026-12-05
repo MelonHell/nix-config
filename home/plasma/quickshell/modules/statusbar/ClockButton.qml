@@ -3,10 +3,11 @@ import QtQuick.Controls.Basic as Controls
 import Quickshell
 import qs.i18n
 import qs.modules.notifications as Notifications
+import qs.services
 
 StatusButton {
     id: clockButton
-    required property var tasks
+    required property TaskService taskService
     required property ShellScreen targetScreen
     required property Item popupAnchor
     property bool otherPopupVisible: false
@@ -17,7 +18,7 @@ StatusButton {
     selected: notificationCenter.visible || calendar.visible
     PopupFocus {
         id: popupFocus
-        tasks: clockButton.tasks
+        taskService: clockButton.taskService
         blocked: clockButton.selected || clockButton.otherPopupVisible
     }
     function toggleNotifications(fromPointer = false) {

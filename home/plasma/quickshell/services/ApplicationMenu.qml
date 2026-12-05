@@ -5,16 +5,44 @@ import org.kde.taskmanager as Tasks
 
 Scope {
     id: active
-    required property Tasks.TasksModel tasks
+    required property TaskService taskService
+    readonly property Tasks.TasksModel tasks: taskService.tasks
     property string name
     property string service
     property string path
     property int version: 0
     property var headings: []
-    readonly property bool hasWindow: tasks.activeTask.valid
+    property QtObject menuOwner: null
+    property string menuWindowId: ""
+    readonly property bool hasWindow: tasks.activeTask.valid || menuWindowId !== ""
+
+    function beginMenu(owner: QtObject, windowId: string): string {
+        if (menuOwner && menuOwner !== owner) menuOwner.closeMenus()
+        menuWindowId = windowId || menuWindowId
+        menuOwner = owner
+        return menuWindowId
+    }
+
+    function endMenu(owner: QtObject): void {
+        if (menuOwner !== owner) return
+        menuOwner = null
+        menuWindowId = ""
+        Qt.callLater(update)
+    }
+
+    function menuWindow(owner: QtObject): var {
+        return menuOwner === owner && menuWindowId ? taskService.windowIndex(menuWindowId) : null
+    }
 
     function update() {
         const index = tasks.activeTask
+        if (menuOwner && taskService.windowId(index) !== menuWindowId) {
+            // A layer-shell window can own keyboard focus without becoming an application task.
+            if (!index.valid && menuWindowId && taskService.windowIndex(menuWindowId).valid) return
+            const owner = menuOwner
+            owner.closeMenus()
+            endMenu(owner)
+        }
         const role = Tasks.AbstractTasksModel
         name = index.valid ? String(tasks.data(index, role.AppName) || "") : ""
         const address = index.valid ? String(tasks.data(index, role.ApplicationMenuServiceName) || "") : ""
@@ -46,6 +74,7 @@ Scope {
         target: active.tasks
         function onActiveTaskChanged() { Qt.callLater(active.update) }
         function onDataChanged() { Qt.callLater(active.update) }
+        function onRowsRemoved() { Qt.callLater(active.update) }
         function onModelReset() { Qt.callLater(active.update) }
     }
     Component.onCompleted: Qt.callLater(update)

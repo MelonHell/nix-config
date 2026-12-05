@@ -20,7 +20,7 @@ ShellRoot {
 
     DockPreferences { id: dockPreferences }
     TaskService { id: sharedTasks; preferences: dockPreferences }
-    ApplicationMenu { id: activeApp; tasks: sharedTasks.tasks }
+    ApplicationMenu { id: activeApp; taskService: sharedTasks }
     DockFolders { id: sharedFolders; preferences: dockPreferences }
     Notifications.NotificationPopups { taskService: sharedTasks }
 
