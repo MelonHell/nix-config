@@ -27,7 +27,7 @@
 
      Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
      Kirigami.Theme.inherit: false
-@@ -39,19 +41,9 @@
+@@ -39,125 +41,137 @@
          key: Qt.Key_CapsLock
      }
 
@@ -46,17 +46,20 @@
 -                sceneBackgroundImage: config.background
 -            }
 -        }
+-    }
+-
+-    RejectPasswordAnimation {
+-        id: rejectPasswordAnimation
+-        target: mainStack
      }
 
-     RejectPasswordAnimation {
-@@ -63,101 +55,128 @@
+     MouseArea {
          id: loginScreenRoot
          anchors.fill: parent
 
 -        property bool uiVisible: true
 -        property bool blockUI: mainStack.depth > 1 || userListComponent.mainPasswordBox.text.length > 0 || inputPanel.keyboardVisible || config.type !== "image"
-+        readonly property bool uiVisible: !root.startingSession
-
+-
 -        hoverEnabled: true
 -        drag.filterChildren: true
 -        onPressed: uiVisible = true;
@@ -75,14 +78,8 @@
 -            } else {
 -                fadeoutTimer.restart();
 -            }
-+        Sequoia.SessionClock {
-+            id: clock
-+            backdrop: sessionBackdrop
-+            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.round(root.height * 0.09)
-+            screenHeight: root.height
-         }
-
+-        }
+-
 -        Keys.onPressed: event => {
 -            uiVisible = true;
 -            event.accepted = false;
@@ -98,20 +95,8 @@
 -                    userListComponent.mainPasswordBox.showPassword = false;
 -                    loginScreenRoot.uiVisible = false;
 -                }
-+        Sequoia.SessionProgress {
-+            readonly property Item form: mainStack.currentItem
-+            readonly property Item user: form?.showUsernamePrompt ? null : form?.userList.currentItem ?? null
-+            accountName: user?.name || user?.userName || root.loginAccount
-+            avatarSource: user?.icon || ""
-+            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.round(root.progressCenter - height / 2)
-+            opacity: root.startingSession ? 1 : 0
-+            visible: opacity > 0
-+
-+            Behavior on opacity {
-+                NumberAnimation { duration: Kirigami.Units.longDuration }
-             }
-         }
+-            }
+-        }
 -        WallpaperFader {
 -            visible: config.type === "image"
 -            anchors.fill: parent
@@ -121,7 +106,7 @@
 -            footer: footer
 -            clock: clock
 -        }
-
+-
 -        DropShadow {
 -            id: clockShadow
 -            anchors.fill: clock
@@ -133,10 +118,45 @@
 -            spread: 0.2
 -            color : Qt.rgba(0, 0, 0, 0.7)
 -            opacity: loginScreenRoot.uiVisible ? 0 : 1
--            Behavior on opacity {
++        readonly property bool uiVisible: !root.startingSession
++
++        Sequoia.SessionClock {
++            id: clock
++            backdrop: sessionBackdrop
++            anchors.horizontalCenter: parent.horizontalCenter
++            y: Math.round(root.height * 0.09)
++            screenHeight: root.height
++        }
++
++        Sequoia.SessionProgress {
++            readonly property Item form: mainStack.currentItem
++            readonly property Item user: form?.showUsernamePrompt ? null : form?.userList.currentItem ?? null
++            accountName: user?.name || user?.userName || root.loginAccount
++            avatarSource: user?.icon || ""
++            anchors.horizontalCenter: parent.horizontalCenter
++            y: Math.round(root.progressCenter - height / 2)
++            opacity: root.startingSession ? 1 : 0
++            visible: opacity > 0
++
+             Behavior on opacity {
 -                OpacityAnimator {
 -                    duration: Kirigami.Units.veryLongDuration * 2
 -                    easing.type: Easing.InOutQuad
+-                }
+-            }
+-        }
+-
+-        Clock {
+-            id: clock
+-            property Item shadow: clockShadow
+-            visible: y > 0 && config.showClock === "true"
+-            anchors.horizontalCenter: parent.horizontalCenter
+-            y: (userListComponent.userList.y + mainStack.y)/2 - height/2
+-            Layout.alignment: Qt.AlignBaseline
++                NumberAnimation { duration: Kirigami.Units.longDuration }
++            }
++        }
++
 +        Keyboards.KeyboardLayout { id: greeterKeyboard }
 +
 +        RowLayout {
@@ -161,20 +181,12 @@
 +                    } else {
 +                        greeterKeyboard.switchToNextLayout();
 +                    }
-                 }
++                }
 +                powerVisible: sddm.canHibernate || sddm.canSuspend || sddm.canReboot || sddm.canPowerOff
 +                powerLabel: i18ndc("plasma-desktop-sddm-theme", "@action:button", "Power")
 +                onPowerRequested: button => powerMenu.popup(button, button.width - powerMenu.width, button.height)
-             }
--        }
-
--        Clock {
--            id: clock
--            property Item shadow: clockShadow
--            visible: y > 0 && config.showClock === "true"
--            anchors.horizontalCenter: parent.horizontalCenter
--            y: (userListComponent.userList.y + mainStack.y)/2 - height/2
--            Layout.alignment: Qt.AlignBaseline
++            }
++
 +            KeyboardButton {
 +                id: keyboardChooser
 +                visible: false
@@ -216,6 +228,10 @@
 -            anchors {
 -                left: parent.left
 -                right: parent.right
+-            }
+-            height: root.height + Kirigami.Units.gridUnit * 3
+-
+-            // this isn't implicit, otherwise items still get processed for the scenegraph
 +            anchors.horizontalCenter: parent.horizontalCenter
 +            readonly property real actionBoundary: {
 +                const form = currentItem
@@ -232,8 +248,7 @@
 +                    }
 +                }
 +                return form.visibleBoundary
-             }
--            height: root.height + Kirigami.Units.gridUnit * 3
++            }
 +            readonly property real authInset: Math.max(60, Math.round(root.height * 0.071))
 +            readonly property real intendedY: currentItem?.compact
 +                ? Math.round(root.height * 0.91) - currentItem.passwordCenter
@@ -243,8 +258,7 @@
 +            width: Math.max(0, Math.min(360, root.width - 24))
 +            // The native user list adds three grid units above its midpoint for wrapped names.
 +            height: Math.max(320, Kirigami.Units.gridUnit * (currentItem?.userList.constrainText ? 24 : 18) + 16)
-
--            // this isn't implicit, otherwise items still get processed for the scenegraph
++
              visible: opacity > 0
 -
 -            // If true (depends on the style and environment variables), hover events are always accepted
@@ -257,24 +271,32 @@
 
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
 
-@@ -175,6 +194,9 @@
+@@ -175,6 +189,10 @@
              initialItem: Login {
                  id: userListComponent
                  userListModel: userModel
 +                compact: userModel.count === 1 && showUserList && !showUsernamePrompt
 +                avatarSize: 56
++                passwordBackdrop: sessionBackdrop
 +                avatarCenterOffset: Math.round(root.height * 0.862) - Math.round(root.height * 0.91)
                  loginScreenUiVisible: loginScreenRoot.uiVisible
                  userListCurrentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                  lastUserName: userModel.lastUser
-@@ -206,33 +228,9 @@
+@@ -200,38 +218,14 @@
+                     if (capsLockState.locked) {
+                         parts.push(i18ndc("plasma-desktop-sddm-theme", "@info:status",  "Caps Lock is on"));
+                     }
+-                    if (root.notificationMessage) {
++                    if (root.notificationMessage && !compact) {
+                         parts.push(root.notificationMessage);
+                     }
                      return parts.join(" • ");
                  }
 
 -                actionItemsVisible: !inputPanel.keyboardVisible
 +                actionItemsVisible: !compact && !inputPanel.keyboardVisible
                  actionItems: [
-                     ActionButton {
+-                    ActionButton {
 -                        icon.name: "system-hibernate"
 -                        text: i18ndc("plasma-desktop-sddm-theme", "Suspend to disk", "Hibernate")
 -                        onClicked: sddm.hibernate()
@@ -298,11 +320,10 @@
 -                        onClicked: sddm.powerOff()
 -                        enabled: sddm.canPowerOff
 -                    },
--                    ActionButton {
+                     ActionButton {
                          icon.name: "system-user-prompt"
                          text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
-                         onClicked: mainStack.push(userPromptComponent)
-@@ -240,6 +238,7 @@
+@@ -240,6 +234,7 @@
                      }]
 
                  onLoginRequest: {
@@ -310,7 +331,7 @@
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-@@ -251,67 +250,16 @@
+@@ -251,67 +246,17 @@
                  }
              }
 
@@ -360,8 +381,7 @@
 -                    easing.type: Easing.OutCubic
 -                }
 -            }
-+        }
-
+-
 -            pushExit: Transition {
 -                ScaleAnimator {
 -                    from: 1
@@ -376,6 +396,8 @@
 -                    easing.type: Easing.OutCubic
 -                }
 -            }
++        }
++
 +        Text {
 +            anchors.horizontalCenter: parent.horizontalCenter
 +            y: Math.max(0, Math.min(Math.round(root.height * 0.936) - height / 2, footer.y - height - 4))
@@ -383,11 +405,12 @@
 +            color: "#a8ffffff"
 +            font.family: "SF Pro Text"
 +            font.pixelSize: 13
-+            visible: mainStack.currentItem?.compact && !inputPanel.keyboardVisible && !root.startingSession
++            visible: mainStack.currentItem?.compact && !mainStack.currentItem.passwordRejected
++                && !inputPanel.keyboardVisible && !root.startingSession
          }
 
          VirtualKeyboard {
-@@ -321,8 +269,9 @@
+@@ -321,8 +266,9 @@
 
              screenRoot: root
              mainStack: mainStack
@@ -399,7 +422,7 @@
          }
 
          Component {
-@@ -347,6 +296,7 @@
+@@ -347,78 +293,19 @@
                  }
 
                  onLoginRequest: {
@@ -407,10 +430,10 @@
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-@@ -354,24 +304,6 @@
+
                  actionItemsVisible: !inputPanel.keyboardVisible
                  actionItems: [
-                     ActionButton {
+-                    ActionButton {
 -                        icon.name: "system-suspend"
 -                        text: i18ndc("plasma-desktop-sddm-theme", "@action:button Suspend to RAM", "Sleep")
 -                        onClicked: sddm.suspend()
@@ -428,14 +451,15 @@
 -                        onClicked: sddm.powerOff()
 -                        enabled: sddm.canPowerOff
 -                    },
--                    ActionButton {
+                     ActionButton {
                          icon.name: "system-user-list"
                          text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "List Users")
                          onClicked: mainStack.pop()
-@@ -380,48 +312,6 @@
-             }
-         }
-
+                     }
+                 ]
+-            }
+-        }
+-
 -        DropShadow {
 -            id: logoShadow
 -            anchors.fill: logo
@@ -475,13 +499,10 @@
 -                    duration: Kirigami.Units.longDuration
 -                    easing.type: Easing.InOutQuad
 -                }
--            }
--        }
--
-         // Note: Containment masks stretch clickable area of their buttons to
-         // the screen edges, essentially making them adhere to Fitts's law.
-         // Due to virtual keyboard button having an icon, buttons may have
-@@ -430,6 +320,8 @@
+             }
+         }
+
+@@ -430,6 +317,8 @@
          // Note for contributors: Keep this in sync with LockScreenUi.qml footer.
          RowLayout {
              id: footer
@@ -490,22 +511,22 @@
              anchors {
                  bottom: parent.bottom
                  left: parent.left
-@@ -445,6 +337,14 @@
-             }
-
-             PlasmaComponents3.ToolButton {
+@@ -442,6 +331,14 @@
+                 OpacityAnimator {
+                     duration: Kirigami.Units.longDuration
+                 }
++            }
++
++            PlasmaComponents3.ToolButton {
 +                icon.name: "system-user-prompt"
 +                text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
 +                visible: mainStack.currentItem === userListComponent && userListComponent.compact && !inputPanel.keyboardVisible
 +                Layout.fillHeight: true
 +                onClicked: mainStack.push(userPromptComponent)
-+            }
-+
-+            PlasmaComponents3.ToolButton {
-                 id: virtualKeyboardButton
+             }
 
-                 text: i18ndc("plasma-desktop-sddm-theme", "Button to show/hide virtual keyboard", "Virtual Keyboard")
-@@ -461,24 +361,6 @@
+             PlasmaComponents3.ToolButton {
+@@ -461,24 +358,6 @@
                  }
              }
 
@@ -530,7 +551,7 @@
              SessionButton {
                  id: sessionButton
 
-@@ -492,17 +374,12 @@
+@@ -492,17 +371,12 @@
                  containmentMask: Item {
                      parent: sessionButton
                      anchors.fill: parent
@@ -549,8 +570,12 @@
          }
      }
 
-@@ -516,11 +393,9 @@
-             rejectPasswordAnimation.start()
+@@ -513,14 +387,12 @@
+             footer.enabled = true
+             mainStack.enabled = true
+             userListComponent.userList.opacity = 1
+-            rejectPasswordAnimation.start()
++            mainStack.currentItem.rejectPassword()
          }
          function onLoginSucceeded() {
 -            //note SDDM will kill the greeter at some random point after this
@@ -566,13 +591,20 @@
 
 --- a/Login.qml
 +++ b/Login.qml
-@@ -11,6 +11,18 @@
+@@ -7,10 +7,25 @@
+ import org.kde.plasma.components as PlasmaComponents3
+ import org.kde.plasma.extras as PlasmaExtras
+ import org.kde.kirigami as Kirigami
++import "session" as Sequoia
+
  SessionManagementScreen {
      id: root
      property Item mainPasswordBox: passwordBox
 +    property bool compact: false
 +    property real avatarSize: 56
 +    property real avatarCenterOffset: 0
++    property Item passwordBackdrop
++    property bool passwordRejected: false
 +    readonly property real passwordCenter: topInForm(passwordRow) + passwordRow.height / 2
 +
 +    function topInForm(item) {
@@ -585,7 +617,7 @@
 
      property bool showUsernamePrompt: !showUserList
 
-@@ -18,8 +30,7 @@
+@@ -18,8 +33,7 @@
      property bool loginScreenUiVisible: false
 
      //the y position that should be ensured visible when the on screen keyboard is visible
@@ -595,7 +627,32 @@
 
      property real fontSize: Kirigami.Theme.defaultFont.pointSize
 
-@@ -93,14 +104,80 @@
+@@ -35,6 +49,7 @@
+         // Don't startLogin() here, because the signal is connected to the
+         // Escape key as well, for which it wouldn't make sense to trigger
+         // login.
++        passwordRejected = false
+         passwordBox.clear()
+         focusFirstVisibleFormControl();
+     }
+@@ -42,6 +57,16 @@
+     QQC2.StackView.onActivating: {
+         // Controls are not visible yet.
+         Qt.callLater(focusFirstVisibleFormControl);
++    }
++
++    function rejectPassword() {
++        passwordRejected = true
++        passwordBox.forceActiveFocus()
++        passwordBox.selectAll()
++        if (compact) {
++            passwordBox.Accessible.announce(i18ndc("plasma-desktop-sddm-theme", "@info:status", "Login Failed"))
++        }
++        rejectAnimation.restart()
+     }
+
+     function focusFirstVisibleFormControl() {
+@@ -93,18 +118,117 @@
      }
 
      RowLayout {
@@ -606,6 +663,12 @@
 +        Layout.maximumHeight: root.compact ? 28 : Number.POSITIVE_INFINITY
 +        Layout.alignment: Qt.AlignHCenter
 +        spacing: root.compact ? 0 : 5
++        transform: Translate { x: shakeOffset.x }
++
++        RejectPasswordPathAnimation {
++            id: rejectAnimation
++            target: Item { id: shakeOffset }
++        }
 +
 +        Binding {
 +            target: root.userList
@@ -630,44 +693,68 @@
 +
 +        Binding {
 +            target: root.userList.currentItem
-+            property: "faceSize"
++            property: "opacity"
 +            when: root.compact && !!root.userList.currentItem
-+            value: root.avatarSize
++            value: 0
 +        }
 +
-+        readonly property Item pillBackground: Rectangle {
++        Kirigami.Avatar {
++            parent: root.userList
++            anchors.horizontalCenter: parent.horizontalCenter
++            width: root.avatarSize
++            height: width
++            padding: 0
++            background: null
++            source: root.compact ? root.userList.currentItem?.avatarPath || "" : ""
++            sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
++            icon.name: "user-identity"
++            color: "white"
++            visible: root.compact && root.userList.visible
++            Accessible.ignored: true
++        }
++
++        Sequoia.SessionPasswordSurface {
 +            parent: passwordBox
 +            x: root.LayoutMirroring.enabled ? -loginButton.width : 0
 +            width: passwordRow.width
 +            height: passwordRow.height
 +            z: -1
 +            visible: root.compact && passwordBox.visible
-+            radius: height / 2
-+            color: "#55ffffff"
-+            border.color: loginButton.activeFocus ? "#a0ffffff" : "transparent"
++            backdrop: root.passwordBackdrop
++            buttonFocused: loginButton.activeFocus
 +        }
 +
 +        Binding {
 +            when: root.compact
 +            passwordBox.background: null
-+            passwordBox.leftPadding: 12
++            passwordBox.leftPadding: 14
++            passwordBox.rightPadding: 1
 +            passwordBox.topPadding: 0
 +            passwordBox.bottomPadding: 0
 +            passwordBox.color: "white"
-+            passwordBox.placeholderTextColor: "#66ffffff"
++            passwordBox.placeholderTextColor: "#99ffffff"
++            passwordBox.selectionColor: "#66ffffff"
++            passwordBox.selectedTextColor: "white"
++            passwordBox.passwordCharacter: "\u25cf"
++            passwordBox.passwordMaskDelay: 0
++            passwordBox.font.family: "SF Pro Text"
++            passwordBox.font.pixelSize: passwordBox.text.length > 0 ? 9 : 13
 +        }
 +
 +        Binding {
-+            target: loginButton
-+            property: "background"
 +            when: root.compact && passwordBox.visible
-+            value: null
++            loginButton.background: null
++            loginButton.contentItem: passwordRow.submitArrow
++        }
++
++        readonly property Item submitArrow: Sequoia.SessionPasswordArrow {
++            mirrored: root.LayoutMirroring.enabled
++            highlighted: loginButton.hovered || loginButton.activeFocus
 +        }
 
          PlasmaExtras.PasswordField {
              id: passwordBox
--            font.pointSize: fontSize + 1
-+            font.pointSize: root.compact ? 10 : fontSize + 1
+             font.pointSize: fontSize + 1
              Layout.fillWidth: true
 -
 -            placeholderText: i18ndc("plasma-desktop-sddm-theme",  "@info:placeholder in textfield", "Password")
@@ -679,7 +766,25 @@
              focus: !showUsernamePrompt || lastUserName
 
              // Disable reveal password action because SDDM does not have the breeze icon set loaded
-@@ -143,8 +220,9 @@
+             rightActions: []
++
++            onTextEdited: root.passwordRejected = false
+
+             onAccepted: {
+                 if (root.loginScreenUiVisible) {
+@@ -131,20 +255,14 @@
+                 }
+             }
+
+-            Connections {
+-                target: sddm
+-                function onLoginFailed() {
+-                    passwordBox.selectAll()
+-                    passwordBox.forceActiveFocus()
+-                }
+-            }
+         }
+
          PlasmaComponents3.Button {
              id: loginButton
              Accessible.name: i18ndc("plasma-desktop-sddm-theme", "@action:button Accessible name", "Log in")
