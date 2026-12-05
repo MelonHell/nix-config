@@ -246,7 +246,7 @@ FocusScope {
             Repeater {
                 id: actions
                 model: card.stackCount < 2 ? card.entry?.actionLabels : null
-                NotificationButton {
+                CapsuleButton {
                     required property string modelData
                     required property int index
                     width: Math.min(implicitWidth, buttons.width)
@@ -261,13 +261,13 @@ FocusScope {
                     }
                 }
             }
-            NotificationButton {
+            CapsuleButton {
                 visible: card.canReply
                 width: Math.min(implicitWidth, buttons.width)
                 text: card.entry?.replyActionLabel || I18n.strings.replyNotification
                 onClicked: card.startReply()
             }
-            NotificationButton {
+            CapsuleButton {
                 visible: card.stackCount > 1 || card.expandable
                 width: Math.min(implicitWidth, buttons.width)
                 text: card.stackCount > 1 ? I18n.strings.showNotificationGroup.arg(card.stackCount)
@@ -309,13 +309,13 @@ FocusScope {
                 }
                 onAccepted: if (!inputMethodComposing) card.submitReply()
             }
-            NotificationButton {
+            CapsuleButton {
                 Layout.maximumWidth: card.width / 3
                 text: card.entry?.replySubmitButtonText || I18n.strings.sendNotificationReply
                 enabled: !!replyField.text.trim()
                 onClicked: card.submitReply()
             }
-            NotificationButton {
+            CapsuleButton {
                 round: true
                 text: "×"
                 Accessible.name: I18n.strings.cancel
@@ -324,7 +324,7 @@ FocusScope {
         }
     }
 
-    NotificationButton {
+    CapsuleButton {
         id: dismiss
         x: -3
         y: -3

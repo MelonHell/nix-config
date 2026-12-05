@@ -1,4 +1,5 @@
 module qs.design
+CapsuleButton 1.0 CapsuleButton.qml
 GlassSurface 1.0 GlassSurface.qml
 MenuSurface 1.0 MenuSurface.qml
 SelectionBackground 1.0 SelectionBackground.qml

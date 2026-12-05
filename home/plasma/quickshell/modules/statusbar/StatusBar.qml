@@ -12,7 +12,7 @@ PanelWindow {
     required property ApplicationMenu application
     signal applicationsRequested()
     signal searchRequested()
-    readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible || devicesButton.selected
+    readonly property bool otherPopupVisible: appBar.menuVisible || tray.menuVisible || operationsButton.selected || devicesButton.selected
         || layoutButton.selected || volumeButton.selected || power.visible || connections.visible || controlCenter.visible
 
     anchors { top: true; left: true; right: true }
@@ -24,7 +24,7 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: clockButton.selected || tray.overflowVisible || devicesButton.selected
+    WlrLayershell.keyboardFocus: clockButton.selected || tray.overflowVisible || operationsButton.selected || devicesButton.selected
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
@@ -57,6 +57,11 @@ PanelWindow {
         id: trayAnchor
         x: indicators.x + tray.x + tray.overflowButton.x
         button: tray.overflowButton
+    }
+    StatusPopoverAnchor {
+        id: operationsAnchor
+        x: indicators.x + fixedIndicators.x + operationsButton.x
+        button: operationsButton
     }
     StatusPopoverAnchor {
         id: devicesAnchor
@@ -112,6 +117,7 @@ PanelWindow {
             }
             Row {
                 id: fixedIndicators
+                FileOperationsButton { id: operationsButton; popupAnchor: operationsAnchor }
                 RemovableDevicesButton { id: devicesButton; popupAnchor: devicesAnchor }
                 VolumeButton { id: volumeButton; popupAnchor: volumeAnchor }
                 KeyboardLayoutButton { id: layoutButton }

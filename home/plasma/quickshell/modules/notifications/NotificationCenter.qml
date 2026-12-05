@@ -94,11 +94,11 @@ Controls.Popup {
                             color: Theme.colors.controls.text
                             elide: Text.ElideRight
                         }
-                        NotificationButton {
+                        CapsuleButton {
                             text: I18n.strings.showLess
                             onClicked: center.setGroupExpanded(historyRow.index, false)
                         }
-                        NotificationButton {
+                        CapsuleButton {
                             round: true
                             text: "×"
                             enabled: !!historyRow.model?.closable
@@ -166,7 +166,7 @@ Controls.Popup {
             }
         }
 
-        NotificationButton {
+        CapsuleButton {
             id: clearAll
             anchors { bottom: parent.bottom; bottomMargin: 4; horizontalCenter: parent.horizontalCenter }
             visible: center.hasHistory
