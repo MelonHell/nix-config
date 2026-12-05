@@ -38,7 +38,7 @@ StatusButton {
 
     function showMenu() {
         if (!modelData?.hasMenu) return
-        if (contextMenu) contextMenu.popupBelow(button, 0)
+        if (contextMenu) contextMenu.toggleBelow(button, 0)
         else menuRequested()
     }
 
@@ -52,10 +52,11 @@ StatusButton {
             event.accepted = true
         }
     }
-    TapHandler {
+    MouseArea {
+        anchors.fill: parent
         acceptedButtons: Qt.RightButton | Qt.MiddleButton
-        onTapped: (event, mouseButton) => {
-            if (mouseButton === Qt.RightButton) button.showMenu()
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) button.showMenu()
             else button.modelData?.secondaryActivate()
         }
     }

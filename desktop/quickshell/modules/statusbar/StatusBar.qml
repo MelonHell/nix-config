@@ -163,8 +163,8 @@ PanelWindow {
                         ? Math.ceil(NetworkStatus.network.signalStrength * 4) : -1
                     networkSelected: controlCenter.visible && controlCenter.opener === networkAnchor
 
-                    onLayoutRequested: button => layouts.popupBelow(button)
-                    onBatteryRequested: button => power.popupBelow(button)
+                    onLayoutRequested: button => layouts.toggleBelow(button)
+                    onBatteryRequested: button => power.toggleBelow(button)
                     onNetworkRequested: controlCenter.toggleFrom(networkAnchor, "wifi")
 
                     KeyboardLayoutMenu { id: layouts }

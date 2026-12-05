@@ -75,7 +75,12 @@ Controls.MenuBar {
         Accessible.name: menu === systemMenu ? I18n.strings.systemMenu : text
         // Wayland places the popup at the edge of the heading. Inset its glass
         // and content together so that the gap also stays outside the blur region.
-        onMenuChanged: if (menu) menu.topInset = Theme.metrics.menuBarPopupGap
+        onMenuChanged: {
+            if (!menu) return
+            menu.topInset = Theme.metrics.menuBarPopupGap
+            // The popup grab receives the second press even when it lands on the heading.
+            menu.opener = heading
+        }
         Connections {
             target: heading.menu
             function onAboutToShow() { bar.beginMenuSession() }
