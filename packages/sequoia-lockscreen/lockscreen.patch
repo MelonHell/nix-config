@@ -43,7 +43,7 @@
              mainStack: mainStack
              footer: footer
              clock: clock
-@@ -263,15 +268,77 @@
+@@ -263,15 +268,70 @@
                  }
              }
          }
@@ -113,31 +113,24 @@
 +
 +        KCoreAddons.KUser {
 +            id: account
-+        }
-+
-+        Sequoia.SessionAccount {
-+            id: sessionAccount
-+            loginName: account.loginName
-+            displayName: account.fullName
-+            avatarSource: account.faceIconUrl
          }
 
          ListModel {
              id: users
-@@ -286,8 +353,52 @@
+@@ -286,8 +346,52 @@
                  })
              }
          }
 
 +        UserDelegate {
 +            id: identity
-+            readonly property string accountName: sessionAccount.presentedName
++            readonly property string accountName: account.fullName || account.loginName
 +            anchors.horizontalCenter: parent.horizontalCenter
 +            y: Math.round(lockScreenRoot.height * 0.862) - faceSize / 2
 +            width: 220
 +            height: 96
 +            faceSize: 56
-+            avatarPath: sessionAccount.presentedAvatar
++            avatarPath: account.faceIconUrl
 +            iconSource: "user-identity"
 +            userName: accountName
 +            Accessible.name: accountName
@@ -177,7 +170,7 @@
              target: authenticator
              function onPamTimeoutChanged(): void {
                  if (!authenticator.pamTimeout && lockScreenUi.pendingPassword.length > 0) {
-@@ -303,8 +414,11 @@
+@@ -303,8 +407,11 @@
              anchors {
                  left: parent.left
                  right: parent.right
@@ -189,7 +182,7 @@
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
 
              // this isn't implicit, otherwise items still get processed for the scenegraph
-@@ -313,9 +427,9 @@
+@@ -313,9 +420,9 @@
              initialItem: MainBlock {
                  id: mainBlock
                  lockScreenUiVisible: lockScreenRoot.uiVisible
@@ -200,7 +193,7 @@
                  StackView.onStatusChanged: {
                      // prepare for presenting again to the user
                      if (StackView.status === StackView.Activating) {
-@@ -404,33 +518,11 @@
+@@ -404,33 +511,11 @@
                          authenticator.respond(password)
                      }
                  }
@@ -237,7 +230,7 @@
                  Loader {
                      Layout.topMargin: Kirigami.Units.smallSpacing // some distance to the password field
                      Layout.fillWidth: true
-@@ -472,8 +564,9 @@
+@@ -472,8 +557,9 @@
                  id: virtualKeyboardButton
 
                  focusPolicy: Qt.TabFocus
@@ -247,7 +240,7 @@
                  onClicked: {
                      if (Keyboards.KWinVirtualKeyboard.visible) {
                          Keyboards.KWinVirtualKeyboard.active = false;
-@@ -493,40 +586,11 @@
+@@ -493,40 +579,11 @@
                      anchors.bottomMargin: -footer.anchors.margins
                  }
              }

@@ -49,7 +49,7 @@
      }
 
      RejectPasswordAnimation {
-@@ -63,101 +55,135 @@
+@@ -63,101 +55,128 @@
          id: loginScreenRoot
          anchors.fill: parent
 
@@ -98,18 +98,11 @@
 -                    userListComponent.mainPasswordBox.showPassword = false;
 -                    loginScreenRoot.uiVisible = false;
 -                }
-+        Sequoia.SessionAccount {
-+            id: account
++        Sequoia.SessionProgress {
 +            readonly property Item form: mainStack.currentItem
 +            readonly property Item user: form?.showUsernamePrompt ? null : form?.userList.currentItem ?? null
-+            loginName: user?.userName || root.loginAccount
-+            displayName: user?.name || root.loginAccount
++            accountName: user?.name || user?.userName || root.loginAccount
 +            avatarSource: user?.icon || ""
-+        }
-+
-+        Sequoia.SessionProgress {
-+            accountName: account.presentedName
-+            avatarSource: account.presentedAvatar
 +            anchors.horizontalCenter: parent.horizontalCenter
 +            y: Math.round(root.progressCenter - height / 2)
 +            opacity: root.startingSession ? 1 : 0
@@ -264,18 +257,17 @@
 
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
 
-@@ -175,6 +201,10 @@
+@@ -175,6 +194,9 @@
              initialItem: Login {
                  id: userListComponent
                  userListModel: userModel
 +                compact: userModel.count === 1 && showUserList && !showUsernamePrompt
-+                compactAvatarSource: account.presentedAvatar
 +                avatarSize: 56
 +                avatarCenterOffset: Math.round(root.height * 0.862) - Math.round(root.height * 0.91)
                  loginScreenUiVisible: loginScreenRoot.uiVisible
                  userListCurrentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                  lastUserName: userModel.lastUser
-@@ -206,33 +236,9 @@
+@@ -206,33 +228,9 @@
                      return parts.join(" • ");
                  }
 
@@ -310,7 +302,7 @@
                          icon.name: "system-user-prompt"
                          text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
                          onClicked: mainStack.push(userPromptComponent)
-@@ -240,6 +246,7 @@
+@@ -240,6 +238,7 @@
                      }]
 
                  onLoginRequest: {
@@ -318,7 +310,7 @@
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-@@ -251,67 +258,16 @@
+@@ -251,67 +250,16 @@
                  }
              }
 
@@ -395,7 +387,7 @@
          }
 
          VirtualKeyboard {
-@@ -321,8 +277,9 @@
+@@ -321,8 +269,9 @@
 
              screenRoot: root
              mainStack: mainStack
@@ -407,7 +399,7 @@
          }
 
          Component {
-@@ -347,6 +304,7 @@
+@@ -347,6 +296,7 @@
                  }
 
                  onLoginRequest: {
@@ -415,7 +407,7 @@
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-@@ -354,24 +312,6 @@
+@@ -354,24 +304,6 @@
                  actionItemsVisible: !inputPanel.keyboardVisible
                  actionItems: [
                      ActionButton {
@@ -440,7 +432,7 @@
                          icon.name: "system-user-list"
                          text: i18ndc("plasma-desktop-sddm-theme", "@action:button", "List Users")
                          onClicked: mainStack.pop()
-@@ -380,48 +320,6 @@
+@@ -380,48 +312,6 @@
              }
          }
 
@@ -489,7 +481,7 @@
          // Note: Containment masks stretch clickable area of their buttons to
          // the screen edges, essentially making them adhere to Fitts's law.
          // Due to virtual keyboard button having an icon, buttons may have
-@@ -430,6 +328,8 @@
+@@ -430,6 +320,8 @@
          // Note for contributors: Keep this in sync with LockScreenUi.qml footer.
          RowLayout {
              id: footer
@@ -498,7 +490,7 @@
              anchors {
                  bottom: parent.bottom
                  left: parent.left
-@@ -445,6 +345,14 @@
+@@ -445,6 +337,14 @@
              }
 
              PlasmaComponents3.ToolButton {
@@ -513,7 +505,7 @@
                  id: virtualKeyboardButton
 
                  text: i18ndc("plasma-desktop-sddm-theme", "Button to show/hide virtual keyboard", "Virtual Keyboard")
-@@ -461,24 +369,6 @@
+@@ -461,24 +361,6 @@
                  }
              }
 
@@ -538,7 +530,7 @@
              SessionButton {
                  id: sessionButton
 
-@@ -492,17 +382,12 @@
+@@ -492,17 +374,12 @@
                  containmentMask: Item {
                      parent: sessionButton
                      anchors.fill: parent
@@ -557,7 +549,7 @@
          }
      }
 
-@@ -516,11 +401,9 @@
+@@ -516,11 +393,9 @@
              rejectPasswordAnimation.start()
          }
          function onLoginSucceeded() {
@@ -574,14 +566,13 @@
 
 --- a/Login.qml
 +++ b/Login.qml
-@@ -11,6 +11,19 @@
+@@ -11,6 +11,18 @@
  SessionManagementScreen {
      id: root
      property Item mainPasswordBox: passwordBox
 +    property bool compact: false
 +    property real avatarSize: 56
 +    property real avatarCenterOffset: 0
-+    property url compactAvatarSource
 +    readonly property real passwordCenter: topInForm(passwordRow) + passwordRow.height / 2
 +
 +    function topInForm(item) {
@@ -594,7 +585,7 @@
 
      property bool showUsernamePrompt: !showUserList
 
-@@ -18,8 +31,7 @@
+@@ -18,8 +30,7 @@
      property bool loginScreenUiVisible: false
 
      //the y position that should be ensured visible when the on screen keyboard is visible
@@ -604,7 +595,7 @@
 
      property real fontSize: Kirigami.Theme.defaultFont.pointSize
 
-@@ -93,14 +105,87 @@
+@@ -93,14 +104,80 @@
      }
 
      RowLayout {
@@ -635,13 +626,6 @@
 +            property: "bottomMargin"
 +            when: root.compact
 +            value: root.height / 2 - root.passwordCenter - root.avatarCenterOffset - root.avatarSize / 2
-+        }
-+
-+        Binding {
-+            target: root.userList.currentItem
-+            property: "avatarPath"
-+            when: root.compact && !!root.userList.currentItem
-+            value: root.compactAvatarSource
 +        }
 +
 +        Binding {
@@ -695,7 +679,7 @@
              focus: !showUsernamePrompt || lastUserName
 
              // Disable reveal password action because SDDM does not have the breeze icon set loaded
-@@ -143,8 +228,9 @@
+@@ -143,8 +220,9 @@
          PlasmaComponents3.Button {
              id: loginButton
              Accessible.name: i18ndc("plasma-desktop-sddm-theme", "@action:button Accessible name", "Log in")
