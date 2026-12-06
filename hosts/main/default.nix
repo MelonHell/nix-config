@@ -31,6 +31,15 @@
 
   sequoia.apps.telegram.enable = true;
 
+  programs.nh.flake = "/home/melonhell/config";
+
+  # Larger buffers prevent audio popping on this host.
+  services.pipewire.extraConfig.pipewire."10-fix-popping"."context.properties" = {
+    "default.clock.min-quantum" = 2048;
+    "default.clock.quantum" = 4096;
+    "default.clock.max-quantum" = 8192;
+  };
+
   users.users.melonhell = {
     isNormalUser = true;
     extraGroups = [
