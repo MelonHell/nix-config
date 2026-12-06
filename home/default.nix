@@ -28,6 +28,22 @@ in
     Exec=gsr-ui launch-daemon
   '';
 
+  xdg.configFile."autostart/Happ.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Happ
+    Exec=happ --autostart
+    Icon=happ
+  '';
+
+  xdg.configFile."autostart/com.ayugram.desktop.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Telegram
+    Exec=env DESKTOPINTEGRATION=1 AyuGram
+    Icon=org.telegram.desktop
+  '';
+
   programs.plasma = {
     input.keyboard = {
       layouts = map (layout: { inherit layout; }) (lib.splitString "," xkb.layout);
