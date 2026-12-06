@@ -12,6 +12,8 @@ StatusIndicators {
     buttonHeight: metrics.menuBarHeight
     spacing: SessionStyle.layout.statusSpacing
     batteryPercent: batteryModel.hasInternalBatteries && batteryModel.hasCumulative ? batteryModel.percent : -1
+    layoutName: qsTr("Keyboard layout: %1").arg(layoutDescription || layoutLabel)
+    batteryName: qsTr("Battery at %1%").arg(batteryPercent)
     batteryInteractive: false
     networkInteractive: false
     networkKind: wireless.wifiSSID.length ? "wifi" : (connection.connectionIcon === "network-wired-activated" ? "wired" : "")

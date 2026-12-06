@@ -11,10 +11,26 @@ StatusPopover {
     readonly property var language: Qt.locale(I18n.language)
     property date page: today
     function shift(months) { page = new Date(page.getFullYear(), page.getMonth() + months, 1) }
+    readonly property string monthTitle: {
+        const name = language.standaloneMonthName(page.getMonth(), Locale.LongFormat)
+        return name.charAt(0).toUpperCase() + name.slice(1) + " " + page.getFullYear()
+    }
     onAboutToShow: page = today
 
     component NavigationButton: Controls.ToolButton {
         id: button
+        property string symbol
+        contentItem: Item {
+            StatusSymbol { anchors.centerIn: parent; visible: !!button.symbol; symbol: button.symbol }
+            Text {
+                anchors.centerIn: parent
+                visible: !button.symbol
+                text: button.text
+                textFormat: Text.PlainText
+                font: button.font
+                color: button.palette.buttonText
+            }
+        }
         background: ControlBackground {
             implicitWidth: 40
             implicitHeight: 40
@@ -28,14 +44,14 @@ StatusPopover {
     contentItem: ColumnLayout {
         spacing: 2
         RowLayout {
-            NavigationButton { text: "‹"; Accessible.name: I18n.strings.previousMonth; onClicked: calendar.shift(-1) }
+            NavigationButton { symbol: "chevronLeft"; Accessible.name: I18n.strings.previousMonth; onClicked: calendar.shift(-1) }
             NavigationButton {
                 Layout.fillWidth: true
-                text: calendar.language.standaloneMonthName(calendar.page.getMonth(), Locale.LongFormat) + " " + calendar.page.getFullYear()
+                text: calendar.monthTitle
                 Accessible.name: text + ", " + I18n.strings.today
                 onClicked: calendar.page = calendar.today
             }
-            NavigationButton { text: "›"; Accessible.name: I18n.strings.nextMonth; onClicked: calendar.shift(1) }
+            NavigationButton { symbol: "chevronRight"; Accessible.name: I18n.strings.nextMonth; onClicked: calendar.shift(1) }
         }
         Controls.DayOfWeekRow {
             Layout.fillWidth: true

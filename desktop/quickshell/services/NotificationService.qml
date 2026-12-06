@@ -9,6 +9,8 @@ Singleton {
 
     property TaskService taskService
     property QtObject activeCenter
+    // Cards read it so that "today" turns into a date after midnight.
+    readonly property SystemClock clock: SystemClock { precision: SystemClock.Minutes }
     readonly property ShellScreen centerScreen: activeCenter?.targetScreen ?? null
     // The open center covers the banners' place, so they stay hidden while it is shown.
     readonly property bool centerOpen: !!centerScreen

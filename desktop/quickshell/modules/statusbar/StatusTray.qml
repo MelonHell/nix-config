@@ -74,7 +74,6 @@ Row {
     StatusPopover {
         id: overflow
         parent: tray.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         onOpened: grid.currentItem?.forceActiveFocus()
         onClosed: {
             grid.currentIndex = 0

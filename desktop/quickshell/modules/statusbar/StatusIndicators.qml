@@ -8,13 +8,16 @@ RowLayout {
 
     property string layoutLabel
     property string layoutDescription
+    // Accessible names come from the host: this file is also copied into the session theme, which has no catalogs.
+    property string layoutName: layoutDescription
+    property string batteryName: batteryPercent + " %"
     property bool layoutVisible: layoutLabel.length > 0
     property int batteryPercent: -1
     property string networkKind
     property string networkLabel
     property int networkLevel: -1
     property bool powerVisible: false
-    property string powerLabel: qsTr("Power")
+    property string powerLabel
     required property color foreground
     required property color highlight
     required property string textFont
@@ -66,8 +69,7 @@ RowLayout {
 
         visible: status.layoutVisible
         enabled: status.layoutInteractive
-        text: status.layoutLabel.length > 0
-            ? qsTr("Keyboard layout: %1").arg(status.layoutDescription || status.layoutLabel) : status.layoutDescription
+        text: status.layoutName
         selected: status.layoutSelected
         onClicked: status.layoutRequested(keyboard)
 
@@ -99,14 +101,14 @@ RowLayout {
 
         visible: status.batteryPercent >= 0
         enabled: status.batteryInteractive
-        text: qsTr("Battery at %1%").arg(status.batteryPercent)
+        text: status.batteryName
         selected: status.batterySelected
         onClicked: status.batteryRequested(battery)
 
         contentItem: RowLayout {
             spacing: 5
 
-            Caption { text: qsTr("%1 %").arg(status.batteryPercent) }
+            Caption { text: status.batteryPercent + " %" }
 
             Item {
                 Layout.preferredWidth: 25

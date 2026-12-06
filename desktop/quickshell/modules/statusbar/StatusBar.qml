@@ -153,13 +153,15 @@ PanelWindow {
                     textFont: Theme.textFont
                     metrics: Theme.metrics
                     highlightOnHover: false
-                    layoutVisible: true
+                    layoutVisible: layouts.keyboard.layoutsList.length > 1
                     layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"
                         ? "U.S." : (currentLayout?.displayName?.trim() || currentLayout?.shortName?.trim() || "").toUpperCase()
                     layoutDescription: currentLayout?.longName?.trim() || layoutLabel || I18n.strings.keyboardLayouts
+                    layoutName: I18n.strings.keyboardLayoutName.arg(layoutDescription)
                     layoutSelected: layouts.visible
                     batteryPercent: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
                         ? Math.round(SystemStatus.battery.percentage * 100) : -1
+                    batteryName: I18n.strings.battery.arg(batteryPercent)
                     batterySelected: power.visible
                     networkKind: NetworkStatus.networkIcon
                     networkLabel: NetworkStatus.networkName

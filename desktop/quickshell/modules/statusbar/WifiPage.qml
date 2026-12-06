@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Networking
 import qs.design
 import qs.i18n
@@ -25,6 +26,7 @@ ColumnLayout {
 
     property WifiNetwork pendingNetwork: null
     property WifiNetwork passwordNetwork: null
+    property WifiNetwork confirmNetwork: null
     property bool disconnecting: false
     property bool triedPassword: false
     property string operationName: ""
@@ -59,6 +61,13 @@ ColumnLayout {
             return;
         error = "";
         clearPassword();
+        // A stray click on the connected network must not drop the link.
+        if (network.connected && confirmNetwork !== network) {
+            confirmNetwork = network;
+            confirmTimeout.restart();
+            return;
+        }
+        confirmNetwork = null;
         if (network.connected || network.known || network.security === WifiSecurityType.Open) {
             startOperation(network, "");
         } else if (hasPersonalSecurity(network)) {
@@ -116,6 +125,12 @@ ColumnLayout {
     onDeviceChanged: Qt.callLater(reset)
     // Restarting the scanner briefly removes unsaved networks from the native model.
     onNetworksChanged: Qt.callLater(selectedNetworkChanged)
+
+    Timer {
+        id: confirmTimeout
+        interval: 4000
+        onTriggered: page.confirmNetwork = null
+    }
 
     Timer {
         id: operationTimeout
@@ -181,7 +196,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: page.networks
+        model: ScriptModel { values: page.networks }
 
         ConnectivityRow {
             required property WifiNetwork modelData
@@ -195,7 +210,7 @@ ColumnLayout {
             connected: modelData.connected
             enabled: page.radioOn && !page.pendingNetwork && !modelData.stateChanging
             detail: changing ? (leaving ? I18n.strings.disconnecting : I18n.strings.connecting)
-                : connected ? I18n.strings.connected
+                : connected ? (page.confirmNetwork === modelData ? I18n.strings.disconnectConfirm : I18n.strings.connected)
                 : modelData.known ? I18n.strings.wifiKnown
                 : modelData.security === WifiSecurityType.Open ? I18n.strings.wifiOpen : I18n.strings.wifiSecured
             actionLabel: changing ? "" : connected ? I18n.strings.disconnectAction

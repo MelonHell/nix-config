@@ -21,12 +21,16 @@ StatusButton {
     selected: popup.visible
     onClicked: selected ? popup.close() : popup.open()
 
+    // The button keeps its widest width while the popover is open, so the popover does not slide as captures end.
+    property real heldWidth: 0
+
     contentItem: Item {
-        implicitWidth: icons.implicitWidth
+        implicitWidth: popup.visible ? Math.max(icons.implicitWidth, button.heldWidth) : icons.implicitWidth
         Row {
             id: icons
             anchors.centerIn: parent
             spacing: 4
+            onImplicitWidthChanged: if (popup.visible) button.heldWidth = Math.max(button.heldWidth, implicitWidth)
 
             Repeater {
                 model: button.captures
@@ -41,8 +45,8 @@ StatusButton {
     StatusPopover {
         id: popup
         parent: button.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         width: 264
+        onAboutToShow: button.heldWidth = icons.implicitWidth
 
         contentItem: ColumnLayout {
             spacing: 8

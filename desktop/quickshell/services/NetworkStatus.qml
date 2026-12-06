@@ -54,8 +54,9 @@ Singleton {
         }
     }
 
+    // Quickshell exposes no scan-finished signal; NetworkManager normally completes a scan within a few seconds.
     Timer {
         id: scanPeriod
-        interval: 12000
+        interval: 5000
     }
 }

@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Widgets
+import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as KDE
 import qs.design
 import qs.i18n
@@ -21,13 +20,14 @@ FocusScope {
     readonly property bool hovered: pointer.hovered || replying
     readonly property bool replying: replyTarget !== null && canReply
     readonly property string sourceName: entry?.applicationName || entry?.desktopEntry || I18n.strings.unknownNotificationSource
+    readonly property var image: entry?.image ?? null
     readonly property string sourceIcon: entry?.applicationIconName || entry?.iconName || "dialog-information"
     readonly property string summary: entry?.summary || ""
     readonly property string body: plainBody(entry?.body || "")
     readonly property var timestamp: entry?.updated?.getTime() ? entry.updated : entry?.created
     readonly property var locale: Qt.locale(I18n.language)
     readonly property string formattedTime: !timestamp || isNaN(timestamp.getTime()) ? ""
-        : timestamp.toDateString() === new Date().toDateString()
+        : timestamp.toDateString() === NotificationService.clock.date.toDateString()
             ? timestamp.toLocaleTimeString(locale, "HH:mm")
             : timestamp.toLocaleString(locale, "d MMM, HH:mm")
     readonly property var notificationId: entry?.notificationId
@@ -167,11 +167,13 @@ FocusScope {
             Layout.minimumHeight: 40
             spacing: 8
 
-            IconImage {
+            // The image hint is a QImage, which only Kirigami.Icon takes as a source.
+            Kirigami.Icon {
                 Layout.alignment: card.expanded ? Qt.AlignTop : Qt.AlignVCenter
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                source: Quickshell.iconPath(card.sourceIcon, "dialog-information")
+                source: card.image ?? card.sourceIcon
+                fallback: "dialog-information"
             }
             ColumnLayout {
                 Layout.fillWidth: true

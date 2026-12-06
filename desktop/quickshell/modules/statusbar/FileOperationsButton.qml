@@ -16,44 +16,30 @@ StatusButton {
     selected: operations.visible
     onClicked: selected ? operations.close() : operations.open()
 
-    StatusPopover {
+    ScrollingPopover {
         id: operations
         parent: button.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         width: 320
-        height: Math.min(contents.implicitHeight, 350) + topPadding + bottomPadding
+        bodySpacing: 10
 
-        contentItem: Controls.ScrollView {
-            id: scroll
-            clip: true
-            contentWidth: availableWidth
-            Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
+        Controls.Label {
+            Layout.fillWidth: true
+            text: I18n.strings.fileOperations
+            font.weight: Font.DemiBold
+        }
+        Controls.Label {
+            Layout.fillWidth: true
+            visible: FileOperations.jobs.activeJobsCount === 0
+            text: I18n.strings.noFileOperations
+            color: Theme.palette.text.secondaryLabel
+            wrapMode: Text.Wrap
+        }
 
-            ColumnLayout {
-                id: contents
-                width: scroll.availableWidth
-                spacing: 10
+        Repeater {
+            model: FileOperations.jobs
 
-                Controls.Label {
-                    Layout.fillWidth: true
-                    text: I18n.strings.fileOperations
-                    font.weight: Font.DemiBold
-                }
-                Controls.Label {
-                    Layout.fillWidth: true
-                    visible: FileOperations.jobs.activeJobsCount === 0
-                    text: I18n.strings.noFileOperations
-                    color: Theme.palette.text.secondaryLabel
-                    wrapMode: Text.Wrap
-                }
-
-                Repeater {
-                    model: FileOperations.jobs
-
-                    FileOperationRow {
-                        Layout.fillWidth: true
-                    }
-                }
+            FileOperationRow {
+                Layout.fillWidth: true
             }
         }
     }

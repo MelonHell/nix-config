@@ -173,7 +173,7 @@ Item {
             event.accepted = true
         }
     }
-    Timer { id: wheelIdle; interval: 300; onTriggered: glyph.wheelDelta = 0 }
+    Timer { id: wheelIdle; interval: 300; onTriggered: mouse.wheelDelta = 0 }
     // A tile's DropArea takes the drag from the dock's own, so the tile must keep the dock revealed itself.
     DockHold { dock: tile.dock; active: fileDrop.containsDrag }
     DropArea {

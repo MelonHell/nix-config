@@ -71,10 +71,14 @@ PanelWindow {
     function forgetLostWindow() { lostWindow = ""; lostToDock = false }
     function checkLostToDock() {
         if (!lostWindow || lostToDock || !keyboardHere) return
-        if (Math.abs(lostAt - keyboardAt) <= 1000) lostToDock = true
+        if (Math.abs(lostAt - keyboardAt) <= 1000) { lostToDock = true; restoreFocus.restart() }
         else forgetLostWindow()
     }
-    onOpenPopupsChanged: restoreFocus.restart()
+    property double popupsClosedAt: 0
+    onOpenPopupsChanged: {
+        if (openPopups === 0) popupsClosedAt = Date.now()
+        restoreFocus.restart()
+    }
     onKeyboardHereChanged: {
         if (keyboardHere) { keyboardAt = Date.now(); checkLostToDock() }
         restoreFocus.restart()
@@ -99,6 +103,8 @@ PanelWindow {
         interval: 120
         onTriggered: {
             if (!panel.lostToDock || panel.openPopups > 0) return
+            // After a menu closes the keyboard may come back to the dock late: keep the window for a while.
+            if (!panel.keyboardHere && Date.now() - panel.popupsClosedAt < 1000) { restoreFocus.restart(); return }
             const tasks = panel.taskService.tasks
             const index = panel.taskService.windowIndex(panel.lostWindow)
             const roles = TaskManager.AbstractTasksModel

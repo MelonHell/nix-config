@@ -33,112 +33,98 @@ StatusButton {
         }
     }
 
-    StatusPopover {
+    ScrollingPopover {
         id: devices
         parent: button.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         width: 310
-        height: Math.min(contents.implicitHeight, 350) + topPadding + bottomPadding
+        bodySpacing: 6
 
-        contentItem: Controls.ScrollView {
-            id: scroll
-            clip: true
-            contentWidth: availableWidth
-            Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
+        Controls.Label {
+            Layout.fillWidth: true
+            visible: RemovableDevices.drives.length === 0 && !RemovableDevices.feedback
+                && button.disconnectedOperations.length === 0
+            text: I18n.strings.noRemovableDevices
+            wrapMode: Text.Wrap
+        }
+
+        Repeater {
+            model: RemovableDevices.drives
 
             ColumnLayout {
-                id: contents
-                width: scroll.availableWidth
-                spacing: 6
+                id: drive
+                required property var modelData
+                readonly property var operation: RemovableDevices.operations[modelData.id]
+                Layout.fillWidth: true
+                spacing: 3
 
                 Controls.Label {
                     Layout.fillWidth: true
-                    visible: RemovableDevices.drives.length === 0 && !RemovableDevices.feedback
-                        && button.disconnectedOperations.length === 0
-                    text: I18n.strings.noRemovableDevices
-                    wrapMode: Text.Wrap
-                }
-
-                Repeater {
-                    model: RemovableDevices.drives
-
-                    ColumnLayout {
-                        id: drive
-                        required property var modelData
-                        readonly property var operation: RemovableDevices.operations[modelData.id]
-                        Layout.fillWidth: true
-                        spacing: 3
-
-                        Controls.Label {
-                            Layout.fillWidth: true
-                            text: drive.modelData.label
-                            textFormat: Text.PlainText
-                            elide: Text.ElideRight
-                            font.weight: Font.DemiBold
-                        }
-
-                        Repeater {
-                            model: drive.modelData.volumes
-                            ShellMenuItem {
-                                id: openVolume
-                                required property var modelData
-                                Layout.fillWidth: true
-                                implicitWidth: 120
-                                enabled: !drive.operation
-                                text: I18n.strings.openDeviceInDolphin.arg(modelData.label)
-                                highlighted: hovered || visualFocus
-                                onTriggered: RemovableDevices.request("open", drive.modelData, modelData)
-                                contentItem: Text {
-                                    text: openVolume.text
-                                    textFormat: Text.PlainText
-                                    color: openVolume.ink
-                                    font: openVolume.font
-                                    verticalAlignment: Text.AlignVCenter
-                                    elide: Text.ElideRight
-                                }
-                            }
-                        }
-
-                        ShellMenuItem {
-                            Layout.fillWidth: true
-                            enabled: !drive.operation
-                            text: I18n.strings.removeDevice
-                            highlighted: hovered || visualFocus
-                            onTriggered: RemovableDevices.request("remove", drive.modelData)
-                        }
-
-                        Controls.Label {
-                            Layout.fillWidth: true
-                            visible: !!drive.operation
-                            text: drive.operation?.operation === "open"
-                                ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving
-                            wrapMode: Text.Wrap
-                        }
-                    }
-                }
-
-                Repeater {
-                    model: button.disconnectedOperations
-                    Controls.Label {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        text: modelData.label + "\n" + (modelData.operation === "open"
-                            ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving)
-                        textFormat: Text.PlainText
-                        wrapMode: Text.Wrap
-                    }
-                }
-
-                Controls.Label {
-                    readonly property var feedback: RemovableDevices.feedback
-                    Layout.fillWidth: true
-                    visible: feedback !== null
-                    text: feedback ? feedback.label + "\n" + button.resultText(feedback)
-                        + (feedback.detail ? "\n" + feedback.detail : "") : ""
+                    text: drive.modelData.label
                     textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    font.weight: Font.DemiBold
+                }
+
+                Repeater {
+                    model: drive.modelData.volumes
+                    ShellMenuItem {
+                        id: openVolume
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitWidth: 120
+                        enabled: !drive.operation
+                        text: I18n.strings.openDeviceInDolphin.arg(modelData.label)
+                        highlighted: hovered || visualFocus
+                        onTriggered: RemovableDevices.request("open", drive.modelData, modelData)
+                        contentItem: Text {
+                            text: openVolume.text
+                            textFormat: Text.PlainText
+                            color: openVolume.ink
+                            font: openVolume.font
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
+                ShellMenuItem {
+                    Layout.fillWidth: true
+                    enabled: !drive.operation
+                    text: I18n.strings.removeDevice
+                    highlighted: hovered || visualFocus
+                    onTriggered: RemovableDevices.request("remove", drive.modelData)
+                }
+
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: !!drive.operation
+                    text: drive.operation?.operation === "open"
+                        ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving
                     wrapMode: Text.Wrap
                 }
             }
+        }
+
+        Repeater {
+            model: button.disconnectedOperations
+            Controls.Label {
+                required property var modelData
+                Layout.fillWidth: true
+                text: modelData.label + "\n" + (modelData.operation === "open"
+                    ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving)
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+        }
+
+        Controls.Label {
+            readonly property var feedback: RemovableDevices.feedback
+            Layout.fillWidth: true
+            visible: feedback !== null
+            text: feedback ? feedback.label + "\n" + button.resultText(feedback)
+                + (feedback.detail ? "\n" + feedback.detail : "") : ""
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
         }
     }
 }

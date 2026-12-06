@@ -10,7 +10,8 @@ StatusButton {
     required property ShellScreen targetScreen
     required property Item popupAnchor
     signal popupClosedByPointer()
-    text: SystemStatus.clock.date.toLocaleString(Qt.locale(I18n.language), "ddd d MMM  HH:mm")
+    readonly property var language: Qt.locale(I18n.language)
+    text: language.toString(SystemStatus.clock.date, "ddd d MMM") + "  " + language.toString(SystemStatus.clock.date, language.timeFormat(Locale.ShortFormat))
     Accessible.name: text + ", " + I18n.strings.notificationCenter
     Accessible.description: I18n.strings.clockCalendarHint
     selected: notificationCenter.visible || calendar.visible
@@ -67,7 +68,6 @@ StatusButton {
     CalendarPopup {
         id: calendar
         parent: clockButton.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         Shortcut {
             sequence: "Escape"
             enabled: calendar.visible

@@ -40,6 +40,10 @@ Singleton {
     function setVolume(percent: real) {
         if (audio) audio.volume = volumePercent(percent) / 100
     }
+    // The integer volume would swallow the small deltas of touchpads and hi-res wheels.
+    function nudgeVolume(percent: real) {
+        if (audio) setVolume((audio.volume * 100) + percent)
+    }
     function toggleMute() {
         if (audio) audio.muted = !audio.muted
     }

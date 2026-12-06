@@ -7,6 +7,7 @@ Controls.Popup {
     id: popover
     popupType: Controls.Popup.Window
     focus: true
+    closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
     padding: 12
     topInset: Theme.metrics.menuBarPopupGap
     topPadding: padding + topInset
