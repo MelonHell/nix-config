@@ -36,6 +36,7 @@ in
     (callPackage ../packages/photocraft.nix { })
     prismlauncher
     sourcegit
+    spotify
     vscode
   ];
 
