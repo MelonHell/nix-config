@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import NewUi.Launcher
 import Quickshell
+import org.kde.plasma.private.sessions
 import qs.design
 import qs.i18n
 import qs.services
@@ -100,8 +101,11 @@ Controls.MenuBar {
             active: !!heading.menu?.visible
         }
     }
-    function sessionPrompt(method) {
-        Quickshell.execDetached(["busctl", "--user", "call", "org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", method])
+    SessionManagement { id: session }
+    component SessionItem: ShellMenuItem {
+        required property bool available
+        visible: available
+        height: visible ? implicitHeight : 0
     }
     ShellMenu {
         id: systemMenu
@@ -111,10 +115,11 @@ Controls.MenuBar {
         ShellMenuItem { text: I18n.strings.systemSettings; onTriggered: ApplicationLauncher.launch("systemsettings") }
         ShellMenuItem { text: I18n.strings.applications; onTriggered: bar.applicationsRequested() }
         ShellMenuSeparator {}
-        ShellMenuItem { text: I18n.strings.lockScreen; onTriggered: Quickshell.execDetached(["busctl", "--user", "call", "org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver", "Lock"]) }
-        ShellMenuItem { text: I18n.strings.logOut; onTriggered: bar.sessionPrompt("promptLogout") }
-        ShellMenuItem { text: I18n.strings.restart; onTriggered: bar.sessionPrompt("promptReboot") }
-        ShellMenuItem { text: I18n.strings.shutDown; onTriggered: bar.sessionPrompt("promptShutDown") }
+        SessionItem { available: session.canSuspend; text: I18n.strings.sleep; onTriggered: session.suspend() }
+        SessionItem { available: session.canLock; text: I18n.strings.lockScreen; onTriggered: session.lock() }
+        SessionItem { available: session.canLogout; text: I18n.strings.logOut; onTriggered: session.requestLogoutPrompt() }
+        SessionItem { available: session.canReboot; text: I18n.strings.restart; onTriggered: session.requestReboot() }
+        SessionItem { available: session.canShutdown; text: I18n.strings.shutDown; onTriggered: session.requestShutdown() }
     }
     ShellMenu {
         id: current

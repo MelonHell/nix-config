@@ -159,12 +159,10 @@ ScrollingPopover {
                 }
                 Tile {
                     text: I18n.strings.keepAwake
-                    detail: KeepAwake.pending ? I18n.strings.keepAwakeChanging
-                        : KeepAwake.failed ? I18n.strings.keepAwakeFailed
+                    detail: KeepAwake.failed ? I18n.strings.keepAwakeFailed
                         : KeepAwake.active ? I18n.strings.onState : I18n.strings.offState
                     engaged: KeepAwake.active
-                    enabled: !KeepAwake.pending
-                    onClicked: KeepAwake.toggle()
+                    onClicked: KeepAwake.toggle(I18n.strings.keepAwake)
                 }
             }
             Repeater {

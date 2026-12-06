@@ -3,6 +3,7 @@
   cmake,
   qt6,
   kdePackages,
+  dolphin,
 }:
 stdenv.mkDerivation {
   pname = "new-ui-application-launcher";
@@ -17,6 +18,8 @@ stdenv.mkDerivation {
   cmakeFlags = [
     "-DKTRASH6_PATH=${kdePackages.kio}/bin/ktrash6"
     "-DKIOCLIENT_PATH=${kdePackages.kde-cli-tools}/bin/kioclient"
+    "-DKCMSHELL6_PATH=${kdePackages.kcmutils}/bin/kcmshell6"
+    "-DDOLPHIN_PATH=${dolphin}/bin/dolphin"
   ];
   dontWrapQtApps = true;
 }

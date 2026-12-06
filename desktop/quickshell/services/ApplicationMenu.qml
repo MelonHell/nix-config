@@ -113,6 +113,5 @@ Scope {
                 }
             }
         }
-        stderr: SplitParser { onRead: line => console.warn("shell-appmenu:", line) }
     }
 }

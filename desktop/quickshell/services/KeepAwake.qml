@@ -2,52 +2,22 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import org.kde.plasma.private.batterymonitor
 
+// PowerDevil's own inhibition: it holds the sleep and screen-saver inhibitors on the shell's D-Bus connection.
 Singleton {
-    readonly property bool active: state.acquired && lease.running
-    readonly property bool pending: state.requested ? !active : lease.running
-    readonly property bool failed: state.failed
+    readonly property bool active: control.isManuallyInhibited
+    readonly property bool failed: control.isManuallyInhibitedError
 
-    function toggle(): void {
-        if (pending)
-            return
-
-        state.failed = false
-        state.requested = !active
-        lease.running = state.requested
+    function toggle(reason: string): void {
+        control.isManuallyInhibitedError = false
+        if (active) control.uninhibit()
+        else control.inhibit(reason)
     }
 
-    QtObject {
-        id: state
-
-        property bool requested: false
-        property bool acquired: false
-        property bool failed: false
-    }
-
-    Process {
-        id: lease
-
-        command: ["shell-keep-awake"]
-        // FailedToStart emits runningChanged without emitting exited.
-        onRunningChanged: {
-            if (running)
-                return
-
-            state.acquired = false
-            state.failed = state.requested
-            state.requested = false
-        }
-
-        stdout: SplitParser {
-            onRead: line => {
-                if (line === "active" && state.requested && lease.running)
-                    state.acquired = true
-            }
-        }
-        stderr: SplitParser {
-            onRead: line => console.warn(line)
-        }
+    InhibitionControl {
+        id: control
+        // The shell shows its own state; Plasma's OSD would duplicate it.
+        isSilent: true
     }
 }

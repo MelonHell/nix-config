@@ -151,11 +151,6 @@ Singleton {
     ServiceProcess {
         id: monitor
         command: ["pw-dump", "--monitor", "--no-colors"]
-        // Consecutive unparsable batches; the restart below resyncs from a full dump, so back off instead of spinning.
-        property int badBatches: 0
-
-        stderr: SplitParser { onRead: line => console.warn("pw-dump:", line) }
-
         stdout: SplitParser {
             // JSON strings escape newlines and nested arrays are indented.
             // Only a complete top-level monitor batch ends with this delimiter.
@@ -165,11 +160,9 @@ Singleton {
                     return
                 try {
                     graph.update(JSON.parse(batch + "\n]"))
-                    monitor.badBatches = 0
-                    monitor.retry.interval = 2000
                 } catch (error) {
                     console.warn("Capture activity: invalid PipeWire monitor batch", error)
-                    monitor.retry.interval = Math.min(60000, 2000 * 2 ** ++monitor.badBatches)
+                    // The restart resyncs from a full dump; ServiceProcess backs off if this repeats.
                     monitor.running = false
                 }
             }

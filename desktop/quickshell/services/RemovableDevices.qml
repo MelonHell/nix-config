@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import NewUi.Launcher
 
 Singleton {
     id: devices
@@ -30,16 +31,22 @@ Singleton {
         stdinEnabled: true
         onExited: {
             devices.drives = []
-            const operation = Object.values(devices.operations)[0]
-            if (operation) {
-                devices.feedback = {operation: operation.operation, label: operation.label, status: "changed"}
+            const lost = Object.values(devices.operations)
+            if (lost.length > 0) {
+                devices.feedback = {operation: lost[0].operation, label: lost.map(item => item.label).join(", "), status: "changed"}
                 feedbackTimer.restart()
             }
             devices.operations = {}
         }
         stdout: SplitParser {
             onRead: line => {
-                const message = JSON.parse(line)
+                let message
+                try {
+                    message = JSON.parse(line)
+                } catch (error) {
+                    console.warn("Removable devices: invalid helper output", error)
+                    return
+                }
                 if (message.drives !== undefined) {
                     devices.drives = message.drives
                     return
@@ -51,6 +58,8 @@ Singleton {
                 devices.operations = operations
                 devices.feedback = Object.assign({}, operation, message)
                 feedbackTimer.restart()
+                // The helper mounts; the default file manager opens the mount point.
+                if (message.uri) ApplicationLauncher.open(message.uri)
             }
         }
     }

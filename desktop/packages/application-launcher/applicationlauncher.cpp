@@ -33,6 +33,8 @@ QString toolPath(const QString &program)
     static const QHash<QString, QString> tools{
         {QStringLiteral("ktrash6"), QString::fromUtf8(KTRASH6_PATH)},
         {QStringLiteral("kioclient"), QString::fromUtf8(KIOCLIENT_PATH)},
+        {QStringLiteral("kcmshell6"), QString::fromUtf8(KCMSHELL6_PATH)},
+        {QStringLiteral("dolphin"), QString::fromUtf8(DOLPHIN_PATH)},
     };
     return tools.value(program, program);
 }

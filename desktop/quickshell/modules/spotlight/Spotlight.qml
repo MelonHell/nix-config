@@ -17,6 +17,8 @@ PanelWindow {
     readonly property bool browsing: applicationsOnly && !searching
     property point lastPointer
     property bool pointerSeen: false
+    // The sheet resizes with the results, but not on the reset that happens as it opens.
+    property bool animateSheet: false
 
     visible: false
     anchors { left: true; right: true; top: true; bottom: true }
@@ -107,7 +109,12 @@ PanelWindow {
         pinMenu.popup(sheet, position.x, position.y)
     }
 
-    onVisibleChanged: if (visible) reset()
+    onVisibleChanged: {
+        animateSheet = false
+        if (!visible) return
+        reset()
+        Qt.callLater(() => spotlight.animateSheet = spotlight.visible)
+    }
 
     Connections {
         target: spotlight.taskService
@@ -157,6 +164,10 @@ PanelWindow {
         height: Math.min(Math.max(1, spotlight.height - y - 16), headerHeight + bodyHeight + (bodyHeight > 0 ? 10 : 0))
         y: Math.max(16, Math.round((spotlight.height - headerHeight - maxBodyHeight - 10) / 2))
         anchors.horizontalCenter: parent.horizontalCenter
+        Behavior on height {
+            enabled: spotlight.animateSheet
+            NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+        }
         MouseArea { anchors.fill: parent }
 
         Controls.TextField {
@@ -344,7 +355,9 @@ PanelWindow {
             anchors.centerIn: apps
             visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
             text: spotlight.browsing ? I18n.strings.spotlightNoApplications
-                : finder.searching ? I18n.strings.spotlightSearching : I18n.strings.noResults
+                : finder.searching ? I18n.strings.spotlightSearching
+                : finder.filesAvailable || spotlight.applicationsOnly ? I18n.strings.noResults
+                : I18n.strings.spotlightFilesUnavailable
             color: Theme.palette.text.secondaryLabel
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.body

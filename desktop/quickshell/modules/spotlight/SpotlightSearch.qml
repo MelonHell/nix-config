@@ -1,6 +1,7 @@
 import QtQuick
 import NewUi.Launcher
 import Quickshell
+import Quickshell.Io
 import qs.services
 
 Scope {
@@ -14,7 +15,8 @@ Scope {
     readonly property string trimmedQuery: active ? query.trim() : ""
     readonly property string spotlightQuery: applicationsOnly ? "" : trimmedQuery
     readonly property bool searching: calculator.searching || files.searching
-    readonly property var applications: DesktopEntries.applications.values
+    // Deriving the list while Spotlight is hidden would sort every desktop entry on each change.
+    readonly property var applications: !active ? [] : DesktopEntries.applications.values
         .filter(app => !app.noDisplay)
         .map(app => ({
             id: "application:" + app.id,
@@ -29,6 +31,41 @@ Scope {
     readonly property var results: rankedResults()
 
     property var windows: []
+
+    // The runner is silent when indexing is off. Only the config flag is read, not the daemon state.
+    readonly property bool filesAvailable: !balooConfig.loaded || !/^Indexing-Enabled=false$/m.test(balooConfig.text())
+
+    FileView {
+        id: balooConfig
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/baloofilerc"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+
+    // The same physical keys on the Latin and Cyrillic layouts, in matching order.
+    readonly property string latinKeys: "qwertyuiop[]asdfghjkl;'zxcvbnm,.`"
+    readonly property string cyrillicKeys: "йцукенгшщзхъфывапролджэячсмитьбюё"
+
+    function otherLayout(text) {
+        let swapped = ""
+        for (const ch of text) {
+            const latin = latinKeys.indexOf(ch)
+            const cyrillic = cyrillicKeys.indexOf(ch)
+            swapped += latin >= 0 ? cyrillicKeys[latin] : cyrillic >= 0 ? latinKeys[cyrillic] : ch
+        }
+        return swapped
+    }
+
+    // Best score over the typed text and the same keys on the other layout; the retyped text ranks lower.
+    function bestScore(terms, score) {
+        let best = 0
+        terms.forEach((term, i) => {
+            const value = score(term, term.split(" "))
+            if (value) best = Math.max(best, i ? value - 5 : value)
+        })
+        return best
+    }
 
     SpotlightRunner {
         id: calculator
@@ -63,16 +100,20 @@ Scope {
 
         const term = trimmedQuery.toLocaleLowerCase().replace(/\s+/g, " ")
         const words = term.split(" ")
+        const terms = [term, otherLayout(term)]
+        if (terms[1] === term) terms.pop()
         const ranked = []
         for (const app of applications) {
             const metadata = app.keywords.join(" ").toLocaleLowerCase()
-            const score = titleScore(app.title, term, words)
-                || (words.every(word => metadata.includes(word) || app.title.toLocaleLowerCase().includes(word)) ? 48 : 0)
+            const score = bestScore(terms, (text, parts) => titleScore(app.title, text, parts)
+                // One letter matches nearly every comment and keyword.
+                || (text.length >= 2 && parts.every(word => metadata.includes(word) || app.title.toLocaleLowerCase().includes(word)) ? 48 : 0))
             if (score) ranked.push({ result: app, score })
         }
         if (!applicationsOnly) {
             for (const window of windows) {
-                const score = titleScore(window.title, term, words) || (titleScore(window.subtitle, term, words) ? 56 : 0)
+                const score = bestScore(terms, (text, parts) => titleScore(window.title, text, parts)
+                    || (titleScore(window.subtitle, text, parts) ? 56 : 0))
                 if (score) ranked.push({ result: window, score: score - 3 })
             }
             for (const file of files.results) {

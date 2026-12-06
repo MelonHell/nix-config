@@ -236,6 +236,5 @@ Scope {
                 }
             }
         }
-        stderr: SplitParser { onRead: line => console.warn("dock-indicators:", line) }
     }
 }

@@ -25,10 +25,11 @@ let
 in
 {
   environment.systemPackages = [
-    (pkgs.callPackage ../packages/application-launcher { })
+    (pkgs.callPackage ../packages/application-launcher {
+      dolphin = pkgs.callPackage ../packages/sequoia-dolphin { };
+    })
     (pkgs.callPackage ../packages/shell-material { })
     (shellHelper "shell-appmenu" "appmenu.py")
-    (shellHelper "shell-keep-awake" "keep-awake.py")
     (shellHelper "shell-removable-devices" "removable-devices.py")
     (shellHelper "dock-indicators" "indicators.py")
     (pkgs.writeTextDir "share/kglobalaccel/${spotlightDesktopId}" ''
