@@ -1,12 +1,10 @@
 { sequoiaTheme }:
-{ ... }:
+{ lib, sequoiaAppearance, ... }:
 
 let
-  inherit (sequoiaTheme) gtkSettings;
+  themeDir = "${sequoiaTheme.gtkTheme}/share/themes/${sequoiaTheme.gtkTheme.themeName}/gtk-4.0";
 in
 {
-  imports = [ ./kwin.nix ];
-
   programs.plasma = {
     enable = true;
     fonts = sequoiaTheme.fonts;
@@ -20,24 +18,20 @@ in
       windowDecorations = sequoiaTheme.decoration.windowDecoration;
     };
     kscreenlocker.appearance.wallpaper = toString sequoiaTheme.wallpaper;
+    kwin.borderlessMaximizedWindows = false;
 
-    configFile = {
-      kdeglobals.KDE = {
-        LookAndFeelPackage = sequoiaTheme.lookAndFeelId;
-        AutomaticLookAndFeel = false;
-      };
-
-      # A per-user Kvantum selector shadows the system configuration.
-      "Kvantum/kvantum.kvconfig".General.theme = sequoiaTheme.kvantumTheme;
-
-      # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
-      "gtk-3.0/settings.ini".Settings = gtkSettings;
-      "gtk-4.0/settings.ini".Settings = gtkSettings;
-
-      # Plasma's packaged defaults take precedence over /etc/xdg.
-      plasmanotifyrc."Applications/@other".ShowInHistory = true;
-    };
+    configFile = sequoiaTheme.kdeSettings.user;
   };
 
   dconf.settings = sequoiaTheme.gtkDconfSettings;
+
+  # libadwaita ignores gtk-theme-name, so GTK 4 applications read the theme from the user's config.
+  xdg.configFile = {
+    "gtk-4.0/gtk.css".source = "${themeDir}/gtk.css";
+    "gtk-4.0/assets".source = "${themeDir}/assets";
+    "gtk-4.0/windows-assets".source = "${themeDir}/windows-assets";
+  }
+  // lib.optionalAttrs sequoiaAppearance.scheme.dark {
+    "gtk-4.0/gtk-dark.css".source = "${themeDir}/gtk-dark.css";
+  };
 }

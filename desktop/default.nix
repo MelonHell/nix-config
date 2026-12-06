@@ -1,5 +1,6 @@
 { apple-fonts, plasma-manager }:
 {
+  config,
   lib,
   options,
   pkgs,
@@ -18,11 +19,13 @@ in
     (import ./nixos/appearance.nix { inherit apple-fonts sequoiaTheme; })
   ];
 
+  options.sequoia.apps.telegram.enable = lib.mkEnableOption "the Sequoia theme for AyuGram Telegram";
+
   config = {
     _module.args.sequoiaAppearance = appearance;
-    environment.systemPackages = [
-      (pkgs.callPackage ./apps/telegram/theme.nix { inherit appearance; })
-    ];
+    environment.systemPackages = lib.optional config.sequoia.apps.telegram.enable (
+      pkgs.callPackage ./apps/telegram/theme.nix { inherit appearance; }
+    );
     services.desktopManager.plasma6.enable = true;
     services.displayManager.sddm.enable = true;
     nixpkgs.overlays = [

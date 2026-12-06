@@ -24,6 +24,12 @@
     "ntfs"
   ];
   time.hardwareClockInLocalTime = true;
+  services.btrfs.autoScrub = {
+    enable = true;
+    fileSystems = [ "/" ];
+  };
+
+  sequoia.apps.telegram.enable = true;
 
   users.users.melonhell = {
     isNormalUser = true;

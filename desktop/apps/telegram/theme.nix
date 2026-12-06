@@ -2,7 +2,7 @@
   appearance,
   lib,
   runCommand,
-  python3Packages,
+  python3,
   ayugram-desktop,
   writeText,
 }:
@@ -209,10 +209,7 @@ let
 in
 runCommand "sequoia-telegram-theme"
   {
-    nativeBuildInputs = [
-      python3Packages.python
-      python3Packages.pillow
-    ];
+    nativeBuildInputs = [ python3 ];
   }
   ''
     mkdir -p "$out/share/themes"

@@ -1,5 +1,6 @@
 {
   appearance,
+  fetchFromGitHub,
   lib,
   sassc,
   stdenvNoCC,
@@ -18,6 +19,7 @@ let
     state
     ;
   themeName = scheme.assets.gtkTheme;
+  version = "2026-08-08";
   variant = if scheme.dark then "Dark" else "Light";
   sassColor =
     color:
@@ -68,7 +70,14 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "sequoia-gtk";
-  inherit (whitesur-gtk-theme) src version;
+  inherit version;
+  # palette.patch is written against this release, so a nixpkgs bump must not change the sources.
+  src = fetchFromGitHub {
+    owner = "vinceliuice";
+    repo = "whitesur-gtk-theme";
+    tag = version;
+    hash = "sha256-L8hDF1P+4q7RqohIzYyAw3c6iQvecfQm6ga+IKG0IZ8=";
+  };
   passthru = { inherit themeName; };
 
   patches = [ ./palette.patch ];

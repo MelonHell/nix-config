@@ -12,6 +12,9 @@ in
 {
   imports = [ ./keepassxc.nix ];
 
+  # Home Manager master with nixpkgs unstable is deliberate: both follow the same lock.
+  home.enableNixpkgsReleaseCheck = false;
+
   xdg.userDirs = {
     enable = true;
     createDirectories = true;

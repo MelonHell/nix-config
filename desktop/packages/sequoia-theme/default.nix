@@ -148,6 +148,8 @@ let
   widgetStyle = "kvantum";
   wallpaperMetadata = ./. + "/${scheme.assets.wallpaper.metadata}";
   wallpaperId = (builtins.fromJSON (builtins.readFile wallpaperMetadata)).KPlugin.Id;
+  # Selecting the Global Theme applies these LnF defaults. The user's config still comes from
+  # kde-settings.nix and plasma-manager.
   defaults = replaceVars ./look-and-feel/contents/defaults {
     inherit
       colorScheme
@@ -162,6 +164,33 @@ let
     decorationTheme = decoration.windowDecoration.theme;
   };
   wallpaper = fetchurl { inherit (scheme.assets.wallpaper) url hash; };
+  kdeSettings = import ../../kde-settings.nix {
+    inherit
+      appearance
+      colorScheme
+      cursorTheme
+      decoration
+      gtkSettings
+      iconTheme
+      kvantumTheme
+      lib
+      lookAndFeelId
+      plasmaStyle
+      wallpaper
+      widgetStyle
+      ;
+  };
+  kdeglobalsKeys = lib.concatLists (
+    lib.mapAttrsToList (
+      group: keys:
+      lib.mapAttrsToList (
+        key: value:
+        "kwriteconfig6 --file \"$config\" --group ${lib.escapeShellArg group} --key ${lib.escapeShellArg key} ${
+          lib.escapeShellArg (if builtins.isBool value then lib.boolToString value else toString value)
+        }"
+      ) keys
+    ) kdeSettings.system.kdeglobals
+  );
   sessionArtwork = runCommand "sequoia-session-artwork" { } ''
     install -Dm644 -t "$out" ${./session}/*.qml ${./session}/qmldir
     install -m644 ${../../quickshell/design/Appearance.mjs} "$out/Appearance.mjs"
@@ -172,11 +201,7 @@ let
     config="$TMPDIR/kdeglobals"
     install -m644 "${palette}" "$config"
     printf '\n%s' ${lib.escapeShellArg fontConfig} >> "$config"
-    kwriteconfig6 --file "$config" --group General --key ColorScheme "${colorScheme}"
-    kwriteconfig6 --file "$config" --group Icons --key Theme "${iconTheme}"
-    kwriteconfig6 --file "$config" --group KDE --key AutomaticLookAndFeel false
-    kwriteconfig6 --file "$config" --group KDE --key LookAndFeelPackage "${lookAndFeelId}"
-    kwriteconfig6 --file "$config" --group KDE --key widgetStyle "${widgetStyle}"
+    ${lib.concatStringsSep "\n" kdeglobalsKeys}
 
     # KConfig rewrites the file without its original copyright header.
     sed '/^\[/,$d' "${palette}" > "$out"
@@ -196,6 +221,7 @@ runCommand "sequoia-theme"
         gtkTheme
         iconTheme
         kdeglobals
+        kdeSettings
         kvantumTheme
         lookAndFeelId
         plasmaStyle

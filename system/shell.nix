@@ -4,6 +4,10 @@
   programs.nh = {
     enable = true;
     flake = "/home/melonhell/config";
+    clean = {
+      enable = true;
+      extraArgs = "--keep-since 14d --keep 5";
+    };
   };
 
   environment.systemPackages = [ pkgs.libnotify ];
