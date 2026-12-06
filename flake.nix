@@ -58,9 +58,9 @@
         sequoiaShell = import ./desktop/nixos/quickshell.nix;
       };
 
-      nixosConfigurations.main = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.home-pc = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
-        modules = [ ./hosts/main ];
+        modules = [ ./hosts/home-pc ];
       };
 
       packages.x86_64-linux.plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {

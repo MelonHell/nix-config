@@ -29,7 +29,7 @@
   services.udisks2.settings."mount_options.conf"."/dev/disk/by-uuid/E258B88C58B86149".ntfs_drivers = [
     "ntfs"
   ];
-  networking.hostName = "main";
+  networking.hostName = "home-pc";
   time.hardwareClockInLocalTime = true;
 
   services.openssh = {
