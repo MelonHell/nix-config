@@ -19,4 +19,7 @@ public:
     Q_INVOKABLE void run(const QString &program, const QStringList &arguments = {});
     Q_INVOKABLE void open(const QUrl &url);
     Q_INVOKABLE void forceQuitWindows(const QVariantList &windows);
+
+Q_SIGNALS:
+    void openFailed(const QUrl &url, const QString &error);
 };

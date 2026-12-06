@@ -11,12 +11,24 @@ Singleton {
     property var drives: []
     property var operations: ({})
     property var feedback: null
+    // The mount point handed to the file manager; its failure replaces the "opened" feedback.
+    property url openingUrl
 
     function request(operation, drive, volume = null) {
         if (!bridge.running || operations[drive.id]) return
         operations = Object.assign({}, operations, {[drive.id]: {operation, label: drive.label}})
         feedback = null
         bridge.write(JSON.stringify({operation, id: drive.id, volume: volume?.id}) + "\n")
+    }
+
+    Connections {
+        target: ApplicationLauncher
+        function onOpenFailed(url, error) {
+            if (devices.feedback?.status !== "opened" || url != devices.openingUrl)
+                return
+            devices.feedback = Object.assign({}, devices.feedback, {status: "failed", detail: error})
+            feedbackTimer.restart()
+        }
     }
 
     Timer {
@@ -59,7 +71,10 @@ Singleton {
                 devices.feedback = Object.assign({}, operation, message)
                 feedbackTimer.restart()
                 // The helper mounts; the default file manager opens the mount point.
-                if (message.uri) ApplicationLauncher.open(message.uri)
+                if (message.uri) {
+                    devices.openingUrl = message.uri
+                    ApplicationLauncher.open(message.uri)
+                }
             }
         }
     }

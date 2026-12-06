@@ -160,6 +160,7 @@ Singleton {
                     return
                 try {
                     graph.update(JSON.parse(batch + "\n]"))
+                    monitor.failures = 0
                 } catch (error) {
                     console.warn("Capture activity: invalid PipeWire monitor batch", error)
                     // The restart resyncs from a full dump; ServiceProcess backs off if this repeats.

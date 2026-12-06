@@ -92,6 +92,11 @@ void ApplicationLauncher::open(const QUrl &url)
     const auto target = url.isRelative() ? QUrl::fromLocalFile(url.toString()) : url;
     auto *job = new KIO::OpenUrlJob(target);
     job->setRunExecutables(false);
+    connect(job, &KJob::result, this, [this, url](KJob *finished) {
+        if (finished->error()) {
+            Q_EMIT openFailed(url, finished->errorString());
+        }
+    });
     startJob(job, target.toDisplayString());
 }
 
