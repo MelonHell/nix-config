@@ -47,6 +47,9 @@ Singleton {
         whitelistedDesktopEntries: service.dnd ? service.settings.doNotDisturbPopupWhitelistedApplications : []
         whitelistedNotifyRcNames: service.dnd ? service.settings.doNotDisturbPopupWhitelistedServices : []
         sortMode: Notifications.Notifications.SortByTypeAndUrgency
+        // Without these the urgencies below are skipped for rows added during do-not-disturb (the filter ignores them by default).
+        showAddedDuringInhibition: false
+        ignoreBlacklistDuringInhibition: false
         // Same rules as Plasma's popups: critical only with the setting, normal outside do-not-disturb, low on request.
         urgencies: {
             let allowed = 0
@@ -59,15 +62,9 @@ Singleton {
             return allowed
         }
 
-        onRowsInserted: (parentIndex, first, last) => {
-            if (service.centerOpen) Qt.callLater(service.retireInhibitedPopups)
-            // Muted during do-not-disturb, as Plasma mutes its notification sound stream.
-            if (!service.dnd)
-                for (let row = first; row <= last; row++)
-                    service.popups.playSoundHint(service.popups.index(row, 0))
-        }
+        onRowsInserted: if (service.centerOpen || !service.dnd) Qt.callLater(service.retireInhibitedPopups)
         onDataChanged: (first, last, roles) => {
-            if (service.centerOpen && roles.length === 0)
+            if ((service.centerOpen || !service.dnd) && roles.length === 0)
                 Qt.callLater(service.retireInhibitedPopups)
         }
     }
@@ -88,11 +85,19 @@ Singleton {
         function onValidChanged() { service.syncServer() }
     }
 
+    // The timer does not count the time the machine slept.
+    Connections {
+        target: service.clock
+        function onDateChanged() { service.refreshQuiet() }
+    }
+
     Component.onCompleted: {
         refreshQuiet()
         syncServer()
     }
     onInhibitedChanged: syncServer()
+    // What arrived during do-not-disturb returns to the popups once the urgencies allow it; it was never shown, so it expires.
+    onDndChanged: if (!dnd) Qt.callLater(retireInhibitedPopups)
     onCenterOpenChanged: {
         if (centerOpen)
             for (let row = popups.rowCount() - 1; row >= 0; row--)
@@ -171,6 +176,16 @@ Singleton {
         }
     }
 
+    readonly property var soundPlayed: new Set()
+
+    // The sound belongs to the banner that is shown: once per notification, muted during do-not-disturb.
+    function playSound(index: var, notificationId: var) {
+        if (dnd || !index?.valid || soundPlayed.has(notificationId)) return
+        if (soundPlayed.size > 500) soundPlayed.clear()
+        soundPlayed.add(notificationId)
+        popups.playSoundHint(index)
+    }
+
     function retireInhibitedPopups() {
         for (let row = popups.rowCount() - 1; row >= 0; row--) {
             const index = popups.index(row, 0)
@@ -187,11 +202,15 @@ Singleton {
         }
     }
 
+    // Rows of the dock model also include launchers of pinned applications; only windows count.
     function applicationRow(desktopEntry: string): int {
         const tasks = taskService?.tasks
+        const roles = TaskManager.AbstractTasksModel
         if (!tasks || !desktopEntry) return -1
         for (let row = 0; row < tasks.count; row++) {
-            if (tasks.data(tasks.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) === desktopEntry + ".desktop")
+            const index = tasks.makeModelIndex(row)
+            if (tasks.data(index, roles.AppId) === desktopEntry + ".desktop"
+                    && (tasks.data(index, roles.IsWindow) || tasks.data(index, roles.IsGroupParent)))
                 return row
         }
         return -1

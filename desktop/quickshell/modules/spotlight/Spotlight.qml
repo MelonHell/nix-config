@@ -133,6 +133,8 @@ PanelWindow {
 
     GlassSurface {
         id: sheet
+        // Escape from any focused entry, for example after the pin menu closed on a tile.
+        Keys.onEscapePressed: if (!pinMenu.visible) spotlight.close()
         windowOrigin: Qt.point(x, y)
         readonly property int inset: 14
         readonly property int appColumns: Math.max(1, Math.floor((width - 2 * inset) / 92))

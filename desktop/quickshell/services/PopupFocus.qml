@@ -23,6 +23,15 @@ Singleton {
         owners.add(owner)
     }
 
+    // The application menu knows the window it belongs to better than the active task at the moment of opening.
+    function adopt(windowId: string): void {
+        previousWindowId = windowId
+    }
+
+    function forget(): void {
+        previousWindowId = ""
+    }
+
     function close(owner: QtObject): void {
         if (owners.delete(owner) && owners.size === 0) Qt.callLater(restore)
     }

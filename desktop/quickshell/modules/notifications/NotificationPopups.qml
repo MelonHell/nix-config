@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import org.kde.notificationmanager as KDE
 import qs.design
 import qs.services
 
@@ -16,6 +17,18 @@ PanelWindow {
     readonly property bool hasBanners: {
         for (let i = 0; i < banners.count; i++) {
             if (banners.itemAt(i)?.active)
+                return true
+        }
+        return false
+    }
+    // Plasma's rule (Globals.qml isCritical): critical, or normal while fullscreen does not silence notifications.
+    readonly property bool hasCriticalBanner: {
+        for (let i = 0; i < banners.count; i++) {
+            const banner = banners.itemAt(i)
+            if (!banner?.active) continue
+            const urgency = banner.model?.urgency
+            if (urgency === KDE.Notifications.CriticalUrgency
+                    || (urgency === KDE.Notifications.NormalUrgency && !NotificationService.settings.inhibitNotificationsWhenFullscreen))
                 return true
         }
         return false
@@ -36,8 +49,8 @@ PanelWindow {
     anchors { top: true; right: true }
     margins { top: Theme.metrics.menuBarHeight + 6; right: 8 }
     exclusionMode: ExclusionMode.Ignore
-    // Top is drawn under fullscreen windows; critical banners must stay visible over them.
-    WlrLayershell.layer: WlrLayer.Overlay
+    // Overlay is drawn over fullscreen windows but also over the bar's popups, so only critical banners take it.
+    WlrLayershell.layer: hasCriticalBanner ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.namespace: "new-ui-notifications"
     WlrLayershell.keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -114,6 +127,7 @@ PanelWindow {
                     onActiveChanged: if (!active) releaseTimeout()
                     onLoaded: {
                         if (model.wasAddedDuringInhibition) model.wasAddedDuringInhibition = false
+                        NotificationService.playSound(NotificationService.indexForNotification(NotificationService.popups, index, notificationId), notificationId)
                         refreshTimeout()
                     }
 

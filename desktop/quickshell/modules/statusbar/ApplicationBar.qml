@@ -21,7 +21,7 @@ Controls.MenuBar {
     function beginMenuSession(): void {
         if (menuSession) return
         PopupFocus.open(bar)
-        PopupFocus.previousWindowId = application.beginMenu(bar, PopupFocus.previousWindowId)
+        PopupFocus.adopt(application.beginMenu(bar, PopupFocus.previousWindowId))
         menuSession = true
     }
 
@@ -41,7 +41,7 @@ Controls.MenuBar {
     function windowAction(close: bool): void {
         const index = application.menuWindow(bar)
         if (!index?.valid) return
-        PopupFocus.previousWindowId = ""
+        PopupFocus.forget()
         // Let KWin choose the next window after this one is minimized or closed.
         application.tasks.requestActivate(index)
         if (close) application.tasks.requestClose(index)
