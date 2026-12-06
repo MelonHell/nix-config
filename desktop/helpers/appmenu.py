@@ -1,9 +1,10 @@
 """Expose the focused window's com.canonical.dbusmenu tree to Quickshell."""
 import asyncio
 import json
+import sys
 import time
 
-from dbus_next import Message, MessageType, Variant
+from dbus_next import Message, MessageType, RequestNameReply, Variant
 from dbus_next.aio import MessageBus
 
 from bus_commands import run_commands
@@ -66,7 +67,9 @@ async def watch_menu(bus, service, path, version, commands):
                 try:
                     _, layout = await call(bus, endpoint, "GetLayout", "iias", [0, -1, PROPERTIES])
                     menus = unpack(layout)["children"]
-                except RuntimeError:
+                except Exception as error:
+                    # A malformed tree from one application must not take down the helper for every window.
+                    print(f"appmenu: {service}{path}: {error!r}", file=sys.stderr, flush=True)
                     menus = []
                 print(json.dumps({"version": version, "menus": menus}), flush=True)
             else:
@@ -85,7 +88,10 @@ async def watch_menu(bus, service, path, version, commands):
 
 async def handle_commands(bus, requests):
     # KDE's appmenu daemon publishes the Wayland registrar while a view is present.
-    await bus.request_name("org.kde.kappmenuview")
+    reply = await bus.request_name("org.kde.kappmenuview")
+    if reply not in (RequestNameReply.PRIMARY_OWNER, RequestNameReply.ALREADY_OWNER):
+        print(f"appmenu: org.kde.kappmenuview is held by another client ({reply.name}); GTK and Qt menus may not arrive",
+              file=sys.stderr, flush=True)
     await call(bus, DBUS, "AddMatch", "s", [f"type='signal',interface='{INTERFACE}'"])
 
     async with asyncio.TaskGroup() as group:

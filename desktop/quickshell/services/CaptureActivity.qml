@@ -32,6 +32,12 @@ Singleton {
             return value === true || value === "true"
         }
 
+        // The shell's own dock and preview thumbnails consume KWin screencasts; they are not an outside capture.
+        function isOwnStream(target) {
+            const pid = target["application.process.id"] ?? props(target["client.id"])["application.process.id"]
+            return Number(pid) === Quickshell.processId
+        }
+
         function captureKind(source, target, port) {
             const sourceClass = source["media.class"]
             const targetClass = target["media.class"]
@@ -121,6 +127,8 @@ Singleton {
                 const port = props(link["output-port-id"])
                 const source = props(link["output-node-id"])
                 const target = props(link["input-node-id"])
+                if (isOwnStream(target))
+                    continue
                 const kind = captureKind(source, target, port)
                 if (!kind)
                     continue
@@ -143,6 +151,10 @@ Singleton {
     ServiceProcess {
         id: monitor
         command: ["pw-dump", "--monitor", "--no-colors"]
+        // Consecutive unparsable batches; the restart below resyncs from a full dump, so back off instead of spinning.
+        property int badBatches: 0
+
+        stderr: SplitParser { onRead: line => console.warn("pw-dump:", line) }
 
         stdout: SplitParser {
             // JSON strings escape newlines and nested arrays are indented.
@@ -153,8 +165,11 @@ Singleton {
                     return
                 try {
                     graph.update(JSON.parse(batch + "\n]"))
+                    monitor.badBatches = 0
+                    monitor.retry.interval = 2000
                 } catch (error) {
                     console.warn("Capture activity: invalid PipeWire monitor batch", error)
+                    monitor.retry.interval = Math.min(60000, 2000 * 2 ** ++monitor.badBatches)
                     monitor.running = false
                 }
             }

@@ -21,14 +21,15 @@ DockTile {
     icon: model.decoration
     running: windows > 0
     urgent: !!model.IsDemandingAttention
+    launching: !!model.IsStartup
     separatorAfter: pinned && dock.prefs.separators.includes(String(launcher))
     readonly property var indicator: dock.taskService.indicators[desktopId] ?? ({})
     badge: indicator["count-visible"] ? Number(indicator.count || 0) : 0
     progress: indicator["progress-visible"] ? Number(indicator.progress || 0) : -1
     reorderable: true
     previewAvailable: running
-    menu: actions
-    preview: picker
+    lazyMenu: menuLoader
+    lazyPreview: previewLoader
 
     function task(child = -1) {
         return child < 0 ? tasks.makeModelIndex(index) : tasks.makeModelIndex(index, child)
@@ -78,10 +79,11 @@ DockTile {
     onReordered: sceneX => dock.moveTask(index, sceneX)
 
     function showWindows() {
-        picker.grabFocus = true
-        picker.open()
+        ensurePreview()
+        preview.grabFocus = true
+        preview.open()
     }
 
-    TaskMenu { id: actions; taskTile: tile }
-    TaskPreview { id: picker; taskTile: tile }
+    LazyLoader { id: menuLoader; TaskMenu { taskTile: tile } }
+    LazyLoader { id: previewLoader; TaskPreview { taskTile: tile } }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import qs.design
 import QtQuick.Effects
+import Quickshell
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -10,6 +11,8 @@ Item {
     required property var icon
     property bool running: false
     property bool urgent: false
+    // The application was launched and its window has not appeared yet.
+    property bool launching: false
     property int badge: 0
     property real progress: -1
     property Component artwork
@@ -19,6 +22,9 @@ Item {
     property bool reorderable: false
     property DockMenu menu
     property DockPopup preview
+    // Heavy menus and previews are built on first use.
+    property LazyLoader lazyMenu
+    property LazyLoader lazyPreview
     signal activated(int button, int modifiers)
     signal scrolled(int direction)
     signal reordered(real sceneX)
@@ -40,9 +46,23 @@ Item {
     Keys.onSpacePressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onMenuPressed: event => showMenu(event.modifiers)
 
+    function ensureMenu() {
+        if (!menu && lazyMenu) {
+            lazyMenu.active = true
+            menu = lazyMenu.item
+        }
+    }
+    function ensurePreview() {
+        if (!preview && lazyPreview) {
+            lazyPreview.active = true
+            preview = lazyPreview.item
+        }
+    }
+
     function showMenu(modifiers) {
         delay.stop()
         if (preview) preview.close()
+        ensureMenu()
         if (menu) menu.popupForTile(tile, modifiers)
     }
 
@@ -59,9 +79,9 @@ Item {
         property real bounceOffset: 0
         SequentialAnimation on bounceOffset {
             id: bounce
-            running: tile.urgent
+            running: tile.urgent || tile.launching
             alwaysRunToEnd: true
-            loops: tile.urgent ? 3 : 1
+            loops: tile.launching ? Animation.Infinite : (tile.urgent ? 3 : 1)
             NumberAnimation { to: 12; duration: 150; easing.type: Easing.OutQuad }
             NumberAnimation { to: 0; duration: 220; easing.type: Easing.OutBounce }
         }
@@ -167,8 +187,10 @@ Item {
         id: delay
         interval: 650
         onTriggered: {
-            if (mouse.containsMouse && tile.preview && !(tile.menu?.visible ?? false))
-                tile.preview.open()
+            if (mouse.containsMouse && !(tile.menu?.visible ?? false)) {
+                tile.ensurePreview()
+                tile.preview?.open()
+            }
         }
     }
 }

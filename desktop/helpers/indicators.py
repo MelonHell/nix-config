@@ -12,11 +12,15 @@ from dbus_next.aio import MessageBus
 async def main():
     bus = await MessageBus().connect()
     entries = {}
+    loop = asyncio.get_running_loop()
+    flush_timer = None
+    last_sent = None
     interface = "com.canonical.Unity.LauncherEntry"
     signatures = {"count": {"n", "q", "i", "u", "x", "t"}, "count-visible": {"b"},
                   "progress": {"d"}, "progress-visible": {"b"}}
 
     def handle(message):
+        nonlocal flush_timer
         if message.message_type != MessageType.SIGNAL:
             return
         if message.interface == interface and message.member == "Update" and message.signature == "sa{sv}":
@@ -45,10 +49,19 @@ async def main():
         else:
             return
 
+        # Downloads report progress many times a second; send the latest state at most every 100 ms.
+        if flush_timer is None:
+            flush_timer = loop.call_later(0.1, flush)
+
+    def flush():
+        nonlocal flush_timer, last_sent
+        flush_timer = None
         merged = {}
         for (_, app), props in entries.items():
             merged.setdefault(app, {}).update(props)
-        print(json.dumps(merged), flush=True)
+        if merged != last_sent:
+            last_sent = merged
+            print(json.dumps(merged), flush=True)
 
     bus.add_message_handler(handle)
     for rule in [

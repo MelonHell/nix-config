@@ -8,10 +8,12 @@ Item {
     required property string uuid
     required property var icon
     property bool emblem: false
+    // Every stream is a running screencast in KWin; keep one only while its picture can be seen.
+    property bool live: true
 
     TaskManager.ScreencastingRequest {
         id: stream
-        uuid: thumbnail.uuid.replace(/[{}]/g, "")
+        uuid: thumbnail.live ? thumbnail.uuid.replace(/[{}]/g, "") : ""
     }
     PipeWire.PipeWireSourceItem {
         id: picture

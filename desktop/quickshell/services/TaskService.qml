@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import NewUi.Launcher
 import org.kde.taskmanager as TaskManager
 
@@ -14,9 +13,8 @@ Scope {
     property rect activeTaskScreenGeometry
     readonly property ShellScreen activeScreen: {
         const geometry = activeTaskScreenGeometry
-        const matchingScreen = connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
-            && screen.width === geometry.width && screen.height === geometry.height)
-        return matchingScreen ?? ToplevelManager.activeToplevel?.screens.find(screen => connectedScreens.includes(screen)) ?? null
+        return connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
+            && screen.width === geometry.width && screen.height === geometry.height) ?? null
     }
 
     function desktopId(launcher): string {
@@ -224,7 +222,14 @@ Scope {
         command: ["dock-indicators"]
         onExited: service.indicators = ({})
         stdout: SplitParser {
-            onRead: line => { service.indicators = JSON.parse(line) }
+            onRead: line => {
+                try {
+                    service.indicators = JSON.parse(line)
+                } catch (error) {
+                    console.warn("Dock indicators: invalid helper output", error)
+                }
+            }
         }
+        stderr: SplitParser { onRead: line => console.warn("dock-indicators:", line) }
     }
 }

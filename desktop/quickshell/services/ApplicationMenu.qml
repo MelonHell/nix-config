@@ -56,6 +56,14 @@ Scope {
         version++
         watch()
     }
+    function remember(key, menus) {
+        const cache = cachedHeadings
+        delete cache[key]
+        cache[key] = menus
+        // Windows come and go with their own menu paths; keep only the most recent trees.
+        const keys = Object.keys(cache)
+        if (keys.length > 16) delete cache[keys[0]]
+    }
     function watch() {
         if (bridge.running)
             bridge.write(JSON.stringify({op: "watch", service, path, version}) + "\n")
@@ -92,12 +100,19 @@ Scope {
         }
         stdout: SplitParser {
             onRead: line => {
-                const data = JSON.parse(line)
+                let data
+                try {
+                    data = JSON.parse(line)
+                } catch (error) {
+                    console.warn("Application menu: invalid helper output", error)
+                    return
+                }
                 if (data.version === active.version) {
                     active.headings = data.menus
-                    active.cachedHeadings[active.service + active.path] = data.menus
+                    active.remember(active.service + active.path, data.menus)
                 }
             }
         }
+        stderr: SplitParser { onRead: line => console.warn("shell-appmenu:", line) }
     }
 }

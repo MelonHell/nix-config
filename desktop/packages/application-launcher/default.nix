@@ -14,5 +14,9 @@ stdenv.mkDerivation {
     kdePackages.kio
     kdePackages.kservice
   ];
+  cmakeFlags = [
+    "-DKTRASH6_PATH=${kdePackages.kio}/bin/ktrash6"
+    "-DKIOCLIENT_PATH=${kdePackages.kde-cli-tools}/bin/kioclient"
+  ];
   dontWrapQtApps = true;
 }
