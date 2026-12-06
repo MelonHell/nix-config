@@ -54,21 +54,19 @@ StatusPopover {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text {
+                ShellText {
                     Layout.fillWidth: true
                     text: tile.text
                     color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.label
-                    font { family: Theme.textFont; pixelSize: 13; bold: true }
+                    font.bold: true
                     elide: Text.ElideRight
-                    textFormat: Text.PlainText
                 }
-                Text {
+                ShellText {
                     Layout.fillWidth: true
                     text: tile.detail
                     color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.secondaryLabel
-                    font { family: Theme.textFont; pixelSize: 12 }
+                    role: ShellText.Supporting
                     elide: Text.ElideRight
-                    textFormat: Text.PlainText
                 }
             }
             Text {

@@ -22,7 +22,7 @@ nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager;
 ## Где вносить изменения
 
 - Палитра, шрифты и размеры общие для QuickShell и нативных тем. [Appearance.mjs](quickshell/design/Appearance.mjs)
-- Окна, панели и сервисы оболочки находятся в [quickshell/](quickshell/), помощники D-Bus в [helpers/](helpers/).
+- Общие элементы интерфейса экспортирует [qs.design](quickshell/design/qmldir). Панели и окна связывают их с действиями в [modules/](quickshell/modules/), состоянием устройств и окон владеют [services/](quickshell/services/). Помощники D-Bus находятся в [helpers/](helpers/).
 - Исходники тем, плагины и патчи KDE лежат в [packages/](packages/). Их устанавливают [модули NixOS](nixos/), пользовательское оформление применяют [модули Home Manager](home/).
 - Темы [Firefox](apps/firefox/) и [Telegram Desktop / AyuGram](apps/telegram/) берут цвета из той же палитры. Firefox использует их в тёмном режиме системной темы и во встроенной тёмной теме.
 

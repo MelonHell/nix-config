@@ -56,30 +56,26 @@ Controls.ItemDelegate {
                 verticalCenter: entry.asTile ? undefined : parent.verticalCenter
             }
             spacing: 2
-            Text {
+            ShellText {
                 id: caption
                 width: parent.width
                 text: entry.text
-                textFormat: Text.PlainText
                 horizontalAlignment: entry.asTile ? Text.AlignHCenter : Text.AlignLeft
                 elide: Text.ElideRight
                 color: entry.selected ? Theme.palette.selection.foreground : Theme.palette.text.label
-                font.family: Theme.textFont
                 font.pixelSize: entry.asTile ? 12 : 14
             }
-            Text {
+            ShellText {
                 width: parent.width
                 text: entry.modelData.subtitle || ""
-                textFormat: Text.PlainText
                 visible: !entry.asTile && text.length > 0
                 elide: Text.ElideRight
                 color: entry.detailColor
-                font.family: Theme.textFont
-                font.pixelSize: Theme.metrics.type.caption
+                role: ShellText.Caption
             }
         }
 
-        Text {
+        ShellText {
             id: category
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             width: visible ? Math.min(implicitWidth, parent.width / 3) : 0
@@ -87,8 +83,7 @@ Controls.ItemDelegate {
             text: entry.kindLabel
             elide: Text.ElideRight
             color: entry.detailColor
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.caption
+            role: ShellText.Caption
         }
     }
 

@@ -8,4 +8,12 @@ ShellMenuItem 1.0 ShellMenuItem.qml
 ShellMenuSeparator 1.0 ShellMenuSeparator.qml
 ShellPalette 1.0 ShellPalette.qml
 TooltipBubble 1.0 TooltipBubble.qml
+LevelSlider 1.0 LevelSlider.qml
+StatusSymbol 1.0 StatusSymbol.qml
+StatusIndicators 1.0 StatusIndicators.qml
+ShellText 1.0 ShellText.qml
+ShellStatusText 1.0 ShellStatusText.qml
+ShellToggleRow 1.0 ShellToggleRow.qml
+ShellActionRow 1.0 ShellActionRow.qml
+ShellScrollView 1.0 ShellScrollView.qml
 singleton Theme 1.0 Theme.qml

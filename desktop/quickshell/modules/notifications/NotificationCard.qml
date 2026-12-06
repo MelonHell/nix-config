@@ -174,59 +174,45 @@ FocusScope {
                     Layout.fillWidth: true
                     visible: card.showSource
                     spacing: 8
-                    Text {
+                    ShellText {
                         Layout.fillWidth: true
                         text: card.entry?.originName ? card.sourceName + " · " + card.entry.originName : card.sourceName
-                        textFormat: Text.PlainText
                         color: Theme.palette.text.secondaryLabel
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.caption
+                        role: ShellText.Caption
                         elide: Text.ElideRight
                     }
-                    Text {
+                    ShellText {
                         visible: !!text
                         text: card.formattedTime
-                        textFormat: Text.PlainText
                         color: Theme.palette.text.secondaryLabel
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.caption
+                        role: ShellText.Caption
                     }
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     visible: !!title.text || (!card.showSource && !!card.formattedTime)
                     spacing: 8
-                    Text {
+                    ShellText {
                         id: title
                         Layout.fillWidth: true
                         text: card.summary
-                        textFormat: Text.PlainText
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.body
                         font.weight: Font.Bold
-                        color: Theme.palette.text.label
                         wrapMode: Text.Wrap
                         maximumLineCount: card.expanded ? 2147483647 : 1
                         elide: card.expanded ? Text.ElideNone : Text.ElideRight
                     }
-                    Text {
+                    ShellText {
                         visible: !card.showSource && !!text
                         text: card.formattedTime
-                        textFormat: Text.PlainText
                         color: Theme.palette.text.secondaryLabel
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.caption
+                        role: ShellText.Caption
                     }
                 }
-                Text {
+                ShellText {
                     id: message
                     Layout.fillWidth: true
                     visible: !!text
                     text: card.body
-                    textFormat: Text.PlainText
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.metrics.type.body
-                    color: Theme.palette.text.label
                     wrapMode: Text.Wrap
                     maximumLineCount: card.expanded ? 2147483647 : 2
                     elide: card.expanded ? Text.ElideNone : Text.ElideRight

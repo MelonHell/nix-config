@@ -21,38 +21,30 @@ StatusButton {
         parent: button.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         width: 320
-        height: Math.min(contents.implicitHeight, 350) + topPadding + bottomPadding
+        height: Math.min(scroll.bodyImplicitHeight, 350) + topPadding + bottomPadding
 
-        contentItem: Controls.ScrollView {
+        contentItem: ShellScrollView {
             id: scroll
-            clip: true
-            contentWidth: availableWidth
-            Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
+            bodySpacing: 10
 
-            ColumnLayout {
-                id: contents
-                width: scroll.availableWidth
-                spacing: 10
+            Controls.Label {
+                Layout.fillWidth: true
+                text: I18n.strings.fileOperations
+                font.weight: Font.DemiBold
+            }
+            Controls.Label {
+                Layout.fillWidth: true
+                visible: FileOperations.jobs.activeJobsCount === 0
+                text: I18n.strings.noFileOperations
+                color: Theme.palette.text.secondaryLabel
+                wrapMode: Text.Wrap
+            }
 
-                Controls.Label {
+            Repeater {
+                model: FileOperations.jobs
+
+                FileOperationRow {
                     Layout.fillWidth: true
-                    text: I18n.strings.fileOperations
-                    font.weight: Font.DemiBold
-                }
-                Controls.Label {
-                    Layout.fillWidth: true
-                    visible: FileOperations.jobs.activeJobsCount === 0
-                    text: I18n.strings.noFileOperations
-                    color: Theme.palette.text.secondaryLabel
-                    wrapMode: Text.Wrap
-                }
-
-                Repeater {
-                    model: FileOperations.jobs
-
-                    FileOperationRow {
-                        Layout.fillWidth: true
-                    }
                 }
             }
         }

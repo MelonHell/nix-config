@@ -1,14 +1,13 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
-import qs.design
 
 Controls.Button {
     id: row
 
     property string detail: ""
     property string actionLabel: ""
-    property bool connected: false
+    property bool selected: false
 
     Layout.fillWidth: true
     padding: 8
@@ -22,41 +21,34 @@ Controls.Button {
             Layout.fillWidth: true
             spacing: 2
 
-            Text {
+            ShellText {
                 Layout.fillWidth: true
                 text: row.text
-                textFormat: Text.PlainText
                 elide: Text.ElideRight
-                font.family: Theme.textFont
-                font.pixelSize: Theme.metrics.type.body
-                font.bold: row.connected
-                color: Theme.palette.text.label
+                font.bold: row.selected
             }
 
-            Text {
+            ShellText {
                 Layout.fillWidth: true
                 visible: text.length > 0
                 text: row.detail
-                textFormat: Text.PlainText
                 elide: Text.ElideRight
-                font.family: Theme.textFont
-                font.pixelSize: Theme.metrics.type.caption
+                role: ShellText.Caption
                 color: Theme.palette.text.secondaryLabel
             }
         }
 
-        Text {
+        ShellText {
             visible: text.length > 0
             text: row.actionLabel
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.supporting
+            role: ShellText.Supporting
             color: row.enabled ? Theme.palette.text.label : Theme.palette.text.tertiaryLabel
         }
     }
 
     background: ControlBackground {
         radius: 7
-        color: row.connected ? Theme.palette.selection.inactiveBackground : "transparent"
+        color: row.selected ? Theme.palette.selection.inactiveBackground : "transparent"
         hovered: row.enabled && row.hovered
         pressed: row.down
         focused: row.visualFocus

@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Wayland
 import qs.design
 import qs.i18n
-import qs.modules.statusbar
 import qs.services
 
 PanelWindow {

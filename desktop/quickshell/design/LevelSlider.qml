@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
-import qs.design
 
 ColumnLayout {
     id: level
@@ -12,13 +11,10 @@ ColumnLayout {
     property string accessibleName: title
     signal moved(real value)
     spacing: 3
-    Text {
+    ShellText {
         id: caption
         Layout.fillWidth: true
-        textFormat: Text.PlainText
         elide: Text.ElideRight
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.body
         font.weight: Font.DemiBold
         color: level.enabled ? Theme.palette.text.label : Theme.palette.text.tertiaryLabel
     }

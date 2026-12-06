@@ -1,4 +1,4 @@
-"""Check that the shell's translations and appearance data match their consumers."""
+"""Check the shell's translations, appearance data, and QML dependencies."""
 
 import json
 import re
@@ -74,7 +74,22 @@ def check_appearance(design, qml):
             sys.exit(f"{label}: dark must be a boolean")
 
 
+def check_design_dependencies(design):
+    shell_import = re.compile(r'^\s*import\s+(?:"([^"]+)"|(qs\.\w+(?:\.\w+)*))', re.MULTILINE)
+    for path in design.rglob("*.qml"):
+        for relative_path, module in shell_import.findall(path.read_text()):
+            if module and module != "qs.design":
+                sys.exit(f"{path}: design imports shell module {module}")
+            if relative_path and not (path.parent / relative_path).resolve().is_relative_to(design.resolve()):
+                sys.exit(f"{path}: design imports outside its directory")
+
+    qmldir = design / "qmldir"
+    registered = set(re.findall(r"\s(\S+\.qml)\s*$", qmldir.read_text(), re.MULTILINE))
+    check_keys(qmldir, registered, {path.name for path in design.glob("*.qml")})
+
+
 root = Path(sys.argv[1])
 qml = "\n".join(path.read_text() for path in root.rglob("*.qml"))
 check_translations(root / "i18n/catalogs", qml)
 check_appearance(root / "design", qml)
+check_design_dependencies(root / "design")

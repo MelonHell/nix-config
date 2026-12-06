@@ -150,40 +150,22 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-
-        Text {
-            Layout.fillWidth: true
-            text: I18n.strings.wifi
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.body
-            font.bold: true
-            color: Theme.palette.text.label
-        }
-
-        Controls.Switch {
-            Accessible.name: I18n.strings.wifi
-            enabled: page.radioAvailable
-            checked: page.radioOn
-            onToggled: Networking.wifiEnabled = checked
-        }
+    ShellToggleRow {
+        label: I18n.strings.wifi
+        toggleEnabled: page.radioAvailable
+        checked: page.radioOn
+        onToggled: checked => Networking.wifiEnabled = checked
     }
 
-    Text {
-        Layout.fillWidth: true
-        visible: !page.passwordNetwork && page.statusMessage.length > 0
+    ShellStatusText {
+        visible: !page.passwordNetwork && text.length > 0
         text: page.statusMessage
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.supporting
-        color: Theme.palette.text.secondaryLabel
-        wrapMode: Text.Wrap
     }
 
     Repeater {
         model: page.networks
 
-        ConnectivityRow {
+        ShellActionRow {
             required property WifiNetwork modelData
 
             readonly property bool changing: page.pendingNetwork === modelData || modelData.stateChanging
@@ -192,13 +174,13 @@ ColumnLayout {
 
             visible: !page.passwordNetwork
             text: modelData.name
-            connected: modelData.connected
+            selected: modelData.connected
             enabled: page.radioOn && !page.pendingNetwork && !modelData.stateChanging
             detail: changing ? (leaving ? I18n.strings.disconnecting : I18n.strings.connecting)
-                : connected ? I18n.strings.connected
+                : selected ? I18n.strings.connected
                 : modelData.known ? I18n.strings.wifiKnown
                 : modelData.security === WifiSecurityType.Open ? I18n.strings.wifiOpen : I18n.strings.wifiSecured
-            actionLabel: changing ? "" : connected ? I18n.strings.disconnectAction
+            actionLabel: changing ? "" : selected ? I18n.strings.disconnectAction
                 : modelData.known || page.hasPersonalSecurity(modelData) || modelData.security === WifiSecurityType.Open
                     ? I18n.strings.connectAction : I18n.strings.openNetworkSettings
             onClicked: page.pick(modelData)
@@ -210,14 +192,11 @@ ColumnLayout {
         visible: !!page.passwordNetwork
         spacing: 4
 
-        Text {
+        ShellText {
             Layout.fillWidth: true
             text: I18n.strings.wifiPasswordFor.arg(page.passwordNetwork?.name ?? "")
-            textFormat: Text.PlainText
             elide: Text.ElideRight
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.supporting
-            color: Theme.palette.text.label
+            role: ShellText.Supporting
         }
 
         Controls.TextField {
@@ -256,25 +235,19 @@ ColumnLayout {
         }
     }
 
-    Text {
-        Layout.fillWidth: true
-        visible: text.length > 0
+    ShellStatusText {
         text: page.error
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.supporting
         color: Theme.palette.text.label
     }
 
-    ConnectivityRow {
+    ShellActionRow {
         visible: page.radioOn && !page.passwordNetwork
         enabled: !NetworkStatus.wifiScanning && !page.pendingNetwork
         text: NetworkStatus.wifiScanning ? I18n.strings.wifiScanning : I18n.strings.wifiScan
         onClicked: NetworkStatus.scanWifi()
     }
 
-    ConnectivityRow {
+    ShellActionRow {
         text: I18n.strings.networkSettings
         onClicked: page.openSettings()
     }

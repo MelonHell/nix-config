@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.design
 
 // Sixteen-point monochrome glyphs keep their weight independent of the desktop icon theme.
 Shape {

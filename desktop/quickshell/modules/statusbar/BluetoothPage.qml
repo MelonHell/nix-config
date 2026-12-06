@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell.Bluetooth
 import qs.design
@@ -82,48 +81,29 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-
-        Text {
-            Layout.fillWidth: true
-            text: I18n.strings.bluetooth
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.body
-            font.bold: true
-            color: Theme.palette.text.label
-        }
-
-        Controls.Switch {
-            Accessible.name: I18n.strings.bluetooth
-            enabled: !!page.adapter && !page.blocked && !page.powerChanging
-            checked: page.radioOn
-            onToggled: {
-                if (page.adapter)
-                    page.adapter.enabled = checked;
-            }
+    ShellToggleRow {
+        label: I18n.strings.bluetooth
+        toggleEnabled: !!page.adapter && !page.blocked && !page.powerChanging
+        checked: page.radioOn
+        onToggled: checked => {
+            if (page.adapter)
+                page.adapter.enabled = checked;
         }
     }
 
-    Text {
-        Layout.fillWidth: true
-        visible: text.length > 0
+    ShellStatusText {
         text: !page.adapter ? I18n.strings.bluetoothUnavailable
             : page.blocked ? I18n.strings.bluetoothBlocked
             : page.adapter.state === BluetoothAdapterState.Enabling ? I18n.strings.bluetoothTurningOn
             : page.adapter.state === BluetoothAdapterState.Disabling ? I18n.strings.bluetoothTurningOff
             : !page.radioOn ? I18n.strings.bluetoothTurnedOff
             : !page.devices.length ? I18n.strings.bluetoothNoDevices : ""
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.supporting
-        color: Theme.palette.text.secondaryLabel
-        wrapMode: Text.Wrap
     }
 
     Repeater {
         model: page.devices
 
-        ConnectivityRow {
+        ShellActionRow {
             required property BluetoothDevice modelData
 
             readonly property bool changing: page.pendingDevice === modelData || modelData.state === BluetoothDeviceState.Connecting
@@ -132,28 +112,22 @@ ColumnLayout {
                 || (page.pendingDevice === modelData && !page.connecting)
 
             text: modelData.name || modelData.address
-            connected: modelData.connected
+            selected: modelData.connected
             enabled: page.radioOn && !page.powerChanging && !page.pendingDevice && !changing && !modelData.blocked
             detail: modelData.blocked ? I18n.strings.bluetoothDeviceBlocked
                 : changing ? (leaving ? I18n.strings.disconnecting : I18n.strings.connecting)
-                : connected ? I18n.strings.connected : I18n.strings.disconnected
-            actionLabel: changing || modelData.blocked ? "" : connected ? I18n.strings.disconnectAction : I18n.strings.connectAction
+                : selected ? I18n.strings.connected : I18n.strings.disconnected
+            actionLabel: changing || modelData.blocked ? "" : selected ? I18n.strings.disconnectAction : I18n.strings.connectAction
             onClicked: page.changeConnection(modelData)
         }
     }
 
-    Text {
-        Layout.fillWidth: true
-        visible: text.length > 0
+    ShellStatusText {
         text: page.error
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.supporting
         color: Theme.palette.text.label
     }
 
-    ConnectivityRow {
+    ShellActionRow {
         text: page.adapter ? I18n.strings.bluetoothPairNew : I18n.strings.bluetoothSettings
         onClicked: page.openSettings()
     }
