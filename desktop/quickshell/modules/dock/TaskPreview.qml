@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls.Fusion as Controls
+import qs.design
 import qs.i18n
+import org.kde.taskmanager as TaskManager
 
 DockPopup {
     id: picker
@@ -33,10 +35,23 @@ DockPopup {
         if (visible) refresh()
         else { rows = []; grabFocus = false }
     }
+    onGrabFocusChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
+    onRowsChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
+    Connections {
+        target: picker.taskTile.dock.prefs
+        function onWindowPreviewsChanged() {
+            if (!picker.grabFocus && !picker.taskTile.dock.prefs.windowPreviews) picker.close()
+        }
+    }
     Connections {
         target: picker.taskTile.tasks
         enabled: picker.visible
-        function onDataChanged() { Qt.callLater(picker.refresh) }
+        function onDataChanged(first, last, changed) {
+            const roles = TaskManager.AbstractTasksModel
+            if (!changed.length || changed.some(role =>
+                    [Qt.DisplayRole, roles.AppName, roles.IsGroupParent, roles.IsWindow, roles.WinIdList].includes(role)))
+                Qt.callLater(picker.refresh)
+        }
         function onRowsInserted() { Qt.callLater(picker.refresh) }
         function onRowsRemoved() { Qt.callLater(picker.refresh) }
         function onRowsMoved() { Qt.callLater(picker.refresh) }
@@ -49,22 +64,31 @@ DockPopup {
         onTriggered: picker.close()
     }
     ListView {
+        id: preview
         anchors.fill: parent
         anchors.margins: 8
         clip: true
         orientation: ListView.Horizontal
         model: picker.rows
+        keyNavigationEnabled: picker.grabFocus
+        onCurrentItemChanged: if (picker.grabFocus) currentItem?.focusCard()
         HoverHandler { id: previewHover }
         Controls.ScrollBar.horizontal: Controls.ScrollBar {}
         delegate: Item {
             id: card
             required property var modelData
+            required property int index
             width: picker.cardWidth
             height: 120
+            function focusCard() { activate.forceActiveFocus(Qt.TabFocusReason) }
+            function reveal() { preview.positionViewAtIndex(index, ListView.Contain) }
             WindowThumbnail {
                 anchors { fill: parent; bottomMargin: 26; margins: 4 }
+                taskService: picker.taskTile.dock.taskService
                 uuid: card.modelData.uuid
                 icon: picker.taskTile.icon
+                capture: picker.visible && picker.taskTile.dock.prefs.windowPreviews
+                    && card.x + card.width > preview.contentX && card.x < preview.contentX + preview.width
             }
             Controls.Label {
                 anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 4 }
@@ -72,13 +96,35 @@ DockPopup {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }
-            TapHandler { onTapped: picker.act(card.modelData.uuid, false) }
+            Controls.AbstractButton {
+                id: activate
+                anchors.fill: parent
+                Accessible.name: card.modelData.title
+                onClicked: picker.act(card.modelData.uuid, false)
+                Keys.onReturnPressed: clicked()
+                Keys.onEnterPressed: clicked()
+                onActiveFocusChanged: {
+                    if (!activeFocus) return
+                    preview.currentIndex = card.index
+                    card.reveal()
+                }
+                background: Rectangle {
+                    radius: Theme.metrics.controlRadius
+                    color: "transparent"
+                    border.width: activate.visualFocus ? 2 : 0
+                    border.color: Theme.palette.control.accent
+                }
+            }
             Controls.ToolButton {
                 anchors.right: parent.right
                 icon.name: "window-close"
                 text: I18n.strings.closeWindow
+                Accessible.name: text + " · " + card.modelData.title
                 display: Controls.AbstractButton.IconOnly
                 onClicked: picker.act(card.modelData.uuid, true)
+                Keys.onReturnPressed: clicked()
+                Keys.onEnterPressed: clicked()
+                onActiveFocusChanged: if (activeFocus) card.reveal()
             }
         }
     }

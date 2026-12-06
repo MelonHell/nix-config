@@ -49,9 +49,14 @@ Singleton {
         property bool popupsSuppressed: false
     }
 
-    SystemClock {
-        precision: SystemClock.Seconds
-        onDateChanged: service.refreshInhibition()
+    Timer {
+        id: deadline
+        onTriggered: service.refreshInhibition()
+    }
+
+    Connections {
+        target: SystemState
+        function onWallClockChanged() { service.refreshInhibition() }
     }
 
     Connections {
@@ -83,7 +88,13 @@ Singleton {
         if (!settings || !inhibition)
             return
 
-        const manual = (settings.notificationsInhibitedUntil?.getTime() ?? 0) > Date.now()
+        const remaining = (settings.notificationsInhibitedUntil?.getTime() ?? 0) - Date.now()
+        const manual = remaining > 0
+        deadline.stop()
+        if (manual) {
+            deadline.interval = Math.min(Math.ceil(remaining), 2147483647)
+            deadline.start()
+        }
         const suppressed = manual || settings.notificationsInhibitedByApplication || !!centerScreen
         const started = suppressed && !inhibition.popupsSuppressed
         inhibition.quiet = manual

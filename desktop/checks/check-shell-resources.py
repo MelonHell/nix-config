@@ -65,13 +65,36 @@ def check_appearance(design, qml):
             elif key == "materials.dock.additiveStroke":
                 if not isinstance(value, bool):
                     sys.exit(f"{label}: invalid additiveStroke")
-            elif key.startswith(("palette.", "materials.", "session.", "frame.")):
+            elif key.startswith(("palette.", "materials.", "highContrast.", "session.", "frame.")):
                 if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", value):
                     sys.exit(f"{label}: invalid color for {key}")
             elif key.startswith("assets.") and (not isinstance(value, str) or not value.strip()):
                 sys.exit(f"{label}: missing asset for {key}")
         if not isinstance(scheme["dark"], bool):
             sys.exit(f"{label}: dark must be a boolean")
+        contrast = scheme["highContrast"]
+        if contrast["glassTintOpacity"] != 1:
+            sys.exit(f"{label}: high contrast popups require an opaque background")
+        for surface in (contrast["menuBarTint"], scheme["palette"]["surface"]["popover"],
+                        scheme["palette"]["surface"]["menu"]):
+            for text in (scheme["palette"]["text"]["label"], contrast["secondaryLabel"], contrast["tertiaryLabel"]):
+                if contrast_ratio(text, surface) < 4.5:
+                    sys.exit(f"{label}: insufficient high contrast for {text} on {surface}")
+
+
+def contrast_ratio(text, surface):
+    def rgb(color):
+        return [int(color[i:i + 2], 16) / 255 for i in range(len(color) - 6, len(color), 2)]
+
+    def luminance(channels):
+        return sum(weight * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+                   for c, weight in zip(channels, (0.2126, 0.7152, 0.0722)))
+
+    alpha = int(text[1:3], 16) / 255 if len(text) == 9 else 1
+    background = rgb(surface)
+    foreground = [alpha * f + (1 - alpha) * b for f, b in zip(rgb(text), background)]
+    low, high = sorted((luminance(background), luminance(foreground)))
+    return (high + 0.05) / (low + 0.05)
 
 
 def check_design_dependencies(design):

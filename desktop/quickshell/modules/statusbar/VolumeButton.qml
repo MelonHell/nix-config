@@ -22,7 +22,7 @@ StatusButton {
     }
     SoundPopover {
         id: sound
-        parent: button.popupAnchor
+        anchorItem: button.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
     }
 }

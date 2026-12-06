@@ -24,12 +24,14 @@ QtObject {
         const id = previousWindowId
         const opening = generation
         Qt.callLater(() => {
-            const active = taskService.windowId(taskService.tasks.activeTask)
+            const service = focus?.taskService
+            if (!id || !service || opening !== focus.generation || focus.blocked) return
+            const active = service.windowId(service.tasks.activeTask)
             const toplevel = ToplevelManager.activeToplevel
-            if (!id || opening !== generation || focusChanged || (active && active !== id)
-                    || blocked || NotificationService.centerScreen || (toplevel && toplevel !== previousToplevel)) return
-            const index = taskService.windowIndex(id)
-            if (index.valid) taskService.tasks.requestActivate(index)
+            if (focus.focusChanged || (active && active !== id) || NotificationService.centerScreen
+                    || (toplevel && toplevel !== focus.previousToplevel)) return
+            const index = service.windowIndex(id)
+            if (index.valid) service.tasks.requestActivate(index)
         })
     }
 

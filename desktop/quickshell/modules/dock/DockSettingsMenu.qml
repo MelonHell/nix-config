@@ -1,6 +1,7 @@
 import qs.design
 import QtQuick
 import qs.i18n
+import qs.settings
 
 DockMenu {
     id: settings
@@ -58,6 +59,21 @@ DockMenu {
         checkable: true
         checked: settings.dock.prefs.windowPreviews
         onTriggered: settings.dock.prefs.windowPreviews = checked
+    }
+    ShellMenuItem {
+        text: I18n.strings.minimizedThumbnails
+        checkable: true
+        checked: settings.dock.prefs.minimizedThumbnails
+        onTriggered: settings.dock.prefs.minimizedThumbnails = checked
+    }
+    ShellMenuItem {
+        text: I18n.strings.highContrast
+        checkable: true
+        checked: ShellPreferences.highContrast
+        onTriggered: {
+            ShellPreferences.highContrast = checked
+            ShellPreferences.sync()
+        }
     }
     ChoiceMenu {
         title: I18n.strings.folderView

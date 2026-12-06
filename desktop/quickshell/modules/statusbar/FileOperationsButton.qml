@@ -18,9 +18,9 @@ StatusButton {
 
     StatusPopover {
         id: operations
-        parent: button.popupAnchor
+        anchorItem: button.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        width: 320
+        preferredWidth: 320
         height: Math.min(scroll.bodyImplicitHeight, 350) + topPadding + bottomPadding
 
         contentItem: ShellScrollView {

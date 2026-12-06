@@ -6,7 +6,8 @@ import qs.i18n
 
 StatusPopover {
     id: calendar
-    width: 248
+    preferredWidth: 248
+    closeOnOpener: false
     readonly property date today: SystemStatus.clock.date
     readonly property var language: Qt.locale(I18n.language)
     property date page: today

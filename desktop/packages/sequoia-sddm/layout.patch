@@ -6,31 +6,29 @@
  import QtQuick.Controls as QQC2
 -import Qt5Compat.GraphicalEffects
 +import "session" as Sequoia
-
+ 
  import org.kde.plasma.components as PlasmaComponents3
  import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
 +import org.kde.plasma.workspace.keyboardlayout as Keyboards
  import org.kde.kirigami as Kirigami
-
+ 
  import org.kde.breeze.components
-@@ -19,9 +20,10 @@
+@@ -19,9 +20,8 @@
  Item {
      id: root
-
+ 
 -    // If we're using software rendering, draw outlines instead of shadows
 -    // See https://bugs.kde.org/show_bug.cgi?id=398317
 -    readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
 +    property bool startingSession: false
 +    property string loginAccount
-+    property string passwordHint: i18ndc("plasma-desktop-sddm-theme", "@info:usagetip", "Enter Password")
-+    readonly property real authCenter: height * Sequoia.SessionStyle.layout.authCenter
-
+ 
      Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
      Kirigami.Theme.inherit: false
-@@ -39,125 +41,133 @@
+@@ -39,125 +39,134 @@
          key: Qt.Key_CapsLock
      }
-
+ 
 -    Item {
 -        id: wallpaper
 +    Sequoia.SessionBackdrop {
@@ -52,11 +50,11 @@
 -        id: rejectPasswordAnimation
 -        target: mainStack
      }
-
+ 
      MouseArea {
          id: loginScreenRoot
          anchors.fill: parent
-
+ 
 -        property bool uiVisible: true
 -        property bool blockUI: mainStack.depth > 1 || userListComponent.mainPasswordBox.text.length > 0 || inputPanel.keyboardVisible || config.type !== "image"
 -
@@ -130,7 +128,7 @@
 +            accountName: user?.name || user?.userName || root.loginAccount
 +            avatarSource: user?.avatarPath || ""
 +            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.round(root.authCenter - height / 2)
++            y: Math.round(authLayout.authCenter - height / 2)
 +            opacity: root.startingSession ? 1 : 0
 +            visible: opacity > 0
 +
@@ -165,17 +163,17 @@
 +            z: 2
 +
 +            Sequoia.SessionStatus {
-+                id: sessionStatus
 +                readonly property var sddmLayout: keyboard.layouts[keyboard.currentLayout]
 +                readonly property var layout: sddmLayout ?? greeterKeyboard.layoutsList[greeterKeyboard.layout]
 +                layoutLabel: layout?.shortName === "us" ? qsTr("U.S.") : layout?.shortName?.toUpperCase() || layout?.longName || ""
 +                layoutDescription: layout?.longName || ""
 +                layoutInteractive: sddmLayout ? keyboard.layouts.length > 1 : greeterKeyboard.layoutsList.length > 1
-+                onLayoutRequested: {
++                onLayoutRequested: button => {
 +                    if (sddmLayout) {
-+                        keyboardChooser.openFor(sessionStatus);
++                        keyboardChooser.openFor(button);
 +                    } else {
 +                        greeterKeyboard.switchToNextLayout();
++                        Qt.callLater(inputPanel.passwordField.forceActiveFocus);
 +                    }
 +                }
 +                powerVisible: sddm.canHibernate || sddm.canSuspend || sddm.canReboot || sddm.canPowerOff
@@ -186,7 +184,7 @@
 +            KeyboardButton {
 +                id: keyboardChooser
 +                visible: false
-+                onKeyboardLayoutChanged: inputPanel.passwordField.forceActiveFocus()
++                onChooserClosed: Qt.callLater(inputPanel.passwordField.forceActiveFocus)
 +            }
 +
 +            Sequoia.SessionMenu {
@@ -218,7 +216,7 @@
 +                }
 +            }
          }
-
+ 
          QQC2.StackView {
              id: mainStack
 -            anchors {
@@ -247,9 +245,10 @@
 +            }
 +            readonly property real authInset: Math.max(60, Math.round(root.height * 0.071))
 +            readonly property real intendedY: currentItem?.compact
-+                ? Math.round(root.authCenter) - currentItem.passwordCenter
++                ? authLayout.authCenter - currentItem.passwordCenter
 +                : root.height - authInset - height
-+            readonly property real restingY: Math.max(0, Math.min(intendedY, footer.y - actionBoundary - 12))
++            readonly property real restingY: currentItem?.compact ? Math.max(0, intendedY)
++                : Math.max(0, Math.min(intendedY, footer.y - actionBoundary - 12))
 +            y: restingY
 +            width: Math.max(0, Math.min(360, root.width - 24))
 +            // The native user list adds three grid units above its midpoint for wrapped names.
@@ -264,20 +263,19 @@
 -            // finally expires, the next event should immediately set uiVisible = true again.
 -            hoverEnabled: loginScreenRoot.uiVisible ? undefined : false
 +            opacity: root.startingSession ? 0 : 1
-
+ 
              focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
-
-@@ -175,6 +185,9 @@
+ 
+@@ -175,6 +184,8 @@
              initialItem: Login {
                  id: userListComponent
                  userListModel: userModel
 +                compact: userModel.count === 1 && showUserList && !showUsernamePrompt
 +                passwordBackdrop: sessionBackdrop
-+                avatarCenterOffset: Math.round(root.height * Sequoia.SessionStyle.layout.avatarCenter) - Math.round(root.authCenter)
                  loginScreenUiVisible: loginScreenRoot.uiVisible
                  userListCurrentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                  lastUserName: userModel.lastUser
-@@ -200,38 +213,14 @@
+@@ -200,38 +211,14 @@
                      if (capsLockState.locked) {
                          parts.push(i18ndc("plasma-desktop-sddm-theme", "@info:status",  "Caps Lock is on"));
                      }
@@ -287,7 +285,7 @@
                      }
                      return parts.join(" • ");
                  }
-
+ 
 -                actionItemsVisible: !inputPanel.keyboardVisible
 +                actionItemsVisible: !compact && !inputPanel.keyboardVisible
                  actionItems: [
@@ -318,18 +316,18 @@
                      ActionButton {
                          icon.name: "system-user-prompt"
                          text: i18ndc("plasma-desktop-sddm-theme", "@action:button For switching to a username and password prompt", "Other…")
-@@ -240,6 +229,7 @@
+@@ -240,6 +227,7 @@
                      }]
-
+ 
                  onLoginRequest: {
 +                    root.loginAccount = username
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-@@ -251,67 +241,17 @@
+@@ -251,67 +239,20 @@
                  }
              }
-
+ 
 -            readonly property real zoomFactor: 1.5
 -
 -            popEnter: Transition {
@@ -393,20 +391,23 @@
 -            }
 +        }
 +
-+        Text {
-+            anchors.horizontalCenter: parent.horizontalCenter
-+            y: Math.max(0, Math.min(Math.round(root.height * Sequoia.SessionStyle.layout.passwordHintCenter) - height / 2, footer.y - height - 4))
-+            text: root.passwordHint
-+            color: Sequoia.SessionStyle.colors.loginHint
-+            font.family: Sequoia.SessionStyle.fonts.text
-+            font.pixelSize: Sequoia.SessionStyle.metrics.type.body
-+            visible: mainStack.currentItem?.compact && !mainStack.currentItem.passwordRejected
++        Sequoia.SessionAuthLayout {
++            id: authLayout
++            screenHeight: root.height
++            bottomEdge: footer.y
++        }
++
++        Sequoia.SessionAvatar {
++            source: userListComponent.compact ? userListComponent.userList.currentItem?.avatarPath || "" : ""
++            y: authLayout.avatarCenter - height / 2
++            visible: mainStack.currentItem === userListComponent && userListComponent.compact
 +                && !inputPanel.keyboardVisible && !root.startingSession
++            Accessible.ignored: true
          }
-
+ 
          VirtualKeyboard {
-@@ -321,8 +261,9 @@
-
+@@ -321,8 +262,9 @@
+ 
              screenRoot: root
              mainStack: mainStack
 -            mainBlock: userListComponent
@@ -415,17 +416,17 @@
 +            mainBlock: mainStack.currentItem || userListComponent
 +            passwordField: mainBlock.mainPasswordBox
          }
-
+ 
          Component {
-@@ -347,78 +288,19 @@
+@@ -347,78 +289,19 @@
                  }
-
+ 
                  onLoginRequest: {
 +                    root.loginAccount = username
                      root.notificationMessage = ""
                      sddm.login(username, password, sessionButton.currentIndex)
                  }
-
+ 
                  actionItemsVisible: !inputPanel.keyboardVisible
                  actionItems: [
 -                    ActionButton {
@@ -496,8 +497,8 @@
 -                }
              }
          }
-
-@@ -430,6 +312,8 @@
+ 
+@@ -430,6 +313,8 @@
          // Note for contributors: Keep this in sync with LockScreenUi.qml footer.
          RowLayout {
              id: footer
@@ -506,7 +507,7 @@
              anchors {
                  bottom: parent.bottom
                  left: parent.left
-@@ -442,6 +326,14 @@
+@@ -442,6 +327,14 @@
                  OpacityAnimator {
                      duration: Kirigami.Units.longDuration
                  }
@@ -519,12 +520,12 @@
 +                Layout.fillHeight: true
 +                onClicked: mainStack.push(userPromptComponent)
              }
-
+ 
              PlasmaComponents3.ToolButton {
-@@ -461,24 +353,6 @@
+@@ -461,24 +354,6 @@
                  }
              }
-
+ 
 -            KeyboardButton {
 -                id: keyboardButton
 -
@@ -545,8 +546,8 @@
 -
              SessionButton {
                  id: sessionButton
-
-@@ -492,17 +366,12 @@
+ 
+@@ -492,17 +367,12 @@
                  containmentMask: Item {
                      parent: sessionButton
                      anchors.fill: parent
@@ -556,7 +557,7 @@
                      anchors.bottomMargin: -footer.anchors.margins
                  }
              }
-
+ 
 -            Item {
 -                Layout.fillWidth: true
 -            }
@@ -564,8 +565,8 @@
 -            Battery {}
          }
      }
-
-@@ -513,14 +382,12 @@
+ 
+@@ -513,14 +383,12 @@
              footer.enabled = true
              mainStack.enabled = true
              userListComponent.userList.opacity = 1
@@ -583,22 +584,20 @@
 +            root.startingSession = true
          }
      }
-
+ 
 --- a/Login.qml
 +++ b/Login.qml
-@@ -7,10 +7,24 @@
+@@ -7,10 +7,22 @@
  import org.kde.plasma.components as PlasmaComponents3
  import org.kde.plasma.extras as PlasmaExtras
  import org.kde.kirigami as Kirigami
 +import "session" as Sequoia
-
+ 
  SessionManagementScreen {
      id: root
      property Item mainPasswordBox: passwordBox
 +    property bool compact: false
-+    property real avatarCenterOffset: 0
 +    property Item passwordBackdrop
-+    property bool passwordRejected: false
 +    readonly property real passwordCenter: topInForm(passwordRow) + passwordRow.height / 2
 +
 +    function topInForm(item) {
@@ -608,35 +607,26 @@
 +        }
 +        return top
 +    }
-
+ 
      property bool showUsernamePrompt: !showUserList
-
-@@ -18,8 +32,7 @@
+ 
+@@ -18,8 +30,7 @@
      property bool loginScreenUiVisible: false
-
+ 
      //the y position that should be ensured visible when the on screen keyboard is visible
 -    property int visibleBoundary: mapFromItem(loginButton, 0, 0).y
 -    onHeightChanged: visibleBoundary = mapFromItem(loginButton, 0, 0).y + loginButton.height + Kirigami.Units.smallSpacing
 +    readonly property real visibleBoundary: topInForm(loginButton) + loginButton.height + Kirigami.Units.smallSpacing
-
+ 
      property real fontSize: Kirigami.Theme.defaultFont.pointSize
-
-@@ -35,6 +48,7 @@
-         // Don't startLogin() here, because the signal is connected to the
-         // Escape key as well, for which it wouldn't make sense to trigger
-         // login.
-+        passwordRejected = false
-         passwordBox.clear()
-         focusFirstVisibleFormControl();
-     }
-@@ -42,6 +56,16 @@
+ 
+@@ -42,6 +53,15 @@
      QQC2.StackView.onActivating: {
          // Controls are not visible yet.
          Qt.callLater(focusFirstVisibleFormControl);
 +    }
 +
 +    function rejectPassword() {
-+        passwordRejected = true
 +        passwordBox.forceActiveFocus()
 +        passwordBox.selectAll()
 +        if (compact) {
@@ -644,11 +634,11 @@
 +        }
 +        rejectAnimation.restart()
      }
-
+ 
      function focusFirstVisibleFormControl() {
-@@ -93,18 +117,110 @@
+@@ -93,14 +113,75 @@
      }
-
+ 
      RowLayout {
 +        id: passwordRow
          Layout.fillWidth: true
@@ -665,39 +655,10 @@
 +        }
 +
 +        Binding {
-+            target: root.userList
-+            property: "height"
-+            when: root.compact
-+            value: avatar.height
-+        }
-+
-+        Binding {
-+            target: root.userList
-+            property: "clip"
-+            when: root.compact
-+            value: true
-+        }
-+
-+        Binding {
-+            target: root.userList.anchors
-+            property: "bottomMargin"
-+            when: root.compact
-+            value: root.height / 2 - root.passwordCenter - root.avatarCenterOffset - avatar.height / 2
-+        }
-+
-+        Binding {
 +            target: root.userList.currentItem
 +            property: "opacity"
 +            when: root.compact && !!root.userList.currentItem
 +            value: 0
-+        }
-+
-+        Sequoia.SessionAvatar {
-+            id: avatar
-+            parent: root.userList
-+            source: root.compact ? root.userList.currentItem?.avatarPath || "" : ""
-+            visible: root.compact && root.userList.visible
-+            Accessible.ignored: true
 +        }
 +
 +        Sequoia.SessionPasswordSurface {
@@ -738,7 +699,7 @@
 +            mirrored: root.LayoutMirroring.enabled
 +            highlighted: loginButton.hovered || loginButton.activeFocus
 +        }
-
+ 
          PlasmaExtras.PasswordField {
              id: passwordBox
              font.pointSize: fontSize + 1
@@ -751,18 +712,12 @@
 +                ? i18ndc("plasma-desktop-sddm-theme", "@info:placeholder in textfield", "Enter Password")
 +                : i18ndc("plasma-desktop-sddm-theme", "@info:placeholder in textfield", "Password")
              focus: !showUsernamePrompt || lastUserName
-
+ 
              // Disable reveal password action because SDDM does not have the breeze icon set loaded
-             rightActions: []
-+
-+            onTextEdited: root.passwordRejected = false
-
-             onAccepted: {
-                 if (root.loginScreenUiVisible) {
-@@ -131,20 +247,14 @@
+@@ -131,20 +212,14 @@
                  }
              }
-
+ 
 -            Connections {
 -                target: sddm
 -                function onLoginFailed() {
@@ -771,7 +726,7 @@
 -                }
 -            }
          }
-
+ 
          PlasmaComponents3.Button {
              id: loginButton
              Accessible.name: i18ndc("plasma-desktop-sddm-theme", "@action:button Accessible name", "Log in")
@@ -779,9 +734,9 @@
 +            Layout.preferredHeight: root.compact ? Sequoia.SessionStyle.layout.authHeight : passwordBox.implicitHeight
              Layout.preferredWidth: text.length === 0 ? loginButton.Layout.preferredHeight : -1
 +            opacity: !root.compact || !passwordBox.visible || passwordBox.text.length > 0 || activeFocus ? 1 : 0
-
+ 
              icon.name: text.length === 0 ? (root.LayoutMirroring.enabled ? "go-previous" : "go-next") : ""
-
+ 
 --- a/VirtualKeyboard.qml
 +++ b/VirtualKeyboard.qml
 @@ -39,6 +39,7 @@
@@ -789,7 +744,7 @@
      required property /* MainBlock | Login */ Item mainBlock
      required property Item passwordField
 +    required property real restingY
-
+ 
      // Whether the keyboard is currently on screen.
      readonly property bool keyboardVisible: active ? state === "visible" : Keyboards.KWinVirtualKeyboard.visible
 @@ -89,7 +90,7 @@
@@ -812,16 +767,33 @@
                  loader.y: screenRoot.height
 --- a/KeyboardButton.qml
 +++ b/KeyboardButton.qml
-@@ -31,6 +31,12 @@
-
-     signal keyboardLayoutChanged()
-
+@@ -29,12 +29,20 @@
+         }
+     }
+ 
+-    signal keyboardLayoutChanged()
++    signal chooserClosed()
++
 +    function openFor(anchor) {
 +        if (keyboard.layouts.length > 1) {
 +            menu.popup(anchor, 0, anchor.height)
 +        }
 +    }
-+
+ 
      PlasmaComponents.Menu {
          id: menu
          Kirigami.Theme.colorSet: Kirigami.Theme.Window
+         Kirigami.Theme.inherit: false
++
++        onClosed: root.chooserClosed()
+ 
+         onAboutToShow: {
+             if (instantiator.model === null) {
+@@ -53,7 +61,6 @@
+                 text: modelData.longName
+                 onTriggered: {
+                     keyboard.currentLayout = keyboard.layouts.indexOf(modelData)
+-                    root.keyboardLayoutChanged()
+                 }
+             }
+         }

@@ -9,7 +9,7 @@ import qs.services
 Controls.MenuBar {
     id: bar
     required property ApplicationMenu application
-    required property bool popupVisible
+    required property PopupFocus popupFocus
     signal applicationsRequested()
     background: null
     padding: 0
@@ -54,12 +54,6 @@ Controls.MenuBar {
     onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
     Component.onDestruction: if (menuSession && application) application.endMenu(bar)
 
-    PopupFocus {
-        id: popupFocus
-        taskService: bar.application.taskService
-        blocked: bar.menuSession || bar.popupVisible || !!bar.application.menuOwner
-    }
-
     delegate: Controls.MenuBarItem {
         id: heading
         height: bar.height
@@ -102,7 +96,7 @@ Controls.MenuBar {
             }
         }
         background: BarButtonBackground {
-            active: !!heading.menu?.visible
+            active: !!heading.menu?.visible || heading.visualFocus
         }
     }
     function sessionPrompt(method) {

@@ -1,0 +1,76 @@
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+
+{
+  imports = [
+    ./hardware-configuration.nix
+    ../../system
+    ../../desktop/preview/vm.nix
+    ../../home/nixos.nix
+    inputs.self.nixosModules.sequoia
+    inputs.nix-index-database.nixosModules.default
+    inputs.nix-obtainium.nixosModules.default
+    inputs.home-manager.nixosModules.home-manager
+  ];
+
+  boot.loader.systemd-boot = {
+    enable = true;
+    configurationLimit = 12;
+  };
+  boot.loader.efi.canTouchEfiVariables = true;
+  fileSystems."/".options = [ "compress=zstd:3" ];
+  # Use NTFS-3G for the Data SSD because the kernel's ntfs3 driver hangs.
+  boot.supportedFilesystems = [ "ntfs-3g" ];
+  services.udisks2.settings."mount_options.conf"."/dev/disk/by-uuid/E258B88C58B86149".ntfs_drivers = [
+    "ntfs"
+  ];
+  networking.hostName = "main";
+  time.hardwareClockInLocalTime = true;
+
+  services.openssh = {
+    enable = true;
+    ports = [ 2222 ];
+    settings = {
+      AllowUsers = [ "melonhell" ];
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  users.users.melonhell = {
+    isNormalUser = true;
+    extraGroups = [
+      "wheel"
+      "uinput"
+      config.programs.ydotool.group
+    ];
+    shell = pkgs.zsh;
+  };
+
+  nix.obtainium = {
+    enable = true;
+    flake = inputs.self;
+  };
+  home-manager.users.melonhell = ../../home;
+  system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
+  system.stateVersion = "25.11";
+
+  environment.etc."xdg/kwinrulesrc".text = lib.generators.toINI { } {
+    # The shadow provides padding for the outer outline.
+    chatgpt-shadow = {
+      Description = "ChatGPT window shadow";
+      wmclass = "chatgpt";
+      wmclassmatch = 1;
+      wmclasscomplete = false;
+      types = 1;
+      decorationpolicy = "shadow";
+      decorationpolicyrule = 2;
+    };
+  };
+}

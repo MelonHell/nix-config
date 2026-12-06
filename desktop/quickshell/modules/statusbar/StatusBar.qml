@@ -11,10 +11,6 @@ PanelWindow {
     required property ApplicationMenu application
     signal applicationsRequested()
     signal searchRequested()
-    readonly property bool otherPopupVisible: appBar.menuSession || tray.menuVisible || operationsButton.selected || devicesButton.selected
-        || layouts.visible || volumeButton.selected || power.visible || controlCenter.visible || captureButton.selected
-    readonly property bool popupVisible: otherPopupVisible || clockButton.selected
-
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
     implicitHeight: Theme.metrics.menuBarHeight + 1
@@ -24,8 +20,7 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: appBar.menuSession || clockButton.selected || tray.overflowVisible || operationsButton.selected || devicesButton.selected
-        || controlCenter.visible || captureButton.selected
+    WlrLayershell.keyboardFocus: popupController.held || !autoHide.hidden
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
@@ -44,7 +39,7 @@ PanelWindow {
             : Qt.rect(0, 0, 0, 0)
         dodgeWindows: true
         hovered: hover.hovered || pointerPresence.hovered
-        held: panel.popupVisible
+        held: popupController.held
     }
     HoverHandler { id: hover; parent: panel.contentItem; blocking: false }
     // A native popup grab can suppress Enter even when its closing click reaches the bar.
@@ -54,44 +49,51 @@ PanelWindow {
         height: Theme.metrics.menuBarHeight
     }
 
+    StatusPopupController {
+        id: popupController
+        screen: panel.screen
+        panelContent: panel.contentItem
+        taskService: panel.application.taskService
+    }
+
     StatusPopoverAnchor {
+        controller: popupController
         id: trayAnchor
-        x: indicators.x + tray.x + tray.overflowButton.x
         button: tray.overflowButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: operationsAnchor
-        x: indicators.x + fixedIndicators.x + operationsButton.x
         button: operationsButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: devicesAnchor
-        x: indicators.x + fixedIndicators.x + devicesButton.x
         button: devicesButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: volumeAnchor
-        x: indicators.x + fixedIndicators.x + volumeButton.x
         button: volumeButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: networkAnchor
-        x: indicators.x + fixedIndicators.x + systemIndicators.x + button.x
         button: systemIndicators.networkButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: captureAnchor
-        x: indicators.x + fixedIndicators.x + captureButton.x
         button: captureButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: controlAnchor
-        x: indicators.x + fixedIndicators.x + controlButton.x
         button: controlButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: clockAnchor
-        x: indicators.x + fixedIndicators.x + clockButton.x
         button: clockButton
     }
 
@@ -112,7 +114,11 @@ PanelWindow {
             ApplicationBar {
                 id: appBar
                 application: panel.application
-                popupVisible: panel.popupVisible
+                popupFocus: popupController.windowFocus
+                onMenuSessionChanged: {
+                    if (menuSession) popupController.show(appBar, false)
+                    else popupController.hide(appBar, false)
+                }
                 onApplicationsRequested: panel.applicationsRequested()
             }
         }
@@ -153,6 +159,9 @@ PanelWindow {
                     layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"
                         ? "U.S." : (currentLayout?.displayName?.trim() || currentLayout?.shortName?.trim() || "").toUpperCase()
                     layoutDescription: currentLayout?.longName?.trim() || layoutLabel || I18n.strings.keyboardLayouts
+                    layoutAccessibleName: layoutLabel
+                        ? I18n.strings.keyboardLayoutAccessible.arg(layoutDescription) : layoutDescription
+                    batteryAccessibleName: I18n.strings.batteryAccessible.arg(batteryPercent)
                     layoutSelected: layouts.visible
                     batteryPercent: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
                         ? Math.round(SystemStatus.battery.percentage * 100) : -1
@@ -165,11 +174,17 @@ PanelWindow {
 
                     onLayoutRequested: button => layouts.toggleBelow(button)
                     onBatteryRequested: button => power.toggleBelow(button)
-                    onNetworkRequested: controlCenter.toggleFrom(networkAnchor, "wifi")
+                    onNetworkRequested: controlCenter.toggleFrom(networkAnchor, NetworkStatus.detailPage)
 
-                    KeyboardLayoutMenu { id: layouts }
+                    KeyboardLayoutMenu {
+                        id: layouts
+                        onAboutToShow: popupController.show(layouts)
+                        onClosed: popupController.hide(layouts)
+                    }
                     ShellMenu {
                         id: power
+                        onAboutToShow: popupController.show(power)
+                        onClosed: popupController.hide(power)
                         ShellMenuItem { text: I18n.strings.battery.arg(systemIndicators.batteryPercent); enabled: false }
                         ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                     }
@@ -178,10 +193,6 @@ PanelWindow {
                 CaptureActivityButton {
                     id: captureButton
                     popupAnchor: captureAnchor
-                    popupFocus: PopupFocus {
-                        taskService: panel.application.taskService
-                        blocked: panel.popupVisible
-                    }
                 }
                 StatusButton {
                     id: controlButton
@@ -193,18 +204,12 @@ PanelWindow {
                         id: controlCenter
                         defaultAnchor: controlAnchor
                         screenHeight: panel.screen?.height ?? 480
-                        popupFocus: PopupFocus {
-                            taskService: panel.application.taskService
-                            blocked: panel.popupVisible
-                        }
                     }
                 }
                 ClockButton {
                     id: clockButton
-                    taskService: panel.application.taskService
                     targetScreen: panel.screen
                     popupAnchor: clockAnchor
-                    otherPopupVisible: panel.otherPopupVisible
                     onPopupClosedByPointer: Qt.callLater(pointerPresence.retainHover)
                 }
             }

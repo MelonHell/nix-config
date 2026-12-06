@@ -3,9 +3,10 @@
   fetchurl,
   kdePackages,
   lib,
-  plasma-manager,
+  python3,
   replaceVars,
   runCommand,
+  writeText,
 }:
 
 let
@@ -30,13 +31,6 @@ let
   plasmaStyle =
     (builtins.fromJSON (builtins.readFile (plasmaStyleSource + "/metadata.json"))).KPlugin.Id;
   decoration = callPackage ../sequoia-decoration { };
-  renderPalette =
-    template: values:
-    let
-      parts = builtins.split "@([A-Za-z][A-Za-z0-9]*)@" (builtins.readFile template);
-      placeholders = map builtins.head (builtins.filter builtins.isList parts);
-    in
-    replaceVars template (lib.getAttrs placeholders values);
   colorForKde =
     color:
     appearance.kconfigRgb color
@@ -77,8 +71,11 @@ let
     hoverOverlay = state.hover;
     pressedOverlay = state.pressed;
   };
-  palette = renderPalette ./color-schemes/Sequoia.colors (
-    lib.mapAttrs (_: colorForKde) colors // { inherit colorScheme; }
+  palette = writeText "sequoia.colors" (
+    import ./color-schemes/palette.nix {
+      inherit lib colorScheme;
+      colors = lib.mapAttrs (_: colorForKde) colors;
+    }
   );
   regularFont = {
     family = appearance.fonts.text;
@@ -121,7 +118,26 @@ let
     };
     "org/gnome/desktop/wm/preferences".button-layout = gtkSettings.gtk-decoration-layout;
   };
-  inherit (import "${plasma-manager}/lib/qfont.nix" { inherit lib; }) fontToString;
+  # QFont::fromString accepts the comma-separated Qt 6 font description.
+  fontToString =
+    {
+      family,
+      pointSize ? -1,
+      pixelSize ? -1,
+      weight ? "normal",
+      fixedPitch ? false,
+    }:
+    let
+      qtWeight =
+        {
+          normal = 400;
+          bold = 700;
+        }
+        .${weight};
+    in
+    "${family},${toString pointSize},${toString pixelSize},5,${toString qtWeight},0,0,0,${
+      if fixedPitch then "1" else "0"
+    },0,0,0,0,0,0,1";
   fontConfig = lib.generators.toINI { } {
     General = {
       font = fontToString fonts.general;
@@ -132,18 +148,25 @@ let
     };
     WM.activeFont = fontToString fonts.windowTitle;
   };
-  kvantumConfig = renderPalette ./kvantum/Sequoia.kvconfig (
-    lib.mapAttrs (_: color: lib.toLower (appearance.cssColor color)) colors
-    // {
-      themeTone = if scheme.dark then "dark" else "light";
-      darkTitlebar = lib.boolToString scheme.dark;
-    }
-  );
-  kvantumSvg = renderPalette (./kvantum + "/${scheme.assets.kvantumSvg}") (
-    lib.concatMapAttrs (name: color: {
-      ${name} = lib.toLower (builtins.substring (builtins.stringLength color - 6) 6 color);
-      "${name}Opacity" = toString (appearance.colorAlpha color / 255.0);
-    }) colors
+  kvantumConfig =
+    let
+      template = ./kvantum/Sequoia.kvconfig;
+      parts = builtins.split "@([A-Za-z][A-Za-z0-9]*)@" (builtins.readFile template);
+      placeholders = map builtins.head (builtins.filter builtins.isList parts);
+      values = lib.mapAttrs (_: color: lib.toLower (appearance.cssColor color)) colors // {
+        themeTone = if scheme.dark then "dark" else "light";
+        darkTitlebar = lib.boolToString scheme.dark;
+      };
+    in
+    replaceVars template (lib.getAttrs placeholders values);
+  kvantumCompatibility = ./kvantum + "/${scheme.assets.kvantumCompatibility}";
+  kvantumPalette = writeText "sequoia-kvantum-colors.json" (
+    builtins.toJSON (
+      lib.concatMapAttrs (name: color: {
+        ${name} = lib.toLower (builtins.substring (builtins.stringLength color - 6) 6 color);
+        "${name}Opacity" = toString (appearance.colorAlpha color / 255.0);
+      }) colors
+    )
   );
   widgetStyle = "kvantum";
   wallpaperMetadata = ./. + "/${scheme.assets.wallpaper.metadata}";
@@ -178,13 +201,12 @@ let
     kwriteconfig6 --file "$config" --group KDE --key LookAndFeelPackage "${lookAndFeelId}"
     kwriteconfig6 --file "$config" --group KDE --key widgetStyle "${widgetStyle}"
 
-    # KConfig rewrites the file without its original copyright header.
-    sed '/^\[/,$d' "${palette}" > "$out"
-    cat "$config" >> "$out"
+    cp "$config" "$out"
   '';
 in
 runCommand "sequoia-theme"
   {
+    nativeBuildInputs = [ python3 ];
     passthru = {
       inherit
         colorScheme
@@ -207,15 +229,14 @@ runCommand "sequoia-theme"
   }
   ''
     install -Dm644 ${palette} "$out/share/color-schemes/${colorScheme}.colors"
-    install -Dm644 ${./color-schemes/LICENSE} "$out/share/doc/sequoia-theme/LICENSE"
-    install -Dm644 ${./color-schemes/README.md} "$out/share/doc/sequoia-theme/README.md"
+    install -Dm644 ${./kvantum/LICENSE} "$out/share/doc/sequoia-theme/Kvantum-LICENSE"
 
     kvantum="$out/share/Kvantum/${kvantumTheme}"
     install -Dm644 ${kvantumConfig} "$kvantum/${kvantumTheme}.kvconfig"
-    install -m644 ${kvantumSvg} "$kvantum/${kvantumTheme}.svg"
+    python3 ${./kvantum/generate.py} "$kvantum/${kvantumTheme}.svg" \
+      --compatibility ${kvantumCompatibility} --palette ${kvantumPalette}
 
-    install -d "$out/share/plasma/desktoptheme"
-    cp -r ${plasmaStyleSource} "$out/share/plasma/desktoptheme/${plasmaStyle}"
+    python3 -B ${plasmaStyleSource}/generate.py "$out/share/plasma/desktoptheme/${plasmaStyle}"
 
     install -d "$out/share/plasma/look-and-feel"
     look_and_feel="$out/share/plasma/look-and-feel/${lookAndFeelId}"

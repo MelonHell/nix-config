@@ -52,31 +52,15 @@
       };
     in
     {
-      nixosModules.sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
+      nixosModules = {
+        sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
+        sequoiaTheme = import ./desktop/theme.nix { inherit (inputs) apple-fonts plasma-manager; };
+        sequoiaShell = import ./desktop/nixos/quickshell.nix;
+      };
 
       nixosConfigurations.main = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
-        modules = [
-          ./system
-          ./desktop/preview/vm.nix
-          inputs.self.nixosModules.sequoia
-          inputs.nix-index-database.nixosModules.default
-          inputs.nix-obtainium.nixosModules.default
-          inputs.home-manager.nixosModules.home-manager
-          {
-            nix.obtainium = {
-              enable = true;
-              flake = inputs.self;
-            };
-            system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "before-home-manager";
-              users.melonhell = ./home;
-            };
-          }
-        ];
+        modules = [ ./hosts/main ];
       };
 
       packages.x86_64-linux.plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
@@ -85,6 +69,10 @@
 
       checks.x86_64-linux.quickshell = import ./desktop/checks {
         inherit pkgs;
+        shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
+      };
+      checks.x86_64-linux.wayland-integration = import ./desktop/checks/wayland-integration.nix {
+        inherit inputs pkgs;
         shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
       };
       formatter.x86_64-linux = pkgs.nixfmt;

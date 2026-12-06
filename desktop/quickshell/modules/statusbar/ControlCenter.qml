@@ -8,23 +8,21 @@ import qs.services
 StatusPopover {
     id: center
 
-    required property Item defaultAnchor
+    required property StatusPopoverAnchor defaultAnchor
     required property int screenHeight
-    required property PopupFocus popupFocus
-    property Item opener: defaultAnchor
+    property StatusPopoverAnchor opener: defaultAnchor
     property string page: "overview"
 
-    parent: opener
-    width: 320
+    anchorItem: opener
+    preferredWidth: 320
     height: Math.min(pages.implicitHeight, Math.max(48, Math.min(440,
         screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))) + topPadding + bottomPadding
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
 
-    function toggleFrom(anchor: Item, nextPage: string) {
+    function toggleFrom(anchor: StatusPopoverAnchor, nextPage: string) {
         if (visible && opener === anchor) {
             close()
         } else {
-            if (!visible) popupFocus.remember()
             opener = anchor
             page = nextPage
             open()
@@ -34,7 +32,6 @@ StatusPopover {
     onClosed: {
         page = "overview"
         opener = defaultAnchor
-        popupFocus.restore()
     }
     onPageChanged: if (scroll?.contentItem) scroll.contentItem.contentY = 0
 
@@ -108,7 +105,7 @@ StatusPopover {
                 Controls.Label {
                     text: center.page === "sound" ? I18n.strings.controlCenterSound
                         : center.page === "bluetooth" ? I18n.strings.bluetooth
-                        : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
+                        : center.page === "wifi" ? I18n.strings.wifi : I18n.strings.network
                     font.weight: Font.DemiBold
                 }
             }
@@ -116,6 +113,7 @@ StatusPopover {
                 Layout.fillWidth: true
                 active: center.page === "overview" || center.visible
                 sourceComponent: center.page === "wifi" ? wifiPage
+                    : center.page === "network" ? networkPage
                     : center.page === "bluetooth" ? bluetoothPage
                     : center.page === "sound" ? soundPage : overviewPage
             }
@@ -123,6 +121,13 @@ StatusPopover {
     }
 
     Component { id: wifiPage; WifiPage { onDismissRequested: center.close() } }
+    Component {
+        id: networkPage
+        NetworkPage {
+            onWifiRequested: center.page = "wifi"
+            onDismissRequested: center.close()
+        }
+    }
     Component { id: bluetoothPage; BluetoothPage { onDismissRequested: center.close() } }
     Component { id: soundPage; SoundPage {} }
 
@@ -133,19 +138,20 @@ StatusPopover {
             RowLayout {
                 Layout.fillWidth: true
                 Tile {
-                    text: NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
-                    detail: !NetworkStatus.wifi ? NetworkStatus.networkName
+                    text: NetworkStatus.networkIcon === "wired" ? I18n.strings.wiredNetwork
+                        : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
+                    detail: NetworkStatus.detailPage === "network" ? NetworkStatus.networkName
                         : !NetworkStatus.wifiAvailable ? I18n.strings.wifiBlocked
                         : !NetworkStatus.wifiOn ? I18n.strings.offState
                         : NetworkStatus.wifiNetwork?.name || I18n.strings.disconnected
                     opensPage: true
-                    onClicked: center.page = "wifi"
+                    onClicked: center.page = NetworkStatus.detailPage
                 }
                 Tile {
-                    visible: !!SystemStatus.bluetooth
+                    visible: !!BluetoothService.adapter
                     text: I18n.strings.bluetooth
-                    detail: SystemStatus.bluetooth?.enabled
-                        ? (SystemStatus.bluetooth.devices.values.find(device => device.connected)?.name || I18n.strings.onState)
+                    detail: BluetoothService.radioOn
+                        ? (BluetoothService.devices.find(device => device.connected)?.name || I18n.strings.onState)
                         : I18n.strings.offState
                     opensPage: true
                     onClicked: center.page = "bluetooth"

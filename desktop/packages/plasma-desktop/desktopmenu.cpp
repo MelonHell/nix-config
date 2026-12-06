@@ -5,10 +5,23 @@
 #include <QFileInfo>
 #include <QMenu>
 #include <QQmlComponent>
+#include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QStandardPaths>
+
+class DesktopMenuQml
+{
+public:
+    explicit DesktopMenuQml(const QString &path)
+        : component(&engine, QUrl::fromLocalFile(path))
+    {
+    }
+
+    QQmlEngine engine;
+    QQmlComponent component;
+};
 
 DesktopMenu::DesktopMenu(QMenu *root, QObject *parent)
     : QObject(parent), m_root(root)
@@ -32,33 +45,62 @@ bool DesktopMenu::open(QMenu *menu, QQuickItem *parent, const QPoint &globalPos)
     const QString entry = QStringLiteral("modules/desktop/PlasmaMenu.qml");
     const QString active = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation)
         + QStringLiteral("/new-ui-shell/") + entry;
-    const QString path = QFileInfo::exists(active) ? active : QStandardPaths::locate(
+    const QString entryPath = QFileInfo::exists(active) ? active : QStandardPaths::locate(
         QStandardPaths::GenericConfigLocation, QStringLiteral("quickshell/new-ui/") + entry);
+    const QString path = QFileInfo(entryPath).canonicalFilePath();
     if (path.isEmpty())
         return false;
 
-    // A per-invocation engine also reads live QML edits on the next right click.
+    // The packaged entry is immutable. Develop against a fresh engine on each click.
+    static QSharedPointer<DesktopMenuQml> cached;
+    static QPointer<QQmlEngine> owner;
+    auto *desktopEngine = qmlEngine(parent);
+    QSharedPointer<DesktopMenuQml> qml;
+    if (desktopEngine && path.startsWith(QStringLiteral("/nix/store/"))) {
+        if (owner != desktopEngine) {
+            owner = desktopEngine;
+            cached.clear();
+            connect(desktopEngine, &QObject::destroyed, desktopEngine, [desktopEngine] {
+                if (!owner || owner == desktopEngine)
+                    cached.clear();
+            });
+        }
+        if (!cached || cached->component.url() != QUrl::fromLocalFile(path))
+            cached = QSharedPointer<DesktopMenuQml>::create(path);
+        qml = cached;
+    } else {
+        qml = QSharedPointer<DesktopMenuQml>::create(path);
+    }
+
+    if (!qml->component.isReady()) {
+        qWarning() << "Cannot load desktop context menu:" << qml->component.errors();
+        return false;
+    }
+
     auto *session = new DesktopMenu(menu, parent->window());
-    auto *engine = new QQmlEngine(session);
-    QQmlComponent component(engine, QUrl::fromLocalFile(path));
+    session->m_qml = qml; // Open instances keep their component and engine alive.
     auto *anchor = new QQuickItem(parent->window()->contentItem());
     anchor->setParent(session);
     anchor->setPosition(anchor->parentItem()->mapFromGlobal(globalPos));
     anchor->setSize(QSizeF(1, 1)); // Wayland positions a popup relative to its parent item.
     QQmlEngine::setObjectOwnership(menu, QQmlEngine::CppOwnership);
-    QObject *popup = component.createWithInitialProperties({
+    QObject *popup = qml->component.createWithInitialProperties({
         {QStringLiteral("parent"), QVariant::fromValue(anchor)},
         {QStringLiteral("presenter"), QVariant::fromValue(session)},
         {QStringLiteral("nativeMenu"), QVariant::fromValue(menu)},
     });
     if (!popup) {
-        qWarning() << "Cannot load desktop context menu:" << component.errors();
+        qWarning() << "Cannot create desktop context menu:" << qml->component.errors();
         delete session;
         return false;
     }
     session->m_popup = popup;
-    QMetaObject::invokeMethod(popup, "open");
-    return true;
+    if (QMetaObject::invokeMethod(popup, "open"))
+        return true;
+
+    session->m_root.clear();
+    delete session;
+    return false;
 }
 
 QVariantList DesktopMenu::actions(QObject *object)

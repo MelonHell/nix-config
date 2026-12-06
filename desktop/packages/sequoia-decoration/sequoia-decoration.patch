@@ -247,7 +247,7 @@
  //__________________________________________________________________
  void Button::paint(QPainter *painter, const QRectF &repaintRegion)
  {
-@@ -106,6 +128,31 @@
+@@ -106,6 +128,29 @@
          return;
      }
 
@@ -255,18 +255,16 @@
 +        const bool active = decoration()->window()->isActive();
 +        QString state;
 +        if (!isEnabled()) {
-+            state = active ? QStringLiteral("deactivated-center") : QStringLiteral("deactivated-inactive-center");
++            state = active ? QStringLiteral("deactivated") : QStringLiteral("deactivated-inactive");
 +        } else if (isPressed()) {
-+            state = QStringLiteral("pressed-center");
++            state = QStringLiteral("pressed");
 +        } else if (isHovered()) {
-+            state = active ? QStringLiteral("hover-center") : QStringLiteral("hover-inactive-center");
++            state = active ? QStringLiteral("hover") : QStringLiteral("hover-inactive");
 +        } else {
-+            state = active ? QStringLiteral("active-center") : QStringLiteral("inactive-center");
++            state = active ? QStringLiteral("active") : QStringLiteral("inactive");
 +        }
 +        const QRectF iconRect = geometry().marginsRemoved(m_padding);
-+        // The 16 px SVG canvas contains a 14 px circle.
-+        constexpr qreal canvasSize = 16.0 * @titlebarButtonDiameter@ / 14.0;
-+        const qreal size = qMin(canvasSize, qMin(iconRect.width(), iconRect.height()));
++        const qreal size = qMin<qreal>(@titlebarButtonDiameter@, qMin(iconRect.width(), iconRect.height()));
 +        QRectF bounds(0, 0, size, size);
 +        bounds.moveCenter(iconRect.center());
 +        painter->save();

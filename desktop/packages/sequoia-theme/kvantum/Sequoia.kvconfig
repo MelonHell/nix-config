@@ -1,6 +1,6 @@
 [%General]
-author=Vince Liuice
-comment=A @themeTone@ theme with translucency similar to the style of macOS
+author=Vince Liuice and Sequoia contributors
+comment=Sequoia @themeTone@ widgets with translucent surfaces
 x11drag=all
 alt_mnemonic=true
 left_tabs=false

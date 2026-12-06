@@ -31,7 +31,6 @@ FocusScope {
             ? timestamp.toLocaleTimeString(locale, "HH:mm")
             : timestamp.toLocaleString(locale, "d MMM, HH:mm")
     readonly property var notificationId: entry?.notificationId
-    readonly property real version: entry?.updated?.getTime() || -1
     readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
     readonly property bool canOpen: !!entry?.hasDefaultAction
     readonly property int invokeBehavior: entry?.resident ? KDE.Notifications.None : KDE.Notifications.Close
@@ -43,7 +42,6 @@ FocusScope {
     implicitHeight: details.implicitHeight + 22
 
     onNotificationIdChanged: resetInteraction()
-    onVersionChanged: resetInteraction()
     onCanReplyChanged: if (!canReply) cancelReply()
     onVisibleChanged: if (!visible) resetInteraction()
 
@@ -72,9 +70,21 @@ FocusScope {
     }
 
     function startReply() {
-        if (!canReply || !currentIndex()) return
-        replyTarget = { id: notificationId, version: version }
+        const index = currentIndex()
+        if (!canReply || !index || !feed.data(index, KDE.Notifications.HasReplyActionRole)) return
+        replyTarget = replyRecipient(index)
         replyField.forceActiveFocus(Qt.ShortcutFocusReason)
+    }
+
+    function replyRecipient(index) {
+        const roles = KDE.Notifications
+        return JSON.stringify([roles.IdRole, roles.CreatedRole, roles.DesktopEntryRole, roles.NotifyRcNameRole,
+            roles.ApplicationNameRole, roles.OriginNameRole].map(role => feed.data(index, role)))
+    }
+
+    function stillAcceptsReply(index) {
+        return index && feed.data(index, KDE.Notifications.HasReplyActionRole)
+            && replyRecipient(index) === replyTarget
     }
 
     function cancelReply() {
@@ -85,16 +95,10 @@ FocusScope {
     function submitReply() {
         const index = currentIndex()
         const draft = replyField.text.trim()
-        const target = replyTarget
-        if (!draft || !target || !index) return
-        const updated = feed.data(index, KDE.Notifications.UpdatedRole)
-        if (target.id === notificationId && target.version === (updated?.getTime() || -1)
-                && feed.data(index, KDE.Notifications.HasReplyActionRole)) {
-            cancelReply()
+        if (!draft || !replyTarget) return
+        if (stillAcceptsReply(index))
             feed.reply(index, draft, invokeBehavior)
-        } else {
-            cancelReply()
-        }
+        cancelReply()
     }
 
     function activate() {
@@ -116,7 +120,7 @@ FocusScope {
         function onDataChanged(first, last, roles) {
             if (card.row < first.row || card.row > last.row) return
             const index = card.currentIndex()
-            if (!roles.length || !index || !card.feed.data(index, KDE.Notifications.HasReplyActionRole))
+            if (!card.stillAcceptsReply(index))
                 card.cancelReply()
         }
     }

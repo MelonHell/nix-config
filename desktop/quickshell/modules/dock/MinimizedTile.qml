@@ -9,7 +9,13 @@ DockTile {
     readonly property var minimized: dock.taskService.minimizedTasks
     title: model.display || ""; icon: model.decoration
     artwork: Component {
-        WindowThumbnail { uuid: String(mini.model.WinIdList?.[0] || ""); icon: mini.icon; emblem: true }
+        WindowThumbnail {
+            taskService: mini.dock.taskService
+            uuid: String(mini.model.WinIdList?.[0] || "")
+            icon: mini.icon
+            emblem: true
+            capture: mini.dock.prefs.minimizedThumbnails && mini.dock.tileInView(mini)
+        }
     }
     onActivated: minimized.requestActivate(minimized.makeModelIndex(index))
     menu: miniMenu

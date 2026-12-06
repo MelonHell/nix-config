@@ -1,4 +1,5 @@
 singleton SessionStyle 1.0 SessionStyle.qml
+SessionAuthLayout 1.0 SessionAuthLayout.qml
 SessionAvatar 1.0 SessionAvatar.qml
 SessionBackdrop 1.0 SessionBackdrop.qml
 SessionClock 1.0 SessionClock.qml

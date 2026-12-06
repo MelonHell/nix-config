@@ -30,6 +30,7 @@ in
     (shellHelper "shell-appmenu" "appmenu.py")
     (shellHelper "shell-keep-awake" "keep-awake.py")
     (shellHelper "shell-removable-devices" "removable-devices.py")
+    (shellHelper "shell-system-state" "system-state.py")
     (shellHelper "dock-indicators" "indicators.py")
     (pkgs.writeTextDir "share/kglobalaccel/${spotlightDesktopId}" ''
       [Desktop Entry]
@@ -78,9 +79,19 @@ in
       ) &
       exec ${pkgs.quickshell}/bin/qs -p "$live"
     '';
+    serviceConfig.Restart = "on-failure";
+  };
+
+  systemd.user.services.new-ui-spotlight-shortcut = {
+    description = "Migrate the initial Spotlight keyboard shortcut";
+    partOf = [ "graphical-session.target" ];
+    after = [ "plasma-plasmashell.service" ];
+    wantedBy = [ "plasma-workspace-wayland.target" ];
     serviceConfig = {
-      ExecStartPost = "-${shellPython}/bin/python3 ${./spotlight-shortcut.py} ${spotlightDesktopId}";
+      Type = "oneshot";
+      ExecStart = "${shellPython}/bin/python3 ${./spotlight-shortcut.py} ${spotlightDesktopId}";
       Restart = "on-failure";
+      RestartSec = "5s";
     };
   };
 }

@@ -16,7 +16,24 @@ let
     surface
     text
     ;
-  buttonAssets = ../../packages/sequoia-decoration + "/${scheme.assets.decorationButtons}";
+  buttonAssets = pkgs.callPackage ../../packages/window-buttons { inherit appearance; };
+  buttonClasses = {
+    close = "titlebar-close";
+    maximize = "titlebar-max";
+    minimize = "titlebar-min";
+    restore = "titlebar-restore";
+  };
+  buttonMappings = lib.concatStringsSep "\n\n" (
+    lib.mapAttrsToList (
+      button: states:
+      let
+        declarations = lib.concatMapStringsSep "\n" (
+          state: ''--sequoia-button-${state}: url("sequoia-buttons/${button}-${state}.svg");''
+        ) states;
+      in
+      "        & .${buttonClasses.${button}} {\n${declarations}\n        }"
+    ) buttonAssets.states
+  );
   colors =
     lib.mapAttrs (_: appearance.cssColor) {
       contentBackground = surface.content;
@@ -55,6 +72,7 @@ let
       colorScheme = if scheme.dark then "dark" else "light";
     };
   chromeVariables = colors // {
+    inherit buttonMappings;
     titlebarPadding = toString windowFrame.titlebarPadding;
     titlebarButtonDiameter = toString windowFrame.titlebarButtonDiameter;
     titlebarButtonSize = toString windowFrame.titlebarButtonSize;
@@ -80,9 +98,9 @@ let
   internal =
     renderStylesheet "sequoia-firefox-internal.css" (builtins.readFile ./internal.css)
       colors;
-  stylesheets = pkgs.writeText "sequoia-firefox-stylesheets.json" (
+  resources = pkgs.writeText "sequoia-firefox-resources.json" (
     builtins.toJSON {
-      "browser/omni.ja" = {
+      archives."browser/omni.ja" = {
         "chrome/browser/skin/classic/browser/browser.css" = chrome;
         "chrome/browser/builtin-addons/newtab/data/css/activity-stream.css" = internal;
         "chrome/browser/builtin-addons/newtab/data/css/nova/activity-stream.css" = internal;
@@ -90,7 +108,22 @@ let
         "chrome/browser/content/browser/firefoxview/firefoxview.css" = internal;
         "chrome/browser/content/browser/firefoxview/card-container.css" = internal;
       };
-      "omni.ja"."chrome/toolkit/skin/classic/global/aboutReader.css" = internal;
+      archives."omni.ja"."chrome/toolkit/skin/classic/global/aboutReader.css" = internal;
+      icons = {
+        "sequoia-buttons" = lib.concatLists (
+          lib.mapAttrsToList (button: map (state: "${button}-${state}.svg")) buttonAssets.states
+        );
+        "chromefox-icons" = [
+          "back.svg"
+          "downloads.svg"
+          "extension.svg"
+          "forward.svg"
+          "menu.svg"
+          "new-tab.svg"
+          "refresh-1x.svg"
+          "stop-1x.svg"
+        ];
+      };
     }
   );
 in
@@ -99,8 +132,7 @@ in
     lib.mkDefault (
       pkgs.firefox.overrideAttrs (previous: {
         buildCommand = previous.buildCommand + ''
-          ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${stylesheets} ${buttonAssets} ${./chromefox/icons}
-          install -Dm644 -t "$out/share/doc/sequoia-firefox" ${buttonAssets}/{LICENSE,README.md}
+          ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${resources} ${buttonAssets}/icons ${./chromefox/icons}
           install -Dm644 ${./chromefox/LICENSE} "$out/share/doc/sequoia-firefox/ChromeFox-LICENSE"
         '';
       })

@@ -24,7 +24,8 @@ nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager;
 - Палитра, шрифты и размеры общие для QuickShell и нативных тем. [Appearance.mjs](quickshell/design/Appearance.mjs)
 - Общие элементы интерфейса экспортирует [qs.design](quickshell/design/qmldir). Панели и окна связывают их с действиями в [modules/](quickshell/modules/), состоянием устройств и окон владеют [services/](quickshell/services/). Помощники D-Bus находятся в [helpers/](helpers/).
 - Исходники тем, плагины и патчи KDE лежат в [packages/](packages/). Их устанавливают [модули NixOS](nixos/), пользовательское оформление применяют [модули Home Manager](home/).
-- Темы [Firefox](apps/firefox/) и [Telegram Desktop / AyuGram](apps/telegram/) берут цвета из той же палитры. Firefox использует их в тёмном режиме системной темы и во встроенной тёмной теме.
+- GTK3 и GTK4 используют [CSS Sequoia](packages/sequoia-gtk/) поверх стандартных стилей GTK. Кнопки окон GTK, KWin и Firefox берут рисунки из [одного источника](packages/window-buttons/). Системный набор значков — WhiteSur-dark.
+- [Firefox](apps/firefox/) получает оформление для всех профилей при сборке. Оно действует в тёмном режиме системной темы и во встроенной тёмной теме. [AyuGram](apps/telegram/) использует ту же палитру.
 
 ### Цветовые роли
 

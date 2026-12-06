@@ -12,11 +12,32 @@ Scope {
     readonly property alias minimizedTasks: minimized
     readonly property var connectedScreens: Quickshell.screens.filter(screen => screen.name && screen.width > 0 && screen.height > 0)
     property rect activeTaskScreenGeometry
+    readonly property var thumbnailRequests: new Map()
     readonly property ShellScreen activeScreen: {
         const geometry = activeTaskScreenGeometry
         const matchingScreen = connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
             && screen.width === geometry.width && screen.height === geometry.height)
         return matchingScreen ?? ToplevelManager.activeToplevel?.screens.find(screen => connectedScreens.includes(screen)) ?? null
+    }
+
+    Component { id: thumbnailRequest; TaskManager.ScreencastingRequest {} }
+
+    function acquireThumbnail(uuid: string): var {
+        let entry = thumbnailRequests.get(uuid)
+        if (!entry) {
+            entry = { request: thumbnailRequest.createObject(service, {uuid}), count: 0 }
+            thumbnailRequests.set(uuid, entry)
+        }
+        entry.count++
+        return entry.request
+    }
+
+    function releaseThumbnail(uuid: string): void {
+        const entry = thumbnailRequests.get(uuid)
+        if (entry && --entry.count === 0) {
+            thumbnailRequests.delete(uuid)
+            entry.request?.destroy()
+        }
     }
 
     function desktopId(launcher): string {
@@ -175,7 +196,8 @@ Scope {
             Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
         onDataChanged: (topLeft, bottomRight, roles) => {
-            Qt.callLater(service.refreshRecent)
+            if (!roles.length || roles.includes(TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon))
+                Qt.callLater(service.refreshRecent)
             if (!roles.length || roles.includes(TaskManager.AbstractTasksModel.ScreenGeometry))
                 Qt.callLater(service.updateActiveTaskScreenGeometry)
         }

@@ -1,121 +1,65 @@
 {
   appearance,
+  callPackage,
   lib,
-  sassc,
-  stdenvNoCC,
-  whitesur-gtk-theme,
+  runCommand,
   writeText,
 }:
 
 let
-  inherit (appearance) scheme;
-  inherit (scheme.palette)
-    system
-    surface
-    text
-    control
-    selection
-    state
-    ;
-  themeName = scheme.assets.gtkTheme;
-  variant = if scheme.dark then "Dark" else "Light";
-  sassColor =
+  inherit (appearance) metrics scheme;
+  inherit (scheme.assets) gtkTheme;
+  buttons = callPackage ../window-buttons { inherit appearance; };
+
+  # GTK3 accepts rgba() for translucent colors. Appearance stores them as Qt #AARRGGBB.
+  cssColor =
     color:
-    let
-      rgb = appearance.kconfigRgb color;
-    in
     if builtins.stringLength color == 9 then
-      "rgba(${rgb},${toString (appearance.colorAlpha color / 255.0)})"
+      "rgba(${appearance.kconfigRgb color}, ${toString (appearance.colorAlpha color / 255.0)})"
     else
-      "rgb(${rgb})";
-  palette = writeText "sequoia-palette.scss" (
-    lib.concatStrings (
-      lib.mapAttrsToList (name: color: "$sequoia_${name}: ${sassColor color};\n") {
-        surface_content = surface.content;
-        surface_secondary = surface.secondary;
-        surface_sidebar = surface.sidebar;
-        surface_toolbar = surface.toolbar;
-        surface_window = surface.window;
-        surface_popover = surface.popover;
-        surface_menu = surface.menu;
-        surface_control = surface.control;
-        surface_pressed_control = surface.pressedControl;
-        text_label = text.label;
-        text_secondary_label = text.secondaryLabel;
-        text_placeholder = text.placeholder;
-        text_document = text.document;
-        text_link = text.link;
-        text_visited_link = text.visitedLink;
-        system_orange = system.orange;
-        system_red = system.red;
-        system_green = system.green;
-        control_accent = control.accent;
-        control_accent_fill = control.accentFill;
-        control_hover_background = appearance.composite state.hover surface.control;
-        selection_active_background = selection.activeBackground;
-        selection_inactive_background = selection.inactiveBackground;
-        selection_text_background = selection.textBackground;
-        selection_foreground = selection.foreground;
-        state_separator = state.separator;
-        state_border = state.border;
-        state_strong_border = state.strongBorder;
-        state_hover = state.hover;
-        state_pressed = state.pressed;
-        state_popup_shadow = state.popupShadow;
-      }
-    )
-  );
-in
-stdenvNoCC.mkDerivation {
-  pname = "sequoia-gtk";
-  inherit (whitesur-gtk-theme) src version;
-  passthru = { inherit themeName; };
-
-  patches = [ ./palette.patch ];
-  nativeBuildInputs = [ sassc ];
-  dontConfigure = true;
-  dontWrapQtApps = true;
-
-  buildPhase = ''
-    runHook preBuild
-
-    cp src/sass/_theme-options{,-temp}.scss
-    cp src/sass/_gtk-base{,-temp}.scss
-    substituteInPlace src/sass/_gtk-base-temp.scss \
-      --replace-fail "\$trans: 'true';" "\$trans: 'false';" \
-      --replace-fail "\$accent_type: 'default';" "\$accent_type: 'fixed';"
-
-    cp ${palette} src/sass/_sequoia-palette.scss
-
-    for version in 3 4; do
-      sassc -t expanded "src/main/gtk-$version.0/gtk-${variant}.scss" "gtk-$version.css"
-    done
-
-    runHook postBuild
-  '';
-
-  installPhase = ''
-    runHook preInstall
-
-    theme="$out/share/themes/${themeName}"
-    assets=src/assets/gtk
-    for version in 3 4; do
-      gtk="$theme/gtk-$version.0"
-      install -Dm644 "gtk-$version.css" "$gtk/gtk.css"
-      ${lib.optionalString scheme.dark ''ln -s gtk.css "$gtk/gtk-dark.css"''}
-      cp -r "$assets/common-assets/assets" "$gtk/"
-      cp "$assets"/common-assets/sidebar-assets/*.png "$gtk/assets/"
-      cp -r "$assets/scalable" "$gtk/assets/"
-      cp -r "$assets/windows-assets/titlebutton" "$gtk/windows-assets"
-    done
-
-    install -Dm644 COPYING "$out/share/licenses/sequoia-gtk/COPYING"
-
-    runHook postInstall
-  '';
-
-  meta = {
-    description = "GTK 3 and GTK 4 style based on WhiteSur with the Sequoia palette";
-    inherit (whitesur-gtk-theme.meta) homepage license platforms;
+      color;
+  tokens =
+    lib.concatMapAttrs (
+      group: roles:
+      lib.mapAttrs' (name: color: lib.nameValuePair "@seq_${group}_${name}" (cssColor color)) roles
+    ) scheme.palette
+    // {
+      "@controlRadius@" = toString metrics.controlRadius;
+      "@menuRadius@" = toString metrics.menuRadius;
+      "@windowRadius@" = toString metrics.windowFrame.radius;
+      "@titlebarButtonSpacing@" = toString metrics.windowFrame.titlebarButtonSpacing;
+      # GtkHeaderBar in GTK3 adds a 6px box spacing outside the CSS button.
+      "@gtk3TitlebarButtonMargin@" = toString ((metrics.windowFrame.titlebarButtonSpacing - 6) / 2.0);
+    };
+  render =
+    source:
+    lib.concatMapStrings (
+      piece: if builtins.isList piece then tokens.${builtins.head piece} else piece
+    ) (builtins.split "(@seq_[A-Za-z0-9_]+|@[A-Za-z][A-Za-z0-9]*@)" source);
+  windowControls = import ./window-controls.nix {
+    inherit (buttons) states;
+    inherit (metrics.windowFrame) titlebarButtonDiameter titlebarButtonSize;
   };
-}
+  stylesheet =
+    version: builtinStyle: extra:
+    writeText "sequoia-gtk${version}.css" (
+      ''
+        @import url("resource:///org/gtk/libgtk/theme/${builtinStyle}");
+      ''
+      + render (builtins.readFile ./common.css + "\n" + builtins.readFile extra)
+      + "\n"
+      + windowControls
+    );
+  variant = lib.optionalString scheme.dark "-dark";
+  gtk3 = stylesheet "3" "Adwaita/gtk${variant}.css" ./gtk3.css;
+  gtk4 = stylesheet "4" "Default/Default${variant}.css" ./gtk4.css;
+in
+runCommand "sequoia-gtk" { passthru.themeName = gtkTheme; } ''
+  theme="$out/share/themes/${gtkTheme}"
+  install -Dm644 ${gtk3} "$theme/gtk-3.0/gtk.css"
+  install -Dm644 ${gtk4} "$theme/gtk-4.0/gtk.css"
+  for toolkit in gtk-3.0 gtk-4.0; do
+    ln -s ${buttons}/icons "$theme/$toolkit/buttons"
+    ${lib.optionalString scheme.dark ''ln -s gtk.css "$theme/$toolkit/gtk-dark.css"''}
+  done
+''

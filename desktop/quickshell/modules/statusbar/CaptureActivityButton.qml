@@ -9,7 +9,6 @@ StatusButton {
     id: button
 
     required property Item popupAnchor
-    required property PopupFocus popupFocus
 
     readonly property var captures: [
         { symbol: "microphone", text: I18n.strings.captureMicrophone, names: CaptureActivity.details.microphone },
@@ -20,14 +19,7 @@ StatusButton {
     text: captures.map(capture => capture.text).join(", ")
     visible: CaptureActivity.active || popup.visible
     selected: popup.visible
-    onClicked: {
-        if (selected) {
-            popup.close()
-        } else {
-            popupFocus.remember()
-            popup.open()
-        }
-    }
+    onClicked: selected ? popup.close() : popup.open()
 
     contentItem: Item {
         implicitWidth: icons.implicitWidth
@@ -48,10 +40,9 @@ StatusButton {
 
     StatusPopover {
         id: popup
-        parent: button.popupAnchor
+        anchorItem: button.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        width: 264
-        onClosed: button.popupFocus.restore()
+        preferredWidth: 264
 
         contentItem: ColumnLayout {
             spacing: 8

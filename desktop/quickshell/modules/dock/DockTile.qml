@@ -15,6 +15,7 @@ Item {
     property Component artwork
     property bool separatorAfter: false
     property bool previewAvailable: false
+    property bool cyclesOnWheel: false
     property bool acceptsFileDrops: false
     property bool reorderable: false
     property DockMenu menu
@@ -37,6 +38,7 @@ Item {
     Accessible.onPressAction: activated(Qt.LeftButton, Qt.NoModifier)
     activeFocusOnTab: true
     Keys.onReturnPressed: activated(Qt.LeftButton, Qt.NoModifier)
+    Keys.onEnterPressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onSpacePressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onMenuPressed: event => showMenu(event.modifiers)
 
@@ -140,7 +142,11 @@ Item {
             else if (dragging) tile.reordered(mapToGlobal(event.x, event.y).x)
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
-        onWheel: event => { tile.scrolled(event.angleDelta.y >= 0 ? -1 : 1); event.accepted = true }
+        onWheel: event => {
+            const delta = event.pixelDelta.x || event.pixelDelta.y ? event.pixelDelta : event.angleDelta
+            event.accepted = tile.cyclesOnWheel && Math.abs(delta.y) > Math.abs(delta.x)
+            if (event.accepted) tile.scrolled(delta.y > 0 ? -1 : 1)
+        }
     }
     DropArea {
         enabled: tile.acceptsFileDrops

@@ -2,9 +2,9 @@
 
 import io
 import json
+import re
 import struct
 import sys
-import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -12,10 +12,7 @@ from pathlib import Path, PurePosixPath
 STYLESHEET = "chrome/browser/skin/classic/browser/browser.css"
 BROWSER_SKIN = PurePosixPath(STYLESHEET).parent
 END_RECORD = struct.Struct("<4s4H2IH")
-SVG = "http://www.w3.org/2000/svg"
-BUTTONS = ("close", "minimize", "maximize", "restore")
-BUTTON_STATES = ("active", "inactive", "hover", "hover-inactive", "pressed")
-ET.register_namespace("", SVG)
+SVG_URL = re.compile(rb'url\("(sequoia-buttons|chromefox-icons)/([a-z0-9-]+\.svg)"\)')
 
 
 def open_omni(path):
@@ -35,38 +32,32 @@ def open_omni(path):
     return zipfile.ZipFile(io.BytesIO(archive + directory + END_RECORD.pack(*record)))
 
 
-def write_buttons(archive, assets):
-    destination = BROWSER_SKIN / "sequoia-buttons"
-    for button in BUTTONS:
-        source = ET.parse(assets / f"{button}.svg").getroot()
-        definitions = source.find(f"{{{SVG}}}defs")
-        for state in BUTTON_STATES:
-            group = source.find(f".//{{{SVG}}}g[@id='{state}-center']")
-            bounds = group.find(f"{{{SVG}}}rect") if group is not None else None
-            if (
-                bounds is None
-                or not {"x", "y"} <= bounds.attrib.keys()
-                or any(bounds.get(key) != "16" for key in ("width", "height"))
-            ):
-                raise ValueError(f"Expected a 16px canvas for Sequoia's {button} ({state})")
+def read_icons(stylesheet, inventory, directories):
+    references = {
+        (directory.decode("ascii"), name.decode("ascii"))
+        for directory, name in SVG_URL.findall(stylesheet)
+    }
+    entries = {(directory, name) for directory, names in inventory.items() for name in names}
+    if entries != references:
+        missing = sorted(references - entries)
+        unused = sorted(entries - references)
+        raise ValueError(f"Firefox SVG inventory differs from CSS. Missing: {missing}; unused: {unused}")
 
-            # KDE renders each named group separately. The transparent
-            # rectangle defines its local canvas before the sheet offset.
-            del group.attrib["transform"]
-            icon = ET.Element(f"{{{SVG}}}svg", viewBox=f"{bounds.get('x')} {bounds.get('y')} 16 16")
-            if definitions is not None:
-                icon.append(definitions)
-            icon.append(group)
-            entry = zipfile.ZipInfo(str(destination / f"{button}-{state}.svg"))
-            archive.writestr(entry, ET.tostring(icon))
+    return {
+        str(BROWSER_SKIN / directory / name): (directories[directory] / name).read_bytes()
+        for directory, name in sorted(entries)
+    }
 
 
-def patch_omni(path, stylesheets, assets, chromefox_icons):
+def patch_omni(path, stylesheets, icons):
     output = path.with_suffix(".sequoia")
     with open_omni(path) as original:
         missing = stylesheets.keys() - set(original.namelist())
         if missing:
             raise ValueError(f"Firefox moved {', '.join(sorted(missing))}; update the Sequoia theme")
+        existing = icons.keys() & set(original.namelist())
+        if existing:
+            raise ValueError(f"Firefox archive already contains {', '.join(sorted(existing))}")
 
         if STYLESHEET in stylesheets:
             original_css = original.read(STYLESHEET)
@@ -80,15 +71,18 @@ def patch_omni(path, stylesheets, assets, chromefox_icons):
                 if entry.filename in rules:
                     contents += b"\n" + rules[entry.filename]
                 patched.writestr(entry, contents)
-            if STYLESHEET in stylesheets:
-                write_buttons(patched, assets)
-                for icon in sorted(chromefox_icons.glob("*.svg")):
-                    entry = zipfile.ZipInfo(str(BROWSER_SKIN / "chromefox-icons" / icon.name))
-                    patched.writestr(entry, icon.read_bytes())
+            for entry, contents in icons.items():
+                patched.writestr(zipfile.ZipInfo(entry), contents)
     output.replace(path)
 
 
 if __name__ == "__main__":
     directory, manifest, assets, chromefox_icons = map(Path, sys.argv[1:])
-    for archive, stylesheets in json.loads(manifest.read_bytes()).items():
-        patch_omni(directory / archive, stylesheets, assets, chromefox_icons)
+    resources = json.loads(manifest.read_bytes())
+    chrome = Path(resources["archives"]["browser/omni.ja"][STYLESHEET]).read_bytes()
+    icons = read_icons(chrome, resources["icons"], {
+        "sequoia-buttons": assets,
+        "chromefox-icons": chromefox_icons,
+    })
+    for archive, stylesheets in resources["archives"].items():
+        patch_omni(directory / archive, stylesheets, icons if STYLESHEET in stylesheets else {})

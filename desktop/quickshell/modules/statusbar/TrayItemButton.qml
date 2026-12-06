@@ -6,7 +6,7 @@ StatusButton {
     id: button
     required property SystemTrayItem modelData
     required property bool tooltipEnabled
-    property ExportedMenu contextMenu
+    property TrayMenu contextMenu
     signal menuRequested()
     readonly property string tooltipDescription: {
         const description = modelData?.tooltipDescription?.trim() ?? ""

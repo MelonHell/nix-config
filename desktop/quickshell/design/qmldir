@@ -4,6 +4,7 @@ GlassSurface 1.0 GlassSurface.qml
 PopupSurface 1.0 PopupSurface.qml
 ControlBackground 1.0 ControlBackground.qml
 ShellMenu 1.0 ShellMenu.qml
+RecursiveMenu 1.0 RecursiveMenu.qml
 ShellMenuItem 1.0 ShellMenuItem.qml
 ShellMenuSeparator 1.0 ShellMenuSeparator.qml
 ShellPalette 1.0 ShellPalette.qml

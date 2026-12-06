@@ -113,11 +113,36 @@ ColumnLayout {
             color: Theme.palette.control.track
         }
         contentItem: Item {
+            id: progressContent
+            clip: true
             Rectangle {
+                visible: !progress.indeterminate
                 anchors.left: progress.mirrored ? undefined : parent.left
                 anchors.right: progress.mirrored ? parent.right : undefined
                 height: parent.height
-                width: progress.indeterminate ? 0 : progress.position * parent.width
+                width: progress.position * parent.width
+                radius: height / 2
+                color: Theme.palette.control.accent
+            }
+            Rectangle {
+                visible: progress.indeterminate && row.running
+                width: parent.width / 3
+                height: parent.height
+                radius: height / 2
+                color: Theme.palette.control.accent
+                NumberAnimation on x {
+                    running: progress.visible && progress.indeterminate && row.running
+                    from: -progressContent.width / 3
+                    to: progressContent.width
+                    duration: 1160
+                    loops: Animation.Infinite
+                }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                visible: progress.indeterminate && row.paused
+                width: parent.width / 3
+                height: parent.height
                 radius: height / 2
                 color: Theme.palette.control.accent
             }

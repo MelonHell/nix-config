@@ -8,8 +8,11 @@ RowLayout {
 
     property string layoutLabel
     property string layoutDescription
+    property string layoutAccessibleName: layoutLabel.length > 0
+        ? qsTr("Keyboard layout: %1").arg(layoutDescription || layoutLabel) : layoutDescription
     property bool layoutVisible: layoutLabel.length > 0
     property int batteryPercent: -1
+    property string batteryAccessibleName: qsTr("Battery at %1%").arg(batteryPercent)
     property string networkKind
     property string networkLabel
     property int networkLevel: -1
@@ -48,9 +51,11 @@ RowLayout {
 
         background: Rectangle {
             radius: status.metrics.controlRadius
-            color: indicator.selected || (status.highlightOnHover && (indicator.visualFocus || indicator.hovered))
+            color: indicator.selected || indicator.visualFocus || (status.highlightOnHover && indicator.hovered)
                 ? status.highlight : "transparent"
         }
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
     }
 
     component Caption: Text {
@@ -66,8 +71,7 @@ RowLayout {
 
         visible: status.layoutVisible
         enabled: status.layoutInteractive
-        text: status.layoutLabel.length > 0
-            ? qsTr("Keyboard layout: %1").arg(status.layoutDescription || status.layoutLabel) : status.layoutDescription
+        text: status.layoutAccessibleName
         selected: status.layoutSelected
         onClicked: status.layoutRequested(keyboard)
 
@@ -99,7 +103,7 @@ RowLayout {
 
         visible: status.batteryPercent >= 0
         enabled: status.batteryInteractive
-        text: qsTr("Battery at %1%").arg(status.batteryPercent)
+        text: status.batteryAccessibleName
         selected: status.batterySelected
         onClicked: status.batteryRequested(battery)
 

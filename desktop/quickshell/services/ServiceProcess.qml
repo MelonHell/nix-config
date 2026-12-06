@@ -5,10 +5,24 @@ import Quickshell.Io
 Process {
     id: helper
     running: true
+    property int retryDelay: 2000
     // FailedToStart also changes running, but does not emit exited.
-    onRunningChanged: if (!running) retry.restart()
+    onRunningChanged: {
+        if (running) {
+            retry.stop()
+        } else {
+            stable.stop()
+            retry.interval = retryDelay
+            retryDelay = Math.min(retryDelay * 2, 60000)
+            retry.restart()
+        }
+    }
+    onStarted: stable.restart()
     readonly property Timer retry: Timer {
-        interval: 2000
         onTriggered: helper.running = true
+    }
+    readonly property Timer stable: Timer {
+        interval: 60000
+        onTriggered: helper.retryDelay = 2000
     }
 }

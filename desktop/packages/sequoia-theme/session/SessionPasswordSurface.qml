@@ -7,7 +7,8 @@ Item {
     property Item backdrop
     property bool buttonFocused
 
-    readonly property bool frosted: backdrop !== null && GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool frosted: GraphicsInfo.api !== GraphicsInfo.Software
+        && backdrop !== null && Window.window !== null && backdrop.Window.window === Window.window
 
     ShaderEffectSource {
         id: sample

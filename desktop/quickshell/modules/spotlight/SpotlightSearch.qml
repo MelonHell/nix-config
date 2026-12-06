@@ -1,6 +1,7 @@
 import QtQuick
 import NewUi.Launcher
 import Quickshell
+import org.kde.taskmanager as TaskManager
 import qs.services
 
 Scope {
@@ -29,6 +30,10 @@ Scope {
     readonly property var results: rankedResults()
 
     property var windows: []
+    readonly property var windowRoles: {
+        const roles = TaskManager.AbstractTasksModel
+        return [Qt.DisplayRole, Qt.DecorationRole, roles.AppName, roles.IsGroupParent, roles.IsWindow, roles.WinIdList]
+    }
 
     SpotlightRunner {
         id: calculator
@@ -117,7 +122,10 @@ Scope {
     Connections {
         target: search.taskService.tasks
         enabled: search.spotlightQuery !== ""
-        function onDataChanged() { Qt.callLater(search.refreshWindows) }
+        function onDataChanged(first, last, roles) {
+            if (!roles.length || roles.some(role => search.windowRoles.includes(role)))
+                Qt.callLater(search.refreshWindows)
+        }
         function onRowsInserted() { Qt.callLater(search.refreshWindows) }
         function onRowsRemoved() { Qt.callLater(search.refreshWindows) }
         function onRowsMoved() { Qt.callLater(search.refreshWindows) }

@@ -27,6 +27,7 @@ DockTile {
     progress: indicator["progress-visible"] ? Number(indicator.progress || 0) : -1
     reorderable: true
     previewAvailable: running
+    cyclesOnWheel: running
     menu: actions
     preview: picker
 
@@ -82,6 +83,7 @@ DockTile {
         picker.open()
     }
 
+    Keys.onDownPressed: if (previewAvailable) showWindows()
     TaskMenu { id: actions; taskTile: tile }
     TaskPreview { id: picker; taskTile: tile }
 }
