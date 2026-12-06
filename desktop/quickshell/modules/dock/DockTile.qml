@@ -60,6 +60,7 @@ Item {
         SequentialAnimation on bounceOffset {
             id: bounce
             running: tile.urgent
+            alwaysRunToEnd: true
             loops: tile.urgent ? 3 : 1
             NumberAnimation { to: 12; duration: 150; easing.type: Easing.OutQuad }
             NumberAnimation { to: 0; duration: 220; easing.type: Easing.OutBounce }
@@ -121,6 +122,7 @@ Item {
         preventStealing: true
         property real startX: 0
         property bool dragging: false
+        property real wheelDelta: 0
         onEntered: {
             if (tile.previewAvailable && dock.prefs.windowPreviews) delay.restart()
         }
@@ -140,7 +142,15 @@ Item {
             else if (dragging) tile.reordered(mapToGlobal(event.x, event.y).x)
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
-        onWheel: event => { tile.scrolled(event.angleDelta.y >= 0 ? -1 : 1); event.accepted = true }
+        onWheel: event => {
+            // Touchpads send many small deltas; one notch is 120.
+            wheelDelta += event.angleDelta.y
+            if (Math.abs(wheelDelta) >= 120) {
+                tile.scrolled(wheelDelta > 0 ? -1 : 1)
+                wheelDelta = 0
+            }
+            event.accepted = true
+        }
     }
     DropArea {
         enabled: tile.acceptsFileDrops

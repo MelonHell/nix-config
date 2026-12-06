@@ -1,6 +1,7 @@
 import QtQuick
 import qs.design
 import Quickshell
+import Quickshell.Wayland
 
 PopupWindow {
     id: popup
@@ -14,15 +15,17 @@ PopupWindow {
     visible: false
     contentItem.palette: Theme.controls
     color: "transparent"
+    BackgroundEffect.blurRegion: Region { item: surface; radius: Theme.metrics.popupRadius }
 
     function open() { if (ownerScreen) visible = true }
     function close() { visible = false }
     onOwnerScreenChanged: if (visible) close()
 
     Rectangle {
+        id: surface
         anchors.fill: parent
         radius: Theme.metrics.popupRadius
-        color: Qt.alpha(Theme.palette.surface.popover, Theme.materials.unblurredPopupOpacity)
+        color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.glassTintOpacity)
         border.color: Theme.palette.state.strongBorder
     }
     Shortcut { sequence: "Escape"; enabled: popup.visible && popup.grabFocus; onActivated: popup.close() }

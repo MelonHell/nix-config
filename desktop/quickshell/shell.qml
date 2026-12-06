@@ -53,7 +53,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: sharedTasks.connectedScreens
         Scope {
             id: display
             required property ShellScreen modelData

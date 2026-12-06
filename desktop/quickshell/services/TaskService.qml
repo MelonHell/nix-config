@@ -155,18 +155,17 @@ Scope {
         hideActivatedLaunchers: true
 
         Component.onCompleted: {
-            launcherList = preferences.value("launchers", [
-                "applications:org.kde.dolphin.desktop",
-                "applications:org.kde.konsole.desktop"
-            ])
+            launcherList = preferences.launchersSaved || preferences.launchers.length
+                ? preferences.launchers
+                : ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
             initialized = true
             Qt.callLater(service.refreshRecent)
             Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
         onLauncherListChanged: {
             if (initialized) {
-                preferences.setValue("launchers", launcherList)
-                preferences.sync()
+                preferences.launchers = launcherList
+                preferences.launchersSaved = true
             }
             Qt.callLater(service.refreshRecent)
         }
@@ -175,7 +174,9 @@ Scope {
             Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
         onDataChanged: (topLeft, bottomRight, roles) => {
-            Qt.callLater(service.refreshRecent)
+            // Window titles change constantly; only the launcher id affects the recent list.
+            if (!roles.length || roles.includes(TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon))
+                Qt.callLater(service.refreshRecent)
             if (!roles.length || roles.includes(TaskManager.AbstractTasksModel.ScreenGeometry))
                 Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
@@ -184,7 +185,6 @@ Scope {
             Qt.callLater(service.refreshRecent)
             Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
-        onRowsMoved: Qt.callLater(service.refreshRecent)
     }
 
     // Keep the last focused applications, including windows opened outside the dock.

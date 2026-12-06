@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Dialogs as Dialogs
 import Quickshell
 import Quickshell.Wayland
+import org.kde.taskmanager as TaskManager
 import qs.design
 import qs.services
 import qs.i18n
@@ -47,7 +48,8 @@ PanelWindow {
     readonly property DockTile tooltipTile: !hidden && openPopups === 0
         ? layoutItems.find(item => item instanceof DockTile && item.tooltipAvailable) ?? null : null
     property real pointerX: 0
-    property real magnificationStrength: hover.hovered && prefs.magnify && !hidden ? 1 : 0
+    // Popups anchor to a tile once, so the icons must not shrink while one is open.
+    property real magnificationStrength: (hover.hovered || openPopups > 0) && prefs.magnify && !hidden ? 1 : 0
     Behavior on magnificationStrength { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
 
     function scaleFor(tile: Item): real {
@@ -58,6 +60,29 @@ PanelWindow {
     }
 
     property int openPopups: 0
+    property string lastActiveWindow: ""
+    // The click that opens a menu already moves the keyboard to this surface, so the window that lost it is remembered continuously.
+    readonly property bool keyboardHere: contentItem.Window.active
+    onOpenPopupsChanged: restoreFocus.restart()
+    onKeyboardHereChanged: restoreFocus.restart()
+    Connections {
+        target: panel.taskService.tasks
+        function onActiveTaskChanged() {
+            const id = panel.taskService.windowId(panel.taskService.tasks.activeTask)
+            if (id) panel.lastActiveWindow = id
+        }
+    }
+    Timer {
+        id: restoreFocus
+        interval: 120
+        onTriggered: {
+            const tasks = panel.taskService.tasks
+            if (!panel.keyboardHere || panel.openPopups > 0 || tasks.activeTask.valid || !panel.lastActiveWindow) return
+            const index = panel.taskService.windowIndex(panel.lastActiveWindow)
+            // A window hidden from the menu stays hidden.
+            if (index.valid && !tasks.data(index, TaskManager.AbstractTasksModel.IsMinimized)) tasks.requestActivate(index)
+        }
+    }
     readonly property bool hidden: autoHide.hidden
     function hold(change) { openPopups = Math.max(0, openPopups + change) }
     function configure() { settings.popup(plate, (plate.width - settings.implicitWidth) / 2, -settings.implicitHeight - 4) }
@@ -84,6 +109,8 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "new-ui-dock"
+    // KWin refuses the popup grab of a menu unless this surface can take the keyboard (None and a switch to OnDemand on open both lose the menu).
+    // A click therefore deactivates the focused window; restoreFocus gives it back after the popups close.
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     mask: Region { item: hitArea }
     BackgroundEffect.blurRegion: plate.blurRegion
@@ -92,7 +119,8 @@ PanelWindow {
         id: autoHide
         dodgeWindows: panel.prefs.hideMode === DockPreferences.DodgeWindows
         alwaysHide: panel.prefs.hideMode === DockPreferences.AutoHide
-        hovered: hover.hovered
+        // Wayland sends no pointer motion during a drag, so a dragged file is what reveals a hidden dock.
+        hovered: hover.hovered || fileDrag.containsDrag
         held: panel.openPopups > 0
         // Use the resting width so magnification cannot change what counts as overlap.
         screenRegion: {
@@ -110,6 +138,11 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: panel.hidden ? panel.restingPlateWidth : plate.width
         height: panel.hidden ? autoHide.revealThickness : Math.max(panel.shelfDepth, row.height + panel.metrics.edgeMargin)
+        DropArea {
+            id: fileDrag
+            anchors.fill: parent
+            onEntered: event => { event.accepted = event.hasUrls }
+        }
     }
     HoverHandler {
         id: hover

@@ -11,6 +11,9 @@ Settings {
     property bool showRecent: true
     property bool windowPreviews: true
     property int hideMode: DockPreferences.DodgeWindows
+    // QSettings cannot tell an empty list from a missing key, so unpinning everything is recorded by the flag.
+    property list<string> launchers: []
+    property bool launchersSaved: false
     property list<string> history: []
     property list<string> folders: []
     property list<string> separators: []

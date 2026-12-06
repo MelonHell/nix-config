@@ -12,6 +12,8 @@ Scope {
     property string path
     property int version: 0
     property var headings: []
+    // Last tree per application, shown while the helper loads the new one so the bar does not blink empty.
+    property var cachedHeadings: ({})
     property QtObject menuOwner: null
     property string menuWindowId: ""
     readonly property bool hasWindow: tasks.activeTask.valid || menuWindowId !== ""
@@ -50,7 +52,7 @@ Scope {
         if (address === service && object === path) return
         service = address
         path = object
-        headings = []
+        headings = cachedHeadings[address + object] ?? []
         version++
         watch()
     }
@@ -85,12 +87,16 @@ Scope {
         onStarted: active.watch()
         onExited: {
             active.headings = []
+            active.cachedHeadings = ({})
             active.version++
         }
         stdout: SplitParser {
             onRead: line => {
                 const data = JSON.parse(line)
-                if (data.version === active.version) active.headings = data.menus
+                if (data.version === active.version) {
+                    active.headings = data.menus
+                    active.cachedHeadings[active.service + active.path] = data.menus
+                }
             }
         }
     }

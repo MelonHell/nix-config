@@ -32,7 +32,7 @@ DockTile {
             height: visible ? implicitHeight : 0
             enabled: tile.folder.fileCount > 0
             text: I18n.strings.emptyTrashAction
-            onTriggered: confirmEmpty.open()
+            onTriggered: emptyTrash.item.open()
         }
         ShellMenuItem {
             visible: tile.folder.removable
@@ -43,24 +43,32 @@ DockTile {
         ShellMenuItem { text: I18n.strings.addFolder; onTriggered: tile.dock.chooseFolder() }
         ShellMenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }
     }
-    DockHold { dock: tile.dock; active: confirmEmpty.visible }
-    Controls.Dialog {
-        id: confirmEmpty
-        implicitWidth: 340
-        popupType: Controls.Popup.Window
-        title: I18n.strings.emptyTrashTitle
-        footer: Controls.DialogButtonBox {
-            Controls.Button {
-                text: I18n.strings.empty
-                Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.AcceptRole
+    Loader {
+        id: emptyTrash
+        active: tile.folder.trash
+        sourceComponent: Controls.Dialog {
+            id: confirmEmpty
+            implicitWidth: 340
+            popupType: Controls.Popup.Window
+            // Centre on the screen; the popup coordinates are relative to the dock window.
+            parent: tile.dock.contentItem
+            x: (tile.dock.width - width) / 2
+            y: tile.dock.height - (tile.dock.screen?.height ?? 0) / 2 - height / 2
+            title: I18n.strings.emptyTrashTitle
+            footer: Controls.DialogButtonBox {
+                Controls.Button {
+                    text: I18n.strings.empty
+                    Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.AcceptRole
+                }
+                Controls.Button {
+                    text: I18n.strings.cancel
+                    Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.RejectRole
+                }
             }
-            Controls.Button {
-                text: I18n.strings.cancel
-                Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.RejectRole
-            }
+            contentItem: Controls.Label { text: I18n.strings.emptyTrashWarning }
+            onAccepted: ApplicationLauncher.run("ktrash6", ["--empty"])
+            DockHold { dock: tile.dock; active: confirmEmpty.visible }
         }
-        contentItem: Controls.Label { text: I18n.strings.emptyTrashWarning }
-        onAccepted: ApplicationLauncher.run("ktrash6", ["--empty"])
     }
     FolderPopup { id: stack; owner: tile; folder: tile.folder }
 }
