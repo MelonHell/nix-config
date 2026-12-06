@@ -238,6 +238,8 @@ ColumnLayout {
                 border.color: password.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
             }
             onAccepted: page.submitPassword()
+            // Escape cancels the password entry; the popover closes only from the next one.
+            Keys.onEscapePressed: page.reset()
         }
 
         RowLayout {

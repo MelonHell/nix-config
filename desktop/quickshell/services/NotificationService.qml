@@ -2,18 +2,25 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.notificationmanager as Notifications
+import org.kde.taskmanager as TaskManager
 
 Singleton {
     id: service
 
+    property TaskService taskService
     property QtObject activeCenter
     readonly property ShellScreen centerScreen: activeCenter?.targetScreen ?? null
+    // The open center covers the banners' place, so they stay hidden while it is shown.
+    readonly property bool centerOpen: !!centerScreen
     readonly property alias quiet: inhibition.quiet
-    readonly property alias popupsSuppressed: inhibition.popupsSuppressed
+    // Do-not-disturb from any source: the hour set in the shell, an application, a fullscreen window or mirrored screens.
+    readonly property bool dnd: quiet || settings.notificationsInhibitedByApplication
+        || (settings.inhibitNotificationsWhenFullscreen && settings.fullscreenFocused)
+        || (settings.inhibitNotificationsWhenScreensMirrored && settings.screensMirrored)
+    readonly property bool inhibited: dnd || centerOpen
 
     readonly property Notifications.Settings settings: Notifications.Settings {
-        onNotificationsInhibitedUntilChanged: service.refreshInhibition()
-        onNotificationsInhibitedByApplicationChanged: service.refreshInhibition()
+        onNotificationsInhibitedUntilChanged: service.refreshQuiet()
     }
     readonly property Notifications.Notifications history: Notifications.Notifications {
         showNotifications: true
@@ -35,10 +42,30 @@ Singleton {
         showJobs: false
         blacklistedDesktopEntries: service.settings.popupBlacklistedApplications
         blacklistedNotifyRcNames: service.settings.popupBlacklistedServices
+        whitelistedDesktopEntries: service.dnd ? service.settings.doNotDisturbPopupWhitelistedApplications : []
+        whitelistedNotifyRcNames: service.dnd ? service.settings.doNotDisturbPopupWhitelistedServices : []
+        sortMode: Notifications.Notifications.SortByTypeAndUrgency
+        // Same rules as Plasma's popups: critical only with the setting, normal outside do-not-disturb, low on request.
+        urgencies: {
+            let allowed = 0
+            if (!service.dnd || service.settings.criticalPopupsInDoNotDisturbMode)
+                allowed |= Notifications.Notifications.CriticalUrgency
+            if (!service.dnd)
+                allowed |= Notifications.Notifications.NormalUrgency
+            if (!service.dnd && service.settings.lowPriorityPopups)
+                allowed |= Notifications.Notifications.LowUrgency
+            return allowed
+        }
 
-        onRowsInserted: if (service.popupsSuppressed) Qt.callLater(service.retireInhibitedPopups)
+        onRowsInserted: (parentIndex, first, last) => {
+            if (service.centerOpen) Qt.callLater(service.retireInhibitedPopups)
+            // Muted during do-not-disturb, as Plasma mutes its notification sound stream.
+            if (!service.dnd)
+                for (let row = first; row <= last; row++)
+                    service.popups.playSoundHint(service.popups.index(row, 0))
+        }
         onDataChanged: (first, last, roles) => {
-            if (service.popupsSuppressed && roles.length === 0)
+            if (service.centerOpen && roles.length === 0)
                 Qt.callLater(service.retireInhibitedPopups)
         }
     }
@@ -46,21 +73,29 @@ Singleton {
     QtObject {
         id: inhibition
         property bool quiet: false
-        property bool popupsSuppressed: false
     }
 
-    SystemClock {
-        precision: SystemClock.Seconds
-        onDateChanged: service.refreshInhibition()
+    // Fires when the hour of quiet ends; Timer.interval is a 32-bit count of milliseconds.
+    Timer {
+        id: quietEnd
+        onTriggered: service.refreshQuiet()
     }
 
     Connections {
         target: Notifications.Server
-        function onValidChanged() { service.refreshInhibition() }
+        function onValidChanged() { service.syncServer() }
     }
 
-    Component.onCompleted: refreshInhibition()
-    onCenterScreenChanged: refreshInhibition()
+    Component.onCompleted: {
+        refreshQuiet()
+        syncServer()
+    }
+    onInhibitedChanged: syncServer()
+    onCenterOpenChanged: {
+        if (centerOpen)
+            for (let row = popups.rowCount() - 1; row >= 0; row--)
+                expirePopup(popups.index(row, 0))
+    }
 
     // KDE keeps expired notifications in its cache. Mark expired transient rows
     // dismissed so the history filters them before grouping, without a second close.
@@ -79,20 +114,20 @@ Singleton {
         }
     }
 
-    function refreshInhibition() {
-        if (!settings || !inhibition)
-            return
+    function refreshQuiet() {
+        const left = (settings.notificationsInhibitedUntil?.getTime() ?? 0) - Date.now()
+        inhibition.quiet = left > 0
+        if (left > 0) {
+            quietEnd.interval = Math.min(left, 0x7fffffff)
+            quietEnd.restart()
+        } else {
+            quietEnd.stop()
+        }
+    }
 
-        const manual = (settings.notificationsInhibitedUntil?.getTime() ?? 0) > Date.now()
-        const suppressed = manual || settings.notificationsInhibitedByApplication || !!centerScreen
-        const started = suppressed && !inhibition.popupsSuppressed
-        inhibition.quiet = manual
-        inhibition.popupsSuppressed = suppressed
+    function syncServer() {
         if (Notifications.Server.valid)
-            Notifications.Server.inhibited = suppressed
-        if (started && popups)
-            for (let row = popups.rowCount() - 1; row >= 0; row--)
-                expirePopup(popups.index(row, 0))
+            Notifications.Server.inhibited = inhibited
     }
 
     function toggleQuiet() {
@@ -148,6 +183,42 @@ Singleton {
             if (transientNotifications.data(index, Notifications.Notifications.ExpiredRole))
                 transientNotifications.setData(index, true, Notifications.Notifications.DismissedRole)
         }
+    }
+
+    function applicationRow(desktopEntry: string): int {
+        const tasks = taskService?.tasks
+        if (!tasks || !desktopEntry) return -1
+        for (let row = 0; row < tasks.count; row++) {
+            if (tasks.data(tasks.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) === desktopEntry + ".desktop")
+                return row
+        }
+        return -1
+    }
+
+    // Plasma's fallback for a notification without a default action: raise the application's window.
+    function activateApplication(desktopEntry: string): bool {
+        const row = applicationRow(desktopEntry)
+        if (row < 0) return false
+        const tasks = taskService.tasks
+        const roles = TaskManager.AbstractTasksModel
+        const parent = tasks.makeModelIndex(row)
+        let target = parent
+        if (tasks.data(parent, roles.IsGroupParent)) {
+            // The window highest in the stacking order is the one used last.
+            let topStacking = -1
+            target = null
+            for (let child = 0; child < tasks.rowCount(parent); child++) {
+                const index = tasks.makeModelIndex(row, child)
+                const stacking = tasks.data(index, roles.StackingOrder)
+                if (stacking > topStacking) {
+                    target = index
+                    topStacking = stacking
+                }
+            }
+        }
+        if (!target) return false
+        tasks.requestActivate(target)
+        return true
     }
 
     function clearHistory() {

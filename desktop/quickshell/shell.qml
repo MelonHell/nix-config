@@ -1,5 +1,6 @@
 //@ pragma UseQApplication
 //@ pragma RespectSystemStyle
+import QtQml
 import Quickshell
 import Quickshell.Io
 import qs.modules.dock
@@ -21,6 +22,8 @@ ShellRoot {
 
     DockPreferences { id: dockPreferences }
     TaskService { id: sharedTasks; preferences: dockPreferences }
+    Binding { target: PopupFocus; property: "taskService"; value: sharedTasks }
+    Binding { target: NotificationService; property: "taskService"; value: sharedTasks }
     ApplicationMenu { id: activeApp; taskService: sharedTasks }
     DockFolders { id: sharedFolders; preferences: dockPreferences }
     Notifications.NotificationPopups { taskService: sharedTasks }

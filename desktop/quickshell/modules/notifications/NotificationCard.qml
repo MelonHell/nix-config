@@ -34,6 +34,8 @@ FocusScope {
     readonly property real version: entry?.updated?.getTime() || -1
     readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
     readonly property bool canOpen: !!entry?.hasDefaultAction
+    // Without a default action a click raises the sender's window, as in Plasma.
+    readonly property bool canRaiseApplication: !canOpen && NotificationService.applicationRow(entry?.desktopEntry ?? "") >= 0
     readonly property int invokeBehavior: entry?.resident ? KDE.Notifications.None : KDE.Notifications.Close
     readonly property bool expandable: expanded || title.truncated || message.truncated
     property bool expanded
@@ -106,6 +108,10 @@ FocusScope {
                 feed.window = card.Window.window
                 feed.invokeDefaultAction(index, invokeBehavior)
             }
+        } else if (canRaiseApplication) {
+            const index = currentIndex()
+            if (NotificationService.activateApplication(entry.desktopEntry) && index && !entry.resident)
+                feed.close(index)
         } else if (expandable) {
             expanded = !expanded
         }
@@ -138,10 +144,11 @@ FocusScope {
     Controls.AbstractButton {
         id: activation
         anchors.fill: parent
-        enabled: card.stackCount > 1 || card.canOpen || card.expandable
+        enabled: card.stackCount > 1 || card.canOpen || card.canRaiseApplication || card.expandable
         hoverEnabled: true
         Accessible.name: card.stackCount > 1 ? I18n.strings.showNotificationGroup.arg(card.stackCount)
             : card.canOpen ? (card.entry?.defaultActionLabel || I18n.strings.openNotification)
+            : card.canRaiseApplication ? I18n.strings.openNotification
             : (card.expanded ? I18n.strings.showLess : I18n.strings.showMore)
         Accessible.description: card.summary || card.sourceName
         onClicked: card.activate()

@@ -8,10 +8,13 @@ Controls.ItemDelegate {
     id: entry
     required property var modelData
     required property bool selected
+    required property int index
     property bool asTile: false
     readonly property bool titleTruncated: caption.truncated
     readonly property color detailColor: selected ? Theme.palette.text.label : Theme.palette.text.secondaryLabel
     signal pinRequested(point position)
+    // Only a moving pointer selects: entries scrolling under a still one must not take the selection.
+    signal pointerMoved(point scenePosition)
     readonly property string kindLabel: {
         switch (modelData.kind) {
         case "application": return I18n.strings.spotlightApplication
@@ -31,8 +34,7 @@ Controls.ItemDelegate {
     padding: 8
     background: Rectangle {
         radius: 9
-        color: entry.selected ? Theme.palette.selection.activeBackground
-            : entry.hovered ? Theme.palette.state.hover : "transparent"
+        color: entry.selected ? Theme.palette.selection.activeBackground : "transparent"
     }
 
     contentItem: Item {
@@ -90,6 +92,10 @@ Controls.ItemDelegate {
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.caption
         }
+    }
+
+    HoverHandler {
+        onPointChanged: if (hovered) entry.pointerMoved(point.scenePosition)
     }
 
     TapHandler {

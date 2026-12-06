@@ -10,7 +10,6 @@ StatusPopover {
 
     required property Item defaultAnchor
     required property int screenHeight
-    required property PopupFocus popupFocus
     property Item opener: defaultAnchor
     property string page: "overview"
 
@@ -24,7 +23,6 @@ StatusPopover {
         if (visible && opener === anchor) {
             close()
         } else {
-            if (!visible) popupFocus.remember()
             opener = anchor
             page = nextPage
             open()
@@ -34,7 +32,6 @@ StatusPopover {
     onClosed: {
         page = "overview"
         opener = defaultAnchor
-        popupFocus.restore()
     }
     onPageChanged: if (scroll?.contentItem) scroll.contentItem.contentY = 0
 

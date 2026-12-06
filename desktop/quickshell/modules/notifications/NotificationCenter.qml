@@ -12,6 +12,8 @@ Controls.Popup {
     required property ShellScreen targetScreen
     readonly property var feed: NotificationService.history
     readonly property bool hasHistory: history.count > 0
+    // The list's content height is an estimate that shifts while scrolling; the window keeps its size until the scroll stops.
+    property real fitContentHeight: 0
     readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.metrics.menuBarHeight - 80)
 
     popupType: Controls.Popup.Window
@@ -21,7 +23,7 @@ Controls.Popup {
     margins: 4
     width: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 370) - 2 * margins))
-    height: Math.min(heightLimit, hasHistory ? Math.max(75, history.contentHeight) + 35 : 76)
+    height: Math.min(heightLimit, hasHistory ? Math.max(75, fitContentHeight) + 35 : 76)
     x: parent.width - width
     y: parent.height + Theme.metrics.menuBarPopupGap + 6
     background: Item {}
@@ -29,7 +31,26 @@ Controls.Popup {
     onAboutToShow: NotificationService.activeCenter = center
     onAboutToHide: releaseCenter()
     onTargetScreenChanged: if (!targetScreen) close()
-    Component.onDestruction: releaseCenter()
+    Component.onDestruction: {
+        releaseCenter()
+        PopupFocus.close(center)
+    }
+
+    Connections {
+        target: center
+        function onVisibleChanged() {
+            if (center.visible) PopupFocus.open(center)
+            else PopupFocus.close(center)
+        }
+    }
+
+    Binding {
+        target: center
+        property: "fitContentHeight"
+        value: history.contentHeight
+        when: !history.moving
+        restoreMode: Binding.RestoreNone
+    }
 
     function releaseCenter() {
         if (NotificationService.activeCenter === center) NotificationService.activeCenter = null

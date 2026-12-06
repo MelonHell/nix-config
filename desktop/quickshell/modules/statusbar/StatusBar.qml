@@ -11,9 +11,11 @@ PanelWindow {
     required property ApplicationMenu application
     signal applicationsRequested()
     signal searchRequested()
-    readonly property bool otherPopupVisible: appBar.menuSession || tray.menuVisible || operationsButton.selected || devicesButton.selected
-        || layouts.visible || volumeButton.selected || power.visible || controlCenter.visible || captureButton.selected
-    readonly property bool popupVisible: otherPopupVisible || clockButton.selected
+    // Popovers take keyboard focus on demand; the plain menus below are only counted as open popups.
+    readonly property bool popoverVisible: clockButton.selected || tray.overflowVisible || operationsButton.selected
+        || devicesButton.selected || volumeButton.selected || controlCenter.visible || captureButton.selected
+    readonly property bool menuVisible: tray.menuVisible || layouts.visible || power.visible
+    readonly property bool popupVisible: appBar.menuSession || popoverVisible || menuVisible
 
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
@@ -24,9 +26,12 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: appBar.menuSession || clockButton.selected || tray.overflowVisible || operationsButton.selected || devicesButton.selected
-        || controlCenter.visible || captureButton.selected
-        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: appBar.menuSession || popoverVisible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    onMenuVisibleChanged: {
+        if (menuVisible) PopupFocus.open(panel)
+        else PopupFocus.close(panel)
+    }
+    Component.onDestruction: PopupFocus.close(panel)
     mask: Region {
         width: panel.width
         height: Math.max(autoHide.revealThickness, barRegion.height)
@@ -112,7 +117,6 @@ PanelWindow {
             ApplicationBar {
                 id: appBar
                 application: panel.application
-                popupVisible: panel.popupVisible
                 onApplicationsRequested: panel.applicationsRequested()
             }
         }
@@ -178,10 +182,6 @@ PanelWindow {
                 CaptureActivityButton {
                     id: captureButton
                     popupAnchor: captureAnchor
-                    popupFocus: PopupFocus {
-                        taskService: panel.application.taskService
-                        blocked: panel.popupVisible
-                    }
                 }
                 StatusButton {
                     id: controlButton
@@ -193,18 +193,12 @@ PanelWindow {
                         id: controlCenter
                         defaultAnchor: controlAnchor
                         screenHeight: panel.screen?.height ?? 480
-                        popupFocus: PopupFocus {
-                            taskService: panel.application.taskService
-                            blocked: panel.popupVisible
-                        }
                     }
                 }
                 ClockButton {
                     id: clockButton
-                    taskService: panel.application.taskService
                     targetScreen: panel.screen
                     popupAnchor: clockAnchor
-                    otherPopupVisible: panel.otherPopupVisible
                     onPopupClosedByPointer: Qt.callLater(pointerPresence.retainHover)
                 }
             }

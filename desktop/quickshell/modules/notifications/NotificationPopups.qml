@@ -12,6 +12,14 @@ PanelWindow {
     readonly property var screens: taskService?.connectedScreens ?? []
     readonly property ShellScreen focusedScreen: taskService?.activeScreen ?? null
     readonly property ShellScreen targetScreen: focusedScreen ?? screens.find(screen => screen.name === lastFocusedScreen) ?? screens[0] ?? null
+    // Not from the cards' height: an invisible window is never laid out, so the height would stay zero.
+    readonly property bool hasBanners: {
+        for (let i = 0; i < banners.count; i++) {
+            if (banners.itemAt(i)?.active)
+                return true
+        }
+        return false
+    }
     readonly property bool replying: {
         for (let i = 0; i < banners.count; i++) {
             if (banners.itemAt(i)?.item?.replying)
@@ -28,10 +36,12 @@ PanelWindow {
     anchors { top: true; right: true }
     margins { top: Theme.metrics.menuBarHeight + 6; right: 8 }
     exclusionMode: ExclusionMode.Ignore
+    // Top is drawn under fullscreen windows; critical banners must stay visible over them.
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "new-ui-notifications"
     WlrLayershell.keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
-    visible: targetScreen !== null && !NotificationService.popupsSuppressed && banners.count > 0
+    visible: targetScreen !== null && !NotificationService.centerOpen && hasBanners
     implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
     implicitHeight: Math.max(1, Math.min(cards.implicitHeight, Math.floor((targetScreen?.height ?? 1) * 0.6)))
@@ -73,8 +83,9 @@ PanelWindow {
                     width: cards.width
                     height: item?.implicitHeight ?? 0
                     visible: active
-                    active: index < 3 && !!model && !model.wasAddedDuringInhibition
-                        && !NotificationService.popupsSuppressed && window.targetScreen !== null
+                    // Rows added during do-not-disturb reach the model only when the settings let them show.
+                    active: index < 3 && !!model && (!model.wasAddedDuringInhibition || NotificationService.dnd)
+                        && !NotificationService.centerOpen && window.targetScreen !== null
 
                     function refreshTimeout() {
                         if (!item)
@@ -101,7 +112,10 @@ PanelWindow {
                     onNotificationIdChanged: Qt.callLater(refreshTimeout)
                     onIndexChanged: if (handledId !== notificationId) Qt.callLater(refreshTimeout)
                     onActiveChanged: if (!active) releaseTimeout()
-                    onLoaded: refreshTimeout()
+                    onLoaded: {
+                        if (model.wasAddedDuringInhibition) model.wasAddedDuringInhibition = false
+                        refreshTimeout()
+                    }
 
                     sourceComponent: NotificationCard {
                         feed: NotificationService.popups

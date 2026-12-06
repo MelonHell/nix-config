@@ -9,7 +9,6 @@ import qs.services
 Controls.MenuBar {
     id: bar
     required property ApplicationMenu application
-    required property bool popupVisible
     signal applicationsRequested()
     background: null
     padding: 0
@@ -21,17 +20,16 @@ Controls.MenuBar {
 
     function beginMenuSession(): void {
         if (menuSession) return
-        popupFocus.remember()
-        popupFocus.previousWindowId = application.beginMenu(bar, popupFocus.previousWindowId)
+        PopupFocus.open(bar)
+        PopupFocus.previousWindowId = application.beginMenu(bar, PopupFocus.previousWindowId)
         menuSession = true
     }
 
     function endMenuSession(): void {
         if (menuVisible || !menuSession) return
         menuSession = false
-        const ownsSession = application.menuOwner === bar
         application.endMenu(bar)
-        if (ownsSession) popupFocus.restore()
+        PopupFocus.close(bar)
     }
 
     function closeMenus(): void {
@@ -43,7 +41,7 @@ Controls.MenuBar {
     function windowAction(close: bool): void {
         const index = application.menuWindow(bar)
         if (!index?.valid) return
-        popupFocus.previousWindowId = ""
+        PopupFocus.previousWindowId = ""
         // Let KWin choose the next window after this one is minimized or closed.
         application.tasks.requestActivate(index)
         if (close) application.tasks.requestClose(index)
@@ -52,12 +50,9 @@ Controls.MenuBar {
 
     // A native hover switch closes one window before it opens the next.
     onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
-    Component.onDestruction: if (menuSession && application) application.endMenu(bar)
-
-    PopupFocus {
-        id: popupFocus
-        taskService: bar.application.taskService
-        blocked: bar.menuSession || bar.popupVisible || !!bar.application.menuOwner
+    Component.onDestruction: {
+        if (menuSession && application) application.endMenu(bar)
+        PopupFocus.close(bar)
     }
 
     delegate: Controls.MenuBarItem {

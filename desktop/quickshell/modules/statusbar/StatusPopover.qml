@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import qs.design
+import qs.services
 
 Controls.Popup {
+    id: popover
     popupType: Controls.Popup.Window
     focus: true
     padding: 12
@@ -15,4 +17,14 @@ Controls.Popup {
     font.family: Theme.textFont
     font.pixelSize: Theme.metrics.type.body
     background: PopupSurface {}
+
+    // Popups share the focus bookkeeping: the window active before the first one comes back after the last.
+    Connections {
+        target: popover
+        function onVisibleChanged() {
+            if (popover.visible) PopupFocus.open(popover)
+            else PopupFocus.close(popover)
+        }
+    }
+    Component.onDestruction: PopupFocus.close(popover)
 }

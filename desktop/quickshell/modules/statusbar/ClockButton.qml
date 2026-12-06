@@ -7,26 +7,18 @@ import qs.services
 
 StatusButton {
     id: clockButton
-    required property TaskService taskService
     required property ShellScreen targetScreen
     required property Item popupAnchor
-    property bool otherPopupVisible: false
     signal popupClosedByPointer()
     text: SystemStatus.clock.date.toLocaleString(Qt.locale(I18n.language), "ddd d MMM  HH:mm")
     Accessible.name: text + ", " + I18n.strings.notificationCenter
     Accessible.description: I18n.strings.clockCalendarHint
     selected: notificationCenter.visible || calendar.visible
-    PopupFocus {
-        id: popupFocus
-        taskService: clockButton.taskService
-        blocked: clockButton.selected || clockButton.otherPopupVisible
-    }
     function toggleNotifications(fromPointer = false) {
         if (notificationCenter.visible) {
             notificationCenter.close()
             if (fromPointer) popupClosedByPointer()
         } else {
-            if (!calendar.visible) popupFocus.remember()
             calendar.close()
             notificationCenter.open()
         }
@@ -36,7 +28,6 @@ StatusButton {
             calendar.close()
             if (fromPointer) popupClosedByPointer()
         } else {
-            if (!notificationCenter.visible) popupFocus.remember()
             notificationCenter.close()
             calendar.open()
         }
@@ -66,7 +57,6 @@ StatusButton {
         parent: clockButton.popupAnchor
         targetScreen: clockButton.targetScreen
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        onClosed: popupFocus.restore()
         Shortcut {
             sequence: "Escape"
             enabled: notificationCenter.visible
@@ -78,7 +68,6 @@ StatusButton {
         id: calendar
         parent: clockButton.popupAnchor
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        onClosed: popupFocus.restore()
         Shortcut {
             sequence: "Escape"
             enabled: calendar.visible
