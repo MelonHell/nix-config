@@ -44,11 +44,13 @@
     inputs@{ nixpkgs, ... }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      plasmaPreview = nixpkgs.lib.nixosSystem {
-        modules = [
-          inputs.self.nixosModules.sequoia
-          ./desktop/preview
-        ];
+      previewModules = [
+        inputs.self.nixosModules.sequoia
+        ./desktop/preview
+      ];
+      plasmaPreview = nixpkgs.lib.nixosSystem { modules = previewModules; };
+      plasmaPreviewHeadless = nixpkgs.lib.nixosSystem {
+        modules = previewModules ++ [ { preview.headless = true; } ];
       };
     in
     {
@@ -90,6 +92,9 @@
           ;
         plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
           vm = plasmaPreview.config.system.build.vm;
+        };
+        plasma-preview-shot = pkgs.callPackage ./desktop/preview/shot.nix {
+          vm = plasmaPreviewHeadless.config.system.build.vm;
         };
       };
 
