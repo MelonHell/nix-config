@@ -1,7 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  sequoiaAppearance,
+  ...
+}:
 
 let
-  appearance = import ../appearance.nix { inherit lib; };
+  appearance = sequoiaAppearance;
   inherit (appearance.metrics) controlRadius dolphinPlaces type;
   inherit (appearance.scheme.palette)
     control

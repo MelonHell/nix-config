@@ -1,11 +1,11 @@
 {
+  appearance,
   kdePackages,
   lib,
   replaceVars,
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance.metrics) windowFrame;
   buttonAssets = ./. + "/${appearance.scheme.assets.decorationButtons}";
   decorationPatch = replaceVars ./sequoia-decoration.patch {

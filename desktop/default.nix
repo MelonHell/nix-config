@@ -7,7 +7,8 @@
 }:
 
 let
-  sequoiaTheme = pkgs.callPackage ./packages/sequoia-theme { inherit plasma-manager; };
+  appearance = import ./appearance.nix { inherit lib; };
+  sequoiaTheme = pkgs.callPackage ./packages/sequoia-theme { inherit plasma-manager appearance; };
 in
 {
   imports = [
@@ -18,7 +19,10 @@ in
   ];
 
   config = {
-    environment.systemPackages = [ (pkgs.callPackage ./apps/telegram/theme.nix { }) ];
+    _module.args.sequoiaAppearance = appearance;
+    environment.systemPackages = [
+      (pkgs.callPackage ./apps/telegram/theme.nix { inherit appearance; })
+    ];
     services.desktopManager.plasma6.enable = true;
     services.displayManager.sddm.enable = true;
     nixpkgs.overlays = [
@@ -35,6 +39,7 @@ in
   }
   // lib.optionalAttrs (options ? home-manager) {
     home-manager.sharedModules = [
+      { _module.args.sequoiaAppearance = appearance; }
       plasma-manager.homeModules.plasma-manager
       (import ./home { inherit sequoiaTheme; })
     ];

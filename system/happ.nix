@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-  happ = pkgs.callPackage ../packages/happ.nix { };
+  inherit (pkgs) happ;
 in
 {
   environment.systemPackages = [ happ ];

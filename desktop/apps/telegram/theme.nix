@@ -1,4 +1,5 @@
 {
+  appearance,
   lib,
   runCommand,
   python3Packages,
@@ -7,7 +8,6 @@
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance.scheme.palette)
     control
     selection

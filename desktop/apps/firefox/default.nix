@@ -2,11 +2,12 @@
   config,
   lib,
   pkgs,
+  sequoiaAppearance,
   ...
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
+  appearance = sequoiaAppearance;
   inherit (appearance) scheme;
   inherit (appearance.metrics) windowFrame;
   inherit (scheme.palette)

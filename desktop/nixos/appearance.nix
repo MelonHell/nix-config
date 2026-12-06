@@ -1,8 +1,13 @@
 { apple-fonts, sequoiaTheme }:
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  sequoiaAppearance,
+  ...
+}:
 
 let
-  appearance = import ../appearance.nix { inherit lib; };
+  appearance = sequoiaAppearance;
   kvantumThemes = pkgs.buildEnv {
     name = "sequoia-kvantum-themes";
     paths = [

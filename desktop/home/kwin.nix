@@ -1,7 +1,7 @@
-{ lib, ... }:
+{ lib, sequoiaAppearance, ... }:
 
 let
-  appearance = import ../appearance.nix { inherit lib; };
+  appearance = sequoiaAppearance;
   windowFrame = import ../window-frame.nix { inherit appearance; };
   blur = appearance.metrics.blur;
 in

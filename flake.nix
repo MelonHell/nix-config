@@ -52,13 +52,14 @@
       };
     in
     {
+      overlays.default = import ./packages;
+
       nixosModules.sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
 
       nixosConfigurations.main = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [
-          ./system
-          ./desktop/preview/vm.nix
+          ./hosts/main
           inputs.self.nixosModules.sequoia
           inputs.nix-index-database.nixosModules.default
           inputs.nix-obtainium.nixosModules.default
@@ -73,14 +74,23 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "before-home-manager";
-              users.melonhell = ./home;
             };
           }
         ];
       };
 
-      packages.x86_64-linux.plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
-        vm = plasmaPreview.config.system.build.vm;
+      packages.x86_64-linux = {
+        inherit (inputs.self.nixosConfigurations.main.pkgs)
+          happ
+          photocraft-app
+          openwhispr
+          discord-phoenix
+          sunbird
+          ayugram-telegram
+          ;
+        plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
+          vm = plasmaPreview.config.system.build.vm;
+        };
       };
 
       checks.x86_64-linux.quickshell = import ./desktop/checks {

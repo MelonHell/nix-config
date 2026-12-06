@@ -1,24 +1,14 @@
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   imports = [
-    ./hardware-configuration.nix
-    ./desktop.nix
+    ./session.nix
     ./shell.nix
     ./packages.nix
     ./happ.nix
     ./firefox.nix
   ];
 
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  fileSystems."/".options = [ "compress=zstd:3" ];
-  # Use NTFS-3G for the Data SSD because the kernel's ntfs3 driver hangs.
-  boot.supportedFilesystems = [ "ntfs-3g" ];
-  services.udisks2.settings."mount_options.conf"."/dev/disk/by-uuid/E258B88C58B86149".ntfs_drivers = [
-    "ntfs"
-  ];
-  networking.hostName = "main";
   networking.networkmanager.enable = true;
 
   services.openssh = {
@@ -38,18 +28,7 @@
   };
 
   time.timeZone = "Europe/Moscow";
-  time.hardwareClockInLocalTime = true;
   i18n.defaultLocale = "ru_RU.UTF-8";
-
-  users.users.melonhell = {
-    isNormalUser = true;
-    extraGroups = [
-      "wheel"
-      "uinput"
-      config.programs.ydotool.group
-    ];
-    shell = pkgs.zsh;
-  };
 
   # OpenWhispr uses ydotoold and /dev/uinput to paste into Wayland applications.
   programs.ydotool.enable = true;
@@ -63,5 +42,4 @@
     "nix-command"
     "flakes"
   ];
-  system.stateVersion = "25.11";
 }

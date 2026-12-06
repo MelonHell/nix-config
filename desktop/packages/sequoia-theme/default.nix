@@ -1,4 +1,5 @@
 {
+  appearance,
   callPackage,
   fetchurl,
   kdePackages,
@@ -9,7 +10,6 @@
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance) scheme;
   inherit (scheme.palette)
     control
@@ -29,7 +29,7 @@ let
   plasmaStyleSource = ./. + "/${scheme.assets.plasmaStyleDirectory}";
   plasmaStyle =
     (builtins.fromJSON (builtins.readFile (plasmaStyleSource + "/metadata.json"))).KPlugin.Id;
-  decoration = callPackage ../sequoia-decoration { };
+  decoration = callPackage ../sequoia-decoration { inherit appearance; };
   renderPalette =
     template: values:
     let

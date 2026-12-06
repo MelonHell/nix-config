@@ -2,6 +2,7 @@
   config,
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 
@@ -11,12 +12,13 @@ in
 {
   imports = [ ./keepassxc.nix ];
 
-  home.stateVersion = "26.05";
-
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
   };
+
+  # Sunbird enables autostart only for a launcher installed at this path.
+  xdg.dataFile."sunbird/sunbird".source = lib.getExe pkgs.sunbird;
 
   xdg.configFile."gpu-screen-recorder/config_ui".source =
     config.lib.file.mkOutOfStoreSymlink "${osConfig.programs.nh.flake}/home/gpu-screen-recorder.json";
