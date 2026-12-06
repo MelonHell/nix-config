@@ -163,16 +163,21 @@ Item {
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
         onWheel: event => {
-            // Touchpads send many small deltas; one notch is 120.
+            // Touchpads send many small deltas; one notch is 120. A leftover of one gesture must not join the next.
+            wheelIdle.restart()
             wheelDelta += event.angleDelta.y
-            if (Math.abs(wheelDelta) >= 120) {
-                tile.scrolled(wheelDelta > 0 ? -1 : 1)
-                wheelDelta = 0
-            }
+            const notches = Math.trunc(wheelDelta / 120)
+            for (let i = 0; i < Math.abs(notches); i++)
+                tile.scrolled(notches > 0 ? -1 : 1)
+            wheelDelta -= notches * 120
             event.accepted = true
         }
     }
+    Timer { id: wheelIdle; interval: 300; onTriggered: glyph.wheelDelta = 0 }
+    // A tile's DropArea takes the drag from the dock's own, so the tile must keep the dock revealed itself.
+    DockHold { dock: tile.dock; active: fileDrop.containsDrag }
     DropArea {
+        id: fileDrop
         enabled: tile.acceptsFileDrops
         anchors.fill: parent
         onEntered: event => { event.accepted = event.hasUrls }

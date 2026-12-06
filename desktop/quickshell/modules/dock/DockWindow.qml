@@ -60,27 +60,53 @@ PanelWindow {
     }
 
     property int openPopups: 0
-    property string lastActiveWindow: ""
-    // The click that opens a menu already moves the keyboard to this surface, so the window that lost it is remembered continuously.
     readonly property bool keyboardHere: contentItem.Window.active
+    // The window that was active before the dock took the keyboard. Only a loss that coincides with the dock
+    // getting the keyboard is the dock's doing; a click on the desktop or a switch to an empty desktop is not.
+    property string activeWindow: ""
+    property string lostWindow: ""
+    property bool lostToDock: false
+    property double lostAt: 0
+    property double keyboardAt: 0
+    function forgetLostWindow() { lostWindow = ""; lostToDock = false }
+    function checkLostToDock() {
+        if (!lostWindow || lostToDock || !keyboardHere) return
+        if (Math.abs(lostAt - keyboardAt) <= 1000) lostToDock = true
+        else forgetLostWindow()
+    }
     onOpenPopupsChanged: restoreFocus.restart()
-    onKeyboardHereChanged: restoreFocus.restart()
+    onKeyboardHereChanged: {
+        if (keyboardHere) { keyboardAt = Date.now(); checkLostToDock() }
+        restoreFocus.restart()
+    }
     Connections {
         target: panel.taskService.tasks
         function onActiveTaskChanged() {
             const id = panel.taskService.windowId(panel.taskService.tasks.activeTask)
-            if (id) panel.lastActiveWindow = id
+            if (id) {
+                panel.activeWindow = id
+                panel.forgetLostWindow()
+            } else if (panel.activeWindow) {
+                panel.lostWindow = panel.activeWindow
+                panel.lostAt = Date.now()
+                panel.activeWindow = ""
+                panel.checkLostToDock()
+            }
         }
     }
     Timer {
         id: restoreFocus
         interval: 120
         onTriggered: {
+            if (!panel.lostToDock || panel.openPopups > 0) return
             const tasks = panel.taskService.tasks
-            if (!panel.keyboardHere || panel.openPopups > 0 || tasks.activeTask.valid || !panel.lastActiveWindow) return
-            const index = panel.taskService.windowIndex(panel.lastActiveWindow)
-            // A window hidden from the menu stays hidden.
-            if (index.valid && !tasks.data(index, TaskManager.AbstractTasksModel.IsMinimized)) tasks.requestActivate(index)
+            const index = panel.taskService.windowIndex(panel.lostWindow)
+            const roles = TaskManager.AbstractTasksModel
+            // A window hidden from the menu stays hidden; another desktop or activity is not worth a switch.
+            const restorable = panel.keyboardHere && !tasks.activeTask.valid && index.valid
+                && !tasks.data(index, roles.IsMinimized) && panel.taskService.isCurrent(index)
+            panel.forgetLostWindow()
+            if (restorable) tasks.requestActivate(index)
         }
     }
     readonly property bool hidden: autoHide.hidden
@@ -142,6 +168,8 @@ PanelWindow {
             id: fileDrag
             anchors.fill: parent
             onEntered: event => { event.accepted = event.hasUrls }
+            // Nothing happens on the bare plate, so the source must not be told the file was taken.
+            onDropped: event => { event.accepted = false }
         }
     }
     HoverHandler {
@@ -186,7 +214,7 @@ PanelWindow {
                 DockTile {
                     dock: panel; title: I18n.strings.applications
                     icon: "view-app-grid"; menu: settings
-                    onActivated: panel.applicationsRequested()
+                    onActivated: { panel.forgetLostWindow(); panel.applicationsRequested() }
                 }
                 Repeater {
                     id: taskItems

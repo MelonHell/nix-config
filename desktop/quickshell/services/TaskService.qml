@@ -68,6 +68,18 @@ Scope {
         return applications.data(index, roles.IsMinimizable) && !applications.data(index, roles.IsMinimized)
     }
 
+    // Whether the window is on the current virtual desktop and activity.
+    function isCurrent(index): bool {
+        const roles = TaskManager.AbstractTasksModel
+        const screen = applications.data(index, roles.ScreenGeometry)
+        const desktop = (screen ? desktops.currentDesktopByScreenGeometry(screen) : null) ?? desktops.currentDesktop
+        const windowDesktops = applications.data(index, roles.VirtualDesktops) ?? []
+        if (desktop && windowDesktops.length && !windowDesktops.includes(desktop)) return false
+
+        const windowActivities = applications.data(index, roles.Activities) ?? []
+        return !(activities.currentActivity && windowActivities.length && !windowActivities.includes(activities.currentActivity))
+    }
+
     function otherVisibleWindows(row: int): var {
         const roles = TaskManager.AbstractTasksModel
         const selected = applications.makeModelIndex(row)
@@ -86,13 +98,7 @@ Scope {
                 const pid = Number(applications.data(index, roles.AppPid))
                 if (pid === Quickshell.processId || !canHideWindow(index)) continue
 
-                const screen = applications.data(index, roles.ScreenGeometry)
-                const desktop = (screen ? desktops.currentDesktopByScreenGeometry(screen) : null) ?? desktops.currentDesktop
-                const windowDesktops = applications.data(index, roles.VirtualDesktops) ?? []
-                if (desktop && windowDesktops.length && !windowDesktops.includes(desktop)) continue
-
-                const windowActivities = applications.data(index, roles.Activities) ?? []
-                if (activities.currentActivity && windowActivities.length && !windowActivities.includes(activities.currentActivity)) continue
+                if (!isCurrent(index)) continue
                 result.push(window)
             }
         }
