@@ -84,7 +84,7 @@ Quickshell использует экспортированные кривые Б
 
 ### Быстрая правка в виртуалке
 
-Из корня рабочего дерева запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Сохраняйте файлы в `desktop/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Ошибки видны внутри ВМ через `journalctl --user -fu new-ui-dock`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
+Из корня рабочего дерева запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Сохраняйте файлы в `desktop/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Копирование и компиляция идут в службе `new-ui-dev-sync` (только ВМ), оболочка работает в `new-ui-dock`; ошибки видны внутри ВМ через `journalctl --user -fu new-ui-dev-sync -u new-ui-dock`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
 
 ### Снимки без окна
 

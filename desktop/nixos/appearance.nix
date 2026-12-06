@@ -1,5 +1,6 @@
 { apple-fonts, sequoiaTheme }:
 {
+  config,
   lib,
   pkgs,
   sequoiaAppearance,
@@ -25,57 +26,59 @@ let
       '';
 in
 {
-  fonts = {
-    packages = with apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
-      sf-pro
-      sf-mono
-      appleColorEmoji
-    ];
-    fontconfig.defaultFonts = {
-      sansSerif = lib.mkBefore [ sequoiaTheme.fonts.general.family ];
-      monospace = lib.mkBefore [ sequoiaTheme.fonts.fixedWidth.family ];
-      emoji = lib.mkBefore [
-        "Apple Color Emoji"
-        "Noto Color Emoji"
+  config = lib.mkIf config.sequoia.enable {
+    fonts = {
+      packages = with apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
+        sf-pro
+        sf-mono
+        appleColorEmoji
       ];
+      fontconfig.defaultFonts = {
+        sansSerif = lib.mkBefore [ sequoiaTheme.fonts.general.family ];
+        monospace = lib.mkBefore [ sequoiaTheme.fonts.fixedWidth.family ];
+        emoji = lib.mkBefore [
+          "Apple Color Emoji"
+          "Noto Color Emoji"
+        ];
+      };
     };
+
+    environment.systemPackages = [
+      sequoiaTheme
+      sequoiaTheme.decoration
+      sequoiaTheme.gtkTheme
+      loginScreen
+      pkgs.kdePackages.plasma-nm
+      pkgs.apple-cursor
+      pkgs.qt6Packages.qtstyleplugin-kvantum
+      (pkgs.callPackage ../packages/kde-rounded-corners { })
+      (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
+    ];
+
+    services.displayManager.sddm = {
+      theme = loginScreen.themeName;
+      extraPackages = [ pkgs.kdePackages.plasma-nm ];
+      settings.Theme = {
+        CursorTheme = sequoiaTheme.cursorTheme;
+        CursorSize = appearance.metrics.cursorSize;
+      };
+    };
+
+    programs.dconf.profiles.user.databases = [ { settings = sequoiaTheme.gtkDconfSettings; } ];
+
+    environment.etc =
+      lib.mapAttrs' (
+        file: groups:
+        lib.nameValuePair "xdg/${file}" {
+          # kscreenlockerrc nests groups as [A][B], which the default section escaping would break.
+          text = lib.generators.toINI { mkSectionName = name: name; } groups;
+        }
+      ) (removeAttrs sequoiaTheme.kdeSettings.system [ "kdeglobals" ])
+      // {
+        # The generated file also carries the palette and fonts.
+        "xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
+        # The patched Plasma lock screen links its artwork from here.
+        "sequoia/session".source = sequoiaTheme.sessionArtwork;
+      };
   };
-
-  environment.systemPackages = [
-    sequoiaTheme
-    sequoiaTheme.decoration
-    sequoiaTheme.gtkTheme
-    loginScreen
-    pkgs.kdePackages.plasma-nm
-    pkgs.apple-cursor
-    pkgs.qt6Packages.qtstyleplugin-kvantum
-    (pkgs.callPackage ../packages/kde-rounded-corners { })
-    (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
-  ];
-
-  services.displayManager.sddm = {
-    theme = loginScreen.themeName;
-    extraPackages = [ pkgs.kdePackages.plasma-nm ];
-    settings.Theme = {
-      CursorTheme = sequoiaTheme.cursorTheme;
-      CursorSize = appearance.metrics.cursorSize;
-    };
-  };
-
-  programs.dconf.profiles.user.databases = [ { settings = sequoiaTheme.gtkDconfSettings; } ];
-
-  environment.etc =
-    lib.mapAttrs' (
-      file: groups:
-      lib.nameValuePair "xdg/${file}" {
-        # kscreenlockerrc nests groups as [A][B], which the default section escaping would break.
-        text = lib.generators.toINI { mkSectionName = name: name; } groups;
-      }
-    ) (removeAttrs sequoiaTheme.kdeSettings.system [ "kdeglobals" ])
-    // {
-      # The generated file also carries the palette and fonts.
-      "xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
-      # The patched Plasma lock screen links its artwork from here.
-      "sequoia/session".source = sequoiaTheme.sessionArtwork;
-    };
 }

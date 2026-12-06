@@ -96,15 +96,17 @@ let
   );
 in
 {
-  config.programs.firefox.package = lib.mkIf config.programs.firefox.enable (
-    lib.mkDefault (
-      pkgs.firefox.overrideAttrs (previous: {
-        buildCommand = previous.buildCommand + ''
-          ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${stylesheets} ${buttonAssets} ${./chromefox/icons}
-          install -Dm644 -t "$out/share/doc/sequoia-firefox" ${buttonAssets}/{LICENSE,README.md}
-          install -Dm644 ${./chromefox/LICENSE} "$out/share/doc/sequoia-firefox/ChromeFox-LICENSE"
-        '';
-      })
-    )
-  );
+  config.programs.firefox.package =
+    lib.mkIf (config.sequoia.enable && config.programs.firefox.enable)
+      (
+        lib.mkDefault (
+          pkgs.firefox.overrideAttrs (previous: {
+            buildCommand = previous.buildCommand + ''
+              ${pkgs.python3}/bin/python ${./patch-omni.py} "$out/lib/firefox" ${stylesheets} ${buttonAssets} ${./chromefox/icons}
+              install -Dm644 -t "$out/share/doc/sequoia-firefox" ${buttonAssets}/{LICENSE,README.md}
+              install -Dm644 ${./chromefox/LICENSE} "$out/share/doc/sequoia-firefox/ChromeFox-LICENSE"
+            '';
+          })
+        )
+      );
 }

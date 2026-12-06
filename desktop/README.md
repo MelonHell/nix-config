@@ -19,6 +19,8 @@ modules = [
 nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager; };
 ```
 
+Опция `sequoia.enable` (по умолчанию `true`) включает весь рабочий стол: Plasma, SDDM, оформление, оболочку, Firefox и Home Manager. При `false` модуль ничего не настраивает.
+
 ## Где вносить изменения
 
 - Палитра, шрифты и размеры общие для QuickShell и нативных тем. [Appearance.mjs](quickshell/design/Appearance.mjs)

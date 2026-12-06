@@ -1,15 +1,38 @@
 import asyncio
 import sys
 
+from dbus_next import DBusError
 from dbus_next.aio import MessageBus
+
+# The session may still be starting: plasma-kglobalaccel and plasmashell register late.
+READY_TIMEOUT = 60
+
+
+async def until_ready(attempt):
+    async with asyncio.timeout(READY_TIMEOUT):
+        while True:
+            try:
+                return await attempt()
+            except DBusError as error:
+                print("waiting for KDE:", error.text, file=sys.stderr, flush=True)
+                await asyncio.sleep(1)
 
 
 async def configure(desktop_id):
     bus = await MessageBus().connect()
     service = "org.kde.kglobalaccel"
     path = "/kglobalaccel"
-    proxy = bus.get_proxy_object(service, path, await bus.introspect(service, path))
-    shortcuts = proxy.get_interface("org.kde.KGlobalAccel")
+
+    async def connect():
+        proxy = bus.get_proxy_object(service, path, await bus.introspect(service, path))
+        shortcuts = proxy.get_interface("org.kde.KGlobalAccel")
+        # Plasma's own Meta binding exists only once its component is registered;
+        # moving Meta earlier would let that default claim it again afterwards.
+        if not any(name.endswith("/plasmashell") for name in await shortcuts.call_all_components()):
+            raise DBusError("org.kde.kglobalaccel.NoComponent", "plasmashell has not registered its shortcuts")
+        return shortcuts
+
+    shortcuts = await until_ready(connect)
 
     spotlight = [desktop_id, "_launch", "", ""]
     plasma_launcher = ["plasmashell", "activate application launcher", "", ""]
@@ -43,10 +66,5 @@ async def configure(desktop_id):
             await shortcuts.call_set_foreign_shortcut_keys(plasma_launcher, plasma_keys)
 
 
-async def main():
-    async with asyncio.timeout(5):
-        await configure(sys.argv[1])
-
-
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(configure(sys.argv[1]))
