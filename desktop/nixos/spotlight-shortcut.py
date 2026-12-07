@@ -27,6 +27,12 @@ async def configure(desktop_id):
     path = "/kglobalaccel"
 
     async def connect():
+        # A profile that already has a [plasmashell] section gets the component and action from the config,
+        # before plasmashell runs; only a live plasmashell shows that its own default is registered.
+        dbus_path = "/org/freedesktop/DBus"
+        dbus = bus.get_proxy_object("org.freedesktop.DBus", dbus_path, await bus.introspect("org.freedesktop.DBus", dbus_path))
+        if not await dbus.get_interface("org.freedesktop.DBus").call_name_has_owner("org.kde.plasmashell"):
+            raise DBusError("org.freedesktop.DBus.Error.ServiceUnknown", "plasmashell is not running yet")
         proxy = bus.get_proxy_object(service, path, await bus.introspect(service, path))
         shortcuts = proxy.get_interface("org.kde.KGlobalAccel")
         # Plasma registers its component before its actions, and the default Meta binding comes with the
