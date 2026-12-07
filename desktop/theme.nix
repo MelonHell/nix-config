@@ -26,6 +26,10 @@ in
       # The submodules take this as an argument, so it exists even when the desktop is disabled.
       _module.args.sequoiaAppearance = appearance;
     }
+    # Host home modules (keepassxc, window rules) write programs.plasma.*, so plasma-manager stays imported with the desktop off.
+    (lib.optionalAttrs (options ? home-manager) {
+      home-manager.sharedModules = [ plasma-manager.homeModules.plasma-manager ];
+    })
     (lib.mkIf config.sequoia.enable (
       {
         environment.systemPackages = lib.optional config.sequoia.apps.telegram.enable (
@@ -46,7 +50,6 @@ in
       // lib.optionalAttrs (options ? home-manager) {
         home-manager.sharedModules = [
           { _module.args.sequoiaAppearance = appearance; }
-          plasma-manager.homeModules.plasma-manager
           (import ./home { inherit sequoiaTheme; })
         ];
       }

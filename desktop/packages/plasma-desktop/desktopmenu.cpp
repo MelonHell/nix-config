@@ -43,11 +43,8 @@ bool DesktopMenu::open(QMenu *menu, QQuickItem *parent, const QPoint &globalPos)
         return false;
 
     const QString entry = QStringLiteral("modules/desktop/PlasmaMenu.qml");
-    const QString active = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation)
-        + QStringLiteral("/new-ui-shell/") + entry;
-    const QString entryPath = QFileInfo::exists(active) ? active : QStandardPaths::locate(
-        QStandardPaths::GenericConfigLocation, QStringLiteral("quickshell/new-ui/") + entry);
-    const QString path = QFileInfo(entryPath).canonicalFilePath();
+    const QString path = QFileInfo(QStandardPaths::locate(
+        QStandardPaths::GenericConfigLocation, QStringLiteral("quickshell/new-ui/") + entry)).canonicalFilePath();
     if (path.isEmpty())
         return false;
 

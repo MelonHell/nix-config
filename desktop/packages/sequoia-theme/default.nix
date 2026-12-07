@@ -275,5 +275,5 @@ runCommand "sequoia-theme"
     package="$out/share/wallpapers/${wallpaperId}"
     install -Dm644 ${wallpaperMetadata} "$package/metadata.json"
     install -d "$package/contents/images"
-    ln -s ${wallpaper} "$package/contents/images/3840x2160.png"
+    ln -s ${wallpaper} "$package/contents/images/6144x3456.png"
   ''

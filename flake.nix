@@ -84,14 +84,26 @@
         };
       };
 
-      checks.x86_64-linux.quickshell = import ./desktop/checks {
-        inherit pkgs;
-        shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
-      };
-      checks.x86_64-linux.wayland-integration = import ./desktop/checks/wayland-integration.nix {
-        inherit inputs pkgs;
-        shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
-      };
+      checks.x86_64-linux =
+        let
+          shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
+          fromSystem =
+            name:
+            pkgs.lib.findFirst (
+              p: pkgs.lib.getName p == name
+            ) (throw name) plasmaPreview.config.environment.systemPackages;
+        in
+        import ./desktop/checks {
+          inherit pkgs shellConfig;
+          plasmaDesktop = plasmaPreview.pkgs.kdePackages.plasma-desktop;
+          sequoiaTheme = fromSystem "sequoia-theme";
+          sequoiaSddm = fromSystem "sequoia-sddm";
+        }
+        // {
+          wayland-integration = import ./desktop/checks/wayland-integration.nix {
+            inherit inputs pkgs shellConfig;
+          };
+        };
       formatter.x86_64-linux = pkgs.nixfmt;
     };
 }

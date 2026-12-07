@@ -13,6 +13,10 @@ stdenvNoCC.mkDerivation {
   inherit (kdePackages.plasma-desktop) version;
   src = "${kdePackages.plasma-desktop}/share/sddm/themes/breeze";
 
+  patchFlags = [
+    "-p1"
+    "-F0"
+  ];
   patches = [ ./layout.patch ];
   dontConfigure = true;
   dontBuild = true;

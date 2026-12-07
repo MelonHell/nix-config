@@ -6,18 +6,19 @@ from pathlib import Path
 from dbus_next import DBusError
 from dbus_next.aio import MessageBus
 
-# The session may still be starting: plasma-kglobalaccel and plasmashell register late.
-READY_TIMEOUT = 60
+# The session may still be starting: kglobalaccel and plasmashell register late.
+# One limit covers the wait and every D-Bus call, so a hung kglobalaccel fails the unit and systemd retries it.
+TIMEOUT = 90
+LAUNCHER_ACTION = "activate application launcher"
 
 
 async def until_ready(attempt):
-    async with asyncio.timeout(READY_TIMEOUT):
-        while True:
-            try:
-                return await attempt()
-            except DBusError as error:
-                print("waiting for KDE:", error.text, file=sys.stderr, flush=True)
-                await asyncio.sleep(1)
+    while True:
+        try:
+            return await attempt()
+        except DBusError as error:
+            print("waiting for KDE:", error.text, file=sys.stderr, flush=True)
+            await asyncio.sleep(1)
 
 
 async def configure(desktop_id):
@@ -28,16 +29,18 @@ async def configure(desktop_id):
     async def connect():
         proxy = bus.get_proxy_object(service, path, await bus.introspect(service, path))
         shortcuts = proxy.get_interface("org.kde.KGlobalAccel")
-        # Plasma's own Meta binding exists only once its component is registered;
-        # moving Meta earlier would let that default claim it again afterwards.
-        if not any(name.endswith("/plasmashell") for name in await shortcuts.call_all_components()):
-            raise DBusError("org.kde.kglobalaccel.NoComponent", "plasmashell has not registered its shortcuts")
+        # Plasma registers its component before its actions, and the default Meta binding comes with the
+        # launcher action. Moving Meta earlier would let that default claim it again afterwards.
+        component_path = await shortcuts.call_get_component("plasmashell")
+        component = bus.get_proxy_object(service, component_path, await bus.introspect(service, component_path))
+        if LAUNCHER_ACTION not in await component.get_interface("org.kde.kglobalaccel.Component").call_shortcut_names():
+            raise DBusError("org.kde.kglobalaccel.NoAction", "plasmashell has not registered its launcher action")
         return shortcuts
 
     shortcuts = await until_ready(connect)
 
     spotlight = [desktop_id, "_launch", "", ""]
-    plasma_launcher = ["plasmashell", "activate application launcher", "", ""]
+    plasma_launcher = ["plasmashell", LAUNCHER_ACTION, "", ""]
     # QKeySequence is a D-Bus struct containing an array of four Qt key codes.
     bare_meta = [[0x01000022, 0, 0, 0]]
 
@@ -96,7 +99,8 @@ async def main():
     marker = state_home / "quickshell/new-ui/spotlight-shortcut-v1"
     if marker.exists():
         return
-    await configure(sys.argv[1])
+    async with asyncio.timeout(TIMEOUT):
+        await configure(sys.argv[1])
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.touch()
 

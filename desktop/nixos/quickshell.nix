@@ -97,6 +97,8 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        # Above the script's own 90 s limit, so a hung D-Bus call still ends the unit.
+        TimeoutStartSec = 120;
         ExecStart = "${shellPython}/bin/python3 ${./spotlight-shortcut.py} ${spotlightDesktopId}";
         Restart = "on-failure";
         RestartSec = 2;

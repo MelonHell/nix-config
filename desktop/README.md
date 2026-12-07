@@ -27,7 +27,7 @@ nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager;
 - Общие элементы интерфейса экспортирует [qs.design](quickshell/design/qmldir). Панели и окна связывают их с действиями в [modules/](quickshell/modules/), состоянием устройств и окон владеют [services/](quickshell/services/). Помощники D-Bus находятся в [helpers/](helpers/).
 - Исходники тем, плагины и патчи KDE лежат в [packages/](packages/). Их устанавливают [модули NixOS](nixos/), пользовательское оформление применяют [модули Home Manager](home/).
 - GTK3 и GTK4 используют [CSS Sequoia](packages/sequoia-gtk/) поверх стандартных стилей GTK. Кнопки окон GTK, KWin и Firefox берут рисунки из [одного источника](packages/window-buttons/). Системный набор значков — WhiteSur-dark.
-- [Firefox](apps/firefox/) получает оформление для всех профилей при сборке. Оно действует в тёмном режиме системной темы и во встроенной тёмной теме. [AyuGram](apps/telegram/) использует ту же палитру.
+- [Firefox](apps/firefox/) получает оформление для всех профилей при сборке. Оно действует в тёмном режиме системной темы и во встроенной тёмной теме. [AyuGram](apps/telegram/) использует ту же палитру; её тему ставит `sequoia.apps.telegram.enable = true` (по умолчанию выключено).
 
 ### Цветовые роли
 
@@ -46,6 +46,6 @@ nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager;
 
 Тема Firefox ставит горизонтальные вкладки и кнопки окна в верхний ряд. Активная вкладка соединяется с панелью навигации, ниже идут закладки. У адресной строки скруглённая заливка без обводки. Ширину вкладок ограничивает Firefox, вертикальные вкладки используют штатную компоновку.
 
-В AyuGram один раз откройте **Настройки → Настройки чатов → Фон чата → Выбрать файл**, укажите `/run/current-system/sw/share/themes/Sequoia.tdesktop-theme` и подтвердите применение. После обновления конфигурации клиент перечитает файл по этому пути при следующем запуске.
+После включения `sequoia.apps.telegram.enable` в AyuGram один раз откройте **Настройки → Настройки чатов → Фон чата → Выбрать файл**, укажите `/run/current-system/sw/share/themes/Sequoia.tdesktop-theme` и подтвердите применение. После обновления конфигурации клиент перечитает файл по этому пути при следующем запуске.
 
 Для предпросмотра с горячей перезагрузкой запустите из корня этого репозитория `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. [Референсы и работа с превью](REFERENCES.md) · [План оболочки](SHELL-ROADMAP.md)
