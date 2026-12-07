@@ -59,6 +59,8 @@ Controls.MenuBar {
 
     delegate: Controls.MenuBarItem {
         id: heading
+        readonly property bool popupActive: menu?.contentItem?.Window.window?.active ?? false
+        onPopupActiveChanged: if (popupActive) PopupFocus.capture(bar)
         height: bar.height
         hoverEnabled: true
         padding: 0
@@ -81,7 +83,7 @@ Controls.MenuBar {
         Connections {
             target: heading.menu
             function onAboutToShow() { bar.beginMenuSession() }
-            function onOpened() { if (heading.menu.contentItem?.Window.window?.active) PopupFocus.capture(bar) }
+            function onOpened() { if (heading.popupActive) PopupFocus.capture(bar) }
         }
         contentItem: Item {
             implicitWidth: Math.ceil(metrics.tightBoundingRect.width)

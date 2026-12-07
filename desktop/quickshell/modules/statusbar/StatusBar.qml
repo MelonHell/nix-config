@@ -20,8 +20,8 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    // Native popups get keyboard input through their grab. Activating the panel clears the active task.
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // Keep Qt active between native popup windows when hovering across menu headings.
+    WlrLayershell.keyboardFocus: appBar.menuSession ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
         height: Math.max(autoHide.revealThickness, barRegion.height)
