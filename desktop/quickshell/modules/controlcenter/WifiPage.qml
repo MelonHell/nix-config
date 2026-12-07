@@ -43,16 +43,14 @@ ColumnLayout {
     }
     Component.onDestruction: NetworkStatus.closeWifiPage()
 
-    ShellToggleRow {
+    ConnectivityHeader {
+        Layout.fillWidth: true
         label: I18n.strings.wifi
         toggleEnabled: page.radioAvailable
         checked: page.radioOn
+        status: page.statusMessage
+        statusVisible: !page.passwordNetwork
         onToggled: checked => Networking.wifiEnabled = checked
-    }
-
-    ShellStatusText {
-        visible: !page.passwordNetwork && text.length > 0
-        text: page.statusMessage
     }
 
     Repeater {

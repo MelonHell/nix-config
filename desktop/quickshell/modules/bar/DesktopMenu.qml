@@ -3,6 +3,7 @@ import QtCore
 import NewUi.Launcher
 import qs.design
 import qs.i18n
+import qs.services
 
 ShellMenu {
     id: desktopMenu

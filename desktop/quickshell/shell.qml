@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.design
 import qs.settings
 import qs.modules.dock
-import qs.modules.statusbar
+import qs.modules.bar
 import qs.modules.spotlight
 import qs.modules.notifications as Notifications
 import qs.services

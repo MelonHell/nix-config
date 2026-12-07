@@ -10,11 +10,11 @@
     "notifications/NotificationCard.qml": "AbstractButton for the card hit area",
     "spotlight/Spotlight.qml": "ButtonGroup for the mode switch and Popup.Item for the hint",
     "spotlight/SpotlightEntry.qml": "ItemDelegate for the result row",
-    "statusbar/ApplicationBar.qml": "MenuBar and MenuBarItem: the application menu bar has no kit counterpart",
-    "statusbar/CalendarPopup.qml": "DayOfWeekRow and MonthGrid",
-    "statusbar/CaptureActivityButton.qml": "Label in the capture rows",
-    "statusbar/FileOperationRow.qml": "Label and ProgressBar",
-    "statusbar/FileOperationsButton.qml": "Label in the operation summary",
-    "statusbar/RemovableDevicesButton.qml": "Label in the device rows"
+    "bar/ApplicationBar.qml": "MenuBar and MenuBarItem: the application menu bar has no kit counterpart",
+    "statusitems/CalendarPopup.qml": "DayOfWeekRow and MonthGrid",
+    "statusitems/CaptureActivityButton.qml": "Label in the capture rows",
+    "statusitems/FileOperationRow.qml": "Label and ProgressBar",
+    "statusitems/FileOperationsButton.qml": "Label in the operation summary",
+    "statusitems/RemovableDevicesButton.qml": "Label in the device rows"
   }
 }

@@ -23,7 +23,8 @@ ColumnLayout {
         SystemStatus.settings("kcm_bluetooth");
     }
 
-    ShellToggleRow {
+    ConnectivityHeader {
+        Layout.fillWidth: true
         label: I18n.strings.bluetooth
         toggleEnabled: !!page.adapter && !page.blocked && !page.powerChanging
         checked: page.radioOn
@@ -31,10 +32,7 @@ ColumnLayout {
             if (page.adapter)
                 page.adapter.enabled = checked;
         }
-    }
-
-    ShellStatusText {
-        text: !page.adapter ? I18n.strings.bluetoothUnavailable
+        status: !page.adapter ? I18n.strings.bluetoothUnavailable
             : page.blocked ? I18n.strings.bluetoothBlocked
             : page.adapter.state === BluetoothAdapterState.Enabling ? I18n.strings.bluetoothTurningOn
             : page.adapter.state === BluetoothAdapterState.Disabling ? I18n.strings.bluetoothTurningOff

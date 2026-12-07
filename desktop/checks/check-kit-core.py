@@ -4,7 +4,8 @@ import re
 import sys
 from pathlib import Path
 
-FORBIDDEN = re.compile(r"^\s*import\s+(Quickshell|qs|NewUi)\b", re.MULTILINE)
+IMPORT = re.compile(r"^\s*import\s+([A-Za-z][\w.]*)", re.MULTILINE)
+ALLOWED = {"QtQuick", "QtQuick.Controls.Basic", "QtQuick.Layouts", "QtQuick.Shapes"}
 RELATIVE = re.compile(r'^\s*import\s+"([^"]+)"', re.MULTILINE)
 
 
@@ -16,8 +17,9 @@ def main(design):
     own = {Path(name).stem for name in core}
     for name in core:
         text = (design / name).read_text()
-        if FORBIDDEN.search(text):
-            sys.exit(f"design/{name} is in the kit core and must not import Quickshell, qs.* or NewUi.*")
+        foreign = sorted(set(IMPORT.findall(text)) - ALLOWED)
+        if foreign:
+            sys.exit(f"design/{name} is in the kit core and imports {', '.join(foreign)}; only {', '.join(sorted(ALLOWED))} are allowed")
         for target in RELATIVE.findall(text):
             if target not in core:
                 sys.exit(f"design/{name} imports {target}, which is not in the kit core")

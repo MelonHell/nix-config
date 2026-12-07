@@ -162,11 +162,12 @@
   - Одно правило для синглтонов: службы — синглтоны в `services/`, без копий на каждый экран.
   - Службы без i18n: тексты формирует UI.
   - Состояние уведомлений в UI (раскрытие, ответ) отделить от службы.
-- **B4b.**
-  - `modules/statusbar` → `bar/`, `controlcenter/` и `statusitems/`.
+- **B4b — сделано.**
+  - `modules/statusbar` → `bar/` (панель, меню приложения, экспортированные меню), `controlcenter/` (пункт управления, страницы, `ConnectivityHeader`) и `statusitems/` (трей, часы и календарь, захват, файловые операции, накопители, звук, `StatusPopupController`). Зависимости: `bar` → остальные, `statusitems` → `controlcenter` и `notifications`.
   - `SystemStatus` → `services/`; `NotificationReply` — отдельным компонентом.
-  - «Язык» переезжает из `DockSettingsMenu` в меню панели (D6.3). **Видно владельцу.**
-  - B27: `WifiController`, `BluetoothController`, `OperationTracker` и `ConnectivityHeader` вместо логики в страницах. Нужен прогон на железе.
+  - «Язык» переехал из `DockSettingsMenu` в меню Apple панели (D6.3). **Видно владельцу.**
+  - B27: контроллеры Wi-Fi и Bluetooth — это `NetworkStatus` и `BluetoothService` (перенос автора); общий `OperationTracker` (имя, код ошибки, лимит 30 с) и `ConnectivityHeader` добавлены. Нужен прогон на железе.
+  - Замечания ревью B3b: `session-qml` краснеет на `TypeError`/`ReferenceError`; `session-roots` грузит `MainBlock` и SDDM `Main` (`LockScreenUi` вне `kscreenlocker_greet` не грузится); `check-kit-core.py` держит белый список импортов.
 - **B4c — настройки (решение 7).**
   - **Где хранятся:**
     - конфиг `~/.config/sequoia-shell/config.json`: язык, размер значков, режим видимости, увеличение, вид стопки;

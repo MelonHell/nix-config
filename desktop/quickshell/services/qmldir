@@ -15,6 +15,7 @@ singleton PopupFocus 1.0 PopupFocus.qml
 singleton RemovableDevices 1.0 RemovableDevices.qml
 ServiceProcess 1.0 ServiceProcess.qml
 singleton SystemState 1.0 SystemState.qml
+singleton SystemStatus 1.0 SystemStatus.qml
 singleton TaskService 1.0 TaskService.qml
 singleton ScreenService 1.0 ScreenService.qml
 singleton ThumbnailRequests 1.0 ThumbnailRequests.qml
@@ -22,3 +23,4 @@ singleton DockIndicators 1.0 DockIndicators.qml
 singleton RecentApps 1.0 RecentApps.qml
 singleton WindowCommands 1.0 WindowCommands.qml
 singleton NotificationCenterState 1.0 NotificationCenterState.qml
+OperationTracker 1.0 OperationTracker.qml

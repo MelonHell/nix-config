@@ -58,11 +58,5 @@ DockMenu {
         current: DockPreferences.stackView
         onPicked: value => DockPreferences.stackView = value
     }
-    RadioMenu {
-        title: I18n.strings.language
-        labels: I18n.languages.map(code => I18n.catalogs[code].nativeName)
-        current: I18n.languages.indexOf(I18n.language)
-        onPicked: index => I18n.selectLanguage(I18n.languages[index])
-    }
     ShellMenuItem { text: I18n.strings.addFolder; onTriggered: settings.dock.chooseFolder() }
 }

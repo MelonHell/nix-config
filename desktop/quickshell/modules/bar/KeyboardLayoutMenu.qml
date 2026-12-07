@@ -1,6 +1,7 @@
 import QtQuick
 import qs.design
 import qs.i18n
+import qs.services
 
 RadioMenu {
     id: layouts

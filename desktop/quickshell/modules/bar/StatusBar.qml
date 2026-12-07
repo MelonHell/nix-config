@@ -5,6 +5,8 @@ import Quickshell.Wayland
 import qs.design
 import qs.i18n
 import qs.services
+import qs.modules.controlcenter
+import qs.modules.statusitems
 
 ShellWindow {
     id: panel

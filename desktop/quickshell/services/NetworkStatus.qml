@@ -33,10 +33,8 @@ Singleton {
     property WifiNetwork confirmNetwork: null
     property bool disconnecting: false
     property bool triedPassword: false
-    property string operationName: ""
-    // A code (connectFailed, disconnectFailed, ...); I18n.operationError turns it into text.
-    property string error: ""
-    property string errorSubject: ""
+    readonly property string error: operation.error
+    readonly property string errorSubject: operation.errorSubject
 
     function hasPersonalSecurity(network: WifiNetwork): bool {
         return network.security === WifiSecurityType.WpaPsk || network.security === WifiSecurityType.Wpa2Psk
@@ -46,7 +44,7 @@ Singleton {
     function pick(network: WifiNetwork): bool {
         if (!wifiOn || pendingNetwork || network.stateChanging)
             return true;
-        error = "";
+        operation.error = "";
         passwordNetwork = null;
         // A stray click on the connected network must not drop the link.
         if (network.connected && confirmNetwork !== network) {
@@ -68,13 +66,12 @@ Singleton {
     function startOperation(network: WifiNetwork, psk: string) {
         if (!wifiOn || pendingNetwork || !network || network.stateChanging || !networks.includes(network))
             return;
-        error = "";
+        operation.error = "";
         disconnecting = network.connected;
         triedPassword = psk.length > 0;
-        operationName = network.name;
         pendingNetwork = network;
         passwordNetwork = null;
-        operationTimeout.restart();
+        operation.begin(network.name);
         if (disconnecting)
             network.disconnect();
         else if (triedPassword)
@@ -84,11 +81,8 @@ Singleton {
     }
 
     function finishOperation(code: string) {
-        operationTimeout.stop();
         pendingNetwork = null;
-        error = code;
-        errorSubject = code ? operationName : "";
-        operationName = "";
+        operation.finish(code);
     }
 
     function reset() {
@@ -100,7 +94,7 @@ Singleton {
     function selectedNetworkChanged() {
         if (passwordNetwork && !wifi?.networks.values.includes(passwordNetwork))
             passwordNetwork = null;
-        if (wifiOn && operationTimeout.running && (!pendingNetwork || !wifi?.networks.values.includes(pendingNetwork)))
+        if (wifiOn && operation.running && (!pendingNetwork || !wifi?.networks.values.includes(pendingNetwork)))
             finishOperation("connectionUnavailable");
     }
 
@@ -118,10 +112,9 @@ Singleton {
         onTriggered: status.confirmNetwork = null
     }
 
-    Timer {
-        id: operationTimeout
-        interval: 30000
-        onTriggered: status.finishOperation(status.disconnecting ? "disconnectFailed" : "connectFailed")
+    OperationTracker {
+        id: operation
+        onTimedOut: status.finishOperation(status.disconnecting ? "disconnectFailed" : "connectFailed")
     }
 
     Connections {

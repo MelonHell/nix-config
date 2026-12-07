@@ -17,6 +17,35 @@ let
     pkgs.kdePackages.ki18n
     pkgs.kdePackages.kirigami.unwrapped
   ];
+  # What the lock screen and SDDM roots import beyond that: Breeze components, kscreenlocker and the rest of the Plasma stack.
+  rootImports = pkgs.lib.makeSearchPath "lib/qt-6/qml" (
+    [
+      qt.qtdeclarative
+      qt.qtshadertools
+      qt.qt5compat
+      qt.qtvirtualkeyboard
+      pkgs.kdePackages.kirigami.unwrapped
+    ]
+    ++ (with pkgs.kdePackages; [
+      plasma-workspace
+      plasma-nm
+      ki18n
+      breeze
+      kscreenlocker
+      ksvg
+      kcmutils
+      kcoreaddons
+      libplasma
+      plasma-desktop
+      kconfig
+      kservice
+      kdeclarative
+      kitemmodels
+      kquickcharts
+      kwindowsystem
+      kirigami-addons
+    ])
+  );
   qmlcachegen = "${qt.qtdeclarative}/libexec/qmlcachegen";
   # Syntax and bytecode only: these files import KDE modules that the build sandbox lacks.
   compile = directory: ''
@@ -51,10 +80,29 @@ in
 
   # The session installs the kit core next to its own QML. A core that does not load leaves the lock screen
   # without a password field, so every installed file is created offscreen with the session's import paths.
+  # A binding that reads a missing field only logs a TypeError and still gives an object, so those lines fail too.
   session-qml = pkgs.runCommand "check-session-qml" { } ''
     export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
     export QML_IMPORT_PATH=${sessionImports} QT_PLUGIN_PATH=${qt.qtbase}/lib/qt-6/plugins
-    timeout 120 ${qt.qtdeclarative}/bin/qml ${./load-qml.qml} -- ${sequoiaTheme.sessionArtwork}/*.qml
+    timeout 120 ${qt.qtdeclarative}/bin/qml ${./load-qml.qml} -- ${sequoiaTheme.sessionArtwork}/*.qml > "$TMPDIR/log" 2>&1 \
+      || { cat "$TMPDIR/log"; exit 1; }
+    cat "$TMPDIR/log"
+    if grep -E 'TypeError|ReferenceError|is not a function|Unable to assign' "$TMPDIR/log"; then exit 1; fi
+    touch "$out"
+  '';
+
+  # The lock screen and SDDM roots load with the real Plasma modules and the installed kit. Their context
+  # (authenticator, sddm, userModel) belongs to the greeter, so only loading is checked, not the log.
+  # LockScreenUi is left out: ScreenLocker.ActiveScreenMonitor is registered by kscreenlocker_greet itself.
+  session-roots = pkgs.runCommand "check-session-roots" { } ''
+    export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
+    export QML_IMPORT_PATH=${rootImports} QT_PLUGIN_PATH=${qt.qtbase}/lib/qt-6/plugins
+    cp -r --no-preserve=mode ${plasmaDesktop}/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen lock
+    cp -r --no-preserve=mode ${sequoiaSddm}/share/sddm/themes/sequoia sddm
+    rm -f lock/session sddm/session
+    ln -s ${sequoiaTheme.sessionArtwork} lock/session
+    ln -s ${sequoiaTheme.sessionArtwork} sddm/session
+    timeout 120 ${qt.qtdeclarative}/bin/qml ${./load-qml.qml} -- "$PWD/lock/MainBlock.qml" "$PWD/sddm/Main.qml"
     touch "$out"
   '';
 

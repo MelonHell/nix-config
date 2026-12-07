@@ -17,29 +17,23 @@ Singleton {
 
     property BluetoothDevice pendingDevice: null
     property bool connecting: false
-    property string operationName: ""
-    // A code (connectFailed, disconnectFailed, ...); I18n.operationError turns it into text.
-    property string error: ""
-    property string errorSubject: ""
+    readonly property string error: operation.error
+    readonly property string errorSubject: operation.errorSubject
 
     function changeConnection(device: BluetoothDevice) {
         if (!radioOn || powerChanging || pendingDevice || device.blocked
             || device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting)
             return;
-        error = "";
+        operation.error = "";
         connecting = !device.connected;
-        operationName = device.name || device.address;
         pendingDevice = device;
-        operationTimeout.restart();
+        operation.begin(device.name || device.address);
         device.connected = connecting;
     }
 
     function finishOperation(code: string) {
-        operationTimeout.stop();
         pendingDevice = null;
-        error = code;
-        errorSubject = code ? operationName : "";
-        operationName = "";
+        operation.finish(code);
     }
 
     function checkOperation() {
@@ -56,14 +50,13 @@ Singleton {
             finishOperation(pendingDevice ? "connectionUnavailable" : "");
     }
     onDevicesChanged: {
-        if (radioOn && operationTimeout.running && (!pendingDevice || !devices.includes(pendingDevice)))
+        if (radioOn && operation.running && (!pendingDevice || !devices.includes(pendingDevice)))
             finishOperation("connectionUnavailable");
     }
 
-    Timer {
-        id: operationTimeout
-        interval: 30000
-        onTriggered: service.finishOperation(service.connecting ? "connectFailed" : "disconnectFailed")
+    OperationTracker {
+        id: operation
+        onTimedOut: service.finishOperation(service.connecting ? "connectFailed" : "disconnectFailed")
     }
 
     Connections {

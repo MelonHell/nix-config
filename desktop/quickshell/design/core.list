@@ -1,5 +1,6 @@
 # The kit core: files that the session (SDDM, lock screen, splash) installs next to its own QML.
-# They may import only QtQuick and use only each other: no Quickshell, qs.*, NewUi.* (check-kit-core.py).
+# They may import only QtQuick, QtQuick.Controls.Basic, QtQuick.Layouts and QtQuick.Shapes and use only each other:
+# no Quickshell, qs.*, NewUi.* (check-kit-core.py).
 Appearance.mjs
 ControlBackground.qml
 DynamicMenu.qml

@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.design
 import qs.i18n
+import qs.modules.controlcenter
+import qs.services
 
 StatusPopover {
     id: sound

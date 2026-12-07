@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import qs.design
 import qs.i18n
+import qs.services
 
 StatusPopover {
     id: calendar

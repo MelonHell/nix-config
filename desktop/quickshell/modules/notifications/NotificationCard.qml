@@ -75,7 +75,7 @@ FocusScope {
         const index = currentIndex()
         if (!canReply || !index || !feed.data(index, KDE.Notifications.HasReplyActionRole)) return
         replyTarget = replyRecipient(index)
-        replyField.forceActiveFocus(Qt.ShortcutFocusReason)
+        reply.focusField()
     }
 
     function replyRecipient(index) {
@@ -91,13 +91,12 @@ FocusScope {
 
     function cancelReply() {
         replyTarget = null
-        replyField?.clear()
+        reply?.clear()
     }
 
-    function submitReply() {
+    function submitReply(draft: string) {
         const index = currentIndex()
-        const draft = replyField.text.trim()
-        if (!draft || !replyTarget) return
+        if (!replyTarget) return
         if (stillAcceptsReply(index))
             feed.reply(index, draft, invokeBehavior)
         cancelReply()
@@ -277,35 +276,17 @@ FocusScope {
             }
         }
 
-        RowLayout {
+        NotificationReply {
+            id: reply
             Layout.fillWidth: true
             visible: card.replying
-            spacing: 5
-            Keys.onEscapePressed: {
+            placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
+            submitText: card.entry?.replySubmitButtonText || I18n.strings.sendNotificationReply
+            submitMaxWidth: card.width / 3
+            onSubmitted: text => card.submitReply(text)
+            onCancelled: {
                 card.cancelReply()
                 card.forceActiveFocus(Qt.ShortcutFocusReason)
-            }
-
-            ShellTextField {
-                id: replyField
-                variant: ShellTextField.Inline
-                Layout.fillWidth: true
-                Layout.minimumWidth: 36
-                placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
-                Accessible.name: placeholderText
-                onAccepted: if (!inputMethodComposing) card.submitReply()
-            }
-            CapsuleButton {
-                Layout.maximumWidth: card.width / 3
-                text: card.entry?.replySubmitButtonText || I18n.strings.sendNotificationReply
-                enabled: !!replyField.text.trim()
-                onClicked: card.submitReply()
-            }
-            CapsuleButton {
-                round: true
-                symbol: "close"
-                Accessible.name: I18n.strings.cancel
-                onClicked: card.cancelReply()
             }
         }
     }
