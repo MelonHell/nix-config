@@ -15,17 +15,7 @@ Scope {
     property bool headingsReady: false
     property QtObject menuOwner: null
     property string menuWindowId: ""
-    property var pendingClick: null
-    readonly property bool hasWindow: tasks.activeTask.valid || menuWindowId !== "" || pendingClick !== null
-
-    Timer {
-        id: clickTimeout
-        interval: 2000
-        onTriggered: {
-            active.pendingClick = null
-            active.update()
-        }
-    }
+    readonly property bool hasWindow: tasks.activeTask.valid || menuWindowId !== ""
 
     function beginMenu(owner: QtObject, windowId: string): string {
         if (menuOwner && menuOwner !== owner) menuOwner.closeMenus()
@@ -45,17 +35,6 @@ Scope {
         return menuOwner === owner && menuWindowId ? taskService.windowIndex(menuWindowId) : null
     }
 
-    function clickAfterMenu(key: int, generation: int): void {
-        if (!menuWindowId) {
-            action("click", key, generation)
-            return
-        }
-        // Some exporters execute commands only when their window has regained focus.
-        pendingClick = { key, generation, windowId: menuWindowId }
-        clickTimeout.restart()
-        Qt.callLater(update)
-    }
-
     function update() {
         const index = tasks.activeTask
         if (menuOwner && taskService.windowId(index) !== menuWindowId) {
@@ -65,18 +44,10 @@ Scope {
             owner.closeMenus()
             endMenu(owner)
         }
-        if (pendingClick && !index.valid && taskService.windowIndex(pendingClick.windowId).valid) return
         const role = Tasks.AbstractTasksModel
+        name = index.valid ? String(tasks.data(index, role.AppName) || "") : ""
         const address = index.valid ? String(tasks.data(index, role.ApplicationMenuServiceName) || "") : ""
         const object = index.valid ? String(tasks.data(index, role.ApplicationMenuObjectPath) || "") : ""
-        if (pendingClick && !menuOwner) {
-            const click = pendingClick
-            pendingClick = null
-            clickTimeout.stop()
-            if (taskService.windowId(index) === click.windowId && address === service && object === path)
-                Qt.callLater(() => action("click", click.key, click.generation))
-        }
-        name = index.valid ? String(tasks.data(index, role.AppName) || "") : ""
         if (address === service && object === path) return
         service = address
         path = object
