@@ -25,6 +25,19 @@
   };
   boot.loader.efi.canTouchEfiVariables = true;
   fileSystems."/".options = [ "compress=zstd:3" ];
+  boot.zswap = {
+    enable = true;
+    maxPoolPercent = 25;
+    compressor = "zstd";
+    shrinkerEnabled = true;
+  };
+  boot.kernel.sysctl."vm.swappiness" = 100;
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 32 * 1024;
+    }
+  ];
   # Use NTFS-3G for the Data SSD because the kernel's ntfs3 driver hangs.
   boot.supportedFilesystems = [ "ntfs-3g" ];
   services.udisks2.settings."mount_options.conf"."/dev/disk/by-uuid/E258B88C58B86149".ntfs_drivers = [

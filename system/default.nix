@@ -9,11 +9,6 @@
 
   networking.networkmanager.enable = true;
 
-  zramSwap = {
-    enable = true;
-    memoryPercent = 50;
-  };
-
   time.timeZone = "Europe/Moscow";
   i18n.defaultLocale = "ru_RU.UTF-8";
 
