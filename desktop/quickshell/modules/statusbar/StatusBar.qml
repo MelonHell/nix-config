@@ -8,7 +8,6 @@ import qs.services
 
 ShellWindow {
     id: panel
-    required property ApplicationMenu application
     signal applicationsRequested()
     signal searchRequested()
     // Popovers take keyboard focus on demand; the plain menus below are only counted as open popups.
@@ -85,7 +84,6 @@ ShellWindow {
             boundsBehavior: Flickable.StopAtBounds
             ApplicationBar {
                 id: appBar
-                application: panel.application
                 onMenuSessionChanged: {
                     if (menuSession) popupController.show(appBar)
                     else popupController.hide(appBar)
@@ -133,7 +131,7 @@ ShellWindow {
                         ? Math.round(SystemStatus.battery.percentage * 100) : -1
                     batterySelected: power.visible
                     networkKind: NetworkStatus.networkIcon
-                    networkLabel: NetworkStatus.networkName
+                    networkLabel: I18n.networkName(NetworkStatus.networkName, NetworkStatus.networkIcon)
                     networkLevel: networkKind === "wifi" && NetworkStatus.network
                         ? Math.ceil(NetworkStatus.network.signalStrength * 4) : -1
                     networkSelected: controlCenter.visible && controlCenter.opener === networkAnchor

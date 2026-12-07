@@ -8,7 +8,6 @@ import Quickshell
 Singleton {
     id: focus
 
-    property TaskService taskService
     property string previousWindowId: ""
     property bool focusChanged: false
     readonly property var owners: new Set()
@@ -17,7 +16,7 @@ Singleton {
         if (owners.has(owner)) return
         // A restore still pending from a popup that has just closed keeps its window.
         if (owners.size === 0 && !previousWindowId) {
-            previousWindowId = taskService.windowId(taskService.tasks.activeTask)
+            previousWindowId = TaskService.windowId(TaskService.tasks.activeTask)
             focusChanged = false
         }
         owners.add(owner)
@@ -40,16 +39,16 @@ Singleton {
         if (owners.size > 0) return
         const id = previousWindowId
         previousWindowId = ""
-        const active = taskService.windowId(taskService.tasks.activeTask)
+        const active = TaskService.windowId(TaskService.tasks.activeTask)
         if (!id || focusChanged || (active && active !== id)) return
-        const index = taskService.windowIndex(id)
-        if (index.valid) taskService.tasks.requestActivate(index)
+        const index = TaskService.windowIndex(id)
+        if (index.valid) TaskService.tasks.requestActivate(index)
     }
 
     Connections {
-        target: focus.taskService?.tasks ?? null
+        target: TaskService.tasks ?? null
         function onActiveTaskChanged() {
-            const active = focus.taskService.windowId(focus.taskService.tasks.activeTask)
+            const active = TaskService.windowId(TaskService.tasks.activeTask)
             if (active && active !== focus.previousWindowId) focus.focusChanged = true
         }
     }

@@ -5,13 +5,12 @@ import qs.services
 QtObject {
     id: source
     required property QtObject populatedMenu
-    required property ApplicationMenu application
     required property int nodeId
     required property int generation
     property bool populated: false
     property bool watching: false
     property int openedGeneration: -1
-    readonly property var node: application?.entry(nodeId, application.headings)
+    readonly property var node: ApplicationMenu.entry(nodeId, ApplicationMenu.headings)
 
     readonly property ScriptModel items: ScriptModel {
         objectProp: "identity"
@@ -24,7 +23,7 @@ QtObject {
         if (!watching) {
             watching = true
             openedGeneration = generation
-            application?.action("open", nodeId, openedGeneration)
+            ApplicationMenu.action("open", nodeId, openedGeneration)
         }
     }
     function close() {
@@ -35,7 +34,7 @@ QtObject {
     function stopWatching() {
         if (watching) {
             watching = false
-            application?.action("close", nodeId, openedGeneration)
+            ApplicationMenu.action("close", nodeId, openedGeneration)
         }
     }
     Component.onDestruction: stopWatching()
@@ -43,7 +42,7 @@ QtObject {
     function submenuKey(entry) { return entry?.submenu ? entry.id : null }
     function createChild(parent, key) {
         const component = Qt.createComponent(Qt.resolvedUrl("DBusMenuAdapter.qml"))
-        return component.createObject(parent, {populatedMenu: parent, application, generation, nodeId: key})
+        return component.createObject(parent, {populatedMenu: parent, generation, nodeId: key})
     }
     function label(entry) { return entry.text }
     function separator(entry) { return entry.separator }
@@ -51,5 +50,5 @@ QtObject {
     function checkable(entry) { return entry.checkable }
     function checked(entry) { return entry.checked }
     function shortcut(entry) { return entry.shortcut }
-    function trigger(entry) { application?.action("click", entry.id, openedGeneration) }
+    function trigger(entry) { ApplicationMenu.action("click", entry.id, openedGeneration) }
 }

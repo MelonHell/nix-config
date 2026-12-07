@@ -12,7 +12,7 @@ ColumnLayout {
     spacing: 4
 
     ShellStatusText {
-        text: I18n.strings.primaryConnection.arg(NetworkStatus.networkName)
+        text: I18n.strings.primaryConnection.arg(I18n.networkName(NetworkStatus.networkName, NetworkStatus.networkIcon))
     }
     Repeater {
         model: NetworkStatus.devices

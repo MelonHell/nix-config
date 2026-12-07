@@ -119,7 +119,7 @@ StatusPopover {
                 Tile {
                     text: NetworkStatus.networkIcon === "wired" ? I18n.strings.wiredNetwork
                         : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
-                    detail: NetworkStatus.detailPage === "network" ? NetworkStatus.networkName
+                    detail: NetworkStatus.detailPage === "network" ? I18n.networkName(NetworkStatus.networkName, NetworkStatus.networkIcon)
                         : !NetworkStatus.wifiAvailable ? I18n.strings.wifiBlockedShort
                         : !NetworkStatus.wifiOn ? I18n.strings.offState
                         : NetworkStatus.wifiNetwork?.name || I18n.strings.disconnected
@@ -183,7 +183,7 @@ StatusPopover {
             VolumeControl { Layout.fillWidth: true }
             Tile {
                 text: I18n.strings.controlCenterSound
-                detail: AudioService.soundOutputName
+                detail: AudioService.soundOutputName || I18n.strings.noSoundOutput
                 opensPage: true
                 onClicked: center.page = "sound"
             }

@@ -7,7 +7,7 @@ import qs.i18n
 DockTile {
     id: tile
     required property FolderContents folder
-    title: folder.title
+    title: folder.trash ? I18n.strings.trash : folder.removable ? folder.name : I18n.strings.downloads
     icon: folder.trash ? (folder.fileCount ? "user-trash-full" : "user-trash")
                        : (folder.removable ? "folder" : "folder-download")
     menu: actions
@@ -35,7 +35,7 @@ DockTile {
         ShellMenuItem {
             visible: tile.folder.removable
             text: I18n.strings.removeFolder
-            onTriggered: tile.dock.folders.remove(tile.folder.folderUrl)
+            onTriggered: DockFolders.remove(tile.folder.folderUrl)
         }
         ShellMenuItem { text: I18n.strings.addFolder; onTriggered: tile.dock.chooseFolder() }
         ShellMenuItem { text: I18n.strings.dockSettings; onTriggered: tile.dock.configure() }

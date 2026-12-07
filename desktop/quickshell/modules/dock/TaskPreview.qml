@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic as Controls
 import qs.design
 import qs.i18n
 import org.kde.taskmanager as TaskManager
+import qs.services
 
 DockPopup {
     id: picker
@@ -14,7 +15,7 @@ DockPopup {
     implicitHeight: 139
     property var rows: []
     function windowRows() {
-        return taskTile.dock.taskService.windowsAt(taskTile.index)
+        return TaskService.windowsAt(taskTile.index)
     }
     function refresh() {
         if (!visible) return
@@ -38,9 +39,9 @@ DockPopup {
     onGrabFocusChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
     onRowsChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
     Connections {
-        target: picker.taskTile.dock.prefs
+        target: DockPreferences
         function onWindowPreviewsChanged() {
-            if (!picker.grabFocus && !picker.taskTile.dock.prefs.windowPreviews) picker.close()
+            if (!picker.grabFocus && !DockPreferences.windowPreviews) picker.close()
         }
     }
     Connections {
@@ -83,10 +84,9 @@ DockPopup {
             function reveal() { preview.positionViewAtIndex(index, ListView.Contain) }
             WindowThumbnail {
                 anchors { fill: parent; bottomMargin: 26; margins: 4 }
-                taskService: picker.taskTile.dock.taskService
                 uuid: card.modelData.uuid
                 icon: picker.taskTile.icon
-                capture: picker.visible && picker.taskTile.dock.prefs.windowPreviews
+                capture: picker.visible && DockPreferences.windowPreviews
                     && card.x + card.width > preview.contentX && card.x < preview.contentX + preview.width
             }
             ShellText {

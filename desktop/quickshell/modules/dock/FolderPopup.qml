@@ -7,7 +7,7 @@ import qs.i18n
 DockPopup {
     id: stack
     required property FolderContents folder
-    readonly property int viewMode: owner.dock.prefs.stackView
+    readonly property int viewMode: DockPreferences.stackView
     readonly property bool fan: !folder.trash && folder.fileCount > 0 && (viewMode === DockPreferences.Fan
         || (viewMode === DockPreferences.Automatic && folder.fileCount <= 6))
     readonly property bool asGrid: !fan && viewMode !== DockPreferences.List
@@ -25,7 +25,7 @@ DockPopup {
             ShellText {
                 width: parent.width - openFolder.width
                 anchors.verticalCenter: parent.verticalCenter
-                text: stack.folder.title; role: ShellText.Section; elide: Text.ElideRight
+                text: stack.owner.title; role: ShellText.Section; elide: Text.ElideRight
             }
             CapsuleButton {
                 id: openFolder; text: I18n.strings.openInDolphin

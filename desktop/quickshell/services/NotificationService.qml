@@ -2,24 +2,19 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.notificationmanager as Notifications
-import org.kde.taskmanager as TaskManager
 
 Singleton {
     id: service
 
-    property TaskService taskService
-    property QtObject activeCenter
     // Cards read it so that "today" turns into a date after midnight.
     readonly property SystemClock clock: SystemClock { precision: SystemClock.Minutes }
-    readonly property ShellScreen centerScreen: activeCenter?.targetScreen ?? null
-    // The open center covers the banners' place, so they stay hidden while it is shown.
-    readonly property bool centerOpen: !!centerScreen
     readonly property alias quiet: inhibition.quiet
     // Do-not-disturb from any source: the hour set in the shell, an application, a fullscreen window or mirrored screens.
     readonly property bool dnd: quiet || settings.notificationsInhibitedByApplication
         || (settings.inhibitNotificationsWhenFullscreen && settings.fullscreenFocused)
         || (settings.inhibitNotificationsWhenScreensMirrored && settings.screensMirrored)
-    readonly property bool inhibited: dnd || centerOpen
+    // The open center covers the banners' place, so they stay hidden while it is shown.
+    readonly property bool inhibited: dnd || NotificationCenterState.open
 
     readonly property Notifications.Settings settings: Notifications.Settings {
         onNotificationsInhibitedUntilChanged: service.refreshQuiet()
@@ -62,9 +57,9 @@ Singleton {
             return allowed
         }
 
-        onRowsInserted: if (service.centerOpen || !service.dnd) Qt.callLater(service.retireInhibitedPopups)
+        onRowsInserted: if (NotificationCenterState.open || !service.dnd) Qt.callLater(service.retireInhibitedPopups)
         onDataChanged: (first, last, roles) => {
-            if ((service.centerOpen || !service.dnd) && roles.length === 0)
+            if ((NotificationCenterState.open || !service.dnd) && roles.length === 0)
                 Qt.callLater(service.retireInhibitedPopups)
         }
     }
@@ -104,10 +99,13 @@ Singleton {
     onInhibitedChanged: syncServer()
     // What arrived during do-not-disturb returns to the popups once the urgencies allow it; it was never shown, so it expires.
     onDndChanged: if (!dnd) Qt.callLater(retireInhibitedPopups)
-    onCenterOpenChanged: {
-        if (centerOpen)
-            for (let row = popups.rowCount() - 1; row >= 0; row--)
-                expirePopup(popups.index(row, 0))
+    Connections {
+        target: NotificationCenterState
+        function onOpenChanged() {
+            if (NotificationCenterState.open)
+                for (let row = service.popups.rowCount() - 1; row >= 0; row--)
+                    service.expirePopup(service.popups.index(row, 0))
+        }
     }
 
     // KDE keeps expired notifications in its cache. Mark expired transient rows
@@ -206,46 +204,6 @@ Singleton {
             if (transientNotifications.data(index, Notifications.Notifications.ExpiredRole))
                 transientNotifications.setData(index, true, Notifications.Notifications.DismissedRole)
         }
-    }
-
-    // Rows of the dock model also include launchers of pinned applications; only windows count.
-    function applicationRow(desktopEntry: string): int {
-        const tasks = taskService?.tasks
-        const roles = TaskManager.AbstractTasksModel
-        if (!tasks || !desktopEntry) return -1
-        for (let row = 0; row < tasks.count; row++) {
-            const index = tasks.makeModelIndex(row)
-            if (tasks.data(index, roles.AppId) === desktopEntry + ".desktop"
-                    && (tasks.data(index, roles.IsWindow) || tasks.data(index, roles.IsGroupParent)))
-                return row
-        }
-        return -1
-    }
-
-    // Plasma's fallback for a notification without a default action: raise the application's window.
-    function activateApplication(desktopEntry: string): bool {
-        const row = applicationRow(desktopEntry)
-        if (row < 0) return false
-        const tasks = taskService.tasks
-        const roles = TaskManager.AbstractTasksModel
-        const parent = tasks.makeModelIndex(row)
-        let target = parent
-        if (tasks.data(parent, roles.IsGroupParent)) {
-            // The window highest in the stacking order is the one used last.
-            let topStacking = -1
-            target = null
-            for (let child = 0; child < tasks.rowCount(parent); child++) {
-                const index = tasks.makeModelIndex(row, child)
-                const stacking = tasks.data(index, roles.StackingOrder)
-                if (stacking > topStacking) {
-                    target = index
-                    topStacking = stacking
-                }
-            }
-        }
-        if (!target) return false
-        tasks.requestActivate(target)
-        return true
     }
 
     function clearHistory() {

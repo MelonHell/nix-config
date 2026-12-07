@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
-import qs.i18n
 
 Singleton {
     id: sound
@@ -14,7 +13,7 @@ Singleton {
     readonly property PwNode source: isSoundInput(Pipewire.defaultAudioSource) ? Pipewire.defaultAudioSource : null
     readonly property PwNodeAudio inputAudio: source?.ready ? source.audio : null
     readonly property list<PwNode> soundInputs: Pipewire.nodes.values.filter(node => isSoundInput(node))
-    readonly property string soundOutputName: soundDeviceName(sink) || I18n.strings.noSoundOutput
+    readonly property string soundOutputName: soundDeviceName(sink)
     readonly property int volume: Math.round(volumePercent((audio?.volume ?? 0) * 100))
     readonly property int inputVolume: Math.round(volumePercent((inputAudio?.volume ?? 0) * 100))
     readonly property string volumeIcon: {

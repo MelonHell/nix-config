@@ -3,6 +3,7 @@ import QtQml.Models
 import NewUi.Launcher
 import qs.design
 import qs.i18n
+import qs.services
 
 DockMenu {
     id: menu
@@ -17,7 +18,7 @@ DockMenu {
 
     function popupForTile(tile: Item, modifiers: int) {
         shiftHeld = !!(modifiers & Qt.ShiftModifier)
-        commands = dock.taskService.windowCommands(taskTile.index)
+        commands = WindowCommands.windowCommands(taskTile.index)
         popup(tile, Math.round(taskTile.tooltipAnchor.x - implicitWidth / 2), -implicitHeight - 5)
     }
 
@@ -41,7 +42,7 @@ DockMenu {
     }
 
     function refreshCommands() {
-        if (visible) commands = dock.taskService.windowCommands(taskTile.index)
+        if (visible) commands = WindowCommands.windowCommands(taskTile.index)
     }
 
     background: Callout {
@@ -100,8 +101,8 @@ DockMenu {
             visible: menu.taskTile.pinned
             onTriggered: {
                 const url = String(menu.taskTile.launcher)
-                menu.dock.prefs.separators = menu.taskTile.separatorAfter
-                    ? menu.dock.prefs.separators.filter(value => value !== url) : [...menu.dock.prefs.separators, url]
+                DockPreferences.separators = menu.taskTile.separatorAfter
+                    ? DockPreferences.separators.filter(value => value !== url) : [...DockPreferences.separators, url]
             }
         }
         ShellMenuItem { text: I18n.strings.dockSettings; onTriggered: menu.dock.configure() }
@@ -119,13 +120,13 @@ DockMenu {
         alternateText: I18n.strings.hideOthers
         visible: menu.taskTile.running
         enabled: menu.shiftHeld ? (menu.commands.hideOthers ?? false) : (menu.commands.hide ?? false)
-        onTriggered: menu.dock.taskService.hideWindows(menu.taskTile.index, menu.shiftHeld)
+        onTriggered: WindowCommands.hideWindows(menu.taskTile.index, menu.shiftHeld)
     }
     WindowCommand {
         normalText: I18n.strings.quit
         alternateText: I18n.strings.forceQuit
         visible: menu.taskTile.running
         enabled: menu.shiftHeld ? (menu.commands.forceQuit ?? false) : (menu.commands.quit ?? false)
-        onTriggered: menu.dock.taskService.quitWindows(menu.taskTile.index, menu.shiftHeld)
+        onTriggered: WindowCommands.quitWindows(menu.taskTile.index, menu.shiftHeld)
     }
 }

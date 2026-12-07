@@ -2,7 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
-import qs.i18n
 
 Singleton {
     id: service
@@ -19,7 +18,9 @@ Singleton {
     property BluetoothDevice pendingDevice: null
     property bool connecting: false
     property string operationName: ""
+    // A code (connectFailed, disconnectFailed, ...); I18n.operationError turns it into text.
     property string error: ""
+    property string errorSubject: ""
 
     function changeConnection(device: BluetoothDevice) {
         if (!radioOn || powerChanging || pendingDevice || device.blocked
@@ -33,35 +34,36 @@ Singleton {
         device.connected = connecting;
     }
 
-    function finishOperation(message: string) {
+    function finishOperation(code: string) {
         operationTimeout.stop();
         pendingDevice = null;
-        error = message ? message.arg(operationName) : "";
+        error = code;
+        errorSubject = code ? operationName : "";
         operationName = "";
     }
 
     function checkOperation() {
         const state = pendingDevice?.state;
         if (state === BluetoothDeviceState.Connected)
-            finishOperation(connecting ? "" : I18n.strings.disconnectFailed);
+            finishOperation(connecting ? "" : "disconnectFailed");
         else if (state === BluetoothDeviceState.Disconnected)
-            finishOperation(connecting ? I18n.strings.connectFailed : "");
+            finishOperation(connecting ? "connectFailed" : "");
     }
 
     onAdapterChanged: finishOperation("")
     onRadioOnChanged: {
         if (!radioOn)
-            finishOperation(pendingDevice ? I18n.strings.connectionUnavailable : "");
+            finishOperation(pendingDevice ? "connectionUnavailable" : "");
     }
     onDevicesChanged: {
         if (radioOn && operationTimeout.running && (!pendingDevice || !devices.includes(pendingDevice)))
-            finishOperation(I18n.strings.connectionUnavailable);
+            finishOperation("connectionUnavailable");
     }
 
     Timer {
         id: operationTimeout
         interval: 30000
-        onTriggered: service.finishOperation(service.connecting ? I18n.strings.connectFailed : I18n.strings.disconnectFailed)
+        onTriggered: service.finishOperation(service.connecting ? "connectFailed" : "disconnectFailed")
     }
 
     Connections {

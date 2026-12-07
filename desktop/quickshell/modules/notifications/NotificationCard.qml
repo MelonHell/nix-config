@@ -34,7 +34,7 @@ FocusScope {
     readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
     readonly property bool canOpen: !!entry?.hasDefaultAction
     // Without a default action a click raises the sender's window, as in Plasma.
-    readonly property bool canRaiseApplication: !canOpen && NotificationService.applicationRow(entry?.desktopEntry ?? "") >= 0
+    readonly property bool canRaiseApplication: !canOpen && WindowCommands.applicationRow(entry?.desktopEntry ?? "") >= 0
     readonly property int invokeBehavior: entry?.resident ? KDE.Notifications.None : KDE.Notifications.Close
     readonly property bool expandable: expanded || title.truncated || message.truncated
     property bool expanded
@@ -114,7 +114,7 @@ FocusScope {
             }
         } else if (canRaiseApplication) {
             const index = currentIndex()
-            if (NotificationService.activateApplication(entry.desktopEntry) && index && !entry.resident)
+            if (WindowCommands.activateApplication(entry.desktopEntry) && index && !entry.resident)
                 feed.close(index)
         } else if (expandable) {
             expanded = !expanded

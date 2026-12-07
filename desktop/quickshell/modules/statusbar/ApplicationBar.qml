@@ -9,7 +9,6 @@ import qs.services
 
 Controls.MenuBar {
     id: bar
-    required property ApplicationMenu application
 
     signal applicationsRequested()
     background: null
@@ -23,14 +22,14 @@ Controls.MenuBar {
     function beginMenuSession(): void {
         if (menuSession) return
         PopupFocus.open(bar)
-        PopupFocus.adopt(application.beginMenu(bar, PopupFocus.previousWindowId))
+        PopupFocus.adopt(ApplicationMenu.beginMenu(bar, PopupFocus.previousWindowId))
         menuSession = true
     }
 
     function endMenuSession(): void {
         if (menuVisible || !menuSession) return
         menuSession = false
-        application.endMenu(bar)
+        ApplicationMenu.endMenu(bar)
         PopupFocus.close(bar)
     }
 
@@ -41,19 +40,19 @@ Controls.MenuBar {
     }
 
     function windowAction(close: bool): void {
-        const index = application.menuWindow(bar)
+        const index = ApplicationMenu.menuWindow(bar)
         if (!index?.valid) return
         PopupFocus.forget()
         // Let KWin choose the next window after this one is minimized or closed.
-        application.tasks.requestActivate(index)
-        if (close) application.tasks.requestClose(index)
-        else application.tasks.requestToggleMinimized(index)
+        ApplicationMenu.tasks.requestActivate(index)
+        if (close) ApplicationMenu.tasks.requestClose(index)
+        else ApplicationMenu.tasks.requestToggleMinimized(index)
     }
 
     // A native hover switch closes one window before it opens the next.
     onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
     Component.onDestruction: {
-        if (menuSession && application) application.endMenu(bar)
+        if (menuSession) ApplicationMenu.endMenu(bar)
         PopupFocus.close(bar)
     }
 
@@ -122,16 +121,16 @@ Controls.MenuBar {
     }
     ShellMenu {
         id: current
-        title: bar.application.name || I18n.strings.desktop
+        title: ApplicationMenu.name || I18n.strings.desktop
         ShellMenuItem {
-            text: bar.application.hasWindow ? I18n.strings.minimize : I18n.strings.openInDolphin
+            text: ApplicationMenu.hasWindow ? I18n.strings.minimize : I18n.strings.openInDolphin
             onTriggered: {
-                if (bar.application.hasWindow) bar.windowAction(false)
+                if (ApplicationMenu.hasWindow) bar.windowAction(false)
                 else ApplicationLauncher.launch("org.kde.dolphin")
             }
         }
         ShellMenuItem {
-            visible: bar.application.hasWindow
+            visible: ApplicationMenu.hasWindow
             text: I18n.strings.closeWindow
             onTriggered: bar.windowAction(true)
         }
@@ -140,7 +139,7 @@ Controls.MenuBar {
         host: bar
         offset: 2
         submenus: true
-        model: bar.application.hasWindow ? 0 : 3
+        model: ApplicationMenu.hasWindow ? 0 : 3
         delegate: DesktopMenu {
             required property int index
             section: index
@@ -150,7 +149,7 @@ Controls.MenuBar {
     ScriptModel {
         id: headings
         objectProp: "id"
-        values: bar.application.headings.filter(item => item.visible && item.submenu)
+        values: ApplicationMenu.headings.filter(item => item.visible && item.submenu)
     }
     DynamicMenu {
         host: bar
@@ -161,8 +160,7 @@ Controls.MenuBar {
             required property var modelData
             title: modelData.text
             enabled: modelData.enabled
-            application: bar.application
-            generation: bar.application.version
+            generation: ApplicationMenu.version
             nodeId: modelData.id
         }
     }

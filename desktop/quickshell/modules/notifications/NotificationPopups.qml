@@ -7,11 +7,9 @@ import qs.services
 
 ShellWindow {
     id: window
-
-    required property TaskService taskService
     property string lastFocusedScreen
-    readonly property var screens: taskService?.connectedScreens ?? []
-    readonly property ShellScreen focusedScreen: taskService?.activeScreen ?? null
+    readonly property var screens: ScreenService.connectedScreens ?? []
+    readonly property ShellScreen focusedScreen: ScreenService.activeScreen ?? null
     readonly property ShellScreen targetScreen: focusedScreen ?? screens.find(screen => screen.name === lastFocusedScreen) ?? screens[0] ?? null
     // Not from the cards' height: an invisible window is never laid out, so the height would stay zero.
     readonly property bool hasBanners: {
@@ -53,7 +51,7 @@ ShellWindow {
     layer: hasCriticalBanner ? WlrLayer.Overlay : WlrLayer.Top
     namespace: "new-ui-notifications"
     keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    visible: targetScreen !== null && !NotificationService.centerOpen && hasBanners
+    visible: targetScreen !== null && !NotificationCenterState.open && hasBanners
     implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
     implicitHeight: Math.max(1, Math.min(cards.implicitHeight, Math.floor((targetScreen?.height ?? 1) * 0.6)))
@@ -97,7 +95,7 @@ ShellWindow {
                     visible: active
                     // Rows added during do-not-disturb reach the model only when the settings let them show.
                     active: index < 3 && !!model && (!model.wasAddedDuringInhibition || NotificationService.dnd)
-                        && !NotificationService.centerOpen && window.targetScreen !== null
+                        && !NotificationCenterState.open && window.targetScreen !== null
 
                     function refreshTimeout() {
                         if (!item)

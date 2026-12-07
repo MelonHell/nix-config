@@ -8,7 +8,6 @@ import qs.services
 
 ShellWindow {
     id: spotlight
-    required property TaskService taskService
     property ShellScreen targetScreen
     property string mode: "search"
     readonly property bool applicationsOnly: mode === "apps"
@@ -28,7 +27,7 @@ ShellWindow {
     BackgroundEffect.blurRegion: sheet.blurRegion
 
     function openOn(target: ShellScreen, requestedMode: string) {
-        if (!taskService.connectedScreens.includes(target)) return
+        if (!ScreenService.connectedScreens.includes(target)) return
         if (visible && targetScreen !== target) close()
         targetScreen = target
         screen = target
@@ -114,16 +113,15 @@ ShellWindow {
     }
 
     Connections {
-        target: spotlight.taskService
+        target: ScreenService
         function onConnectedScreensChanged() {
-            if (spotlight.visible && !spotlight.taskService.connectedScreens.includes(spotlight.targetScreen))
+            if (spotlight.visible && !ScreenService.connectedScreens.includes(spotlight.targetScreen))
                 spotlight.close()
         }
     }
 
     SpotlightSearch {
         id: finder
-        taskService: spotlight.taskService
         query: search.text
         active: spotlight.visible
         applicationsOnly: spotlight.applicationsOnly
@@ -341,7 +339,7 @@ ShellWindow {
         ShellMenu {
             id: pinMenu
             property string desktopId
-            readonly property string pinnedUrl: spotlight.taskService?.launcherFor(desktopId) || ""
+            readonly property string pinnedUrl: TaskService.launcherFor(desktopId) || ""
             popupType: Controls.Popup.Item
             blurred: false
             onClosed: if (spotlight.visible) search.forceActiveFocus()
@@ -349,9 +347,9 @@ ShellWindow {
                 text: pinMenu.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin
                 onTriggered: {
                     if (pinMenu.pinnedUrl !== "")
-                        spotlight.taskService.tasks.requestRemoveLauncher(pinMenu.pinnedUrl)
+                        TaskService.tasks.requestRemoveLauncher(pinMenu.pinnedUrl)
                     else
-                        spotlight.taskService.pin(pinMenu.desktopId)
+                        TaskService.pin(pinMenu.desktopId)
                 }
             }
         }

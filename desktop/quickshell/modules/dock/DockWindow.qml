@@ -9,19 +9,16 @@ import qs.i18n
 
 ShellWindow {
     id: panel
-    required property DockPreferences prefs
-    required property TaskService taskService
-    required property DockFolders folders
     signal applicationsRequested()
 
-    readonly property bool showRecent: prefs.showRecent && taskService.recentEntries.values.length > 0
+    readonly property bool showRecent: DockPreferences.showRecent && RecentApps.entries.values.length > 0
     readonly property var layoutItems: {
         const items = Array.from(row.visibleChildren).filter(item => item instanceof DockTile || item instanceof ResizeHandle)
         // A task delegate can be inserted or moved after the folder delegates already exist.
         return items.sort((a, b) => a.Positioner.index - b.Positioner.index)
     }
     readonly property DockMetrics metrics: DockMetrics {
-        preferredSize: panel.prefs.iconSize
+        preferredSize: DockPreferences.iconSize
         screenWidth: panel.screen?.width ?? panel.width
         tileCount: panel.layoutItems.filter(item => item instanceof DockTile).length
         sectionCount: panel.layoutItems.filter(item => item instanceof ResizeHandle || item.separatorAfter).length
@@ -53,7 +50,7 @@ ShellWindow {
         ? layoutItems.find(item => item instanceof DockTile && item.tooltipAvailable) ?? null : null
     property real pointerX: 0
     // Popups anchor to a tile once, so the icons must not shrink while one is open.
-    property real magnificationStrength: (hover.hovered || openPopups > 0) && prefs.magnify && !hidden ? 1 : 0
+    property real magnificationStrength: (hover.hovered || openPopups > 0) && DockPreferences.magnify && !hidden ? 1 : 0
     Behavior on magnificationStrength { NumberAnimation { duration: Theme.motion.instant; easing.type: Easing.OutCubic } }
 
     function scaleFor(tile: Item): real {
@@ -88,9 +85,9 @@ ShellWindow {
         restoreFocus.restart()
     }
     Connections {
-        target: panel.taskService.tasks
+        target: TaskService.tasks
         function onActiveTaskChanged() {
-            const id = panel.taskService.windowId(panel.taskService.tasks.activeTask)
+            const id = TaskService.windowId(TaskService.tasks.activeTask)
             if (id) {
                 panel.activeWindow = id
                 panel.forgetLostWindow()
@@ -109,12 +106,12 @@ ShellWindow {
             if (!panel.lostToDock || panel.openPopups > 0) return
             // After a menu closes the keyboard may come back to the dock late: keep the window for a while.
             if (!panel.keyboardHere && Date.now() - panel.popupsClosedAt < 1000) { restoreFocus.restart(); return }
-            const tasks = panel.taskService.tasks
-            const index = panel.taskService.windowIndex(panel.lostWindow)
+            const tasks = TaskService.tasks
+            const index = TaskService.windowIndex(panel.lostWindow)
             const roles = TaskManager.AbstractTasksModel
             // A window hidden from the menu stays hidden; another desktop or activity is not worth a switch.
             const restorable = panel.keyboardHere && !tasks.activeTask.valid && index.valid
-                && !tasks.data(index, roles.IsMinimized) && panel.taskService.isCurrent(index)
+                && !tasks.data(index, roles.IsMinimized) && WindowCommands.isCurrent(index)
             panel.forgetLostWindow()
             if (restorable) tasks.requestActivate(index)
         }
@@ -129,7 +126,7 @@ ShellWindow {
             if (!target) continue
             const left = target.mapToGlobal(0, 0).x
             if (sceneX >= left && sceneX < left + target.width) {
-                if (from !== i && taskService.tasks.move(from, i)) taskService.tasks.syncLaunchers()
+                if (from !== i && TaskService.tasks.move(from, i)) TaskService.tasks.syncLaunchers()
                 return
             }
         }
@@ -140,7 +137,7 @@ ShellWindow {
     implicitHeight: Math.max(Math.ceil(metrics.preferredSize * 1.5) + 38,
         Math.ceil(metrics.baseSize * (1 + metrics.magnification) + metrics.artworkBottomInset + metrics.edgeMargin)
         + tooltip.height + tooltip.gap + 12)
-    exclusiveZone: prefs.hideMode === DockPreferences.AlwaysVisible ? shelfDepth : 0
+    exclusiveZone: DockPreferences.hideMode === DockPreferences.AlwaysVisible ? shelfDepth : 0
     namespace: "new-ui-dock"
     // KWin refuses the popup grab of a menu unless this surface can take the keyboard (None and a switch to OnDemand on open both lose the menu).
     // A click therefore deactivates the focused window; restoreFocus gives it back after the popups close.
@@ -150,8 +147,8 @@ ShellWindow {
 
     EdgeAutoHide {
         id: autoHide
-        dodgeWindows: panel.prefs.hideMode === DockPreferences.DodgeWindows
-        alwaysHide: panel.prefs.hideMode === DockPreferences.AutoHide
+        dodgeWindows: DockPreferences.hideMode === DockPreferences.DodgeWindows
+        alwaysHide: DockPreferences.hideMode === DockPreferences.AutoHide
         // Wayland sends no pointer motion during a drag, so a dragged file is what reveals a hidden dock.
         hovered: hover.hovered || fileDrag.containsDrag
         held: panel.openPopups > 0
@@ -225,21 +222,21 @@ ShellWindow {
                 }
                 Repeater {
                     id: taskItems
-                    model: panel.taskService.tasks
+                    model: TaskService.tasks
                     TaskTile { dock: panel }
                 }
                 ResizeHandle { dock: panel; visible: panel.showRecent }
                 Repeater {
-                    model: panel.showRecent ? panel.taskService.recentEntries : null
+                    model: panel.showRecent ? RecentApps.entries : null
                     RecentTile { dock: panel }
                 }
                 ResizeHandle { dock: panel }
                 Repeater {
-                    model: panel.taskService.minimizedTasks
+                    model: TaskService.minimizedTasks
                     MinimizedTile { dock: panel }
                 }
                 Repeater {
-                    model: panel.folders.ordered
+                    model: DockFolders.ordered
                     StackTile {
                         required property FolderContents modelData
                         dock: panel
@@ -255,7 +252,7 @@ ShellWindow {
         wrapTitle: false
         maximumWidth: panel.width
         subject: panel.tooltipTile
-        delay: panel.tooltipTile?.previewAvailable && panel.prefs.windowPreviews
+        delay: panel.tooltipTile?.previewAvailable && DockPreferences.windowPreviews
             ? Theme.delay.dockTooltipPreview : Theme.delay.dockTooltip
         title: panel.tooltipTile?.title ?? ""
         readonly property point iconPosition: {
@@ -274,7 +271,7 @@ ShellWindow {
         title: I18n.strings.addFolderTitle
         acceptLabel: I18n.strings.selectFolder
         rejectLabel: I18n.strings.cancel
-        onAccepted: panel.folders.add(selectedFolder)
+        onAccepted: DockFolders.add(selectedFolder)
     }
     DockSettingsMenu { id: settings; dock: panel }
 }

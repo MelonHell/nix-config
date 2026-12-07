@@ -123,7 +123,7 @@ ColumnLayout {
     }
 
     ShellStatusText {
-        text: NetworkStatus.error
+        text: I18n.operationError(NetworkStatus.error, NetworkStatus.errorSubject)
         color: Theme.palette.text.label
     }
 

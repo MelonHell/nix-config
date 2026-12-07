@@ -65,7 +65,7 @@ ColumnLayout {
     }
 
     ShellStatusText {
-        text: BluetoothService.error
+        text: I18n.operationError(BluetoothService.error, BluetoothService.errorSubject)
         color: Theme.palette.text.label
     }
 

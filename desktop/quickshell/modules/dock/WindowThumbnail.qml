@@ -7,7 +7,6 @@ Item {
     id: thumbnail
     required property string uuid
     required property var icon
-    required property TaskService taskService
     property bool emblem: false
     property bool capture: false
     readonly property string captureId: capture ? uuid.replace(/[{}]/g, "") : ""
@@ -21,9 +20,9 @@ Item {
                 property string idInUse: ""
                 property var request: null
                 function update() {
-                    if (request) thumbnail.taskService.releaseThumbnail(idInUse)
+                    if (request) ThumbnailRequests.release(idInUse)
                     idInUse = thumbnail.captureId
-                    request = idInUse ? thumbnail.taskService.acquireThumbnail(idInUse) : null
+                    request = idInUse ? ThumbnailRequests.acquire(idInUse) : null
                 }
                 property Connections changes: Connections {
                     target: thumbnail
@@ -31,7 +30,7 @@ Item {
                 }
                 Component.onCompleted: update()
                 Component.onDestruction: {
-                    if (request && thumbnail.taskService) thumbnail.taskService.releaseThumbnail(idInUse)
+                    if (request) ThumbnailRequests.release(idInUse)
                 }
             }
         }

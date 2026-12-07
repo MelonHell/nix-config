@@ -18,17 +18,17 @@ insert(root / "shell.qml", "    property string lastSpotlightOutput: \"\"", """
                 docks: outputs.instances.map(output => output.smokeDock.smokeLaunchers()),
                 screens: outputs.instances.map(output => output.smokeDock.screen.name),
                 bars: outputs.instances.filter(output => output.smokeBar.visible).length,
-                folders: sharedFolders.instances.map(folder => String(folder.folderUrl)),
+                folders: DockFolders.ordered.values.map(folder => String(folder.folderUrl)),
                 spotlight: spotlight.visible,
                 calculation: spotlight.smokeCalculation()
             })
         }
         function search(query: string): void {
-            shell.openSpotlight(sharedTasks.connectedScreens[0], "search")
+            shell.openSpotlight(ScreenService.connectedScreens[0], "search")
             spotlight.smokeSearch = query
         }
         function pin(id: string): void {
-            sharedTasks.pin(id)
+            TaskService.pin(id)
             spotlight.close()
         }
         function move(from: int, to: int): void {

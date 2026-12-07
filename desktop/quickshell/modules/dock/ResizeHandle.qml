@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 Item {
     id: handle
@@ -21,12 +22,12 @@ Item {
         property int startSize
         onPressed: mouse => {
             pressY = mapToGlobal(mouse.x, mouse.y).y
-            startSize = handle.dock.prefs.iconSize
+            startSize = DockPreferences.iconSize
         }
         onPositionChanged: mouse => {
             if (!pressed) return
             const delta = pressY - mapToGlobal(mouse.x, mouse.y).y
-            handle.dock.prefs.iconSize = handle.dock.metrics.clampPreference(startSize + Math.round(delta))
+            DockPreferences.iconSize = handle.dock.metrics.clampPreference(startSize + Math.round(delta))
         }
     }
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: handle.dock.configure() }

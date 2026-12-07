@@ -20,7 +20,7 @@ StatusPopover {
     preferredWidth: Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset
     height: Math.min(heightLimit, hasHistory ? Math.max(75, fitContentHeight) + 35 : 76) + topPadding + bottomPadding
 
-    onAboutToShow: NotificationService.activeCenter = center
+    onAboutToShow: NotificationCenterState.activeCenter = center
     onAboutToHide: releaseCenter()
     onTargetScreenChanged: if (!targetScreen) close()
     Component.onDestruction: releaseCenter()
@@ -34,13 +34,13 @@ StatusPopover {
     }
 
     function releaseCenter() {
-        if (NotificationService.activeCenter === center) NotificationService.activeCenter = null
+        if (NotificationCenterState.activeCenter === center) NotificationCenterState.activeCenter = null
     }
 
     Connections {
-        target: NotificationService
+        target: NotificationCenterState
         function onActiveCenterChanged() {
-            if (center.visible && NotificationService.activeCenter !== center) center.close()
+            if (center.visible && NotificationCenterState.activeCenter !== center) center.close()
         }
     }
 
