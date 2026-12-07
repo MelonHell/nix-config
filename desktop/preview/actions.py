@@ -66,6 +66,26 @@ def spotlight():
     return "Spotlight toggled"
 
 
+def notify():
+    command("notify-send", "-a", "Preview", "-t", "30000", "Preview banner", "Notification body for the screenshot")
+    return "Notification sent"
+
+
+def geometry():
+    # Logical rectangles: KWin maps the tablet's absolute axes onto them, not onto the pixel sizes.
+    outputs = json.loads(command("kscreen-doctor", "-j"))["outputs"]
+    return json.dumps([
+        {
+            "x": o["pos"]["x"],
+            "y": o["pos"]["y"],
+            "w": o["size"]["width"] / o["scale"],
+            "h": o["size"]["height"] / o["scale"],
+        }
+        for o in sorted(outputs, key=lambda o: o["name"])
+        if o["connected"] and o["enabled"]
+    ])
+
+
 def lock():
     command("busctl", "--user", "call", *SCREEN_SAVER, "Lock")
     deadline = time.monotonic() + 20
@@ -80,10 +100,17 @@ ACTIONS = {
     "desktop": desktop,
     "check-dolphin": check_dolphin,
     "dolphin": dolphin,
+    "geometry": geometry,
     "lock": lock,
-    "shell-status": shell_status,
+    "notify": notify,    "shell-status": shell_status,
     "toggle-spotlight": spotlight,
 }
+
+
+def log(message):
+    # The exchange directory is shared with the host, which prints this file when a step fails.
+    with (EXCHANGE / "agent.log").open("a") as file:
+        print(time.strftime("%H:%M:%S"), message, file=file, flush=True)
 
 
 def serve():
@@ -93,12 +120,14 @@ def serve():
         for request in sorted(EXCHANGE.glob("*.request")):
             name = request.read_text().strip()
             request.unlink()
+            log(f"{request.name}: {name}")
             try:
                 output = ACTIONS[name]()
                 result = {"ok": True, "output": output}
-            except (KeyError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-                detail = getattr(error, "stderr", None) or getattr(error, "stdout", None) or str(error)
+            except Exception as error:
+                detail = getattr(error, "stderr", None) or getattr(error, "stdout", None) or repr(error)
                 result = {"ok": False, "output": detail}
+            log(f"{request.name}: {result['ok']} {result['output'][:200]!r}")
             response = request.with_suffix(".pending")
             response.write_text(json.dumps(result))
             os.replace(response, request.with_suffix(".result"))
