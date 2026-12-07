@@ -35,8 +35,8 @@
   boot.kernel.sysctl."vm.swappiness" = 100;
   swapDevices = [
     {
-      device = "/var/lib/swapfile";
-      size = 32 * 1024;
+      device = "/var/lib/swapfile-64g";
+      size = 64 * 1024;
     }
   ];
   # Use NTFS-3G for the Data SSD because the kernel's ntfs3 driver hangs.
