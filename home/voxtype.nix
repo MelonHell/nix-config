@@ -13,7 +13,11 @@
 
     settings = {
       state_file = "auto";
-      hotkey.enabled = false;
+      hotkey = {
+        enabled = true;
+        key = "RIGHTALT";
+        mode = "push_to_talk";
+      };
       osd.frontend = "quickshell";
       whisper = {
         model = "small";
@@ -41,15 +45,6 @@
       inherit (osConfig.environment.variables) YDOTOOL_SOCKET;
     };
   };
-
-  xdg.dataFile."kglobalaccel/org.voxtype.Voxtype.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=Voxtype Dictation
-    Exec=${lib.getExe config.services.voxtype.package} record toggle
-    StartupNotify=false
-    X-KDE-Shortcuts=Meta+Alt+V
-  '';
 
   xdg.dataFile."voxtype/quickshell".source = "${config.services.voxtype.package.src}/quickshell";
 }

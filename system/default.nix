@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
   imports = [
     ./session.nix
@@ -15,6 +16,13 @@
   # Voxtype uses ydotoold and /dev/uinput to paste into Wayland applications.
   programs.ydotool.enable = true;
   hardware.uinput.enable = true;
+
+  # Grant the active local user keyboard access for Voxtype's hotkey.
+  services.udev.packages = [
+    (pkgs.writeTextDir "etc/udev/rules.d/70-voxtype-keyboard.rules" ''
+      ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"
+    '')
+  ];
 
   programs.git.enable = true;
   programs.nix-index-database.comma.enable = true;
