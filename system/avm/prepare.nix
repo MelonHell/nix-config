@@ -123,8 +123,12 @@ in
 
       jq --slurpfile p "$config" '
         if ($p[0].proxy | length) > 0 then
-          .outbounds += [$p[0].outbound + { tag: "proxy" }]
-          | .route.rules += [{ domain_suffix: [$p[0].proxy[] | ltrimstr("*.")], outbound: "proxy" }]
+          [$p[0].proxy[] | ltrimstr("*.")] as $domains
+          | .dns.servers[0] as $doh
+          | .outbounds += [$p[0].outbound + { tag: "proxy" }]
+          | .dns.servers += [$doh + { tag: "proxy", detour: "proxy" }]
+          | .dns.rules = [{ domain_suffix: $domains, server: "proxy" }]
+          | .route.rules += [{ domain_suffix: $domains, outbound: "proxy" }]
         else . end
       ' ${network.proxyConfig} >/run/avm/proxy.json
     '';

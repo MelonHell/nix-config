@@ -10,11 +10,13 @@ let
     dns = {
       servers = [
         {
-          type = "udp";
-          tag = "local";
+          type = "https";
+          tag = "happ";
           server = "1.1.1.1";
+          detour = "happ";
         }
       ];
+      final = "happ";
       strategy = "ipv4_only";
       reverse_mapping = true;
     };
@@ -31,14 +33,16 @@ let
     ];
     outbounds = [
       {
-        type = "direct";
-        tag = "direct";
+        type = "socks";
+        tag = "happ";
+        server = "127.0.0.1";
+        server_port = 10808;
+        version = "5";
       }
     ];
     route = {
-      default_domain_resolver = "local";
-      auto_detect_interface = true;
-      final = "direct";
+      default_domain_resolver = "happ";
+      final = "happ";
       rules = [
         { action = "sniff"; }
         {
