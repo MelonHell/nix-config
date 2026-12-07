@@ -7,17 +7,25 @@ Controls.Button {
     property bool round
     property string symbol
     opacity: enabled ? 1 : 0.5
+    readonly property int controlHeight: 24
+    readonly property int sidePadding: 11
+    readonly property int verticalInset: 3
+    readonly property int roundGlyphSize: 15
     flat: true
     hoverEnabled: true
-    horizontalPadding: round ? 0 : 11
-    verticalPadding: 3
+    horizontalPadding: round ? 0 : sidePadding
+    verticalPadding: verticalInset
     implicitWidth: round ? implicitHeight : contentItem.implicitWidth + 2 * horizontalPadding
-    implicitHeight: 24
-    font.family: Theme.textFont
-    font.pixelSize: round ? 15 : 11
-    font.weight: Font.Medium
+    implicitHeight: controlHeight
+    font: Theme.fontOf(round ? roundGlyphSize : Theme.type.caption, Theme.type.weight.medium)
     contentItem: Item {
-        implicitWidth: button.symbol ? 16 : label.implicitWidth
+        implicitWidth: button.symbol ? glyph.width : label.implicitWidth
+        StatusSymbol {
+            id: glyph
+            anchors.centerIn: parent
+            visible: !!button.symbol
+            symbol: button.symbol
+        }
         Text {
             id: label
             anchors.fill: parent
@@ -29,11 +37,6 @@ Controls.Button {
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-        }
-        Loader {
-            anchors.centerIn: parent
-            active: !!button.symbol
-            sourceComponent: StatusSymbol { symbol: button.symbol }
         }
     }
     background: ControlBackground {

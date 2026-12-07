@@ -14,6 +14,7 @@ let
       pkgs.coreutils
       pkgs.kdePackages.libkscreen
       pkgs.kdotool
+      pkgs.libnotify
       pkgs.quickshell
       (pkgs.callPackage ../packages/sequoia-dolphin { })
     ];
@@ -77,6 +78,8 @@ in
         if headless then
           [
             "-device virtio-vga,id=preview-gpu,max_outputs=2"
+            # Without this the default tablet is not bound to the GPU and QMP pointer events are dropped.
+            "-global usb-tablet.display=preview-gpu"
             "-display none"
           ]
         else

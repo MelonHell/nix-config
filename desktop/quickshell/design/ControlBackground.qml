@@ -14,6 +14,7 @@ Rectangle {
         radius: background.radius
         color: background.pressed ? Theme.palette.state.pressed
             : background.hovered ? Theme.palette.state.hover : "transparent"
-        border.color: background.focused ? Theme.palette.control.accent : "transparent"
+        border.width: Theme.focus.ringWidth
+        border.color: background.focused ? Theme.focus.ringColor : "transparent"
     }
 }

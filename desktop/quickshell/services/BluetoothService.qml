@@ -2,7 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
-import qs.i18n
 
 Singleton {
     id: service
@@ -18,50 +17,46 @@ Singleton {
 
     property BluetoothDevice pendingDevice: null
     property bool connecting: false
-    property string operationName: ""
-    property string error: ""
+    readonly property string error: operation.error
+    readonly property string errorSubject: operation.errorSubject
 
     function changeConnection(device: BluetoothDevice) {
         if (!radioOn || powerChanging || pendingDevice || device.blocked
             || device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting)
             return;
-        error = "";
+        operation.error = "";
         connecting = !device.connected;
-        operationName = device.name || device.address;
         pendingDevice = device;
-        operationTimeout.restart();
+        operation.begin(device.name || device.address);
         device.connected = connecting;
     }
 
-    function finishOperation(message: string) {
-        operationTimeout.stop();
+    function finishOperation(code: string) {
         pendingDevice = null;
-        error = message ? message.arg(operationName) : "";
-        operationName = "";
+        operation.finish(code);
     }
 
     function checkOperation() {
         const state = pendingDevice?.state;
         if (state === BluetoothDeviceState.Connected)
-            finishOperation(connecting ? "" : I18n.strings.disconnectFailed);
+            finishOperation(connecting ? "" : "disconnectFailed");
         else if (state === BluetoothDeviceState.Disconnected)
-            finishOperation(connecting ? I18n.strings.connectFailed : "");
+            finishOperation(connecting ? "connectFailed" : "");
     }
 
     onAdapterChanged: finishOperation("")
     onRadioOnChanged: {
         if (!radioOn)
-            finishOperation(pendingDevice ? I18n.strings.connectionUnavailable : "");
+            finishOperation(pendingDevice ? "connectionUnavailable" : "");
     }
     onDevicesChanged: {
-        if (radioOn && operationTimeout.running && (!pendingDevice || !devices.includes(pendingDevice)))
-            finishOperation(I18n.strings.connectionUnavailable);
+        if (radioOn && operation.running && (!pendingDevice || !devices.includes(pendingDevice)))
+            finishOperation("connectionUnavailable");
     }
 
-    Timer {
-        id: operationTimeout
-        interval: 30000
-        onTriggered: service.finishOperation(service.connecting ? I18n.strings.connectFailed : I18n.strings.disconnectFailed)
+    OperationTracker {
+        id: operation
+        onTimedOut: service.finishOperation(service.connecting ? "connectFailed" : "disconnectFailed")
     }
 
     Connections {

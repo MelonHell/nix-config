@@ -32,10 +32,11 @@ FocusScope {
             : timestamp.toLocaleString(locale, "d MMM, " + locale.timeFormat(Locale.ShortFormat))
     readonly property var notificationId: entry?.notificationId
     readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
+    // Without a default action a click raises the sender's window, as in Plasma.
     readonly property bool canRaiseApplication: {
         if (entry?.hasDefaultAction || stackCount > 1 || !entry?.desktopEntry) return false
-        NotificationService.senderRevision
-        return !!NotificationService.senderWindow(entry?.desktopEntry || "")?.valid
+        WindowCommands.senderRevision
+        return !!WindowCommands.senderWindow(entry?.desktopEntry || "")?.valid
     }
     readonly property bool canOpen: !!entry?.hasDefaultAction || canRaiseApplication
     readonly property int invokeBehavior: entry?.resident ? KDE.Notifications.None : KDE.Notifications.Close
@@ -89,7 +90,7 @@ FocusScope {
         if (!canReply || !index || !feed.data(index, KDE.Notifications.HasReplyActionRole)) return
         restoreReply()
         replyTarget = replyRecipient(index)
-        replyField.forceActiveFocus(Qt.ShortcutFocusReason)
+        reply.focusField()
     }
 
     function replyRecipient(index) {
@@ -113,20 +114,19 @@ FocusScope {
             return
         }
         replyTarget = draft.recipient
-        replyField.text = draft.text
+        reply.text = draft.text
     }
 
     function cancelReply(discard = true) {
         if (discard && replyTarget)
             NotificationService.discardReply(notificationId, replyTarget)
         replyTarget = null
-        replyField?.clear()
+        reply?.clear()
     }
 
-    function submitReply() {
+    function submitReply(draft: string) {
         const index = currentIndex()
-        const draft = replyField.text.trim()
-        if (!draft || !replyTarget) return
+        if (!replyTarget) return
         if (stillAcceptsReply(index))
             feed.reply(index, draft, invokeBehavior)
         cancelReply()
@@ -142,7 +142,7 @@ FocusScope {
                 feed.window = card.Window.window
                 feed.invokeDefaultAction(index, invokeBehavior)
             }
-        } else if (!NotificationService.activateApplication(entry?.desktopEntry || "") && expandable) {
+        } else if (!WindowCommands.activateApplication(entry?.desktopEntry || "") && expandable) {
             expanded = !expanded
         }
     }
@@ -168,7 +168,7 @@ FocusScope {
         function onCenterOpening() {
             const index = card.currentIndex()
             if (card.stillAcceptsReply(index))
-                NotificationService.storeReply(card.notificationId, card.replyTarget, replyField.text)
+                NotificationService.storeReply(card.notificationId, card.replyTarget, reply.text)
         }
     }
 
@@ -242,7 +242,7 @@ FocusScope {
                         id: title
                         Layout.fillWidth: true
                         text: card.summary
-                        font.weight: Font.Bold
+                        font.weight: Theme.type.weight.bold
                         wrapMode: Text.Wrap
                         maximumLineCount: card.expanded ? 2147483647 : 1
                         elide: card.expanded ? Text.ElideNone : Text.ElideRight
@@ -310,49 +310,21 @@ FocusScope {
             }
         }
 
-        RowLayout {
+        NotificationReply {
+            id: reply
             Layout.fillWidth: true
             visible: card.replying
-            spacing: 5
-            Keys.onEscapePressed: {
+            placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
+            submitText: card.entry?.replySubmitButtonText || I18n.strings.sendNotificationReply
+            submitMaxWidth: card.width / 3
+            onSubmitted: text => card.submitReply(text)
+            onEdited: text => {
+                if (!card.popup && card.stillAcceptsReply(card.currentIndex()))
+                    NotificationService.storeReply(card.notificationId, card.replyTarget, text)
+            }
+            onCancelled: {
                 card.cancelReply()
                 card.forceActiveFocus(Qt.ShortcutFocusReason)
-            }
-
-            Controls.TextField {
-                id: replyField
-                Layout.fillWidth: true
-                Layout.minimumWidth: 36
-                implicitHeight: 26
-                leftPadding: 9
-                rightPadding: 9
-                placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
-                Accessible.name: placeholderText
-                font.family: Theme.textFont
-                font.pixelSize: Theme.metrics.type.body
-                palette: Theme.controls
-                background: Rectangle {
-                    radius: 8
-                    color: Theme.materials.floatingInputTint
-                    border.color: replyField.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
-                }
-                onTextEdited: {
-                    if (!card.popup && card.stillAcceptsReply(card.currentIndex()))
-                        NotificationService.storeReply(card.notificationId, card.replyTarget, text)
-                }
-                onAccepted: if (!inputMethodComposing) card.submitReply()
-            }
-            CapsuleButton {
-                Layout.maximumWidth: card.width / 3
-                text: card.entry?.replySubmitButtonText || I18n.strings.sendNotificationReply
-                enabled: !!replyField.text.trim()
-                onClicked: card.submitReply()
-            }
-            CapsuleButton {
-                round: true
-                text: "×"
-                Accessible.name: I18n.strings.cancel
-                onClicked: card.cancelReply()
             }
         }
     }
@@ -363,7 +335,7 @@ FocusScope {
         y: -3
         implicitHeight: 20
         round: true
-        text: "×"
+        symbol: "close"
         visible: !!card.entry?.closable
         opacity: card.hovered || card.activeFocus || visualFocus ? 1 : 0
         Accessible.name: card.popup ? I18n.strings.dismissNotification : I18n.strings.clearNotification

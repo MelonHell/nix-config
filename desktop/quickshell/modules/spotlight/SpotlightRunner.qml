@@ -2,6 +2,7 @@ import QtQml
 import QtQml.Models
 import Quickshell
 import org.kde.plasma.private.kicker as Kicker
+import qs.design
 
 Scope {
     id: search
@@ -55,7 +56,7 @@ Scope {
 
     Timer {
         id: debounce
-        interval: 120
+        interval: Theme.delay.debounce
         onTriggered: {
             if (runner.query === search.request) Qt.callLater(search.showMatches)
             else runner.query = search.request

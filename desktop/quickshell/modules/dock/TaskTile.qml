@@ -1,16 +1,18 @@
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import qs.design
 import qs.services
+import qs.settings
 
 DockTile {
     id: tile
     required property int index
     required property var model
-    readonly property TaskManager.TasksModel tasks: dock.taskService.tasks
+    readonly property TaskManager.TasksModel tasks: TaskService.tasks
     readonly property var launcher: model.LauncherUrlWithoutIcon
     readonly property bool pinned: model.IsLauncher || model.HasLauncher
-    readonly property string desktopId: dock.taskService.desktopId(launcher)
+    readonly property string desktopId: TaskService.desktopId(launcher)
     readonly property var desktop: {
         // The desktop entry cache loads after the task model on session startup.
         DesktopEntries.applications.values
@@ -23,8 +25,8 @@ DockTile {
     running: windows > 0
     urgent: !!model.IsDemandingAttention
     launching: !!model.IsStartup
-    separatorAfter: pinned && dock.prefs.separators.includes(String(launcher))
-    readonly property var indicator: dock.taskService.indicators[desktopId] ?? ({})
+    separatorAfter: pinned && ShellPreferences.separators.includes(String(launcher))
+    readonly property var indicator: DockIndicators.states[desktopId] ?? ({})
     badge: indicator["count-visible"] ? Number(indicator.count || 0) : 0
     progress: indicator["progress-visible"] ? Number(indicator.progress || 0) : -1
     reorderable: true
@@ -57,7 +59,7 @@ DockTile {
         for (let i = 0; i < windows; i++)
             tasks.requestPublishDelegateGeometry(group ? task(i) : task(), rect, tile)
     }
-    Timer { id: geometryTimer; interval: 60; onTriggered: tile.publish() }
+    Timer { id: geometryTimer; interval: Theme.delay.publish; onTriggered: tile.publish() }
     Connections {
         target: tile.dock
         function onRowLeftChanged() { geometryTimer.restart() }

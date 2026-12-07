@@ -14,7 +14,7 @@ let
     text = builtins.readFile ../nixos/quickshell-assets.sh;
   };
   watch = pkgs.writeShellApplication {
-    name = "new-ui-dev-sync";
+    name = "sequoia-shell-dev-sync";
     runtimeInputs = [
       pkgs.coreutils
       pkgs.systemd
@@ -42,12 +42,12 @@ let
         [[ -f "$source/shell.qml" ]] || continue
         if [[ $(readlink "$active") != "$live" ]]; then
           activate_tree
-          systemctl --user --no-block restart new-ui-dock.service
+          systemctl --user --no-block restart sequoia-shell.service
         else
           changed=$(${lib.getExe sync} "$source" "$live") || echo "Shader compilation failed"
           if [[ "$changed" == shaders ]]; then
             echo "Shader changed, restarting Quickshell"
-            systemctl --user --no-block restart new-ui-dock.service
+            systemctl --user --no-block restart sequoia-shell.service
           fi
         fi
       done
@@ -58,15 +58,15 @@ in
   virtualisation.vmVariant = {
     systemd.tmpfiles.rules = [ "d ${directory} 0755 melonhell users -" ];
     virtualisation.sharedDirectories.shared.writable = lib.mkForce false;
-    environment.etc."xdg/quickshell/new-ui".source = lib.mkForce "${directory}/active";
+    environment.etc."xdg/quickshell/sequoia-shell".source = lib.mkForce "${directory}/active";
 
-    systemd.user.services.new-ui-dock = {
-      requires = [ "new-ui-dev-sync.service" ];
-      after = [ "new-ui-dev-sync.service" ];
+    systemd.user.services.sequoia-shell = {
+      requires = [ "sequoia-shell-dev-sync.service" ];
+      after = [ "sequoia-shell-dev-sync.service" ];
       environment.QS_DISABLE_FILE_WATCHER = lib.mkForce null;
     };
 
-    systemd.user.services.new-ui-dev-sync = {
+    systemd.user.services.sequoia-shell-dev-sync = {
       description = "Mirror Quickshell sources into the preview";
       partOf = [ "graphical-session.target" ];
       serviceConfig = {

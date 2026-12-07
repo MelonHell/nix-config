@@ -3,6 +3,8 @@ import qs.design
 import QtQuick.Effects
 import Quickshell
 import org.kde.kirigami as Kirigami
+import qs.services
+import qs.settings
 
 Item {
     id: tile
@@ -63,7 +65,7 @@ Item {
 
     Timer {
         id: launchLimit
-        interval: 12000
+        interval: Theme.delay.launchBounce
     }
     onLaunchingChanged: {
         if (launching) {
@@ -97,8 +99,8 @@ Item {
         SequentialAnimation on bounceOffset {
             id: bounce
             running: false
-            NumberAnimation { to: 12; duration: 150; easing.type: Easing.OutQuad }
-            NumberAnimation { to: 0; duration: 220; easing.type: Easing.OutBounce }
+            NumberAnimation { to: 12; duration: Theme.motion.standard; easing.type: Easing.OutQuad }
+            NumberAnimation { to: 0; duration: Theme.motion.slow; easing.type: Easing.OutBounce }
             onFinished: {
                 if (tile.attentionBounces > 0) tile.attentionBounces--
                 if (launchLimit.running || tile.attentionBounces > 0) tile.launchAnimation()
@@ -120,15 +122,15 @@ Item {
             width: Math.max(height, label.implicitWidth + 8)
             height: 18
             color: Theme.palette.system.red
-            Text { id: label; anchors.centerIn: parent; color: Theme.palette.selection.foreground; font.pixelSize: 10; font.weight: Font.Medium; text: tile.badge }
+            Text { id: label; anchors.centerIn: parent; color: Theme.palette.selection.foreground; font.pixelSize: Theme.type.badge; font.weight: Theme.type.weight.medium; text: tile.badge }
         }
     }
     Rectangle {
         anchors { horizontalCenter: glyph.horizontalCenter; bottom: glyph.bottom; bottomMargin: 2 }
-        width: glyph.width * 0.7; height: 5; radius: 2
+        width: glyph.width * 0.7; height: 5; radius: Theme.radius.tiny
         visible: tile.progress >= 0
         color: Theme.palette.control.track
-        Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: 2; color: Theme.palette.control.accent }
+        Rectangle { width: parent.width * Math.min(1, tile.progress); height: parent.height; radius: Theme.radius.tiny; color: Theme.palette.control.accent }
     }
     DockSeparator {
         visible: tile.separatorAfter
@@ -144,13 +146,13 @@ Item {
         anchors.horizontalCenter: glyph.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: dock.metrics.indicatorBottomInset
-        width: 4; height: 4; radius: 2
+        width: 4; height: 4; radius: Theme.radius.tiny
         visible: tile.running
         color: Theme.materials.dock.runningIndicator
     }
     Rectangle {
         anchors.fill: parent
-        radius: 8
+        radius: Theme.radius.field
         color: "transparent"
         border.width: parent.activeFocus ? 2 : 0
         border.color: tile.palette.highlight
@@ -166,7 +168,7 @@ Item {
         property int wheelDelta: 0
         property bool pixelWheel: false
         onEntered: {
-            if (tile.previewAvailable && dock.prefs.windowPreviews) delay.restart()
+            if (tile.previewAvailable && ShellPreferences.windowPreviews) delay.restart()
         }
         onExited: delay.stop()
         onPressed: event => {
@@ -200,7 +202,8 @@ Item {
             for (let i = 0; i < Math.abs(steps); ++i) tile.scrolled(steps > 0 ? -1 : 1)
         }
     }
-    Timer { id: wheelIdle; interval: 300; onTriggered: mouse.wheelDelta = 0 }
+    Timer { id: wheelIdle; interval: Theme.delay.wheelIdle; onTriggered: mouse.wheelDelta = 0 }
+    // A tile's DropArea takes the drag from the dock's own, so the tile must keep the dock revealed itself.
     DockHold { dock: tile.dock; active: fileDrop.containsDrag; fileDrag: true }
     DropArea {
         id: fileDrop
@@ -216,9 +219,9 @@ Item {
     }
     Timer {
         id: delay
-        interval: 650
+        interval: Theme.delay.dockPreview
         onTriggered: {
-            if (mouse.containsMouse && tile.previewAvailable && dock.prefs.windowPreviews && !tile.menu?.visible)
+            if (mouse.containsMouse && tile.previewAvailable && ShellPreferences.windowPreviews && !tile.menu?.visible)
                 tile.ensurePreview()?.open()
         }
     }

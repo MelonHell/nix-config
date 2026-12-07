@@ -13,7 +13,13 @@ Singleton {
         onExited: state.primary = null
         stdout: SplitParser {
             onRead: line => {
-                const update = JSON.parse(line)
+                let update
+                try {
+                    update = JSON.parse(line)
+                } catch (error) {
+                    console.warn("System state: invalid helper output", error)
+                    return
+                }
                 if (update.primary !== undefined) state.primary = update.primary
                 if (update.clock) state.wallClockChanged()
             }

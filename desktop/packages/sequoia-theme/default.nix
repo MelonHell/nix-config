@@ -184,12 +184,6 @@ let
     decorationTheme = decoration.windowDecoration.theme;
   };
   wallpaper = fetchurl { inherit (scheme.assets.wallpaper) url hash; };
-  sessionArtwork = runCommand "sequoia-session-artwork" { } ''
-    install -Dm644 -t "$out" ${./session}/*.qml ${./session}/qmldir
-    install -m644 ${../../quickshell/design/Appearance.mjs} "$out/Appearance.mjs"
-    install -m644 ${../../quickshell/design/StatusIndicators.qml} "$out/StatusIndicators.qml"
-    ln -s ${wallpaper} "$out/wallpaper.png"
-  '';
   kdeSettings = import ../../kde-settings.nix {
     inherit
       appearance
@@ -211,6 +205,24 @@ let
       lib.recursiveUpdate (lib.recursiveUpdate paletteSettings fontSettings) kdeSettings.system.kdeglobals
     )
   );
+  # The session loads the kit core (design/core.list) from its own directory: SDDM, the lock screen
+  # and the splash have no Quickshell and no qs.design module.
+  kitCore = lib.filter (line: line != "" && !lib.hasPrefix "#" line) (
+    lib.splitString "\n" (builtins.readFile ../../quickshell/design/core.list)
+  );
+  kitQmldir = lib.filter (line: lib.any (file: lib.hasSuffix " ${file}" line) kitCore) (
+    lib.splitString "\n" (builtins.readFile ../../quickshell/design/qmldir)
+  );
+  kitSource = lib.fileset.toSource {
+    root = ../../quickshell/design;
+    fileset = lib.fileset.unions (map (file: ../../quickshell/design + "/${file}") kitCore);
+  };
+  sessionArtwork = runCommand "sequoia-session-artwork" { } ''
+    install -Dm644 -t "$out" ${./session}/*.qml
+    install -m644 -t "$out" ${kitSource}/*
+    cat ${./session/qmldir} ${writeText "sequoia-kit-qmldir" (lib.concatLines kitQmldir)} > "$out/qmldir"
+    ln -s ${wallpaper} "$out/wallpaper.png"
+  '';
 in
 runCommand "sequoia-theme"
   {

@@ -6,8 +6,8 @@
 
 - `flake.nix` связывает входы, NixOS-модули и Home Manager. Версии входов закреплены в `flake.lock`.
 - `hosts/home-pc/` содержит точку входа хоста, настройки оборудования, дисков, звука, загрузки и SSH, путь flake для nh.
-- `system/` содержит общие службы и системные программы. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
-- `home/default.nix` подключает настройки пользователя. Сеанс Plasma и автозапуск описаны в `home/session.nix`, интеграция Home Manager с NixOS — в `home/nixos.nix`.
+- `system/` содержит общие службы и системные программы, в том числе виртуальную машину AVM (`system/avm/`). Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
+- `home/default.nix` подключает настройки пользователя, включая System76 Scheduler (`home/system76-scheduler.nix`). Сеанс Plasma и автозапуск описаны в `home/session.nix`, интеграция Home Manager с NixOS — в `home/nixos.nix`.
 - `desktop/` содержит оболочку Sequoia. Хост и тестовая ВМ подключают её через `nixosModules.sequoia`. QML находится в `desktop/quickshell/`, темы и патчи оформления в `desktop/packages/`. Системные модули и настройки Home Manager лежат в `desktop/nixos/` и `desktop/home/`, общие значения KDE — в `desktop/kde-settings.nix`. [Подключение и разработка оболочки](desktop/README.md)
 - `packages/` соответствует `common/packages/`. Здесь сборки и патчи приложений. `packages/default.nix` задаёт overlay. Flake экспортирует эти пакеты из набора `home-pc`. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
 
@@ -21,7 +21,7 @@
 
 ## Проверка и применение
 
-Для правок Nix отформатируй затронутые файлы через `nix fmt -- <файлы>` и выполни `nix flake check --no-update-lock-file`. Для проверки сборки системы используй `nix build --no-link .#nixosConfigurations.home-pc.config.system.build.toplevel`. Новые файлы, на которые ссылается flake, добавь в Git до проверки, чтобы Nix их увидел.
+Для правок Nix отформатируй затронутые файлы через `nix fmt -- <файлы>` и выполни `nix flake check --no-update-lock-file`. Для проверки сборки системы используй `nix build --no-link .#nixosConfigurations.home-pc.config.system.build.toplevel`. Новые файлы, на которые ссылается flake, добавь в Git до проверки, чтобы Nix их увидел. `nix flake check` включает проверки оболочки и ВМ `wayland-integration`; снимки превью делает `nix run .#plasma-preview-shot` ([описание](desktop/README.md)).
 
 Если пользователь просит применить конфиг, доведи задачу до переключения. В интерактивном zsh `nhs` применяет сборку сейчас и делает её загрузкой по умолчанию, `nht` применяет её временно, `nhb` готовит к следующей загрузке. Проверь результат там, где он нужен пользователю. Для Happ с включённым VPN это работа службы и восстановление соединения.
 

@@ -48,9 +48,17 @@ def check_appearance(design, qml):
     used_metrics = set(re.findall(r"\bTheme\.metrics\.([\w.]+)", qml))
     if missing := used_metrics - metric_keys:
         sys.exit(f"{path}: missing shell metrics {sorted(missing)}")
+    ui = data["ui"]
+    # Theme.qml adds these roles on top of ui from the older metrics keys: Object.assign({ role: ... }, ui.<group>).
+    theme = (design / "Theme.qml").read_text()
+    ui_aliases = {group: set(re.findall(r"(\w+):", block))
+                  for group, block in re.findall(r"property var (\w+): Object\.assign\(\{(.*?)\}, ui\.\1\)", theme, re.S)}
+    for group, name in sorted(set(re.findall(r"\bTheme\.(type|space|radius|size|motion|delay|focus)\.(\w+)", qml))):
+        if name not in ui.get(group, {}) and name not in ui_aliases.get(group, set()):
+            sys.exit(f"{path}: missing ui role {group}.{name}")
     used_palette = set(re.findall(r"\bTheme\.palette\.([\w.]+)", qml))
     used_palette.update(re.findall(r"\btokens\.([\w.]+)", (design / "ShellPalette.qml").read_text()))
-    used_materials = set(re.findall(r"\bTheme\.materials\.([\w.]+)", qml))
+    used_materials = set(re.findall(r"(?<![\w.])(?:Theme\.)?materials\.([\w.]+)", qml))
     for name, scheme in schemes.items():
         label = f"{path} ({name})"
         values = dict(entries(scheme))
@@ -111,8 +119,51 @@ def check_design_dependencies(design):
     check_keys(qmldir, registered, {path.name for path in design.glob("*.qml")})
 
 
+# Literals in modules/ may only go down: new values belong in Theme tokens or a kit component.
+# A number anywhere in the value counts, not only a leading one: "a ? 100 : 200" is two literals.
+# Half of the height (a pill) and -1 (a protocol sentinel) are not styling.
+NUMBER = r"[^\n;}]*?(?<![\w.\-])(?<!/ )\d"
+RATCHET_PATTERNS = {
+    "radius": (r"\bradius:" + NUMBER, "numeric radius, use Theme.radius"),
+    "pixelSize": (r"\bpixelSize:" + NUMBER, "numeric font size, use Theme.type or ShellText"),
+    "timing": (r"\b(?:duration|interval|delay):" + NUMBER, "numeric duration or delay, use Theme.motion or Theme.delay"),
+    "fusionImport": (r"QtQuick\.Controls\.Fusion", "Fusion controls import"),
+    "fontFamily": (r"\bfont\.family\b|\bfamily:", "font family outside design/, use ShellText or ShellTextField"),
+    "qtAlpha": (r"\bQt\.alpha\b", "surface fill formula outside design/, use PopupSurface, Callout or Theme.glass"),
+}
+
+
+def check_controls_imports(modules, allowed, ceilings_path):
+    importing = {
+        str(path.relative_to(modules))
+        for path in modules.rglob("*.qml")
+        if re.search(r"^\s*import\s+QtQuick\.Controls", path.read_text(), re.MULTILINE)
+    }
+    if new := importing - set(allowed):
+        sys.exit(f"{sorted(new)} import QtQuick.Controls: modules/ use kit types; a file that cannot is listed with its reason in {ceilings_path.name}")
+    if stale := set(allowed) - importing:
+        sys.exit(f"{ceilings_path.name}: {sorted(stale)} no longer import QtQuick.Controls, remove them from controlsImportAllowed")
+
+
+def check_ratchet(modules, ceilings_path):
+    ceilings = json.loads(ceilings_path.read_text())
+    check_controls_imports(modules, ceilings.pop("controlsImportAllowed"), ceilings_path)
+    check_keys(ceilings_path, set(ceilings), set(RATCHET_PATTERNS))
+    for name, (pattern, advice) in RATCHET_PATTERNS.items():
+        found = {}
+        for path in sorted(modules.rglob("*.qml")):
+            if count := len(re.findall(pattern, path.read_text())):
+                found[str(path.relative_to(modules))] = count
+        total = sum(found.values())
+        if total > ceilings[name]:
+            sys.exit(f"{ceilings_path.name}: {name} grew to {total} (ceiling {ceilings[name]}): {advice}; found in {found}")
+        if total < ceilings[name]:
+            sys.exit(f"{ceilings_path.name}: {name} fell to {total}, lower its ceiling from {ceilings[name]}")
+
+
 root = Path(sys.argv[1])
 qml = "\n".join(path.read_text() for path in root.rglob("*.qml"))
 check_translations(root / "i18n/catalogs", qml)
 check_appearance(root / "design", qml)
 check_design_dependencies(root / "design")
+check_ratchet(root / "modules", Path(sys.argv[2]))

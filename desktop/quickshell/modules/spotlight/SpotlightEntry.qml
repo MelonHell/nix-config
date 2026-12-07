@@ -32,15 +32,16 @@ Controls.ItemDelegate {
     Accessible.selectable: true
     Accessible.selected: selected
     padding: 8
-    background: Rectangle {
-        radius: 9
+    // Selection follows the pointer, so it has no hover or press layer of its own.
+    background: ControlBackground {
+        radius: Theme.radius.field
         color: entry.selected ? Theme.palette.selection.activeBackground : "transparent"
     }
 
     contentItem: Item {
         Kirigami.Icon {
             id: icon
-            width: entry.asTile ? 50 : 28
+            width: entry.asTile ? Theme.size.tile : 28
             height: width
             anchors.horizontalCenter: entry.asTile ? parent.horizontalCenter : undefined
             anchors.verticalCenter: entry.asTile ? undefined : parent.verticalCenter
@@ -65,7 +66,7 @@ Controls.ItemDelegate {
                 horizontalAlignment: entry.asTile ? Text.AlignHCenter : Text.AlignLeft
                 elide: Text.ElideRight
                 color: entry.selected ? Theme.palette.selection.foreground : Theme.palette.text.label
-                font.pixelSize: entry.asTile ? 12 : 14
+                font.pixelSize: entry.asTile ? Theme.type.supporting : Theme.type.title
             }
             ShellText {
                 width: parent.width

@@ -2,7 +2,12 @@
 
 # Folder View exposes desktop menus to the Quickshell shell; the lock screen uses Sequoia artwork.
 plasma-desktop.overrideAttrs (old: {
-  patches = old.patches ++ [
+  # Fuzz would silently shift a hunk after a Plasma update.
+  patchFlags = [
+    "-p1"
+    "-F0"
+  ];
+  patches = (old.patches or [ ]) ++ [
     ./folder-menus.patch
     ./clipboard.patch
     ./lockscreen.patch

@@ -7,13 +7,9 @@ StatusIndicators {
     readonly property var signalMatch: /network-wireless-(?:connected-)?(\d+)(?:-locked)?$/.exec(connection.connectionIcon)
 
     foreground: SessionStyle.colors.foreground
-    highlight: SessionStyle.palette.state.pressed
-    textFont: SessionStyle.fonts.text
-    metrics: SessionStyle.metrics
     layoutAccessibleName: translations.i18ndc("plasma_shell_org.kde.plasma.desktop", "Button to change keyboard layout", "Switch layout")
         + (layoutDescription || layoutLabel ? " — " + (layoutDescription || layoutLabel) : "")
     batteryAccessibleName: translations.i18nd("plasma_applet_org.kde.plasma.battery", "Battery at %1%", batteryPercent)
-    buttonHeight: metrics.menuBarHeight
     spacing: SessionStyle.layout.statusSpacing
     batteryPercent: batteryModel.hasInternalBatteries && batteryModel.hasCumulative ? batteryModel.percent : -1
     batteryInteractive: false

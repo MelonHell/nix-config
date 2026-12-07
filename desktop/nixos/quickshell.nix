@@ -19,11 +19,12 @@ let
     (shellHelper "dock-indicators" "indicators.py")
   ];
   shellTree = pkgs.callPackage ./shell-tree.nix { };
-  shellConfig = "/etc/xdg/quickshell/new-ui";
+  shellConfig = "/etc/xdg/quickshell/sequoia-shell";
   qs = pkgs.runCommand "qs-with-tools" { nativeBuildInputs = [ pkgs.makeBinaryWrapper ]; } ''
     makeWrapper ${pkgs.quickshell}/bin/qs "$out/bin/qs" \
       --suffix PATH : ${lib.makeBinPath ([ pkgs.pipewire ] ++ helpers)}
   '';
+  # The old id stays: kglobalaccel keeps the shortcut under it, and a new id would leave Meta bound to the stale entry.
   spotlightDesktopId = "org.melonhell.new-ui-spotlight.desktop";
   spotlightEntry = pkgs.writeTextDir "share/kglobalaccel/${spotlightDesktopId}" ''
     [Desktop Entry]
@@ -44,9 +45,9 @@ in
   ]
   ++ helpers;
 
-  environment.etc."xdg/quickshell/new-ui".source = shellTree;
+  environment.etc."xdg/quickshell/sequoia-shell".source = shellTree;
 
-  systemd.user.services.new-ui-dock = {
+  systemd.user.services.sequoia-shell = {
     description = "Quickshell desktop shell";
     environment = {
       # Release the shell's D-Bus names and helpers before relaunch.
@@ -76,7 +77,7 @@ in
     };
   };
 
-  systemd.user.services.new-ui-spotlight-shortcut = {
+  systemd.user.services.sequoia-shell-spotlight-shortcut = {
     description = "Migrate the initial Spotlight keyboard shortcut";
     partOf = [ "graphical-session.target" ];
     after = [ "plasma-plasmashell.service" ];

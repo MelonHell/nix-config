@@ -5,6 +5,11 @@
 
 let
   placesKio = kdePackages.kio.overrideAttrs (old: {
+    # Fuzz would silently shift a hunk after a Plasma update.
+    patchFlags = [
+      "-p1"
+      "-F0"
+    ];
     patches = (old.patches or [ ]) ++ [ ./kio-places.patch ];
   });
 in

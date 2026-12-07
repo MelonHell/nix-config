@@ -1,10 +1,16 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
-import NewUi.Material
+import Sequoia.Material
 
 Controls.Menu {
     id: menu
     property Item opener
+    // False for a menu drawn inside a window that is already blurred.
+    property bool blurred: true
+    readonly property int contentPadding: 5
+    readonly property int screenMargin: 4
+    readonly property int anchorOverlap: 3
+    readonly property int minimumContentWidth: 194
 
     function popupBelow(button: Item, x = button.width - width): void {
         // Let the opener handle repeat clicks before Qt can dismiss and replay them.
@@ -20,21 +26,22 @@ Controls.Menu {
 
     popupType: Controls.Popup.Window
     palette: Theme.controls
-    padding: 5
+    padding: contentPadding
     topPadding: padding + topInset
-    margins: 4
-    overlap: 3
-    font.family: Theme.textFont
-    font.pixelSize: Theme.metrics.type.body
+    margins: screenMargin
+    overlap: anchorOverlap
+    font.family: Theme.type.family
+    font.pixelSize: Theme.type.body
     implicitWidth: {
-        let widest = 194
+        let widest = minimumContentWidth
         for (let i = 0; i < count; i++)
             widest = Math.max(widest, itemAt(i)?.implicitWidth ?? 0)
         return Math.ceil(widest) + leftPadding + rightPadding
     }
     delegate: ShellMenuItem {}
     background: PopupSurface {
-        color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.glassTintOpacity)
+        tint: Theme.palette.surface.menu
+        blur: menu.blurred ? PopupSurface.Popup : PopupSurface.Off
         PopupOpener {
             opener: menu.opener
             active: menu.visible && !!menu.opener

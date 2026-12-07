@@ -1,9 +1,11 @@
 import QtQuick
-import QtQuick.Controls.Fusion as Controls
+import QtQuick.Controls.Basic as Controls
 import qs.design
 import qs.i18n
 import qs.services
 import org.kde.taskmanager as TaskManager
+import qs.services
+import qs.settings
 
 DockPopup {
     id: picker
@@ -15,7 +17,7 @@ DockPopup {
     implicitHeight: 139
     property var rows: []
     function windowRows() {
-        return taskTile.dock.taskService.windowsAt(taskTile.index)
+        return TaskService.windowsAt(taskTile.index)
     }
     function refresh() {
         if (!visible) return
@@ -40,9 +42,9 @@ DockPopup {
     onGrabFocusChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
     onRowsChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
     Connections {
-        target: picker.taskTile.dock.prefs
+        target: ShellPreferences
         function onWindowPreviewsChanged() {
-            if (!picker.grabFocus && !picker.taskTile.dock.prefs.windowPreviews) picker.close()
+            if (!picker.grabFocus && !ShellPreferences.windowPreviews) picker.close()
         }
     }
     Connections {
@@ -61,11 +63,11 @@ DockPopup {
         function onLayoutChanged() { Qt.callLater(picker.refresh) }
     }
     Timer {
-        interval: 360
+        interval: Theme.delay.taskPreview
         running: picker.visible && !picker.grabFocus && !picker.taskTile.hovered && !previewHover.hovered
         onTriggered: picker.close()
     }
-    ListView {
+    ShellListView {
         id: preview
         anchors.fill: parent
         anchors.margins: 8
@@ -75,7 +77,6 @@ DockPopup {
         keyNavigationEnabled: picker.grabFocus
         onCurrentItemChanged: if (picker.grabFocus) currentItem?.focusCard()
         HoverHandler { id: previewHover }
-        Controls.ScrollBar.horizontal: Controls.ScrollBar {}
         delegate: Item {
             id: card
             required property var modelData
@@ -86,13 +87,12 @@ DockPopup {
             function reveal() { preview.positionViewAtIndex(index, ListView.Contain) }
             WindowThumbnail {
                 anchors { fill: parent; bottomMargin: 26; margins: 4 }
-                taskService: picker.taskTile.dock.taskService
                 uuid: card.modelData.uuid
                 icon: picker.taskTile.icon
-                capture: picker.visible && picker.taskTile.dock.prefs.windowPreviews
+                capture: picker.visible && ShellPreferences.windowPreviews
                     && card.x + card.width > preview.contentX && card.x < preview.contentX + preview.width
             }
-            Controls.Label {
+            ShellText {
                 anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 4 }
                 text: card.modelData.title
                 horizontalAlignment: Text.AlignHCenter
@@ -117,12 +117,12 @@ DockPopup {
                     border.color: Theme.palette.control.accent
                 }
             }
-            Controls.ToolButton {
+            CapsuleButton {
                 anchors.right: parent.right
-                icon.name: "window-close"
+                round: true
+                symbol: "close"
                 text: I18n.strings.closeWindow
                 Accessible.name: text + " · " + card.modelData.title
-                display: Controls.AbstractButton.IconOnly
                 onClicked: picker.act(card.modelData.uuid, true)
                 Keys.onReturnPressed: clicked()
                 Keys.onEnterPressed: clicked()

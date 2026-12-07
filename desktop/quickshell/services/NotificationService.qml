@@ -2,27 +2,25 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.notificationmanager as Notifications
-import org.kde.taskmanager as TaskManager
 
 Singleton {
     id: service
 
-    property TaskService taskService
-    property QtObject activeCenter
+    // The banners' cards keep a reply being typed before the center takes their place.
     signal centerOpening()
+    // Cards read it so that "today" turns into a date after midnight.
     readonly property SystemClock clock: SystemClock { precision: SystemClock.Minutes }
-    readonly property bool centerOpen: !!activeCenter
+    readonly property alias quiet: inhibition.quiet
+    // Do-not-disturb from any source: the hour set in the shell, an application, a fullscreen window or mirrored screens.
     readonly property bool dnd: quiet || settings.notificationsInhibitedByApplication
         || (settings.inhibitNotificationsWhenFullscreen && settings.fullscreenFocused)
         || (settings.inhibitNotificationsWhenScreensMirrored && settings.screensMirrored)
-    readonly property bool inhibited: dnd || centerOpen
+    // The open center covers the banners' place, so they stay hidden while it is shown.
+    readonly property bool inhibited: dnd || NotificationCenterState.open
     readonly property var bannerIds: selection.ids
     readonly property bool overlayBanners: selection.overlay
     readonly property var replyDrafts: new Map()
     readonly property var soundHandled: new Set()
-    property int senderRevision: 0
-    readonly property ShellScreen centerScreen: activeCenter?.targetScreen ?? null
-    readonly property alias quiet: inhibition.quiet
 
     readonly property Notifications.Settings settings: Notifications.Settings {
         onSettingsChanged: {
@@ -93,21 +91,6 @@ Singleton {
             service.replyDrafts.delete(id)
         }
     }
-    Connections {
-        target: service.taskService?.tasks ?? null
-        function onRowsInserted() { service.senderRevision++ }
-        function onRowsRemoved() { service.senderRevision++ }
-        function onRowsMoved() { service.senderRevision++ }
-        function onLayoutChanged() { service.senderRevision++ }
-        function onModelReset() { service.senderRevision++ }
-        function onDataChanged(first, last, changedRoles) {
-            const roles = TaskManager.AbstractTasksModel
-            if (!changedRoles.length || changedRoles.some(role => role === roles.AppId || role === roles.WinIdList
-                    || role === roles.IsWindow || role === roles.IsGroupParent))
-                service.senderRevision++
-        }
-    }
-
     Component.onCompleted: {
         refreshInhibition()
         syncServer()
@@ -119,11 +102,15 @@ Singleton {
         // allowed critical notifications remain queued when DND ends.
         updateBanners(!dnd)
     }
-    onCenterOpenChanged: updateBanners(false, !centerOpen)
 
     function openCenter(center): void {
         centerOpening()
-        activeCenter = center
+        NotificationCenterState.activeCenter = center
+    }
+
+    Connections {
+        target: NotificationCenterState
+        function onOpenChanged() { service.updateBanners(false, !NotificationCenterState.open) }
     }
 
     // KDE keeps expired notifications in its cache. Mark expired transient rows
@@ -182,7 +169,7 @@ Singleton {
             const index = popups.index(row, 0)
             const urgency = popups.data(index, roles.UrgencyRole)
             const wasInhibited = popups.data(index, roles.WasAddedDuringInhibitionRole)
-            if (centerOpen || (closingCenter && wasInhibited)
+            if (NotificationCenterState.open || (closingCenter && wasInhibited)
                 || !bannerAllowed(index, urgency, dnd || (leavingDnd && wasInhibited))) {
                 expire.push(row)
             } else if (ids.length < 3) {
@@ -244,7 +231,7 @@ Singleton {
     function playSound(index, notificationId): void {
         if (!index?.valid || soundHandled.has(notificationId)) return
         soundHandled.add(notificationId)
-        if (!dnd && !centerOpen)
+        if (!dnd && !NotificationCenterState.open)
             popups.playSoundHint(index)
     }
 
@@ -259,36 +246,6 @@ Singleton {
         if (replyDrafts.get(id)?.recipient !== recipient) return
         replyDrafts.delete(id)
         Qt.callLater(hideExpiredTransient)
-    }
-
-    function senderWindow(desktopEntry: string): var {
-        const service = taskService
-        if (!service || !desktopEntry) return null
-        const tasks = service.tasks
-        const roles = TaskManager.AbstractTasksModel
-        const sender = service.desktopId(desktopEntry)
-        let target = null
-        let topStacking = -Infinity
-        for (let row = 0; row < tasks.count; row++) {
-            const index = tasks.makeModelIndex(row)
-            if (service.desktopId(tasks.data(index, roles.AppId)) !== sender) continue
-            for (const window of service.windowsAt(row)) {
-                const stacking = Number(tasks.data(window.index, roles.StackingOrder) ?? -1)
-                if (target === null || stacking > topStacking) {
-                    topStacking = stacking
-                    target = window.index
-                }
-            }
-        }
-        return target
-    }
-
-    function activateApplication(desktopEntry: string): bool {
-        const index = senderWindow(desktopEntry)
-        if (!index?.valid) return false
-        PopupFocus.forget()
-        taskService.tasks.requestActivate(index)
-        return true
     }
 
     function hideExpiredTransient() {

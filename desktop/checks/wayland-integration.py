@@ -7,14 +7,17 @@ state_dir = f"{home}/.local/state/home-manager"
 autostart = f"{home}/.config/autostart"
 gsr = f"{home}/.config/gpu-screen-recorder/config_ui"
 legacy = f"{home}/old-flake/home/gpu-screen-recorder.json"
-initial = ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
+config_json = f"{home}/.config/sequoia-shell/config.json"
+dock_json = f"{home}/.local/state/sequoia-shell/dock.json"
+# The fixture's dock.ini holds these two in this order, not the shell's default order.
+initial = ["applications:org.kde.konsole.desktop", "applications:org.kde.dolphin.desktop"]
 kate = "applications:org.kde.kate.desktop"
 reordered = [kate, *initial]
 user = (
     "runuser -u smoke -- env XDG_RUNTIME_DIR=/run/user/1000 "
     "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 )
-service_pid = f"{user} systemctl --user show new-ui-dock --property=MainPID --value"
+service_pid = f"{user} systemctl --user show sequoia-shell --property=MainPID --value"
 
 
 def ipc(*args):
@@ -44,10 +47,18 @@ def check_shell(launchers):
         raise
 
 
+def check_stored(launchers):
+    machine.succeed(
+        f"jq -e --argjson order {shlex.quote(json.dumps(launchers))} '.launchers == $order' {dock_json}",
+        f"jq -e '.iconSize == 64 and .stackView == \"grid\" and .language == \"en\"' {config_json}",
+    )
+
+
+
 def kill_shell():
     previous_pid = machine.succeed(service_pid).strip()
     assert previous_pid.isdigit() and int(previous_pid) > 0
-    machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main new-ui-dock")
+    machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main sequoia-shell")
     machine.wait_until_succeeds(
         f"pid=$({service_pid}) && test \"$pid\" -gt 0 && test \"$pid\" != {previous_pid}",
         timeout=timedelta(seconds=30),
@@ -98,6 +109,7 @@ try:
         check_archive(existing_starter, "Happ.desktop", 1)
         check_archive(starter_backup, "Happ.desktop.before-home-manager", 1)
         check_shell(initial)
+        check_stored(initial)
 
     with subtest("Spotlight runner, pin, reorder and restart shell on two outputs"):
         machine.succeed(
@@ -114,12 +126,16 @@ try:
         )
         machine.succeed(ipc("pin", "org.kde.kate"))
         check_shell([*initial, kate])
+        check_stored([*initial, kate])
         machine.succeed(ipc("move", "2", "0"))
         check_shell(reordered)
-        machine.succeed(f"{user} systemctl --user restart new-ui-dock")
+        check_stored(reordered)
+        machine.succeed(f"{user} systemctl --user restart sequoia-shell")
         check_shell(reordered)
+        check_stored(reordered)
         kill_shell()
         check_shell(reordered)
+        check_stored(reordered)
 
     with subtest("Second login after reactivation and a new autostart collision"):
         machine.succeed(
@@ -151,6 +167,7 @@ try:
             timeout=timedelta(seconds=90),
         )
         check_shell(reordered)
+        check_stored(reordered)
         machine.succeed(
             f"ps -p $(tail -n 1 {home}/happ-logins) -o args= | grep -q '/bin/sleep infinity$'",
             f"! ps -p $(head -n 1 {home}/happ-logins) >/dev/null",
@@ -168,28 +185,43 @@ try:
             f"jq -e '.main.config_file_version == 3 and .replay.time == 600 and (has(\"streaming\") | not)' {gsr}",
         )
 
-    with subtest("Legacy pins and an intentionally empty dock survive restart on both outputs"):
-        settings = f"{home}/.config/quickshell/new-ui/dock.ini"
-        machine.succeed(
-            f"{user} systemctl --user stop new-ui-dock",
-            f"{user} sed -i '/^launchersSaved=/d' {settings}",
-            f"{user} systemctl --user start new-ui-dock",
-        )
-        check_shell(reordered)
+    with subtest("An intentionally empty dock survives restart on both outputs"):
         for launcher in reordered:
             machine.succeed(ipc("unpin", launcher.removeprefix("applications:").removesuffix(".desktop")))
         check_shell([])
+        check_stored([])
         kill_shell()
         check_shell([])
+        check_stored([])
         machine.succeed(
-            f"{user} systemctl --user stop new-ui-dock",
-            f"{user} sed -i '/^launchersSaved=/d' {settings}",
-            f"{user} systemctl --user start new-ui-dock",
+            f"{user} systemctl --user stop sequoia-shell",
+            f"{user} systemctl --user start sequoia-shell",
         )
         check_shell([])
 
+    with subtest("First start without settings files and a broken settings file"):
+        defaults = ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
+        machine.succeed(
+            f"{user} systemctl --user stop sequoia-shell",
+            f"{user} rm -f {config_json} {dock_json} {home}/.config/quickshell/new-ui/shell.ini "
+            f"{home}/.config/quickshell/new-ui/dock.ini",
+            f"{user} systemctl --user start sequoia-shell",
+        )
+        check_shell(defaults)
+        machine.succeed(
+            f"jq -e --argjson order {shlex.quote(json.dumps(defaults))} '.launchers == $order' {dock_json}",
+            f"jq -e '.iconSize == 48 and .language == \"ru\"' {config_json}",
+        )
+        machine.succeed(
+            f"{user} systemctl --user stop sequoia-shell",
+            f"printf '{{\"launchers\": [' | {user} tee {dock_json} > /dev/null",
+            f"{user} systemctl --user start sequoia-shell",
+        )
+        check_shell(defaults)
+        machine.succeed(f"test \"$(cat {dock_json}.broken)\" = '{{\"launchers\": ['")
+
     machine.succeed(
-        "journalctl -b _SYSTEMD_USER_UNIT=new-ui-dock.service -o cat > /tmp/shell-journal",
+        "journalctl -b _SYSTEMD_USER_UNIT=sequoia-shell.service -o cat > /tmp/shell-journal",
         "test -s /tmp/shell-journal",
         "! grep -Ei 'failed to load|is not installed|is not a type|TypeError|ReferenceError' /tmp/shell-journal",
     )
@@ -198,7 +230,7 @@ except Exception:
         "journalctl -b -n 200 --no-pager "
         "_SYSTEMD_UNIT=home-manager-smoke.service + _SYSTEMD_UNIT=display-manager.service "
         "+ _SYSTEMD_UNIT=sequoia-test-fixtures.service "
-        "+ _SYSTEMD_USER_UNIT=new-ui-dock.service + _SYSTEMD_USER_UNIT=plasma-kwin_wayland.service "
+        "+ _SYSTEMD_USER_UNIT=sequoia-shell.service + _SYSTEMD_USER_UNIT=plasma-kwin_wayland.service "
         "+ _SYSTEMD_USER_UNIT=plasma-plasmashell.service "
         "+ _SYSTEMD_USER_UNIT=sequoia-smoke-compositor.service "
         "+ _SYSTEMD_USER_UNIT=sequoia-smoke-bus.service",

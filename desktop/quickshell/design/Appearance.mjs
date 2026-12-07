@@ -69,6 +69,63 @@ export default {
       "titlebarButtonDiameter": 12
     }
   },
+  "ui": {
+    "type": {
+      "badge": 10,
+      "title": 14,
+      "heading": 16,
+      "barSymbol": 20,
+      "search": 24,
+      "weight": {
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700
+      }
+    },
+    "radius": {
+      "tiny": 2,
+      "row": 7,
+      "field": 8
+    },
+    "space": {
+      "xxs": 2,
+      "xs": 4,
+      "s": 6,
+      "m": 8,
+      "l": 12,
+      "xl": 16
+    },
+    "size": {
+      "menuRow": 22,
+      "scrollBar": 5,
+      "tail": 8,
+      "tile": 50
+    },
+    "motion": {
+      "instant": 105,
+      "quick": 120,
+      "standard": 150,
+      "slow": 220,
+      "loop": 1160
+    },
+    "delay": {
+      "tooltip": 500,
+      "dockTooltip": 450,
+      "dockTooltipPreview": 300,
+      "dockPreview": 650,
+      "spotlightHint": 700,
+      "taskPreview": 360,
+      "debounce": 120,
+      "settle": 80,
+      "wheelIdle": 300,
+      "confirm": 4000,
+      "launchBounce": 12000,
+      "publish": 60
+    },
+    "focus": {
+      "ringWidth": 1
+    }
+  },
   "schemes": {
     "dark": {
       "dark": true,

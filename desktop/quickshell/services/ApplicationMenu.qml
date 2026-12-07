@@ -1,12 +1,12 @@
+pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import org.kde.taskmanager as Tasks
 
-Scope {
+Singleton {
     id: active
-    required property TaskService taskService
-    readonly property Tasks.TasksModel tasks: taskService.tasks
+    readonly property Tasks.TasksModel tasks: TaskService.tasks
     property string name
     property string service
     property string path
@@ -32,14 +32,14 @@ Scope {
     }
 
     function menuWindow(owner: QtObject): var {
-        return menuOwner === owner && menuWindowId ? taskService.windowIndex(menuWindowId) : null
+        return menuOwner === owner && menuWindowId ? TaskService.windowIndex(menuWindowId) : null
     }
 
     function update() {
         const index = tasks.activeTask
-        if (menuOwner && taskService.windowId(index) !== menuWindowId) {
+        if (menuOwner && TaskService.windowId(index) !== menuWindowId) {
             // A layer-shell window can own keyboard focus without becoming an application task.
-            if (!index.valid && menuWindowId && taskService.windowIndex(menuWindowId).valid) return
+            if (!index.valid && menuWindowId && TaskService.windowIndex(menuWindowId).valid) return
             const owner = menuOwner
             owner.closeMenus()
             endMenu(owner)

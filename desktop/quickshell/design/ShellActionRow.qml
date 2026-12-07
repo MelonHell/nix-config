@@ -25,7 +25,7 @@ Controls.Button {
                 Layout.fillWidth: true
                 text: row.text
                 elide: Text.ElideRight
-                font.bold: row.selected
+                font.weight: row.selected ? Theme.type.weight.semibold : Font.Normal
             }
 
             ShellText {
@@ -47,7 +47,7 @@ Controls.Button {
     }
 
     background: ControlBackground {
-        radius: 7
+        radius: Theme.radius.row
         color: row.selected ? Theme.palette.selection.inactiveBackground : "transparent"
         hovered: row.enabled && row.hovered
         pressed: row.down

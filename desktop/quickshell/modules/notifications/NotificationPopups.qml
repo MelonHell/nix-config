@@ -4,13 +4,11 @@ import Quickshell.Wayland
 import qs.design
 import qs.services
 
-PanelWindow {
+ShellWindow {
     id: window
-
-    required property TaskService taskService
     property string lastFocusedScreen
-    readonly property var screens: taskService?.connectedScreens ?? []
-    readonly property ShellScreen focusedScreen: taskService?.activeScreen ?? null
+    readonly property var screens: ScreenService.connectedScreens ?? []
+    readonly property ShellScreen focusedScreen: ScreenService.activeScreen ?? null
     readonly property ShellScreen targetScreen: focusedScreen ?? screens.find(screen => screen.name === lastFocusedScreen) ?? screens[0] ?? null
     readonly property bool replying: {
         for (let i = 0; i < banners.count; i++) {
@@ -40,11 +38,11 @@ PanelWindow {
     anchors { top: true; right: true }
     margins { top: Theme.metrics.menuBarHeight + 6; right: 8 }
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: NotificationService.overlayBanners ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.namespace: "new-ui-notifications"
-    WlrLayershell.keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    color: "transparent"
-    visible: targetScreen !== null && !NotificationService.centerOpen && NotificationService.bannerIds.length > 0
+    // Overlay is drawn over fullscreen windows but also over the bar's popups, so only the banners that must show over them take it.
+    layer: NotificationService.overlayBanners ? WlrLayer.Overlay : WlrLayer.Top
+    namespace: "sequoia-notifications"
+    keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    visible: targetScreen !== null && !NotificationCenterState.open && NotificationService.bannerIds.length > 0
     implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
     implicitHeight: Math.max(1, Math.min(cards.implicitHeight, Math.floor((targetScreen?.height ?? 1) * 0.6)))
@@ -87,7 +85,7 @@ PanelWindow {
                     height: item?.implicitHeight ?? 0
                     visible: active
                     active: NotificationService.bannerIds.includes(notificationId)
-                        && !NotificationService.centerOpen && window.targetScreen !== null
+                        && !NotificationCenterState.open && window.targetScreen !== null
 
                     function refreshTimeout() {
                         if (!item)

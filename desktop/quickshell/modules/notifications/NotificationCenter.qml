@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell
 import org.kde.notificationmanager as KDE
@@ -7,26 +6,20 @@ import qs.design
 import qs.i18n
 import qs.services
 
-Controls.Popup {
+StatusPopover {
     id: center
     required property ShellScreen targetScreen
     readonly property var feed: NotificationService.history
     readonly property bool hasHistory: history.count > 0
-    readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.metrics.menuBarHeight - 80)
-
-    popupType: Controls.Popup.Window
-    closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-    focus: true
-    padding: 0
-    margins: 4
-    width: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
-        (targetScreen?.width ?? 370) - 2 * margins))
+    // The list's content height is an estimate that shifts while scrolling; the window keeps its size until the scroll stops.
     property real heldHeight: 0
     readonly property real preferredHeight: hasHistory ? Math.max(75, history.contentHeight) + 35 : 76
-    height: Math.min(heightLimit, heldHeight || preferredHeight)
-    x: parent.width - width
-    y: parent.height + Theme.metrics.menuBarPopupGap + 6
-    background: Item {}
+    readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.metrics.menuBarHeight - 80)
+
+    chrome: false
+    closeOnOpener: false
+    preferredWidth: Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset
+    height: Math.min(heightLimit, heldHeight || preferredHeight) + topPadding + bottomPadding
 
     onAboutToShow: NotificationService.openCenter(center)
     onAboutToHide: releaseCenter()
@@ -34,13 +27,13 @@ Controls.Popup {
     Component.onDestruction: releaseCenter()
 
     function releaseCenter() {
-        if (NotificationService.activeCenter === center) NotificationService.activeCenter = null
+        if (NotificationCenterState.activeCenter === center) NotificationCenterState.activeCenter = null
     }
 
     Connections {
-        target: NotificationService
+        target: NotificationCenterState
         function onActiveCenterChanged() {
-            if (center.visible && NotificationService.activeCenter !== center) center.close()
+            if (center.visible && NotificationCenterState.activeCenter !== center) center.close()
         }
     }
 
@@ -53,22 +46,18 @@ Controls.Popup {
     }
 
     contentItem: FocusScope {
-        ListView {
+        ShellListView {
             id: history
             anchors { left: parent.left; right: parent.right; top: parent.top; bottom: clearAll.top; bottomMargin: 3 }
             visible: center.hasHistory
             model: center.visible ? center.feed : null
             clip: true
-            onMovementStarted: center.heldHeight = center.height
+            onMovementStarted: center.heldHeight = center.height - center.topPadding - center.bottomPadding
             onMovementEnded: center.heldHeight = 0
             onVisibleChanged: if (!visible) center.heldHeight = 0
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             cacheBuffer: 360
-            Controls.ScrollBar.vertical: Controls.ScrollBar {
-                width: 4
-                policy: Controls.ScrollBar.AsNeeded
-            }
             delegate: Item {
                 id: historyRow
                 required property int index
@@ -97,8 +86,7 @@ Controls.Popup {
                         ShellText {
                             Layout.fillWidth: true
                             text: historyRow.model?.applicationName || historyRow.model?.desktopEntry || I18n.strings.unknownNotificationSource
-                            font.pixelSize: 16
-                            font.weight: Font.Bold
+                            role: ShellText.Heading
                             elide: Text.ElideRight
                         }
                         CapsuleButton {
@@ -106,13 +94,12 @@ Controls.Popup {
                             onClicked: center.setGroupExpanded(historyRow.index, false)
                         }
                         CapsuleButton {
+                            id: clearGroup
                             round: true
-                            text: "×"
+                            symbol: "close"
                             enabled: !!historyRow.model?.closable
                             Accessible.name: I18n.strings.clearNotificationGroup
-                            Controls.ToolTip.visible: hovered
-                            Controls.ToolTip.delay: 500
-                            Controls.ToolTip.text: Accessible.name
+                            ShellToolTip { visible: clearGroup.hovered; text: clearGroup.Accessible.name }
                             onClicked: center.feed.close(center.feed.index(historyRow.index, 0))
                         }
                     }
@@ -165,7 +152,7 @@ Controls.Popup {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: I18n.strings.noNotifications
-                font.weight: Font.DemiBold
+                role: ShellText.Section
             }
         }
 

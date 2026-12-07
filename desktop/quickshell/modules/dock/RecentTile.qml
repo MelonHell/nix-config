@@ -1,7 +1,9 @@
 import qs.design
 import QtQuick
-import NewUi.Launcher
+import Sequoia.Launcher
 import qs.i18n
+import qs.services
+import qs.settings
 
 DockTile {
     id: lastApp
@@ -13,11 +15,11 @@ DockTile {
         dock: lastApp.dock
         ShellMenuItem {
             text: I18n.strings.pin
-            onTriggered: lastApp.dock.taskService.pin(lastApp.modelData.id)
+            onTriggered: TaskService.pin(lastApp.modelData.id)
         }
         ShellMenuItem {
             text: I18n.strings.forgetRecent
-            onTriggered: lastApp.dock.prefs.forget(lastApp.modelData.id)
+            onTriggered: ShellPreferences.forget(lastApp.modelData.id)
         }
     }
 }

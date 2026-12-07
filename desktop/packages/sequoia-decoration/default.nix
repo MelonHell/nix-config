@@ -23,6 +23,10 @@ in
 kdePackages.breeze.overrideAttrs (old: {
   pname = "sequoia-decoration";
   outputs = [ "out" ];
+  patchFlags = [
+    "-p1"
+    "-F0"
+  ];
   patches = (old.patches or [ ]) ++ [ decorationPatch ];
   cmakeFlags =
     builtins.filter (flag: !(lib.hasPrefix "-DQt5" flag || lib.hasPrefix "-DKF5" flag)) old.cmakeFlags

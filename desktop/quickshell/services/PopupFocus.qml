@@ -4,11 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
+// One popup open at a time takes keyboard focus from the active window. The first opening
+// remembers that window, and the last closing gives it back if the popups captured the focus
+// and nothing else took it, whichever panel the popups belong to.
 Singleton {
     id: focus
 
-    property TaskService taskService
-    readonly property string activeWindowId: taskService?.windowId(taskService.tasks.activeTask) ?? ""
+    readonly property string activeWindowId: TaskService.windowId(TaskService.tasks.activeTask)
     readonly property var activeToplevel: ToplevelManager.activeToplevel
     readonly property string previousWindowId: state.windowId
 
@@ -48,11 +50,11 @@ Singleton {
             state.lostAt = Date.now()
         }
     }
-    readonly property string activeScreenName: taskService?.activeScreen?.name ?? ""
+    readonly property string activeScreenName: ScreenService.activeScreen?.name ?? ""
     onActiveScreenNameChanged: if (activeScreenName) state.lastScreen = activeScreenName
 
     Connections {
-        target: focus.taskService
+        target: WindowCommands
         function onCurrentDesktopChanged() { focus.discardWorkspace() }
         function onCurrentActivityChanged() { focus.discardWorkspace() }
     }
@@ -67,9 +69,7 @@ Singleton {
     }
 
     function remember(screen): var {
-        const tasks = taskService?.tasks
-        const index = tasks?.activeTask
-        const output = taskService?.screenForWindow(index) ?? taskService?.activeScreen
+        const output = ScreenService.screenForWindow(TaskService.tasks.activeTask) ?? ScreenService.activeScreen
         if ((screen && output !== screen) || (!activeWindowId && !activeToplevel)) return null
         return {windowId: activeWindowId, toplevel: activeToplevel, selection: state.selection}
     }
@@ -121,10 +121,9 @@ Singleton {
             if (generation !== state.generation || state.owners.length) return
             state.restorePending = false
             if (!state.captured || state.focusChanged || focus.activeWindowId || focus.activeToplevel) return
-            const service = focus.taskService
-            const index = state.windowId ? service?.windowIndex(state.windowId) : null
-            if (index?.valid && service.canRestoreFocus(index)) {
-                service.tasks.requestActivate(index)
+            const index = state.windowId ? TaskService.windowIndex(state.windowId) : null
+            if (index?.valid && WindowCommands.canRestoreFocus(index)) {
+                TaskService.tasks.requestActivate(index)
             } else if (!state.windowId && state.toplevel && !state.toplevel.minimized
                     && ToplevelManager.toplevels.values.includes(state.toplevel)) {
                 state.toplevel.activate()

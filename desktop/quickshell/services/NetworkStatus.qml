@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Networking
-import qs.i18n
 
 Singleton {
     id: status
@@ -19,9 +18,7 @@ Singleton {
         ?? (SystemState.primary === null && devices.filter(d => d.connected).length === 1
             ? devices.find(d => d.connected) : null)
     readonly property var network: connected?.networks.values.find(n => n.connected)
-    readonly property string networkName: network?.name || SystemState.primary?.name
-        || (networkIcon === "wifi" ? I18n.strings.wifi
-            : networkIcon === "wired" ? I18n.strings.wiredNetwork : I18n.strings.disconnected)
+    readonly property string networkName: network?.name || SystemState.primary?.name || ""
     readonly property string networkIcon: connected?.type === DeviceType.Wifi
         || SystemState.primary?.type === "802-11-wireless" ? "wifi"
         : connected || SystemState.primary?.type ? "wired" : "offline"
@@ -36,8 +33,8 @@ Singleton {
     property WifiNetwork passwordNetwork: null
     property bool disconnecting: false
     property bool triedPassword: false
-    property string operationName: ""
-    property string error: ""
+    readonly property string error: operation.error
+    readonly property string errorSubject: operation.errorSubject
 
     function hasPersonalSecurity(network: WifiNetwork): bool {
         return network.security === WifiSecurityType.WpaPsk || network.security === WifiSecurityType.Wpa2Psk
@@ -47,7 +44,7 @@ Singleton {
     function pick(network: WifiNetwork): bool {
         if (!wifiOn || pendingNetwork || network.stateChanging)
             return true;
-        error = "";
+        operation.error = "";
         passwordNetwork = null;
         if (network.connected || network.known || network.security === WifiSecurityType.Open) {
             startOperation(network, "");
@@ -62,13 +59,12 @@ Singleton {
     function startOperation(network: WifiNetwork, psk: string) {
         if (!wifiOn || pendingNetwork || !network || network.stateChanging || !networks.includes(network))
             return;
-        error = "";
+        operation.error = "";
         disconnecting = network.connected;
         triedPassword = psk.length > 0;
-        operationName = network.name;
         pendingNetwork = network;
         passwordNetwork = null;
-        operationTimeout.restart();
+        operation.begin(network.name);
         if (disconnecting)
             network.disconnect();
         else if (triedPassword)
@@ -77,11 +73,9 @@ Singleton {
             network.connect();
     }
 
-    function finishOperation(message: string) {
-        operationTimeout.stop();
+    function finishOperation(code: string) {
         pendingNetwork = null;
-        error = message ? message.arg(operationName) : "";
-        operationName = "";
+        operation.finish(code);
     }
 
     function reset() {
@@ -92,8 +86,8 @@ Singleton {
     function selectedNetworkChanged() {
         if (passwordNetwork && !wifi?.networks.values.includes(passwordNetwork))
             passwordNetwork = null;
-        if (wifiOn && operationTimeout.running && (!pendingNetwork || !wifi?.networks.values.includes(pendingNetwork)))
-            finishOperation(I18n.strings.connectionUnavailable);
+        if (wifiOn && operation.running && (!pendingNetwork || !wifi?.networks.values.includes(pendingNetwork)))
+            finishOperation("connectionUnavailable");
     }
 
     onWifiOnChanged: if (!wifiOn) Qt.callLater(reset)
@@ -104,10 +98,9 @@ Singleton {
         function onValuesChanged() { Qt.callLater(status.selectedNetworkChanged) }
     }
 
-    Timer {
-        id: operationTimeout
-        interval: 30000
-        onTriggered: status.finishOperation(status.disconnecting ? I18n.strings.disconnectFailed : I18n.strings.connectFailed)
+    OperationTracker {
+        id: operation
+        onTimedOut: status.finishOperation(status.disconnecting ? "disconnectFailed" : "connectFailed")
     }
 
     Connections {
@@ -125,13 +118,13 @@ Singleton {
             if (!network) {
                 return;
             } else if (status.disconnecting) {
-                status.finishOperation(I18n.strings.disconnectFailed);
+                status.finishOperation("disconnectFailed");
             } else if ((reason === ConnectionFailReason.NoSecrets || reason === ConnectionFailReason.WifiAuthTimeout) && status.hasPersonalSecurity(network)) {
                 status.passwordNetwork = network;
-                status.finishOperation(status.triedPassword ? I18n.strings.wifiAuthenticationFailed : "");
+                status.finishOperation(status.triedPassword ? "wifiAuthenticationFailed" : "");
             } else {
-                status.finishOperation(reason === ConnectionFailReason.WifiNetworkLost ? I18n.strings.connectionUnavailable
-                    : I18n.strings.connectFailed);
+                status.finishOperation(reason === ConnectionFailReason.WifiNetworkLost ? "connectionUnavailable"
+                    : "connectFailed");
             }
         }
     }
@@ -141,6 +134,8 @@ Singleton {
     }
     function closeWifiPage() {
         scanner.pages = Math.max(0, scanner.pages - 1);
+        // A password prompt must not keep the scanner running after the popup is gone.
+        if (scanner.pages === 0) passwordNetwork = null;
     }
     function scanWifi() {
         const device = scanner.device;

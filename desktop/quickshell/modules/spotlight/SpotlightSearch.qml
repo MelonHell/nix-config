@@ -1,5 +1,5 @@
 import QtQuick
-import NewUi.Launcher
+import Sequoia.Launcher
 import Quickshell
 import Quickshell.Io
 import org.kde.taskmanager as TaskManager
@@ -7,8 +7,6 @@ import qs.services
 
 Scope {
     id: search
-
-    required property TaskService taskService
     property string query: ""
     property bool active: true
     property bool applicationsOnly: false
@@ -125,10 +123,10 @@ Scope {
     }
 
     function windowRows() {
-        const tasks = taskService.tasks
+        const tasks = TaskService.tasks
         const rows = []
         for (let row = 0; row < tasks.count; ++row) {
-            for (const { index, uuid, title, app } of taskService.windowsAt(row)) {
+            for (const { index, uuid, title, app } of TaskService.windowsAt(row)) {
                 if (!title) continue
 
                 rows.push({
@@ -153,7 +151,7 @@ Scope {
     onSpotlightQueryChanged: if (spotlightQuery === "" || windows.length === 0) Qt.callLater(refreshWindows)
 
     Connections {
-        target: search.taskService.tasks
+        target: TaskService.tasks
         enabled: search.spotlightQuery !== ""
         function onDataChanged(first, last, roles) {
             if (!roles.length || roles.some(role => search.windowRoles.includes(role)))
@@ -173,7 +171,7 @@ Scope {
         case "window": {
             const window = windowRows().find(row => row.result.id === result.id)
             if (!window) return false
-            taskService.tasks.requestActivate(window.index)
+            TaskService.tasks.requestActivate(window.index)
             return true
         }
         case "file":

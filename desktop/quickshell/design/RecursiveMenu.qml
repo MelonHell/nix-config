@@ -31,7 +31,10 @@ ShellMenu {
         }
     }
 
-    Instantiator {
+    DynamicMenu {
+        id: entries
+        host: branch
+        selfInserting: true
         model: branch.adapter?.items
         delegate: QtObject {
             id: slot
@@ -82,14 +85,14 @@ ShellMenu {
                         return
                     }
                     item.adapter = adapter.createChild(item, submenu)
-                    branch.insertMenu(index, item)
+                    entries.attach(index, item, true)
                 } else {
                     item = kind === "divider" ? divider.createObject(branch.contentItem)
                         : command.createObject(branch.contentItem, {
                             entry: Qt.binding(() => slot.modelData),
                             revision: Qt.binding(() => slot.revision)
                         })
-                    branch.insertItem(index, item)
+                    entries.attach(index, item, false)
                 }
             }
 
@@ -100,9 +103,9 @@ ShellMenu {
                 if (!previous) return
                 if (insertedKind === "submenu") {
                     if (previous.visible) previous.close()
-                    branch.removeMenu(previous)
+                    entries.detach(previous, true)
                 } else {
-                    branch.removeItem(previous)
+                    entries.detach(previous, false)
                 }
             }
         }

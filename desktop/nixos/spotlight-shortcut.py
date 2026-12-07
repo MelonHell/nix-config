@@ -3,7 +3,27 @@ import os
 import sys
 from pathlib import Path
 
+from dbus_next import DBusError
 from dbus_next.aio import MessageBus
+
+# The session may still be starting: plasmashell registers its launcher action late.
+# One limit covers the wait and every D-Bus call; on timeout the unit fails and systemd retries it.
+TIMEOUT = 60
+LAUNCHER_ACTION = "activate application launcher"
+
+
+async def wait_for_launcher(bus, shortcuts):
+    # The default Meta binding comes with the launcher action: moving Meta earlier would let it claim Meta again.
+    service = "org.kde.kglobalaccel"
+    while True:
+        try:
+            component_path = await shortcuts.call_get_component("plasmashell")
+            component = bus.get_proxy_object(service, component_path, await bus.introspect(service, component_path))
+            if LAUNCHER_ACTION in await component.get_interface("org.kde.kglobalaccel.Component").call_shortcut_names():
+                return
+        except DBusError:
+            pass
+        await asyncio.sleep(1)
 
 
 async def configure(desktop_id):
@@ -12,9 +32,10 @@ async def configure(desktop_id):
     path = "/kglobalaccel"
     proxy = bus.get_proxy_object(service, path, await bus.introspect(service, path))
     shortcuts = proxy.get_interface("org.kde.KGlobalAccel")
+    await wait_for_launcher(bus, shortcuts)
 
     spotlight = [desktop_id, "_launch", "", ""]
-    plasma_launcher = ["plasmashell", "activate application launcher", "", ""]
+    plasma_launcher = ["plasmashell", LAUNCHER_ACTION, "", ""]
     # QKeySequence is a D-Bus struct containing an array of four Qt key codes.
     bare_meta = [[0x01000022, 0, 0, 0]]
 
@@ -70,10 +91,12 @@ async def configure(desktop_id):
 
 async def main():
     state_home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    # The marker keeps its old path so that an upgrade does not repeat the setup.
     marker = state_home / "quickshell/new-ui/spotlight-shortcut-v1"
+    # The marker is set only after the shortcut is routed; a start before plasmashell is ready repeats.
     if marker.exists():
         return
-    async with asyncio.timeout(5):
+    async with asyncio.timeout(TIMEOUT):
         await configure(sys.argv[1])
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.touch()

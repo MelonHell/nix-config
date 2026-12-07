@@ -20,7 +20,7 @@ writeShellApplication {
     fi
 
     preview_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/plasma-preview"
-    export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$preview_dir/new-ui.qcow2}"
+    export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$preview_dir/sequoia-shell.qcow2}"
     mkdir -p "$(dirname -- "$NIX_DISK_IMAGE")"
     exec "$preview_runner" "$@"
   '';

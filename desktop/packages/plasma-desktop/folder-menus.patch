@@ -24,7 +24,7 @@ index 2d3873b..5818200 100644
 -                        // Otherwise let the containment handle it.
 -                        event.accepted = false;
 +                        event.accepted = event.modifiers === Qt.NoModifier
-+                            && dir.openDesktopMenu(listener, Qt.point(0, 0));
++                            && dir.openDesktopMenuAtPointer(listener);
                      }
                  }
 
@@ -61,7 +61,7 @@ index a702141..5455606 100644
  #include <Plasma/Corona>
  #include <PlasmaActivities/Consumer>
 
-@@ -1962,6 +1964,31 @@ void FolderModel::updateActions()
+@@ -1962,6 +1964,36 @@ void FolderModel::updateActions()
      }
  }
 
@@ -90,10 +90,15 @@ index a702141..5455606 100644
 +    return true;
 +}
 +
++bool FolderModel::openDesktopMenuAtPointer(QQuickItem *item)
++{
++    return item && openDesktopMenu(item, item->mapFromGlobal(QCursor::pos()));
++}
++
  void FolderModel::openContextMenu(QQuickItem *visualParent, Qt::KeyboardModifiers modifiers, bool openAtPointer)
  {
      Q_UNUSED(modifiers)
-@@ -2103,19 +2130,6 @@ void FolderModel::openContextMenu(QQuickItem *visualParent, Qt::KeyboardModifier
+@@ -2103,19 +2135,6 @@ void FolderModel::openContextMenu(QQuickItem *visualParent, Qt::KeyboardModifier
          }
      }
 
@@ -113,7 +118,7 @@ index a702141..5455606 100644
      connect(menu, &QMenu::aboutToHide, this, [this, menu]() {
          menu->deleteLater();
 
-@@ -2123,6 +2137,22 @@ void FolderModel::openContextMenu(QQuickItem *visualParent, Qt::KeyboardModifier
+@@ -2123,6 +2142,22 @@ void FolderModel::openContextMenu(QQuickItem *visualParent, Qt::KeyboardModifier
          if (RemoveAction *removeAction = qobject_cast<RemoveAction *>(m_actionCollection.action(QStringLiteral("remove"))))
              QCoreApplication::instance()->removeEventFilter(removeAction);
      });
@@ -140,11 +145,12 @@ diff --git a/containments/desktop/plugins/folder/foldermodel.h b/containments/de
 index 96c8bfc..3036600 100644
 --- a/containments/desktop/plugins/folder/foldermodel.h
 +++ b/containments/desktop/plugins/folder/foldermodel.h
-@@ -257,6 +257,7 @@ public:
+@@ -257,6 +257,8 @@ public:
      Q_INVOKABLE QAction *action(const QString &name) const;
      QObject *newMenu() const;
      Q_INVOKABLE void updateActions();
 +    Q_INVOKABLE bool openDesktopMenu(QQuickItem *item, const QPointF &point);
++    Q_INVOKABLE bool openDesktopMenuAtPointer(QQuickItem *item);
      Q_INVOKABLE void openContextMenu(QQuickItem *visualParent = nullptr, Qt::KeyboardModifiers modifiers = Qt::NoModifier, bool openAtPointer = true);
 
      Q_INVOKABLE void linkHere(const QUrl &sourceUrl);

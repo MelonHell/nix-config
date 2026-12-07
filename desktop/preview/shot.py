@@ -35,6 +35,7 @@ class Preview:
         self.log = root / "vm.log"
         self.counter = 0
         self.locked = False
+        self.bounds = None
         env = dict(
             os.environ,
             TMPDIR=str(root),
@@ -135,6 +136,35 @@ class Preview:
                 qmp("screendump", filename=str(path), device="preview-gpu", head=head, format="png")
         return paths
 
+    def send_input(self, *events):
+        with self.qmp() as qmp:
+            qmp("input-send-event", device="preview-gpu", head=0, events=list(events))
+
+    def key(self, name):
+        for down in (True, False):
+            self.send_input({"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": name}}})
+            time.sleep(0.1)
+
+    def layout(self):
+        # The tablet's 0..32767 axes span the bounding box of all outputs in logical pixels.
+        if not self.bounds:
+            ok, detail = self.run("geometry")
+            if not ok:
+                raise PreviewError(f"Cannot read output geometry: {detail}")
+            rects = json.loads(detail)
+            self.bounds = max(r["x"] + r["w"] for r in rects), max(r["y"] + r["h"] for r in rects)
+        return self.bounds
+
+    def point(self, spec, press):
+        x, y, button = (spec.split(",") + ["left"])[:3]
+        for axis, value, size in zip(("x", "y"), (x, y), self.layout()):
+            self.send_input({"type": "abs", "data": {"axis": axis, "value": int(int(value) * 32767 / size)}})
+        time.sleep(0.3)
+        if press:
+            for down in (True, False):
+                self.send_input({"type": "btn", "data": {"down": down, "button": button}})
+                time.sleep(0.15)
+
     def sample_scanouts(self):
         frames = []
         for path in self.capture():
@@ -180,7 +210,7 @@ class Preview:
             print(target, flush=True)
 
     def diagnostics(self):
-        for log in (self.log, self.root / "serial.log"):
+        for log in (self.log, self.root / "serial.log", self.exchange / "agent.log"):
             if log.is_file():
                 lines = log.read_text(errors="replace").splitlines()
                 print(f"--- {log.name}", *lines[-20:], sep="\n", file=sys.stderr)
@@ -214,8 +244,11 @@ USAGE = """usage: plasma-preview-shot OUTDIR STEP VALUE [STEP VALUE...]
   run ACTION       required guest action
   try ACTION       guest action whose failure is reported but allowed
   wait SECONDS     pause for rendering or animations
+  key QCODE        press and release a key (QEMU qcode, e.g. meta_l, esc)
+  move X,Y         pointer position on the first output
+  click X,Y[,BTN]  move and press BTN (left by default; right, middle)
 
-Actions: desktop, dolphin, check-dolphin, lock, shell-status, toggle-spotlight
+Actions: desktop, dolphin, check-dolphin, geometry, lock, notify, shell-status, toggle-spotlight
 Example: plasma-preview-shot /tmp/sequoia-shots run lock shot lockscreen
 SHARED_DIR may point to a working tree's desktop/ directory for hot reload."""
 
@@ -225,12 +258,16 @@ def parse_steps(args):
         raise ValueError("Expected one value per step")
     steps = list(zip(args[::2], args[1::2], strict=True))
     for step, value in steps:
-        if step not in {"shot", "run", "try", "wait"}:
+        if step not in {"shot", "run", "try", "wait", "key", "move", "click"}:
             raise ValueError(f"Unknown step: {step}")
         if step == "shot" and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", value):
             raise ValueError(f"Invalid screenshot name: {value}")
         if step == "wait" and not 0 <= float(value) <= 600:
             raise ValueError(f"Invalid wait time: {value}")
+        if step == "key" and not re.fullmatch(r"[a-z0-9_]+", value):
+            raise ValueError(f"Invalid qcode: {value}")
+        if step in {"move", "click"} and not re.fullmatch(r"\d+,\d+(,(left|right|middle))?", value):
+            raise ValueError(f"Invalid pointer position: {value}")
     return steps
 
 
@@ -255,6 +292,10 @@ def main(vm, args):
                     preview.shot(out, value)
                 elif step == "wait":
                     time.sleep(float(value))
+                elif step == "key":
+                    preview.key(value)
+                elif step in {"move", "click"}:
+                    preview.point(value, step == "click")
                 else:
                     ok, output = preview.run(value)
                     if ok:

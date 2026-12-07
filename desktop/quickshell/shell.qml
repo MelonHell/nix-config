@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.design
 import qs.settings
 import qs.modules.dock
-import qs.modules.statusbar
+import qs.modules.bar
 import qs.modules.spotlight
 import qs.modules.notifications as Notifications
 import qs.services
@@ -14,6 +14,8 @@ import qs.services
 ShellRoot {
     id: shell
     property string lastSpotlightOutput: ""
+    // Listening services start with the shell, not with the first tile or setting that reads them.
+    readonly property var alwaysOn: [RecentApps, DockIndicators]
     Binding { target: Theme; property: "highContrast"; value: ShellPreferences.highContrast }
 
     // Quickshell 0.3 watches QML imports but skips ES module files.
@@ -23,13 +25,7 @@ ShellRoot {
         onFileChanged: Quickshell.reload(false)
     }
 
-    DockPreferences { id: dockPreferences }
-    TaskService { id: sharedTasks; preferences: dockPreferences }
-    Binding { target: PopupFocus; property: "taskService"; value: sharedTasks }
-    Binding { target: NotificationService; property: "taskService"; value: sharedTasks }
-    ApplicationMenu { id: activeApp; taskService: sharedTasks }
-    DockFolders { id: sharedFolders; preferences: dockPreferences }
-    Notifications.NotificationPopups { taskService: sharedTasks }
+    Notifications.NotificationPopups {}
 
     function openSpotlight(output: ShellScreen, mode: string): void {
         if (!output) return
@@ -38,10 +34,7 @@ ShellRoot {
         spotlight.openOn(output, mode)
     }
 
-    Spotlight {
-        id: spotlight
-        taskService: sharedTasks
-    }
+    Spotlight { id: spotlight }
 
     IpcHandler {
         target: "spotlight"
@@ -53,28 +46,24 @@ ShellRoot {
                 return
             }
 
-            const outputs = sharedTasks.connectedScreens
+            const outputs = ScreenService.connectedScreens
             const last = outputs.find(output => output.name === shell.lastSpotlightOutput)
-            shell.openSpotlight(sharedTasks.activeScreen ?? last ?? outputs[0] ?? null, "apps")
+            shell.openSpotlight(ScreenService.activeScreen ?? last ?? outputs[0] ?? null, "apps")
         }
     }
 
     Variants {
-        model: sharedTasks.connectedScreens
+        model: ScreenService.connectedScreens
         Scope {
             id: display
             required property ShellScreen modelData
             StatusBar {
                 screen: display.modelData
-                application: activeApp
                 onApplicationsRequested: shell.openSpotlight(display.modelData, "apps")
                 onSearchRequested: shell.openSpotlight(display.modelData, "search")
             }
             DockWindow {
                 screen: display.modelData
-                prefs: dockPreferences
-                taskService: sharedTasks
-                folders: sharedFolders
                 onApplicationsRequested: shell.openSpotlight(display.modelData, "apps")
             }
         }

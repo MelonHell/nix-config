@@ -6,9 +6,8 @@ import qs.design
 import qs.i18n
 import qs.services
 
-PanelWindow {
+ShellWindow {
     id: spotlight
-    required property TaskService taskService
     property ShellScreen targetScreen
     property string mode: "search"
     readonly property bool applicationsOnly: mode === "apps"
@@ -18,20 +17,17 @@ PanelWindow {
     property bool pointerSeen: false
     // The sheet resizes with the results, but not on the reset that happens as it opens.
     property bool animateSheet: false
-    readonly property int resizeDuration: 120
 
     visible: false
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "new-ui-spotlight"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    contentItem.palette: Theme.controls
-    color: "transparent"
+    layer: WlrLayer.Overlay
+    namespace: "sequoia-spotlight"
+    keyboardFocus: WlrKeyboardFocus.Exclusive
     BackgroundEffect.blurRegion: sheet.blurRegion
 
     function openOn(target: ShellScreen, requestedMode: string) {
-        if (!taskService.connectedScreens.includes(target)) return
+        if (!ScreenService.connectedScreens.includes(target)) return
         if (visible && targetScreen !== target) close()
         targetScreen = target
         screen = target
@@ -117,16 +113,15 @@ PanelWindow {
     }
 
     Connections {
-        target: spotlight.taskService
+        target: ScreenService
         function onConnectedScreensChanged() {
-            if (spotlight.visible && !spotlight.taskService.connectedScreens.includes(spotlight.targetScreen))
+            if (spotlight.visible && !ScreenService.connectedScreens.includes(spotlight.targetScreen))
                 spotlight.close()
         }
     }
 
     SpotlightSearch {
         id: finder
-        taskService: spotlight.taskService
         query: search.text
         active: spotlight.visible
         applicationsOnly: spotlight.applicationsOnly
@@ -169,12 +164,13 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         Behavior on height {
             enabled: spotlight.animateSheet
-            NumberAnimation { duration: spotlight.resizeDuration; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.motion.quick; easing.type: Easing.OutCubic }
         }
         MouseArea { anchors.fill: parent }
 
-        Controls.TextField {
+        ShellTextField {
             id: search
+            variant: ShellTextField.Search
             objectName: "spotlightSearch"
             anchors {
                 left: parent.left; right: parent.right; top: parent.top
@@ -183,12 +179,7 @@ PanelWindow {
             height: 54
             leftPadding: 31
             verticalAlignment: TextInput.AlignVCenter
-            background: null
-            selectByMouse: true
             placeholderText: spotlight.applicationsOnly ? I18n.strings.searchApplications : I18n.strings.spotlightPlaceholder
-            placeholderTextColor: Theme.palette.text.placeholder
-            font.family: Theme.textFont
-            font.pixelSize: 24
             Accessible.name: placeholderText
             onTextChanged: Qt.callLater(spotlight.resetResults)
             onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
@@ -242,11 +233,9 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        ShellSeparator {
             id: divider
             anchors { left: parent.left; right: parent.right; top: search.bottom }
-            height: 1
-            color: Theme.palette.state.separator
         }
 
         Row {
@@ -260,7 +249,7 @@ PanelWindow {
                     { mode: "search", text: I18n.strings.search },
                     { mode: "apps", text: I18n.strings.applications }
                 ]
-                delegate: Controls.Button {
+                delegate: ShellButton {
                     id: modeButton
                     required property var modelData
                     objectName: "spotlightMode-" + modelData.mode
@@ -274,21 +263,13 @@ PanelWindow {
                     leftPadding: 11
                     rightPadding: 11
                     height: 24
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.metrics.type.supporting
-                    font.weight: Font.Medium
-                    background: ControlBackground {
-                        radius: 7
-                        color: modeButton.checked ? Theme.palette.selection.inactiveBackground : "transparent"
-                        pressed: modeButton.down
-                        hovered: modeButton.hovered
-                        focused: modeButton.visualFocus
-                    }
+                    font: Theme.fontOf(Theme.type.supporting, Theme.type.weight.medium)
+                    fill: checked ? Theme.palette.selection.inactiveBackground : "transparent"
                 }
             }
         }
 
-        GridView {
+        ShellGridView {
             id: apps
             objectName: "spotlightApps"
             readonly property SpotlightEntry tooltipEntry: {
@@ -314,12 +295,7 @@ PanelWindow {
                 values: spotlight.visible && spotlight.browsing ? finder.applications : []
             }
             onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
-            onTooltipEntryChanged: {
-                if (tooltipEntry) tooltipDelay.restart()
-                else tooltipDelay.stop()
-            }
             HoverHandler { id: appHover }
-            Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: tile
                 width: apps.cellWidth - 4
@@ -332,7 +308,7 @@ PanelWindow {
             }
         }
 
-        ListView {
+        ShellListView {
             id: results
             objectName: "spotlightResults"
             anchors.fill: apps
@@ -345,7 +321,6 @@ PanelWindow {
                 values: spotlight.visible && spotlight.searching ? finder.results : []
             }
             onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
-            Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: result
                 width: results.width - 7
@@ -357,7 +332,7 @@ PanelWindow {
             }
         }
 
-        Text {
+        ShellText {
             anchors.centerIn: apps
             visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
             text: spotlight.browsing ? I18n.strings.spotlightNoApplications
@@ -365,44 +340,36 @@ PanelWindow {
                 : !finder.fileIndexingDisabled || spotlight.applicationsOnly ? I18n.strings.noResults
                 : I18n.strings.spotlightFilesUnavailable
             color: Theme.palette.text.secondaryLabel
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.body
         }
 
         ShellMenu {
             id: pinMenu
             property string desktopId
-            readonly property string pinnedUrl: spotlight.taskService?.launcherFor(desktopId) || ""
+            readonly property string pinnedUrl: TaskService.launcherFor(desktopId) || ""
             popupType: Controls.Popup.Item
-            background: PopupSurface {
-                color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.unblurredPopupOpacity)
-            }
+            blurred: false
             onClosed: if (spotlight.visible) search.forceActiveFocus()
             ShellMenuItem {
                 text: pinMenu.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin
                 onTriggered: {
                     if (pinMenu.pinnedUrl !== "")
-                        spotlight.taskService.tasks.requestRemoveLauncher(pinMenu.pinnedUrl)
+                        TaskService.tasks.requestRemoveLauncher(pinMenu.pinnedUrl)
                     else
-                        spotlight.taskService.pin(pinMenu.desktopId)
+                        TaskService.pin(pinMenu.desktopId)
                 }
             }
         }
     }
 
-    Timer {
-        id: tooltipDelay
-        interval: 700
-    }
-
-    TooltipBubble {
+    Tooltip {
         readonly property SpotlightEntry tile: apps.tooltipEntry
         readonly property real gridTop: sheet.y + apps.y
         readonly property real visibleTop: Math.max(gridTop, gridTop + (tile?.y ?? 0) - apps.contentY)
         readonly property real visibleBottom: Math.min(gridTop + apps.height, gridTop + (tile ? tile.y + tile.height : 0) - apps.contentY)
         readonly property int gap: 3
 
-        visible: !!tile && !tooltipDelay.running
+        subject: tile
+        delay: Theme.delay.spotlightHint
         title: tile?.text ?? ""
         anchorX: sheet.x + apps.x + (tile ? tile.x + tile.width / 2 : 0) - apps.contentX
         arrowUp: visibleTop < height + gap
