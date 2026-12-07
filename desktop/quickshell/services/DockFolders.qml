@@ -1,6 +1,7 @@
 pragma Singleton
 import QtCore
 import Quickshell
+import qs.settings
 
 Singleton {
     id: service
@@ -12,7 +13,7 @@ Singleton {
 
     Variants {
         id: folders
-        model: [service.downloads, ...DockPreferences.folders, "trash:/"]
+        model: [service.downloads, ...ShellPreferences.folders, "trash:/"]
         FolderContents {
             required property string modelData
             folderUrl: modelData
@@ -26,10 +27,10 @@ Singleton {
 
     function add(selected: url) {
         const url = String(selected).replace(/(\/[^/]+)\/$/, "$1")
-        if (url && url !== downloads && url !== "trash:/" && !DockPreferences.folders.includes(url))
-            DockPreferences.folders = [...DockPreferences.folders, url]
+        if (url && url !== downloads && url !== "trash:/" && !ShellPreferences.folders.includes(url))
+            ShellPreferences.setFolders([...ShellPreferences.folders, url])
     }
     function remove(url: string) {
-        DockPreferences.folders = DockPreferences.folders.filter(folder => folder !== url)
+        ShellPreferences.setFolders(ShellPreferences.folders.filter(folder => folder !== url))
     }
 }

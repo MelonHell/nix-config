@@ -4,6 +4,7 @@ import qs.design
 import qs.i18n
 import org.kde.taskmanager as TaskManager
 import qs.services
+import qs.settings
 
 DockPopup {
     id: picker
@@ -39,9 +40,9 @@ DockPopup {
     onGrabFocusChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
     onRowsChanged: if (grabFocus) Qt.callLater(() => preview.currentItem?.focusCard())
     Connections {
-        target: DockPreferences
+        target: ShellPreferences
         function onWindowPreviewsChanged() {
-            if (!picker.grabFocus && !DockPreferences.windowPreviews) picker.close()
+            if (!picker.grabFocus && !ShellPreferences.windowPreviews) picker.close()
         }
     }
     Connections {
@@ -86,7 +87,7 @@ DockPopup {
                 anchors { fill: parent; bottomMargin: 26; margins: 4 }
                 uuid: card.modelData.uuid
                 icon: picker.taskTile.icon
-                capture: picker.visible && DockPreferences.windowPreviews
+                capture: picker.visible && ShellPreferences.windowPreviews
                     && card.x + card.width > preview.contentX && card.x < preview.contentX + preview.width
             }
             ShellText {

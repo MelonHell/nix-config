@@ -46,12 +46,27 @@ let
     Name=Second legacy Happ
     Exec=happ --autostart
   '';
+  # Settings of the shell before config.json and dock.json: the shell imports them on its first start.
+  legacyShellIni = pkgs.writeText "legacy-shell.ini" ''
+    [General]
+    language=en
+  '';
+  legacyDockIni = pkgs.writeText "legacy-dock.ini" ''
+    [General]
+    iconSize=64
+    stackView=2
+    launchers=applications:org.kde.konsole.desktop, applications:org.kde.dolphin.desktop
+    launchersSaved=true
+  '';
   prepare = pkgs.writeShellScript "sequoia-integration-fixtures" ''
     set -eu
     mkdir -p "${legacyFlake}/home" "${home}/.config/autostart"
     install -m 0600 ${originalConfig} "${legacyFlake}/home/gpu-screen-recorder.json"
     install -m 0600 ${existingStarter} "${home}/.config/autostart/Happ.desktop"
     install -m 0600 ${starterBackup} "${home}/.config/autostart/Happ.desktop.before-home-manager"
+    mkdir -p "${home}/.config/quickshell/new-ui"
+    install -m 0600 ${legacyShellIni} "${home}/.config/quickshell/new-ui/shell.ini"
+    install -m 0600 ${legacyDockIni} "${home}/.config/quickshell/new-ui/dock.ini"
     ${oldHome.activationPackage}/activate
     test -L "${home}/.config/gpu-screen-recorder/config_ui"
     touch "${home}/fixtures-ready"

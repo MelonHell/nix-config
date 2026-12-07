@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import qs.settings
 
 // The task model, pinned launchers and their order. Screens, recent apps, window commands,
 // thumbnails and indicators are separate services that read this model.
@@ -10,8 +11,6 @@ Singleton {
     readonly property alias tasks: applications
     readonly property alias minimizedTasks: minimized
     readonly property bool ready: applications.initialized
-
-    function syncPreferences() { DockPreferences.sync() }
 
     function desktopId(launcher): string {
         return String(launcher || "").split("/").pop().replace(/^applications:/, "").replace(/\.desktop$/, "")
@@ -71,20 +70,12 @@ Singleton {
         hideActivatedLaunchers: true
 
         Component.onCompleted: {
-            launcherList = DockPreferences.launchersSaved || DockPreferences.launchers.length
-                ? DockPreferences.launchers
-                : ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
+            launcherList = ShellPreferences.launchers
             initialized = true
         }
         onLauncherListChanged: {
             if (!initialized) return
-            DockPreferences.launchers = launcherList
-            DockPreferences.launchersSaved = true
-            // Settings writes its properties half a second later, and the shell can be restarted sooner.
-            DockPreferences.setValue("launchers", launcherList)
-            DockPreferences.setValue("launchersSaved", true)
-            // One write per burst of moves while dragging; it still runs before the next event loop wait.
-            Qt.callLater(service.syncPreferences)
+            ShellPreferences.setLaunchers(launcherList)
         }
     }
 

@@ -3,6 +3,7 @@ import Quickshell
 import org.kde.taskmanager as TaskManager
 import qs.design
 import qs.services
+import qs.settings
 
 DockTile {
     id: tile
@@ -24,7 +25,7 @@ DockTile {
     running: windows > 0
     urgent: !!model.IsDemandingAttention
     launching: !!model.IsStartup
-    separatorAfter: pinned && DockPreferences.separators.includes(String(launcher))
+    separatorAfter: pinned && ShellPreferences.separators.includes(String(launcher))
     readonly property var indicator: DockIndicators.states[desktopId] ?? ({})
     badge: indicator["count-visible"] ? Number(indicator.count || 0) : 0
     progress: indicator["progress-visible"] ? Number(indicator.progress || 0) : -1

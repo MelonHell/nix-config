@@ -14,6 +14,8 @@ import qs.services
 ShellRoot {
     id: shell
     property string lastSpotlightOutput: ""
+    // Listening services start with the shell, not with the first tile or setting that reads them.
+    readonly property var alwaysOn: [RecentApps, DockIndicators]
     Binding { target: Theme; property: "highContrast"; value: ShellPreferences.highContrast }
 
     // Quickshell 0.3 watches QML imports but skips ES module files.

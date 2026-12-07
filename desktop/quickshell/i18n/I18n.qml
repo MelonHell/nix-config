@@ -26,8 +26,7 @@ QtObject {
 
     function selectLanguage(code: string) {
         if (languages.includes(code)) {
-            ShellPreferences.language = code
-            ShellPreferences.sync()
+            ShellPreferences.setLanguage(code)
         }
     }
 

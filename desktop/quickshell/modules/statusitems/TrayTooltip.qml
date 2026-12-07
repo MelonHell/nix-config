@@ -27,7 +27,7 @@ ShellWindow {
 
     Tooltip {
         id: bubble
-        subject: owner?.tooltipEligible ? owner : null
+        subject: tooltip.owner?.tooltipEligible ? tooltip.owner : null
         title: tooltip.owner?.text ?? ""
         description: tooltip.owner?.tooltipDescription ?? ""
         anchorX: tooltip.ownerBottom.x

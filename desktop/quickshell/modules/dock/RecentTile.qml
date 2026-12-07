@@ -3,6 +3,7 @@ import QtQuick
 import NewUi.Launcher
 import qs.i18n
 import qs.services
+import qs.settings
 
 DockTile {
     id: lastApp
@@ -18,7 +19,7 @@ DockTile {
         }
         ShellMenuItem {
             text: I18n.strings.forgetRecent
-            onTriggered: DockPreferences.forget(lastApp.modelData.id)
+            onTriggered: ShellPreferences.forget(lastApp.modelData.id)
         }
     }
 }

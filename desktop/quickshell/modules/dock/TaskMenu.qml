@@ -4,6 +4,7 @@ import NewUi.Launcher
 import qs.design
 import qs.i18n
 import qs.services
+import qs.settings
 
 DockMenu {
     id: menu
@@ -101,8 +102,8 @@ DockMenu {
             visible: menu.taskTile.pinned
             onTriggered: {
                 const url = String(menu.taskTile.launcher)
-                DockPreferences.separators = menu.taskTile.separatorAfter
-                    ? DockPreferences.separators.filter(value => value !== url) : [...DockPreferences.separators, url]
+                ShellPreferences.setSeparators(menu.taskTile.separatorAfter
+                    ? ShellPreferences.separators.filter(value => value !== url) : [...ShellPreferences.separators, url])
             }
         }
         ShellMenuItem { text: I18n.strings.dockSettings; onTriggered: menu.dock.configure() }

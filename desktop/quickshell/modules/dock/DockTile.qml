@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import org.kde.kirigami as Kirigami
 import qs.services
+import qs.settings
 
 Item {
     id: tile
@@ -147,7 +148,7 @@ Item {
         property bool dragging: false
         property real wheelDelta: 0
         onEntered: {
-            if (tile.previewAvailable && DockPreferences.windowPreviews) delay.restart()
+            if (tile.previewAvailable && ShellPreferences.windowPreviews) delay.restart()
         }
         onExited: delay.stop()
         onPressed: event => {

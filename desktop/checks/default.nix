@@ -62,6 +62,7 @@ in
     ${pkgs.python3}/bin/python3 ${./check-kit-core.py} design
     ${pkgs.python3}/bin/python3 ${./check-shell-resources.py} . ${./shell-ratchet.json}
     ${pkgs.nodejs-slim}/bin/node ${./check-capture-graph.mjs} "$PWD/services/CaptureGraph.mjs" ${./fixtures/capture-graph.json}
+    ${pkgs.nodejs-slim}/bin/node ${./check-settings-migration.mjs} "$PWD/settings/SettingsMigration.mjs" ${./fixtures/settings-migration.json}
     shopt -s globstar
     for source in **/*.qml; do
       ${qmlcachegen} --only-bytecode \

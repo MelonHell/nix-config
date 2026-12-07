@@ -29,8 +29,9 @@ Item {
                     function onCaptureIdChanged() { if (thumbnail.captureId) subscription.update() }
                 }
                 Component.onCompleted: update()
+                // A reload can destroy the service before the thumbnail.
                 Component.onDestruction: {
-                    if (request) ThumbnailRequests.release(idInUse)
+                    if (request && ThumbnailRequests) ThumbnailRequests.release(idInUse)
                 }
             }
         }

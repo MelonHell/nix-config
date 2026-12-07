@@ -2,6 +2,7 @@ import qs.design
 import QtQuick
 import qs.i18n
 import qs.services
+import qs.settings
 
 DockTile {
     id: mini
@@ -15,7 +16,7 @@ DockTile {
             icon: mini.icon
             emblem: true
             // Every stream is a running screencast in KWin; keep one only while its picture can be seen.
-            capture: DockPreferences.minimizedThumbnails && mini.dock.tileInView(mini) && !mini.dock.hidden
+            capture: ShellPreferences.minimizedThumbnails && mini.dock.tileInView(mini) && !mini.dock.hidden
         }
     }
     onActivated: minimized.requestActivate(minimized.makeModelIndex(index))

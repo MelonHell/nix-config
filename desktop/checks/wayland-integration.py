@@ -7,7 +7,10 @@ state_dir = f"{home}/.local/state/home-manager"
 autostart = f"{home}/.config/autostart"
 gsr = f"{home}/.config/gpu-screen-recorder/config_ui"
 legacy = f"{home}/old-flake/home/gpu-screen-recorder.json"
-initial = ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
+config_json = f"{home}/.config/sequoia-shell/config.json"
+dock_json = f"{home}/.local/state/sequoia-shell/dock.json"
+# The fixture's dock.ini holds these two in this order, not the shell's default order.
+initial = ["applications:org.kde.konsole.desktop", "applications:org.kde.dolphin.desktop"]
 kate = "applications:org.kde.kate.desktop"
 reordered = [kate, *initial]
 user = (
@@ -39,6 +42,13 @@ def check_shell(launchers):
     except Exception:
         print(machine.execute(ipc("state"), timeout=timedelta(seconds=15))[1])
         raise
+
+
+def check_stored(launchers):
+    machine.succeed(
+        f"jq -e --argjson order {shlex.quote(json.dumps(launchers))} '.launchers == $order' {dock_json}",
+        f"jq -e '.iconSize == 64 and .stackView == \"grid\" and .language == \"en\"' {config_json}",
+    )
 
 
 def wayland_session():
@@ -85,6 +95,7 @@ try:
         check_archive(existing_starter, "Happ.desktop", 1)
         check_archive(starter_backup, "Happ.desktop.before-home-manager", 1)
         check_shell(initial)
+        check_stored(initial)
 
     with subtest("Spotlight runner, pin, reorder and restart shell on two outputs"):
         machine.succeed(ipc("search", "2+2"))
@@ -93,10 +104,13 @@ try:
         )
         machine.succeed(ipc("pin", "org.kde.kate"))
         check_shell([*initial, kate])
+        check_stored([*initial, kate])
         machine.succeed(ipc("move", "2", "0"))
         check_shell(reordered)
+        check_stored(reordered)
         machine.succeed(f"{user} systemctl --user restart new-ui-dock")
         check_shell(reordered)
+        check_stored(reordered)
         previous_pid = machine.succeed(service_pid).strip()
         assert previous_pid.isdigit() and int(previous_pid) > 0
         machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main new-ui-dock")
@@ -105,6 +119,7 @@ try:
             timeout=timedelta(seconds=30),
         )
         check_shell(reordered)
+        check_stored(reordered)
 
     with subtest("Second login after reactivation and a new autostart collision"):
         machine.succeed(
@@ -136,6 +151,7 @@ try:
             timeout=timedelta(seconds=90),
         )
         check_shell(reordered)
+        check_stored(reordered)
         machine.succeed(
             f"ps -p $(tail -n 1 {home}/happ-logins) -o args= | grep -q '/bin/sleep infinity$'",
             f"! ps -p $(head -n 1 {home}/happ-logins) >/dev/null",

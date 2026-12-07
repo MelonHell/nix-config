@@ -3,14 +3,15 @@ import org.kde.kirigami as Kirigami
 import qs.services
 import qs.design
 import qs.i18n
+import qs.settings
 
 DockPopup {
     id: stack
     required property FolderContents folder
-    readonly property int viewMode: DockPreferences.stackView
-    readonly property bool fan: !folder.trash && folder.fileCount > 0 && (viewMode === DockPreferences.Fan
-        || (viewMode === DockPreferences.Automatic && folder.fileCount <= 6))
-    readonly property bool asGrid: !fan && viewMode !== DockPreferences.List
+    readonly property int viewMode: ShellPreferences.stackView
+    readonly property bool fan: !folder.trash && folder.fileCount > 0 && (viewMode === ShellPreferences.Fan
+        || (viewMode === ShellPreferences.Automatic && folder.fileCount <= 6))
+    readonly property bool asGrid: !fan && viewMode !== ShellPreferences.List
     readonly property int columns: asGrid ? 4 : 1
     grabFocus: true
     implicitWidth: Math.max(1, Math.min((ownerScreen?.width ?? 0) - 16, grid.cellWidth * columns + 24))

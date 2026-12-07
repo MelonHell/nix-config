@@ -168,7 +168,7 @@
   - «Язык» переехал из `DockSettingsMenu` в меню Apple панели (D6.3). **Видно владельцу.**
   - B27: контроллеры Wi-Fi и Bluetooth — это `NetworkStatus` и `BluetoothService` (перенос автора); общий `OperationTracker` (имя, код ошибки, лимит 30 с) и `ConnectivityHeader` добавлены. Нужен прогон на железе.
   - Замечания ревью B3b: `session-qml` краснеет на `TypeError`/`ReferenceError`; `session-roots` грузит `MainBlock` и SDDM `Main` (`LockScreenUi` вне `kscreenlocker_greet` не грузится); `check-kit-core.py` держит белый список импортов.
-- **B4c — настройки (решение 7).**
+- **B4c — настройки (решение 7) — сделано.**
   - **Где хранятся:**
     - конфиг `~/.config/sequoia-shell/config.json`: язык, размер значков, режим видимости, увеличение, вид стопки;
     - состояние `~/.local/state/sequoia-shell/dock.json`: закрепления, порядок, история, папки, разделители;
@@ -180,6 +180,10 @@
   - **Разбор:** чистая функция в `.mjs` и node-тест в `flake checks` на фикстурах (0, 1 и 2 закрепления, все значения перечислений).
   - **Писатель один:** синглтон настроек. Доки и панели только читают его и шлют ему запросы.
   - **Требование AGENTS.md:** повторный вход и пересборка сохраняют список, порядок и количество. При `nhs` юнит оболочки перезапускается, поэтому миграция идемпотентна.
+  - **Сделано:**
+    - `settings/ShellPreferences.qml` — единственный писатель (`DockPreferences` удалён); окна и службы читают свойства и зовут `set*`. Все логические настройки дока и язык, контраст — в `config.json`, остальное — в `dock.json`; обе записи синхронные (`blockWrites`, `atomicWrites`), сразу при изменении.
+    - Разбор ini — `settings/SettingsMigration.mjs`, проверка `check-settings-migration.mjs` на `fixtures/settings-migration.json` в `nix flake check`; `wayland-integration` кладёт старые ini и сверяет JSON после закрепления, перестановки, перезапуска и SIGKILL.
+    - Замечания ревью B4a: `RecentApps` и `DockIndicators` создаются вместе с оболочкой; `tooltip.owner` в `TrayTooltip`; защита в `WindowThumbnail`.
 - **B4d — переименование `new-ui` → `sequoia-shell` (решение 8, последней группой).**
   - Меняются: юнит, `/etc/xdg/quickshell/sequoia-shell`, namespace слоёв, ссылка IPC и плагины `NewUi.*` → `Sequoia.*`.
   - Миграция B4c читает старые пути.

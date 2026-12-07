@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import qs.settings
 
 // Keep the last focused applications, including windows opened outside the dock.
 // The desktop ID survives window destruction, logout and launcher reordering.
@@ -18,12 +19,12 @@ Singleton {
         const active = tasks.activeTask
         if (active.valid) {
             const id = desktopId(active)
-            if (id && DesktopEntries.byId(id)) DockPreferences.remember(id)
+            if (id && DesktopEntries.byId(id)) ShellPreferences.remember(id)
         }
         const present = new Set()
         for (let i = 0; i < tasks.count; i++)
             present.add(desktopId(tasks.makeModelIndex(i)))
-        entries.values = DockPreferences.history.filter(id => !present.has(id))
+        entries.values = ShellPreferences.history.filter(id => !present.has(id))
             .map(id => DesktopEntries.byId(id)).filter(Boolean).slice(0, 3)
     }
 
@@ -34,7 +35,7 @@ Singleton {
         function onValuesChanged() { Qt.callLater(service.refresh) }
     }
     Connections {
-        target: DockPreferences
+        target: ShellPreferences
         function onHistoryChanged() { Qt.callLater(service.refresh) }
     }
     Connections {
