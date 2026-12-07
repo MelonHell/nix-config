@@ -311,6 +311,23 @@ in
     reload = config.systemd.services.avm-mounts.script;
   };
 
+  systemd.sockets.avm-orca = {
+    description = "Orca server for the host over vsock";
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ "vsock::${toString vm.orcaPort}" ];
+    socketConfig.Accept = true;
+  };
+
+  systemd.services."avm-orca@".serviceConfig = {
+    User = username;
+    StandardInput = "socket";
+    ExecStart = pkgs.writeShellScript "avm-orca-proxy" ''
+      set -eu
+      ${lib.getExe pkgs.python3} -c 'import socket, sys; sys.exit(socket.socket(fileno=0).getpeername()[0] != socket.VMADDR_CID_HOST)'
+      exec ${lib.getExe pkgs.socat} STDIO TCP4:127.0.0.1:${toString vm.orcaPort}
+    '';
+  };
+
   systemd.services.orca = {
     description = "Orca remote agent sessions";
     wantedBy = [ "multi-user.target" ];
@@ -330,7 +347,7 @@ in
       WorkingDirectory = "/home/${username}";
       ExecStart = "${
         lib.getExe config.users.users.${username}.shell
-      } -lc 'exec ${lib.getExe' agents.orca "orca"} serve --supervise --no-pairing --bind 0.0.0.0 --port 6768 --refuse-public'";
+      } -lc 'exec ${lib.getExe' agents.orca "orca"} serve --supervise --no-pairing --bind 0.0.0.0 --port ${toString vm.orcaPort} --refuse-public'";
       Restart = "on-failure";
       RestartSec = 10;
       TimeoutStopSec = 90;

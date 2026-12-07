@@ -16,6 +16,8 @@ let
     vsockCid = 4242;
     nixDaemonPort = 54545;
     hostSshPort = 54546;
+    orcaPort = 6768;
+    orcaClientPort = 16768;
 
     stateDir = "${user.home}/agent-vm";
     configFile = "${stateDir}/config.yml";
@@ -41,12 +43,12 @@ let
       ;
   };
   avm = pkgs.callPackage ./avm.nix { inherit vm; };
-  vsockSocket = port: description: {
+  vmSocket = address: description: {
     inherit description;
     partOf = [ vm.unit ];
     requiredBy = [ vm.unit ];
     before = [ vm.unit ];
-    listenStreams = [ "vsock::${toString port}" ];
+    listenStreams = [ address ];
     socketConfig.Accept = true;
   };
   vsockProxy =
@@ -98,17 +100,24 @@ in
     ];
   };
 
-  systemd.sockets.avm-nix-daemon = vsockSocket vm.nixDaemonPort "Host Nix daemon for the agent VM over vsock";
+  systemd.sockets.avm-nix-daemon = vmSocket "vsock::${toString vm.nixDaemonPort}" "Host Nix daemon for the agent VM over vsock";
   systemd.services."avm-nix-daemon@".serviceConfig = {
     User = username;
     ExecStart = vsockProxy "avm-nix-proxy" "UNIX-CONNECT:/nix/var/nix/daemon-socket/socket";
     StandardInput = "socket";
   };
 
-  systemd.sockets.avm-host-ssh = vsockSocket vm.hostSshPort "Host SSH for the agent VM over vsock";
+  systemd.sockets.avm-host-ssh = vmSocket "vsock::${toString vm.hostSshPort}" "Host SSH for the agent VM over vsock";
   systemd.services."avm-host-ssh@".serviceConfig = {
     User = username;
     ExecStart = vsockProxy "avm-ssh-proxy" "TCP4:127.0.0.1:${toString (builtins.head config.services.openssh.ports)}";
+    StandardInput = "socket";
+  };
+
+  systemd.sockets.avm-orca = vmSocket "127.0.0.1:${toString vm.orcaClientPort}" "Local access to Orca in the agent VM";
+  systemd.services."avm-orca@".serviceConfig = {
+    User = username;
+    ExecStart = "${lib.getExe pkgs.socat} STDIO VSOCK-CONNECT:${toString vm.vsockCid}:${toString vm.orcaPort}";
     StandardInput = "socket";
   };
 
