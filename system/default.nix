@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ./session.nix
@@ -26,6 +26,16 @@
 
   programs.git.enable = true;
   programs.nix-index-database.comma.enable = true;
+
+  xdg.mime.defaultApplications = lib.genAttrs [
+    "text/*"
+    "application/json"
+    "application/json5"
+    "application/yaml"
+    "application/toml"
+    "application/xml"
+    "application/x-shellscript"
+  ] (_: [ "code.desktop" ]);
 
   nixpkgs.config.allowUnfree = true;
   nix.settings = {

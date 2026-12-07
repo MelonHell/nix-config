@@ -11,6 +11,11 @@
 
   environment.systemPackages = [ pkgs.libnotify ];
 
+  environment.variables = {
+    EDITOR = "code --wait";
+    VISUAL = "code --wait";
+  };
+
   programs.fzf = {
     keybindings = true;
     fuzzyCompletion = true;
