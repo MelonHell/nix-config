@@ -18,7 +18,7 @@ StatusButton {
     text: I18n.strings.removableDevices
     imageSource: Quickshell.iconPath("media-eject")
     visible: RemovableDevices.drives.length > 0 || devices.visible
-        || disconnectedOperations.length > 0 || RemovableDevices.feedback !== null
+        || disconnectedOperations.length > 0 || RemovableDevices.feedback.length > 0
     selected: devices.visible
     onClicked: selected ? devices.close() : devices.open()
 
@@ -33,101 +33,98 @@ StatusButton {
         }
     }
 
-    StatusPopover {
+    ScrollingPopover {
         id: devices
         anchorItem: button.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         preferredWidth: 310
-        height: Math.min(scroll.bodyImplicitHeight, 350) + topPadding + bottomPadding
+        bodySpacing: 6
 
-        contentItem: ShellScrollView {
-            id: scroll
-            bodySpacing: 6
+        Controls.Label {
+            Layout.fillWidth: true
+            visible: RemovableDevices.drives.length === 0 && RemovableDevices.feedback.length === 0
+                && button.disconnectedOperations.length === 0
+            text: I18n.strings.noRemovableDevices
+            wrapMode: Text.Wrap
+        }
 
-            Controls.Label {
+        Repeater {
+            model: RemovableDevices.drives
+
+            ColumnLayout {
+                id: drive
+                required property var modelData
+                readonly property var operation: RemovableDevices.operations[modelData.id]
                 Layout.fillWidth: true
-                visible: RemovableDevices.drives.length === 0 && !RemovableDevices.feedback
-                    && button.disconnectedOperations.length === 0
-                text: I18n.strings.noRemovableDevices
-                wrapMode: Text.Wrap
-            }
+                spacing: 3
 
-            Repeater {
-                model: RemovableDevices.drives
-
-                ColumnLayout {
-                    id: drive
-                    required property var modelData
-                    readonly property var operation: RemovableDevices.operations[modelData.id]
+                Controls.Label {
                     Layout.fillWidth: true
-                    spacing: 3
+                    text: drive.modelData.label
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    font.weight: Font.DemiBold
+                }
 
-                    Controls.Label {
+                Repeater {
+                    model: drive.modelData.volumes
+                    ShellMenuItem {
+                        id: openVolume
+                        required property var modelData
                         Layout.fillWidth: true
-                        text: drive.modelData.label
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        font.weight: Font.DemiBold
-                    }
-
-                    Repeater {
-                        model: drive.modelData.volumes
-                        ShellMenuItem {
-                            id: openVolume
-                            required property var modelData
-                            Layout.fillWidth: true
-                            implicitWidth: 120
-                            enabled: !drive.operation
-                            text: I18n.strings.openDeviceInDolphin.arg(modelData.label)
-                            highlighted: hovered || visualFocus
-                            onTriggered: RemovableDevices.request("open", drive.modelData, modelData)
-                            contentItem: Text {
-                                text: openVolume.text
-                                textFormat: Text.PlainText
-                                color: openVolume.ink
-                                font: openVolume.font
-                                verticalAlignment: Text.AlignVCenter
-                                elide: Text.ElideRight
-                            }
+                        implicitWidth: 120
+                        enabled: !drive.operation
+                        text: I18n.strings.openDeviceInFileManager.arg(modelData.label)
+                        highlighted: hovered || visualFocus
+                        onTriggered: RemovableDevices.request("open", drive.modelData, modelData)
+                        contentItem: Text {
+                            text: openVolume.text
+                            textFormat: Text.PlainText
+                            color: openVolume.ink
+                            font: openVolume.font
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
                         }
                     }
-
-                    ShellMenuItem {
-                        Layout.fillWidth: true
-                        enabled: !drive.operation
-                        text: I18n.strings.removeDevice
-                        highlighted: hovered || visualFocus
-                        onTriggered: RemovableDevices.request("remove", drive.modelData)
-                    }
-
-                    Controls.Label {
-                        Layout.fillWidth: true
-                        visible: !!drive.operation
-                        text: drive.operation?.operation === "open"
-                            ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving
-                        wrapMode: Text.Wrap
-                    }
                 }
-            }
 
-            Repeater {
-                model: button.disconnectedOperations
-                Controls.Label {
-                    required property var modelData
+                ShellMenuItem {
                     Layout.fillWidth: true
-                    text: modelData.label + "\n" + (modelData.operation === "open"
-                        ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving)
-                    textFormat: Text.PlainText
+                    enabled: !drive.operation
+                    text: I18n.strings.removeDevice
+                    highlighted: hovered || visualFocus
+                    onTriggered: RemovableDevices.request("remove", drive.modelData)
+                }
+
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: !!drive.operation
+                    text: drive.operation?.operation === "open"
+                        ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving
                     wrapMode: Text.Wrap
                 }
             }
+        }
+
+        Repeater {
+            model: button.disconnectedOperations
+            Controls.Label {
+                required property var modelData
+                Layout.fillWidth: true
+                text: modelData.label + "\n" + (modelData.operation === "open"
+                    ? I18n.strings.deviceOpening : I18n.strings.deviceRemoving)
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+        }
+
+        Repeater {
+            model: ScriptModel { values: RemovableDevices.feedback; objectProp: "feedbackId" }
 
             Controls.Label {
-                readonly property var feedback: RemovableDevices.feedback
+                required property var modelData
                 Layout.fillWidth: true
-                visible: feedback !== null
-                text: feedback ? feedback.label + "\n" + button.resultText(feedback)
-                    + (feedback.detail ? "\n" + feedback.detail : "") : ""
+                text: modelData.label + "\n" + button.resultText(modelData)
+                    + (modelData.detail ? "\n" + modelData.detail : "")
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
             }

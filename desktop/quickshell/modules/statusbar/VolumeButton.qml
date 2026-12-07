@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import qs.i18n
 import qs.services
 
@@ -15,7 +14,7 @@ StatusButton {
         enabled: !!AudioService.audio
         onWheel: event => {
             if (event.angleDelta.y !== 0) {
-                AudioService.setVolume(AudioService.volume + 5 * event.angleDelta.y / 120)
+                AudioService.adjustVolume(5 * event.angleDelta.y / 120)
                 event.accepted = true
             }
         }
@@ -23,6 +22,5 @@ StatusButton {
     SoundPopover {
         id: sound
         anchorItem: button.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
     }
 }

@@ -21,12 +21,14 @@ Controls.Popup {
     margins: 4
     width: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 370) - 2 * margins))
-    height: Math.min(heightLimit, hasHistory ? Math.max(75, history.contentHeight) + 35 : 76)
+    property real heldHeight: 0
+    readonly property real preferredHeight: hasHistory ? Math.max(75, history.contentHeight) + 35 : 76
+    height: Math.min(heightLimit, heldHeight || preferredHeight)
     x: parent.width - width
     y: parent.height + Theme.metrics.menuBarPopupGap + 6
     background: Item {}
 
-    onAboutToShow: NotificationService.activeCenter = center
+    onAboutToShow: NotificationService.openCenter(center)
     onAboutToHide: releaseCenter()
     onTargetScreenChanged: if (!targetScreen) close()
     Component.onDestruction: releaseCenter()
@@ -57,6 +59,9 @@ Controls.Popup {
             visible: center.hasHistory
             model: center.visible ? center.feed : null
             clip: true
+            onMovementStarted: center.heldHeight = center.height
+            onMovementEnded: center.heldHeight = 0
+            onVisibleChanged: if (!visible) center.heldHeight = 0
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             cacheBuffer: 360

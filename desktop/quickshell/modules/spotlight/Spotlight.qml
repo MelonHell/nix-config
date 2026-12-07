@@ -14,6 +14,11 @@ PanelWindow {
     readonly property bool applicationsOnly: mode === "apps"
     readonly property bool searching: search.text.trim().length > 0
     readonly property bool browsing: applicationsOnly && !searching
+    property point lastPointer
+    property bool pointerSeen: false
+    // The sheet resizes with the results, but not on the reset that happens as it opens.
+    property bool animateSheet: false
+    readonly property int resizeDuration: 120
 
     visible: false
     anchors { left: true; right: true; top: true; bottom: true }
@@ -42,25 +47,45 @@ PanelWindow {
     }
 
     function reset() {
+        pointerSeen = false
         pinMenu.close()
         search.clear()
-        apps.currentIndex = -1
-        apps.positionViewAtBeginning()
         resetResults()
         search.forceActiveFocus()
     }
 
     function showMode(nextMode: string) {
         mode = nextMode
-        apps.currentIndex = -1
-        apps.positionViewAtBeginning()
         resetResults()
         search.forceActiveFocus()
     }
 
+    // Enter works at once in both modes: the first entry is selected.
     function resetResults() {
+        apps.currentIndex = apps.count > 0 ? 0 : -1
+        apps.positionViewAtBeginning()
         results.currentIndex = results.count > 0 ? 0 : -1
         results.positionViewAtBeginning()
+    }
+
+    function pageStep(): int {
+        return browsing ? sheet.appColumns * Math.max(1, Math.floor(apps.height / sheet.appCellHeight))
+            : Math.max(1, Math.floor(results.height / sheet.resultRowHeight))
+    }
+
+    function selectByPointer(view: Item, index: int, scenePosition: point) {
+        const moved = scenePosition.x !== lastPointer.x || scenePosition.y !== lastPointer.y
+        lastPointer = scenePosition
+        // The first position is only the pointer resting where the window appeared.
+        if (moved && pointerSeen) view.currentIndex = index
+        pointerSeen = true
+    }
+
+    function selectEdge(last: bool) {
+        const view = browsing ? apps : results
+        if (!view.count) return
+        view.currentIndex = last ? view.count - 1 : 0
+        view.positionViewAtIndex(view.currentIndex, browsing ? GridView.Contain : ListView.Contain)
     }
 
     function moveSelection(step: int) {
@@ -84,7 +109,12 @@ PanelWindow {
         pinMenu.popup(sheet, position.x, position.y)
     }
 
-    onVisibleChanged: if (visible) reset()
+    onVisibleChanged: {
+        animateSheet = false
+        if (!visible) return
+        reset()
+        Qt.callLater(() => spotlight.animateSheet = spotlight.visible)
+    }
 
     Connections {
         target: spotlight.taskService
@@ -102,11 +132,6 @@ PanelWindow {
         applicationsOnly: spotlight.applicationsOnly
     }
 
-    Shortcut {
-        sequence: "Escape"
-        enabled: spotlight.visible && !pinMenu.visible
-        onActivated: spotlight.close()
-    }
 
     MouseArea {
         anchors.fill: parent
@@ -115,6 +140,11 @@ PanelWindow {
 
     GlassSurface {
         id: sheet
+        // Escape from any focused entry, for example after the pin menu closed on a tile.
+        Keys.onEscapePressed: event => {
+            event.accepted = !pinMenu.visible && !search.inputMethodComposing
+            if (event.accepted) spotlight.close()
+        }
         windowOrigin: Qt.point(x, y)
         readonly property int inset: 14
         readonly property int appColumns: Math.max(1, Math.floor((width - 2 * inset) / 92))
@@ -137,6 +167,10 @@ PanelWindow {
         height: Math.min(Math.max(1, spotlight.height - y - 16), headerHeight + bodyHeight + (bodyHeight > 0 ? 10 : 0))
         y: Math.max(16, Math.round((spotlight.height - headerHeight - maxBodyHeight - 10) / 2))
         anchors.horizontalCenter: parent.horizontalCenter
+        Behavior on height {
+            enabled: spotlight.animateSheet
+            NumberAnimation { duration: spotlight.resizeDuration; easing.type: Easing.OutCubic }
+        }
         MouseArea { anchors.fill: parent }
 
         Controls.TextField {
@@ -158,6 +192,11 @@ PanelWindow {
             Accessible.name: placeholderText
             onTextChanged: Qt.callLater(spotlight.resetResults)
             onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
+            // Keys instead of a Shortcut: an input method that is composing keeps its Escape.
+            Keys.onEscapePressed: event => {
+                event.accepted = !inputMethodComposing && !pinMenu.visible
+                if (event.accepted) spotlight.close()
+            }
 
             Keys.onPressed: event => {
                 if (inputMethodComposing) return
@@ -167,6 +206,15 @@ PanelWindow {
                     break
                 case Qt.Key_Down:
                     spotlight.moveSelection(spotlight.browsing ? sheet.appColumns : 1)
+                    break
+                case Qt.Key_PageUp:
+                case Qt.Key_PageDown:
+                    spotlight.moveSelection(event.key === Qt.Key_PageUp ? -spotlight.pageStep() : spotlight.pageStep())
+                    break
+                case Qt.Key_Home:
+                case Qt.Key_End:
+                    if (text.length > 0) return
+                    spotlight.selectEdge(event.key === Qt.Key_End)
                     break
                 case Qt.Key_Left:
                 case Qt.Key_Right:
@@ -222,6 +270,7 @@ PanelWindow {
                     Controls.ButtonGroup.group: modeGroup
                     focusPolicy: Qt.TabFocus
                     onClicked: spotlight.showMode(modelData.mode)
+                    Keys.onEscapePressed: if (!pinMenu.visible) spotlight.close()
                     leftPadding: 11
                     rightPadding: 11
                     height: 24
@@ -264,6 +313,7 @@ PanelWindow {
                 objectProp: "id"
                 values: spotlight.visible && spotlight.browsing ? finder.applications : []
             }
+            onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
             onTooltipEntryChanged: {
                 if (tooltipEntry) tooltipDelay.restart()
                 else tooltipDelay.stop()
@@ -276,6 +326,7 @@ PanelWindow {
                 height: apps.cellHeight - 4
                 asTile: true
                 selected: GridView.isCurrentItem
+                onPointerMoved: scenePosition => spotlight.selectByPointer(apps, index, scenePosition)
                 onClicked: spotlight.activate(modelData)
                 onPinRequested: point => spotlight.showPinMenu(modelData, tile.mapToItem(sheet, point))
             }
@@ -300,6 +351,7 @@ PanelWindow {
                 width: results.width - 7
                 height: sheet.resultRowHeight
                 selected: ListView.isCurrentItem
+                onPointerMoved: scenePosition => spotlight.selectByPointer(results, index, scenePosition)
                 onClicked: spotlight.activate(modelData)
                 onPinRequested: point => spotlight.showPinMenu(modelData, result.mapToItem(sheet, point))
             }
@@ -309,7 +361,9 @@ PanelWindow {
             anchors.centerIn: apps
             visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
             text: spotlight.browsing ? I18n.strings.spotlightNoApplications
-                : finder.searching ? I18n.strings.spotlightSearching : I18n.strings.noResults
+                : finder.searching ? I18n.strings.spotlightSearching
+                : !finder.fileIndexingDisabled || spotlight.applicationsOnly ? I18n.strings.noResults
+                : I18n.strings.spotlightFilesUnavailable
             color: Theme.palette.text.secondaryLabel
             font.family: Theme.textFont
             font.pixelSize: Theme.metrics.type.body

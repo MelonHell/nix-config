@@ -1,6 +1,7 @@
 import QtQuick
 import qs.design
 import QtQuick.Effects
+import Quickshell
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -10,6 +11,8 @@ Item {
     required property var icon
     property bool running: false
     property bool urgent: false
+    property bool launching: false
+    property int attentionBounces: 0
     property int badge: 0
     property real progress: -1
     property Component artwork
@@ -20,6 +23,8 @@ Item {
     property bool reorderable: false
     property DockMenu menu
     property DockPopup preview
+    property LazyLoader lazyMenu
+    property LazyLoader lazyPreview
     signal activated(int button, int modifiers)
     signal scrolled(int direction)
     signal reordered(real sceneX)
@@ -43,9 +48,39 @@ Item {
     Keys.onMenuPressed: event => showMenu(event.modifiers)
 
     function showMenu(modifiers) {
-        delay.stop()
+        cancelPreviewDelay()
         if (preview) preview.close()
+        if (lazyMenu) lazyMenu.active = true
         if (menu) menu.popupForTile(tile, modifiers)
+    }
+
+    function cancelPreviewDelay(): void { delay.stop() }
+
+    function ensurePreview(): DockPopup {
+        if (lazyPreview) lazyPreview.active = true
+        return preview
+    }
+
+    Timer {
+        id: launchLimit
+        interval: 12000
+    }
+    onLaunchingChanged: {
+        if (launching) {
+            launchLimit.restart()
+            launchAnimation()
+        } else {
+            launchLimit.stop()
+        }
+    }
+    onUrgentChanged: if (urgent) {
+        attentionBounces = 3
+        launchAnimation()
+    }
+    Component.onCompleted: {
+        if (launching && !launchLimit.running) launchLimit.start()
+        if (urgent) attentionBounces = 3
+        if (launching || urgent) launchAnimation()
     }
 
     Kirigami.Icon {
@@ -61,10 +96,13 @@ Item {
         property real bounceOffset: 0
         SequentialAnimation on bounceOffset {
             id: bounce
-            running: tile.urgent
-            loops: tile.urgent ? 3 : 1
+            running: false
             NumberAnimation { to: 12; duration: 150; easing.type: Easing.OutQuad }
             NumberAnimation { to: 0; duration: 220; easing.type: Easing.OutBounce }
+            onFinished: {
+                if (tile.attentionBounces > 0) tile.attentionBounces--
+                if (launchLimit.running || tile.attentionBounces > 0) tile.launchAnimation()
+            }
         }
         RectangularShadow {
             anchors.fill: badgeBubble
@@ -98,7 +136,9 @@ Item {
         anchors { right: parent.right; rightMargin: (dock.metrics.sectionWidth - width) / 2 }
         y: tile.height - shelfHeight + topInset
     }
-    function launchAnimation() { bounce.restart() }
+    function launchAnimation() {
+        if (!bounce.running) bounce.start()
+    }
 
     Rectangle {
         anchors.horizontalCenter: glyph.horizontalCenter
@@ -123,12 +163,15 @@ Item {
         preventStealing: true
         property real startX: 0
         property bool dragging: false
+        property int wheelDelta: 0
+        property bool pixelWheel: false
         onEntered: {
             if (tile.previewAvailable && dock.prefs.windowPreviews) delay.restart()
         }
         onExited: delay.stop()
         onPressed: event => {
             delay.stop()
+            if (event.button === Qt.RightButton) dock.rememberPointerFocus()
             startX = mapToGlobal(event.x, event.y).x
             dragging = false
         }
@@ -143,12 +186,24 @@ Item {
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
         onWheel: event => {
-            const delta = event.pixelDelta.x || event.pixelDelta.y ? event.pixelDelta : event.angleDelta
+            const pixels = !!(event.pixelDelta.x || event.pixelDelta.y)
+            const delta = pixels ? event.pixelDelta : event.angleDelta
             event.accepted = tile.cyclesOnWheel && Math.abs(delta.y) > Math.abs(delta.x)
-            if (event.accepted) tile.scrolled(delta.y > 0 ? -1 : 1)
+            if (!event.accepted) return
+            if (pixelWheel !== pixels) wheelDelta = 0
+            pixelWheel = pixels
+            wheelIdle.restart()
+            wheelDelta += delta.y
+            const threshold = pixels ? 48 : 120
+            const steps = Math.trunc(wheelDelta / threshold)
+            wheelDelta -= steps * threshold
+            for (let i = 0; i < Math.abs(steps); ++i) tile.scrolled(steps > 0 ? -1 : 1)
         }
     }
+    Timer { id: wheelIdle; interval: 300; onTriggered: mouse.wheelDelta = 0 }
+    DockHold { dock: tile.dock; active: fileDrop.containsDrag; fileDrag: true }
     DropArea {
+        id: fileDrop
         enabled: tile.acceptsFileDrops
         anchors.fill: parent
         onEntered: event => { event.accepted = event.hasUrls }
@@ -163,8 +218,8 @@ Item {
         id: delay
         interval: 650
         onTriggered: {
-            if (mouse.containsMouse && tile.preview && !(tile.menu?.visible ?? false))
-                tile.preview.open()
+            if (mouse.containsMouse && tile.previewAvailable && dock.prefs.windowPreviews && !tile.menu?.visible)
+                tile.ensurePreview()?.open()
         }
     }
 }

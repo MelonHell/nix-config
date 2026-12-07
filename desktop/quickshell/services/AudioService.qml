@@ -37,6 +37,10 @@ Singleton {
     function volumePercent(percent: real): real {
         return Math.max(0, Math.min(100, percent))
     }
+    function adjustVolume(delta: real): void {
+        if (audio) setVolume(audio.volume * 100 + delta)
+    }
+
     function setVolume(percent: real) {
         if (audio) audio.volume = volumePercent(percent) / 100
     }

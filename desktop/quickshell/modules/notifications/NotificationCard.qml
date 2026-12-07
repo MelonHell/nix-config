@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
+import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as KDE
 import qs.design
 import qs.i18n
@@ -27,12 +27,17 @@ FocusScope {
     readonly property var timestamp: entry?.updated?.getTime() ? entry.updated : entry?.created
     readonly property var locale: Qt.locale(I18n.language)
     readonly property string formattedTime: !timestamp || isNaN(timestamp.getTime()) ? ""
-        : timestamp.toDateString() === new Date().toDateString()
-            ? timestamp.toLocaleTimeString(locale, "HH:mm")
-            : timestamp.toLocaleString(locale, "d MMM, HH:mm")
+        : timestamp.toDateString() === NotificationService.clock.date.toDateString()
+            ? timestamp.toLocaleTimeString(locale, locale.timeFormat(Locale.ShortFormat))
+            : timestamp.toLocaleString(locale, "d MMM, " + locale.timeFormat(Locale.ShortFormat))
     readonly property var notificationId: entry?.notificationId
     readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
-    readonly property bool canOpen: !!entry?.hasDefaultAction
+    readonly property bool canRaiseApplication: {
+        if (entry?.hasDefaultAction || stackCount > 1 || !entry?.desktopEntry) return false
+        NotificationService.senderRevision
+        return !!NotificationService.senderWindow(entry?.desktopEntry || "")?.valid
+    }
+    readonly property bool canOpen: !!entry?.hasDefaultAction || canRaiseApplication
     readonly property int invokeBehavior: entry?.resident ? KDE.Notifications.None : KDE.Notifications.Close
     readonly property bool expandable: expanded || title.truncated || message.truncated
     property bool expanded
@@ -41,9 +46,19 @@ FocusScope {
     implicitWidth: Theme.metrics.notificationCardWidth
     implicitHeight: details.implicitHeight + 22
 
-    onNotificationIdChanged: resetInteraction()
-    onCanReplyChanged: if (!canReply) cancelReply()
-    onVisibleChanged: if (!visible) resetInteraction()
+    Component.onCompleted: restoreReply()
+    onNotificationIdChanged: {
+        resetInteraction()
+        Qt.callLater(restoreReply)
+    }
+    onCanReplyChanged: {
+        if (!canReply) cancelReply(!entry?.hasReplyAction)
+        else Qt.callLater(restoreReply)
+    }
+    onVisibleChanged: {
+        if (!visible) resetInteraction()
+        else Qt.callLater(restoreReply)
+    }
 
     function plainBody(markup: string): string {
         // The KDE BodyRole contains XML. Decode only after removing its tags
@@ -66,12 +81,13 @@ FocusScope {
 
     function resetInteraction() {
         expanded = false
-        cancelReply()
+        cancelReply(false)
     }
 
     function startReply() {
         const index = currentIndex()
         if (!canReply || !index || !feed.data(index, KDE.Notifications.HasReplyActionRole)) return
+        restoreReply()
         replyTarget = replyRecipient(index)
         replyField.forceActiveFocus(Qt.ShortcutFocusReason)
     }
@@ -87,7 +103,22 @@ FocusScope {
             && replyRecipient(index) === replyTarget
     }
 
-    function cancelReply() {
+    function restoreReply(): void {
+        if (popup || !canReply || !visible || replyTarget) return
+        const draft = NotificationService.replyDrafts.get(notificationId)
+        const index = currentIndex()
+        if (!draft || !index) return
+        if (replyRecipient(index) !== draft.recipient) {
+            NotificationService.discardReply(notificationId, draft.recipient)
+            return
+        }
+        replyTarget = draft.recipient
+        replyField.text = draft.text
+    }
+
+    function cancelReply(discard = true) {
+        if (discard && replyTarget)
+            NotificationService.discardReply(notificationId, replyTarget)
         replyTarget = null
         replyField?.clear()
     }
@@ -104,13 +135,14 @@ FocusScope {
     function activate() {
         if (stackCount > 1) {
             expandGroup()
-        } else if (canOpen) {
+        } else if (entry?.hasDefaultAction) {
             const index = currentIndex()
             if (index) {
+                PopupFocus.forget()
                 feed.window = card.Window.window
                 feed.invokeDefaultAction(index, invokeBehavior)
             }
-        } else if (expandable) {
+        } else if (!NotificationService.activateApplication(entry?.desktopEntry || "") && expandable) {
             expanded = !expanded
         }
     }
@@ -128,6 +160,15 @@ FocusScope {
         target: card.replying ? KDE.Server : null
         function onNotificationRemoved(id) {
             if (id === card.notificationId) card.cancelReply()
+        }
+    }
+
+    Connections {
+        target: NotificationService
+        function onCenterOpening() {
+            const index = card.currentIndex()
+            if (card.stillAcceptsReply(index))
+                NotificationService.storeReply(card.notificationId, card.replyTarget, replyField.text)
         }
     }
 
@@ -164,11 +205,12 @@ FocusScope {
             Layout.minimumHeight: 40
             spacing: 8
 
-            IconImage {
+            Kirigami.Icon {
                 Layout.alignment: card.expanded ? Qt.AlignTop : Qt.AlignVCenter
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                source: Quickshell.iconPath(card.sourceIcon, "dialog-information")
+                source: card.entry?.image ?? card.sourceIcon
+                fallback: card.sourceIcon
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -293,6 +335,10 @@ FocusScope {
                     radius: 8
                     color: Theme.materials.floatingInputTint
                     border.color: replyField.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
+                }
+                onTextEdited: {
+                    if (!card.popup && card.stillAcceptsReply(card.currentIndex()))
+                        NotificationService.storeReply(card.notificationId, card.replyTarget, text)
                 }
                 onAccepted: if (!inputMethodComposing) card.submitReply()
             }

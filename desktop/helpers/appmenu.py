@@ -1,10 +1,11 @@
 """Expose the focused window's com.canonical.dbusmenu branches to Quickshell."""
 import asyncio
 import json
+import sys
 import time
-from collections import Counter
+from collections import Counter, OrderedDict
 
-from dbus_next import Message, MessageType, Variant
+from dbus_next import Message, MessageType, RequestNameReply, Variant
 from dbus_next.aio import MessageBus
 
 from bus_commands import run_commands
@@ -38,12 +39,13 @@ async def call(bus, endpoint, member, signature="", body=None):
     return reply.body
 
 
-async def watch_menu(bus, service, path, version, commands):
+async def watch_menu(bus, service, path, version, commands, headings):
     try:
         owner, = await call(bus, DBUS, "GetNameOwner", "s", [service])
     except RuntimeError:
         return  # The window disappeared before its menu could be read.
     endpoint = owner, path, INTERFACE
+    address = owner, path
     cached = {}
     opened = Counter()
     layout_updates = set()
@@ -60,11 +62,11 @@ async def watch_menu(bus, service, path, version, commands):
         if not (msg.message_type == MessageType.SIGNAL and msg.sender == owner
                 and msg.path == path and msg.interface == INTERFACE):
             return
-        if msg.member == "LayoutUpdated":
+        if msg.member == "LayoutUpdated" and msg.signature == "ui":
             _, parent = msg.body
             layout_updates.add(parent)
             schedule_refresh()
-        elif msg.member == "ItemsPropertiesUpdated":
+        elif msg.member == "ItemsPropertiesUpdated" and msg.signature == "a(ia{sv})a(ias)":
             updates, removals = msg.body
             property_updates.update(item[0] for item in updates + removals)
             schedule_refresh()
@@ -73,8 +75,11 @@ async def watch_menu(bus, service, path, version, commands):
         try:
             _, layout = await call(bus, endpoint, "GetLayout", "iias", [key, 1, PROPERTIES])
             cached[key] = unpack(layout)["children"]
-        except RuntimeError:
+        except (RuntimeError, AttributeError, IndexError, TypeError, ValueError) as error:
+            print(f"appmenu: GetLayout {owner}{path} node {key}: {error!r}", file=sys.stderr, flush=True)
             cached.pop(key, None)
+            if key == 0:
+                headings.pop(address, None)
 
     async def refresh(layout, properties):
         visited = set()
@@ -112,10 +117,19 @@ async def watch_menu(bus, service, path, version, commands):
         menus = branch(0)
         for key in cached.keys() - found:
             del cached[key]
-        print(json.dumps({"version": version, "menus": menus}), flush=True)
+        if 0 in cached:
+            # Only display data can survive a watch. Branches and action IDs are validated on the new watch.
+            headings[address] = [{**row, "enabled": False, "children": []} for row in cached[0]]
+            headings.move_to_end(address)
+            if len(headings) > 16:
+                headings.popitem(last=False)
+        print(json.dumps({"version": version, "ready": 0 in cached, "menus": menus}), flush=True)
 
     bus.add_message_handler(changed)
     try:
+        if address in headings:
+            headings.move_to_end(address)
+            print(json.dumps({"version": version, "ready": False, "menus": headings[address]}), flush=True)
         await load(0)
         publish()
         while True:
@@ -127,6 +141,9 @@ async def watch_menu(bus, service, path, version, commands):
                 await refresh(layout, props)
                 publish()
             elif op == "open":
+                if not any(row["id"] == key and row["enabled"] and row["visible"] and row["submenu"]
+                           for branch in cached.values() for row in branch):
+                    continue
                 opened[key] += 1
                 try:
                     await call(bus, endpoint, "AboutToShow", "i", [key])
@@ -140,6 +157,11 @@ async def watch_menu(bus, service, path, version, commands):
                 else:
                     opened.pop(key, None)
             elif op == "click":
+                if refresh_pending or not any(
+                    row["id"] == key and row["visible"] and row["enabled"] and not row["submenu"]
+                    for branch in cached.values() for row in branch
+                ):
+                    continue
                 try:
                     await call(bus, endpoint, "Event", "isvu", [
                         key, "clicked", Variant("i", 0), int(time.time()) & 0xffffffff])
@@ -152,9 +174,13 @@ async def watch_menu(bus, service, path, version, commands):
 
 async def handle_commands(bus, requests):
     # KDE's appmenu daemon publishes the Wayland registrar while a view is present.
-    await bus.request_name("org.kde.kappmenuview")
+    reply = await bus.request_name("org.kde.kappmenuview")
+    if reply not in (RequestNameReply.PRIMARY_OWNER, RequestNameReply.ALREADY_OWNER):
+        print(f"appmenu: could not acquire org.kde.kappmenuview ({reply.name})",
+              file=sys.stderr, flush=True)
     await call(bus, DBUS, "AddMatch", "s", [f"type='signal',interface='{INTERFACE}'"])
 
+    headings = OrderedDict()
     async with asyncio.TaskGroup() as group:
         watcher = None
         version = None
@@ -167,7 +193,8 @@ async def handle_commands(bus, requests):
                 version = cmd["version"]
                 if cmd["service"] and cmd["path"]:
                     commands = asyncio.Queue()
-                    watcher = group.create_task(watch_menu(bus, cmd["service"], cmd["path"], version, commands))
+                    watcher = group.create_task(
+                        watch_menu(bus, cmd["service"], cmd["path"], version, commands, headings))
             elif watcher is not None and not watcher.done() and cmd["version"] == version:
                 commands.put_nowait((cmd["op"], cmd["id"]))
         if watcher is not None:

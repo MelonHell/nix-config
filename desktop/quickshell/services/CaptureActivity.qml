@@ -22,7 +22,8 @@ Singleton {
                 return executable.startsWith("/nix/store/") && executable.endsWith("/bin/" + executableName)
             })
             return matches.length === 1 ? matches[0].name : ""
-        })
+        },
+        Quickshell.processId)
     property var captureDetails: ({ microphone: [], camera: [], screen: [] })
 
     function refreshDetails() {
@@ -39,6 +40,7 @@ Singleton {
     ServiceProcess {
         id: monitor
         command: ["pw-dump", "--monitor", "--no-colors"]
+        confirmOutput: true
 
         stdout: SplitParser {
             // JSON strings escape newlines and nested arrays are indented.
@@ -49,6 +51,7 @@ Singleton {
                     return
                 try {
                     if (graph.update(JSON.parse(batch + "\n]"))) activity.refreshDetails()
+                    monitor.markHealthy()
                 } catch (error) {
                     console.warn("Capture activity: invalid PipeWire monitor batch", error)
                     monitor.running = false

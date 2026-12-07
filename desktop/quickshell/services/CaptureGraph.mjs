@@ -1,7 +1,7 @@
 const interfacePrefix = "PipeWire:Interface:"
 const trackedTypes = ["Node", "Port", "Client", "Device", "Link"]
 
-export function captureGraph(desktopLabel, wrappedLabel) {
+export function captureGraph(desktopLabel, wrappedLabel, ownPid) {
     const objects = new Map()
     function emptyDetails() {
         return { microphone: [], camera: [], screen: [] }
@@ -100,6 +100,10 @@ export function captureGraph(desktopLabel, wrappedLabel) {
             const port = props(link["output-port-id"])
             const source = props(link["output-node-id"])
             const target = props(link["input-node-id"])
+            const client = props(target["client.id"])
+            if (ownPid > 0 && (Number(target["application.process.id"]) === ownPid
+                    || Number(client["application.process.id"]) === ownPid))
+                continue
             const kind = captureKind(source, target, port)
             if (!kind)
                 continue

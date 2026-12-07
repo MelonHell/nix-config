@@ -44,14 +44,18 @@
     inputs@{ nixpkgs, ... }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      plasmaPreview = nixpkgs.lib.nixosSystem {
-        modules = [
-          inputs.self.nixosModules.sequoia
-          ./desktop/preview
-        ];
+      previewModules = [
+        inputs.self.nixosModules.sequoia
+        ./desktop/preview
+      ];
+      plasmaPreview = nixpkgs.lib.nixosSystem { modules = previewModules; };
+      plasmaPreviewHeadless = nixpkgs.lib.nixosSystem {
+        modules = previewModules ++ [ { preview.headless = true; } ];
       };
     in
     {
+      overlays.default = import ./packages;
+
       nixosModules = {
         sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
         sequoiaTheme = import ./desktop/theme.nix { inherit (inputs) apple-fonts plasma-manager; };
@@ -63,8 +67,21 @@
         modules = [ ./hosts/home-pc ];
       };
 
-      packages.x86_64-linux.plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
-        vm = plasmaPreview.config.system.build.vm;
+      packages.x86_64-linux = {
+        inherit (inputs.self.nixosConfigurations.home-pc.pkgs)
+          happ
+          photocraft-app
+          openwhispr
+          discord-phoenix
+          sunbird
+          ayugram-telegram
+          ;
+        plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
+          vm = plasmaPreview.config.system.build.vm;
+        };
+        plasma-preview-shot = pkgs.callPackage ./desktop/preview/shot.nix {
+          vm = plasmaPreviewHeadless.config.system.build.vm;
+        };
       };
 
       checks.x86_64-linux.quickshell = import ./desktop/checks {
@@ -75,6 +92,7 @@
         inherit inputs pkgs;
         shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
       };
+      checks.x86_64-linux.telegram-theme = pkgs.callPackage ./desktop/apps/telegram/check.nix { };
       formatter.x86_64-linux = pkgs.nixfmt;
     };
 }

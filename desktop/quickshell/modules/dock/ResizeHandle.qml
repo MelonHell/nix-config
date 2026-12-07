@@ -21,7 +21,7 @@ Item {
         property int startSize
         onPressed: mouse => {
             pressY = mapToGlobal(mouse.x, mouse.y).y
-            startSize = handle.dock.metrics.baseSize
+            startSize = handle.dock.prefs.iconSize
         }
         onPositionChanged: mouse => {
             if (!pressed) return

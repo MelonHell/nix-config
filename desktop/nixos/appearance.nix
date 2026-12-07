@@ -1,8 +1,12 @@
 { apple-fonts, sequoiaTheme }:
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  sequoiaAppearance,
+  ...
+}:
 
 let
-  appearance = import ../appearance.nix { inherit lib; };
   kvantumThemes = pkgs.buildEnv {
     name = "sequoia-kvantum-themes";
     paths = [
@@ -14,8 +18,6 @@ let
   loginScreen = pkgs.callPackage ../packages/sequoia-sddm {
     inherit (sequoiaTheme) sessionArtwork;
   };
-  gtkSettings = lib.generators.toINI { } { Settings = sequoiaTheme.gtkSettings; };
-  windowFrame = import ../window-frame.nix { inherit appearance; };
   # The upstream flake needs a local macOS font to build. The release ships the Linux TTF.
   appleColorEmoji =
     pkgs.runCommand "apple-color-emoji"
@@ -65,48 +67,24 @@ in
     extraPackages = [ pkgs.kdePackages.plasma-nm ];
     settings.Theme = {
       CursorTheme = sequoiaTheme.cursorTheme;
-      CursorSize = appearance.metrics.cursorSize;
+      CursorSize = sequoiaAppearance.metrics.cursorSize;
     };
   };
 
-  environment.etc."xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
-  environment.etc."xdg/kcminputrc".text = lib.generators.toINI { } {
-    Mouse.cursorTheme = sequoiaTheme.cursorTheme;
-  };
-  environment.etc."xdg/gtk-3.0/settings.ini".text = gtkSettings;
-  environment.etc."xdg/gtk-4.0/settings.ini".text = gtkSettings;
+  environment.etc =
+    lib.mapAttrs' (
+      file: settings:
+      lib.nameValuePair "xdg/${file}" {
+        text = lib.generators.toINI {
+          # KConfig writes nested groups as adjacent bracket pairs.
+          mkSectionName = lib.replaceStrings [ "/" ] [ "][" ];
+        } settings;
+      }
+    ) (builtins.removeAttrs sequoiaTheme.kdeSettings.system [ "kdeglobals" ])
+    // {
+      "xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
+      # The patched Plasma lock screen links its artwork from here.
+      "sequoia/session".source = sequoiaTheme.sessionArtwork;
+    };
   programs.dconf.profiles.user.databases = [ { settings = sequoiaTheme.gtkDconfSettings; } ];
-  environment.etc."xdg/plasmarc".text = lib.generators.toINI { } {
-    Theme.name = sequoiaTheme.plasmaStyle;
-  };
-  environment.etc."xdg/ksplashrc".text = lib.generators.toINI { } {
-    KSplash.Theme = sequoiaTheme.lookAndFeelId;
-  };
-  environment.etc."xdg/kscreenlockerrc".text = ''
-    [Greeter]
-    WallpaperPlugin=org.kde.image
-
-    [Greeter][Wallpaper][org.kde.image][General]
-    Image=${sequoiaTheme.wallpaper}
-  '';
-  environment.etc."xdg/Kvantum/kvantum.kvconfig".text = lib.generators.toINI { } {
-    General.theme = sequoiaTheme.kvantumTheme;
-  };
-
-  # The patched Plasma lock screen links its artwork from here.
-  environment.etc."sequoia/session".source = sequoiaTheme.sessionArtwork;
-
-  environment.etc."xdg/kwinrc".text = lib.generators.toINI { } (
-    lib.recursiveUpdate {
-      "org.kde.kdecoration2" = sequoiaTheme.decoration.windowDecoration;
-      Plugins = {
-        blurEnabled = true;
-        magiclampEnabled = true;
-        squashEnabled = false;
-      };
-    } windowFrame.kwinrc
-  );
-
-  environment.etc."xdg/breezerc".text = lib.generators.toINI { } windowFrame.breezerc;
-
 }

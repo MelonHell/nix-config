@@ -2,13 +2,13 @@
   config,
   lib,
   pkgs,
+  sequoiaAppearance,
   ...
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
-  inherit (appearance) scheme;
-  inherit (appearance.metrics) windowFrame;
+  inherit (sequoiaAppearance) scheme;
+  inherit (sequoiaAppearance.metrics) windowFrame;
   inherit (scheme.palette)
     control
     selection
@@ -16,7 +16,7 @@ let
     surface
     text
     ;
-  buttonAssets = pkgs.callPackage ../../packages/window-buttons { inherit appearance; };
+  buttonAssets = pkgs.callPackage ../../packages/window-buttons { appearance = sequoiaAppearance; };
   buttonClasses = {
     close = "titlebar-close";
     maximize = "titlebar-max";
@@ -35,7 +35,7 @@ let
     ) buttonAssets.states
   );
   colors =
-    lib.mapAttrs (_: appearance.cssColor) {
+    lib.mapAttrs (_: sequoiaAppearance.cssColor) {
       contentBackground = surface.content;
       secondaryBackground = surface.secondary;
       sidebarBackground = surface.sidebar;
@@ -44,7 +44,7 @@ let
       popoverBackground = surface.popover;
       menuBackground = surface.menu;
       controlBackground = surface.control;
-      focusedFieldBackground = appearance.composite state.hover surface.control;
+      focusedFieldBackground = sequoiaAppearance.composite state.hover surface.control;
       label = text.label;
       secondaryLabel = text.secondaryLabel;
       disabledLabel = text.tertiaryLabel;
@@ -53,10 +53,10 @@ let
       visitedLink = text.visitedLink;
       controlAccent = control.accent;
       accentFill = control.accentFill;
-      accentFillHover = appearance.composite state.hover control.accentFill;
-      accentFillPressed = appearance.composite state.pressed control.accentFill;
+      accentFillHover = sequoiaAppearance.composite state.hover control.accentFill;
+      accentFillPressed = sequoiaAppearance.composite state.pressed control.accentFill;
       activeSelectionBackground = selection.activeBackground;
-      pressedSelectionBackground = appearance.composite state.pressed selection.activeBackground;
+      pressedSelectionBackground = sequoiaAppearance.composite state.pressed selection.activeBackground;
       textSelectionBackground = selection.textBackground;
       selectedText = selection.foreground;
       inherit (state)

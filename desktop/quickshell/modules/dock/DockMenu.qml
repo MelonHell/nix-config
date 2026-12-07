@@ -9,5 +9,5 @@ ShellMenu {
         popup(tile, Math.round((tile.width - implicitWidth) / 2), -implicitHeight - 5)
     }
 
-    DockHold { dock: menu.dock; active: menu.visible }
+    DockHold { dock: menu.dock; active: menu.visible; heldPopup: menu }
 }

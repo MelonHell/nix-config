@@ -1,7 +1,7 @@
 {
   callPackage,
   fetchurl,
-  kdePackages,
+  appearance ? import ../../appearance.nix { inherit lib; },
   lib,
   python3,
   replaceVars,
@@ -10,7 +10,6 @@
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance) scheme;
   inherit (scheme.palette)
     control
@@ -30,7 +29,7 @@ let
   plasmaStyleSource = ./. + "/${scheme.assets.plasmaStyleDirectory}";
   plasmaStyle =
     (builtins.fromJSON (builtins.readFile (plasmaStyleSource + "/metadata.json"))).KPlugin.Id;
-  decoration = callPackage ../sequoia-decoration { };
+  decoration = callPackage ../sequoia-decoration { inherit appearance; };
   colorForKde =
     color:
     appearance.kconfigRgb color
@@ -71,12 +70,12 @@ let
     hoverOverlay = state.hover;
     pressedOverlay = state.pressed;
   };
-  palette = writeText "sequoia.colors" (
-    import ./color-schemes/palette.nix {
-      inherit lib colorScheme;
-      colors = lib.mapAttrs (_: colorForKde) colors;
-    }
-  );
+  paletteSettings = import ./color-schemes/palette.nix {
+    inherit colorScheme;
+    colors = lib.mapAttrs (_: colorForKde) colors;
+  };
+  toKConfig = lib.generators.toINI { mkSectionName = lib.id; };
+  palette = writeText "sequoia.colors" (toKConfig paletteSettings);
   regularFont = {
     family = appearance.fonts.text;
     pointSize = appearance.fonts.regularPointSize;
@@ -138,7 +137,7 @@ let
     "${family},${toString pointSize},${toString pixelSize},5,${toString qtWeight},0,0,0,${
       if fixedPitch then "1" else "0"
     },0,0,0,0,0,0,1";
-  fontConfig = lib.generators.toINI { } {
+  fontSettings = {
     General = {
       font = fontToString fonts.general;
       fixed = fontToString fonts.fixedWidth;
@@ -191,18 +190,27 @@ let
     install -m644 ${../../quickshell/design/StatusIndicators.qml} "$out/StatusIndicators.qml"
     ln -s ${wallpaper} "$out/wallpaper.png"
   '';
-  kdeglobals = runCommand "sequoia-kdeglobals" { nativeBuildInputs = [ kdePackages.kconfig ]; } ''
-    config="$TMPDIR/kdeglobals"
-    install -m644 "${palette}" "$config"
-    printf '\n%s' ${lib.escapeShellArg fontConfig} >> "$config"
-    kwriteconfig6 --file "$config" --group General --key ColorScheme "${colorScheme}"
-    kwriteconfig6 --file "$config" --group Icons --key Theme "${iconTheme}"
-    kwriteconfig6 --file "$config" --group KDE --key AutomaticLookAndFeel false
-    kwriteconfig6 --file "$config" --group KDE --key LookAndFeelPackage "${lookAndFeelId}"
-    kwriteconfig6 --file "$config" --group KDE --key widgetStyle "${widgetStyle}"
-
-    cp "$config" "$out"
-  '';
+  kdeSettings = import ../../kde-settings.nix {
+    inherit
+      appearance
+      colorScheme
+      cursorTheme
+      decoration
+      gtkSettings
+      iconTheme
+      kvantumTheme
+      lib
+      lookAndFeelId
+      plasmaStyle
+      wallpaper
+      widgetStyle
+      ;
+  };
+  kdeglobals = writeText "sequoia-kdeglobals" (
+    toKConfig (
+      lib.recursiveUpdate (lib.recursiveUpdate paletteSettings fontSettings) kdeSettings.system.kdeglobals
+    )
+  );
 in
 runCommand "sequoia-theme"
   {
@@ -218,6 +226,7 @@ runCommand "sequoia-theme"
         gtkTheme
         iconTheme
         kdeglobals
+        kdeSettings
         kvantumTheme
         lookAndFeelId
         plasmaStyle

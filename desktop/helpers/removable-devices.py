@@ -3,11 +3,11 @@
 import asyncio
 import json
 import os
+import traceback
 from pathlib import Path
 
 from dbus_next import BusType, Message, MessageType
 from dbus_next.aio import MessageBus
-from dbus_next.errors import AuthError, InvalidAddressError
 
 from bus_commands import run_commands
 
@@ -21,7 +21,6 @@ BLOCK = f"{UDISKS}.Block"
 DRIVE = f"{UDISKS}.Drive"
 FILESYSTEM = f"{UDISKS}.Filesystem"
 SWAP = f"{UDISKS}.Swapspace"
-FILE_MANAGER = "org.freedesktop.FileManager1"
 
 
 class DeviceError(Exception):
@@ -52,6 +51,7 @@ class Devices:
         self.next_id = 0
         self.identities = {}
         self.volumes = {}
+        self.published = None
 
     async def call(self, destination, path, interface, member, signature="", body=None):
         request = Message(destination=destination, path=path, interface=interface,
@@ -177,12 +177,19 @@ class Devices:
             self.changed.clear()
             try:
                 owner, objects = await self.snapshot()
+                drives, _ = self.model(owner, objects)
+                visible = sorted((drive for drive in drives.values() if drive["volumes"]),
+                                 key=lambda drive: drive["label"].casefold())
             except DeviceError:
-                emit(drives=[])
+                visible = []
+            except Exception:
+                # An unexpected UDisks shape must not take the helper down with its running operations.
+                traceback.print_exc()
                 continue
-            drives, _ = self.model(owner, objects)
-            emit(drives=sorted((drive for drive in drives.values() if drive["volumes"]),
-                               key=lambda drive: drive["label"].casefold()))
+            # Unrelated property changes must not rebuild the popup's list.
+            if visible != self.published:
+                self.published = visible
+                emit(drives=visible)
 
     async def current(self, drive_id):
         owner, objects = await self.snapshot()
@@ -192,7 +199,7 @@ class Devices:
                 return owner, objects, path, volumes
         raise DeviceError("changed")
 
-    async def open(self, owner, objects, drive_id, volume_id, volume):
+    async def mount(self, owner, objects, drive_id, volume_id, volume):
         paths = mount_points(contents(objects, volume, FILESYSTEM))
         if not paths:
             result = await self.call(owner, volume, FILESYSTEM, "Mount", "a{sv}", [{}])
@@ -203,25 +210,7 @@ class Devices:
         if owner != self.owner or not paths or not Path(paths[0]).is_absolute():
             raise DeviceError("changed")
 
-        request = Message(destination=FILE_MANAGER, path="/org/freedesktop/FileManager1",
-                          interface=FILE_MANAGER, member="ShowFolders", signature="ass",
-                          body=[[Path(paths[0]).as_uri()], ""])
-        generation = self.generation
-        try:
-            session = await MessageBus(bus_type=BusType.SESSION).connect()
-            try:
-                if self.generation != generation:
-                    raise DeviceError("changed")
-                reply = await asyncio.wait_for(session.call(request), timeout=25)
-            finally:
-                if session.connected:
-                    session.disconnect()
-                await asyncio.gather(session.wait_for_disconnect(), return_exceptions=True)
-        except (AuthError, EOFError, InvalidAddressError) as error:
-            raise DeviceError("failed", str(error)) from error
-        if reply.message_type == MessageType.ERROR:
-            detail = reply.body[0] if reply.body and isinstance(reply.body[0], str) else reply.error_name
-            raise DeviceError("failed", detail)
+        return Path(paths[0]).as_uri()
 
     def removal_state(self, objects, drive):
         options = contents(objects, drive, DRIVE)
@@ -284,14 +273,14 @@ class Devices:
                 volume_drive, volume = volumes.get(volume_id, (None, None))
                 if volume_drive != drive:
                     raise DeviceError("changed")
-                await self.open(owner, objects, drive_id, volume_id, volume)
-                status = "opened"
+                uri = await self.mount(owner, objects, drive_id, volume_id, volume)
+                emit(operation=operation, id=drive_id, status="mounted", uri=uri)
             else:
-                status = await self.remove(drive_id)
-            emit(operation=operation, id=drive_id, status=status)
+                emit(operation=operation, id=drive_id, status=await self.remove(drive_id))
         except DeviceError as error:
             emit(operation=operation, id=drive_id, status=error.code, detail=error.detail)
-        except OSError as error:
+        except Exception as error:
+            traceback.print_exc()
             emit(operation=operation, id=drive_id, status="failed", detail=str(error))
         finally:
             self.in_flight.discard(drive_id)

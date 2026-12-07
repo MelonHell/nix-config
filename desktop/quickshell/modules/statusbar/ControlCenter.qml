@@ -5,19 +5,17 @@ import qs.design
 import qs.i18n
 import qs.services
 
-StatusPopover {
+ScrollingPopover {
     id: center
 
     required property StatusPopoverAnchor defaultAnchor
-    required property int screenHeight
     property StatusPopoverAnchor opener: defaultAnchor
     property string page: "overview"
 
     anchorItem: opener
     preferredWidth: 320
-    height: Math.min(pages.implicitHeight, Math.max(48, Math.min(440,
-        screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))) + topPadding + bottomPadding
-    closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
+    maximumBodyHeight: 440
+    bodySpacing: 7
 
     function toggleFrom(anchor: StatusPopoverAnchor, nextPage: string) {
         if (visible && opener === anchor) {
@@ -33,7 +31,7 @@ StatusPopover {
         page = "overview"
         opener = defaultAnchor
     }
-    onPageChanged: if (scroll?.contentItem) scroll.contentItem.contentY = 0
+    onPageChanged: Qt.callLater(resetScroll)
 
     component Tile: Controls.Button {
         id: tile
@@ -66,12 +64,7 @@ StatusPopover {
                     elide: Text.ElideRight
                 }
             }
-            Text {
-                visible: tile.opensPage
-                text: "›"
-                color: Theme.palette.text.secondaryLabel
-                font.pixelSize: 17
-            }
+            StatusSymbol { visible: tile.opensPage; symbol: "chevronRight"; opacity: 0.6 }
         }
         background: ControlBackground {
             radius: 7
@@ -82,42 +75,29 @@ StatusPopover {
         }
     }
 
-    contentItem: Controls.ScrollView {
-        id: scroll
-        clip: true
-        contentWidth: availableWidth
-        Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
-
-        ColumnLayout {
-            id: pages
-            width: scroll.availableWidth
-            spacing: 7
-
-            RowLayout {
-                visible: center.page !== "overview"
-                Layout.fillWidth: true
-                CapsuleButton {
-                    round: true
-                    text: "‹"
-                    Accessible.name: I18n.strings.controlCenterBack
-                    onClicked: center.page = "overview"
-                }
-                Controls.Label {
-                    text: center.page === "sound" ? I18n.strings.controlCenterSound
-                        : center.page === "bluetooth" ? I18n.strings.bluetooth
-                        : center.page === "wifi" ? I18n.strings.wifi : I18n.strings.network
-                    font.weight: Font.DemiBold
-                }
-            }
-            Loader {
-                Layout.fillWidth: true
-                active: center.page === "overview" || center.visible
-                sourceComponent: center.page === "wifi" ? wifiPage
-                    : center.page === "network" ? networkPage
-                    : center.page === "bluetooth" ? bluetoothPage
-                    : center.page === "sound" ? soundPage : overviewPage
-            }
+    RowLayout {
+        visible: center.page !== "overview"
+        Layout.fillWidth: true
+        CapsuleButton {
+            round: true
+            symbol: "chevronLeft"
+            Accessible.name: I18n.strings.controlCenterBack
+            onClicked: center.page = "overview"
         }
+        Controls.Label {
+            text: center.page === "sound" ? I18n.strings.controlCenterSound
+                : center.page === "bluetooth" ? I18n.strings.bluetooth
+                : center.page === "wifi" ? I18n.strings.wifi : I18n.strings.network
+            font.weight: Font.DemiBold
+        }
+    }
+    Loader {
+        Layout.fillWidth: true
+        active: center.visible
+        sourceComponent: center.page === "wifi" ? wifiPage
+            : center.page === "network" ? networkPage
+            : center.page === "bluetooth" ? bluetoothPage
+            : center.page === "sound" ? soundPage : overviewPage
     }
 
     Component { id: wifiPage; WifiPage { onDismissRequested: center.close() } }
@@ -141,7 +121,7 @@ StatusPopover {
                     text: NetworkStatus.networkIcon === "wired" ? I18n.strings.wiredNetwork
                         : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
                     detail: NetworkStatus.detailPage === "network" ? NetworkStatus.networkName
-                        : !NetworkStatus.wifiAvailable ? I18n.strings.wifiBlocked
+                        : !NetworkStatus.wifiAvailable ? I18n.strings.wifiBlockedShort
                         : !NetworkStatus.wifiOn ? I18n.strings.offState
                         : NetworkStatus.wifiNetwork?.name || I18n.strings.disconnected
                     opensPage: true
@@ -172,7 +152,7 @@ StatusPopover {
                         : KeepAwake.active ? I18n.strings.onState : I18n.strings.offState
                     engaged: KeepAwake.active
                     enabled: !KeepAwake.pending
-                    onClicked: KeepAwake.toggle()
+                    onClicked: KeepAwake.toggle(I18n.strings.keepAwake)
                 }
             }
             Repeater {
@@ -188,7 +168,7 @@ StatusPopover {
                     title: I18n.strings.brightness + " · " + label + (outputs.count > 1 ? " " + (index + 1) : "")
                     maximum: maxBrightness
                     value: brightness
-                    onMoved: value => SystemStatus.brightness.setBrightness(displayName, Math.round(value))
+                    onMoved: value => SystemStatus.setBrightness(displayName, Math.round(value))
                 }
             }
             VolumeControl { Layout.fillWidth: true }
@@ -211,9 +191,9 @@ StatusPopover {
                     textFormat: Text.PlainText
                 }
                 RowLayout {
-                    Controls.ToolButton { text: "⏮"; Accessible.name: I18n.strings.previousTrack; enabled: !!SystemStatus.player?.canGoPrevious; onClicked: SystemStatus.player.previous() }
-                    Controls.ToolButton { text: SystemStatus.player?.isPlaying ? "Ⅱ" : "⏵"; Accessible.name: I18n.strings.playPause; enabled: !!SystemStatus.player?.canTogglePlaying; onClicked: SystemStatus.player.togglePlaying() }
-                    Controls.ToolButton { text: "⏭"; Accessible.name: I18n.strings.nextTrack; enabled: !!SystemStatus.player?.canGoNext; onClicked: SystemStatus.player.next() }
+                    CapsuleButton { round: true; symbol: "mediaPrevious"; Accessible.name: I18n.strings.previousTrack; enabled: !!SystemStatus.player?.canGoPrevious; onClicked: SystemStatus.player.previous() }
+                    CapsuleButton { round: true; symbol: SystemStatus.player?.isPlaying ? "mediaPause" : "mediaPlay"; Accessible.name: I18n.strings.playPause; enabled: !!SystemStatus.player?.canTogglePlaying; onClicked: SystemStatus.player.togglePlaying() }
+                    CapsuleButton { round: true; symbol: "mediaNext"; Accessible.name: I18n.strings.nextTrack; enabled: !!SystemStatus.player?.canGoNext; onClicked: SystemStatus.player.next() }
                 }
             }
             ShellMenuItem {

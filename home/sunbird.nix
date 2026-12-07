@@ -1,9 +1,7 @@
 { lib, pkgs, ... }:
 
 let
-  sunbird = pkgs.callPackage ../packages/sunbird.nix {
-    discord-phoenix = pkgs.callPackage ../packages/discord-phoenix.nix { };
-  };
+  inherit (pkgs) sunbird;
 in
 {
   home.packages = [ sunbird ];

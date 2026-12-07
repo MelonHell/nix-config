@@ -25,12 +25,15 @@ ShellRoot {
 
     DockPreferences { id: dockPreferences }
     TaskService { id: sharedTasks; preferences: dockPreferences }
+    Binding { target: PopupFocus; property: "taskService"; value: sharedTasks }
+    Binding { target: NotificationService; property: "taskService"; value: sharedTasks }
     ApplicationMenu { id: activeApp; taskService: sharedTasks }
     DockFolders { id: sharedFolders; preferences: dockPreferences }
     Notifications.NotificationPopups { taskService: sharedTasks }
 
     function openSpotlight(output: ShellScreen, mode: string): void {
         if (!output) return
+        PopupFocus.forget()
         lastSpotlightOutput = output.name
         spotlight.openOn(output, mode)
     }
@@ -57,7 +60,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: sharedTasks.connectedScreens
         Scope {
             id: display
             required property ShellScreen modelData

@@ -84,7 +84,15 @@ Quickshell использует экспортированные кривые Б
 
 ### Быстрая правка в виртуалке
 
-Из корня рабочего дерева запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Сохраняйте файлы в `desktop/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Ошибки видны внутри ВМ через `journalctl --user -fu new-ui-dock`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
+Из корня репозитория запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview -- --fresh`. Гость читает `desktop/quickshell/` через общий каталог. Правки QML загружаются в том же процессе. Успешная сборка `.frag` перезапускает оболочку, при ошибке сохраняется предыдущий бинарник. Журналы доступны через `journalctl --user -fu new-ui-dev-sync -u new-ui-dock`. Без `SHARED_DIR` загружается пакет. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
+
+`nix run .#plasma-preview-shot -- /tmp/sequoia-shots run dolphin wait 2 shot folders` запускает ВМ с `preview.headless = true`, ждёт окно Dolphin и проверяет оба PNG. `run` прерывает сценарий при ошибке, `try` выводит ошибку и продолжает. Действия перечислены в `nix run .#plasma-preview-shot -- --help`. Для снимков с изменённым QML можно передать тот же `SHARED_DIR`.
+
+`nix run .#plasma-preview-shot -- /tmp/sequoia-shots run lock shot lockscreen` ждёт экран блокировки на обоих выходах. Для произвольных сценариев в отдельной тестовой ВМ соберите `nix build .#checks.x86_64-linux.wayland-integration.driverInteractive` и запустите `./result/bin/nixos-test-driver`.
+
+В рабочем сеансе QuickShell, Spotlight и меню рабочего стола используют `/etc/xdg/quickshell/new-ui`. Этот путь указывает на собранное дерево QML и шейдеров. Съёмный том после монтирования открывает KIO в файловом менеджере по умолчанию.
+
+[Отчёт PR №1](https://github.com/MelonHell/nix-config/blob/377678a460c5625b8c030133996f3f6434e9bf40/AUDIT-FIXES.md) сохраняет историю исходного аудита. Актуальная приёмка `home-pc` и открытые пункты перечислены в [AUDIT.md](../AUDIT.md) и [плане оболочки](SHELL-ROADMAP.md).
 
 ### Действия рабочего дока
 

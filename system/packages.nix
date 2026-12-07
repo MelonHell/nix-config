@@ -5,7 +5,6 @@
 }:
 
 let
-  discord-phoenix = pkgs.callPackage ../packages/discord-phoenix.nix { };
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   orca = pkgs.symlinkJoin {
     name = "${agents.orca.name}-desktop-icon";
@@ -25,12 +24,12 @@ in
     agents.chatgpt
     agents.codex
     orca
-    (callPackage ../packages/ayugram.nix { })
+    ayugram-telegram
     discord
     discord-phoenix
     gh
-    (callPackage ../packages/openwhispr.nix { })
-    (callPackage ../packages/photocraft.nix { })
+    openwhispr
+    photocraft-app
     prismlauncher
     sourcegit
     spotify

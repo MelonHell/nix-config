@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Bluetooth
 import qs.design
@@ -42,7 +43,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: page.devices
+        model: ScriptModel { values: Array.from(page.devices) }
 
         ShellActionRow {
             required property BluetoothDevice modelData

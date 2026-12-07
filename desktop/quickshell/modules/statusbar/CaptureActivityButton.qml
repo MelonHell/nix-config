@@ -16,17 +16,20 @@ StatusButton {
         { symbol: "screenCapture", text: I18n.strings.captureScreen, names: CaptureActivity.details.screen }
     ].filter(capture => capture.names.length > 0)
 
-    text: captures.map(capture => capture.text).join(", ")
+    property real heldIconWidth: 0
+
+    text: captures.length ? captures.map(capture => capture.text).join(", ") : I18n.strings.captureEnded
     visible: CaptureActivity.active || popup.visible
     selected: popup.visible
     onClicked: selected ? popup.close() : popup.open()
 
     contentItem: Item {
-        implicitWidth: icons.implicitWidth
+        implicitWidth: Math.max(button.heldIconWidth, icons.implicitWidth)
         Row {
             id: icons
             anchors.centerIn: parent
             spacing: 4
+            onImplicitWidthChanged: if (popup.visible) button.heldIconWidth = Math.max(button.heldIconWidth, implicitWidth)
 
             Repeater {
                 model: button.captures
@@ -41,8 +44,9 @@ StatusButton {
     StatusPopover {
         id: popup
         anchorItem: button.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         preferredWidth: 264
+        onAboutToShow: button.heldIconWidth = icons.implicitWidth
+        onClosed: button.heldIconWidth = 0
 
         contentItem: ColumnLayout {
             spacing: 8

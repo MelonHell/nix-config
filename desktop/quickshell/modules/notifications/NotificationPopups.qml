@@ -20,6 +20,18 @@ PanelWindow {
         return false
     }
 
+    readonly property bool keyboardActive: cards.Window.window?.active ?? false
+    onReplyingChanged: {
+        if (replying) {
+            PopupFocus.open(window, targetScreen)
+            if (keyboardActive) PopupFocus.capture(window)
+        } else {
+            PopupFocus.close(window)
+        }
+    }
+    onKeyboardActiveChanged: if (keyboardActive && replying) PopupFocus.capture(window)
+    Component.onDestruction: PopupFocus.close(window)
+
     onFocusedScreenChanged: {
         if (focusedScreen)
             lastFocusedScreen = focusedScreen.name
@@ -28,10 +40,11 @@ PanelWindow {
     anchors { top: true; right: true }
     margins { top: Theme.metrics.menuBarHeight + 6; right: 8 }
     exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: NotificationService.overlayBanners ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.namespace: "new-ui-notifications"
     WlrLayershell.keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
-    visible: targetScreen !== null && !NotificationService.popupsSuppressed && banners.count > 0
+    visible: targetScreen !== null && !NotificationService.centerOpen && NotificationService.bannerIds.length > 0
     implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
     implicitHeight: Math.max(1, Math.min(cards.implicitHeight, Math.floor((targetScreen?.height ?? 1) * 0.6)))
@@ -73,8 +86,8 @@ PanelWindow {
                     width: cards.width
                     height: item?.implicitHeight ?? 0
                     visible: active
-                    active: index < 3 && !!model && !model.wasAddedDuringInhibition
-                        && !NotificationService.popupsSuppressed && window.targetScreen !== null
+                    active: NotificationService.bannerIds.includes(notificationId)
+                        && !NotificationService.centerOpen && window.targetScreen !== null
 
                     function refreshTimeout() {
                         if (!item)
@@ -86,6 +99,7 @@ PanelWindow {
                             releaseTimeout()
                             handledId = notificationId
                         }
+                        NotificationService.playSound(notification, notificationId)
                         NotificationService.popups.stopTimeout(notification)
                         if (timer.running) timer.restart()
                     }

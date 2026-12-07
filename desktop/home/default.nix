@@ -2,11 +2,9 @@
 { ... }:
 
 let
-  inherit (sequoiaTheme) gtkSettings;
+  gtk4UserConfig = "${sequoiaTheme.gtkTheme}/share/sequoia/gtk-4.0";
 in
 {
-  imports = [ ./kwin.nix ];
-
   programs.plasma = {
     enable = true;
     fonts = sequoiaTheme.fonts;
@@ -21,22 +19,14 @@ in
     };
     kscreenlocker.appearance.wallpaper = toString sequoiaTheme.wallpaper;
 
-    configFile = {
-      kdeglobals.KDE = {
-        LookAndFeelPackage = sequoiaTheme.lookAndFeelId;
-        AutomaticLookAndFeel = false;
-      };
+    kwin.borderlessMaximizedWindows = false;
+    configFile = sequoiaTheme.kdeSettings.user;
+  };
 
-      # A per-user Kvantum selector shadows the system configuration.
-      "Kvantum/kvantum.kvconfig".General.theme = sequoiaTheme.kvantumTheme;
-
-      # KDE also writes these files. Merge our keys so its GTK modules and fonts survive.
-      "gtk-3.0/settings.ini".Settings = gtkSettings;
-      "gtk-4.0/settings.ini".Settings = gtkSettings;
-
-      # Plasma's packaged defaults take precedence over /etc/xdg.
-      plasmanotifyrc."Applications/@other".ShowInHistory = true;
-    };
+  # libadwaita uses its own GTK theme but still loads the user's CSS.
+  xdg.configFile = {
+    "gtk-4.0/gtk.css".source = "${gtk4UserConfig}/gtk.css";
+    "gtk-4.0/buttons".source = "${gtk4UserConfig}/buttons";
   };
 
   dconf.settings = sequoiaTheme.gtkDconfSettings;

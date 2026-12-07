@@ -26,6 +26,17 @@ extern "C" {
 
 namespace
 {
+QString toolPath(const QString &program)
+{
+    static const QHash<QString, QString> tools{
+        {QStringLiteral("ktrash6"), QString::fromUtf8(KTRASH6_PATH)},
+        {QStringLiteral("kioclient"), QString::fromUtf8(KIOCLIENT_PATH)},
+        {QStringLiteral("kcmshell6"), QString::fromUtf8(KCMSHELL6_PATH)},
+        {QStringLiteral("dolphin"), QString::fromUtf8(DOLPHIN_PATH)},
+    };
+    return tools.value(program, program);
+}
+
 void startJob(KJob *job, const QString &target)
 {
     QObject::connect(job, &KJob::result, job, [target](KJob *finished) {
@@ -71,14 +82,19 @@ bool ApplicationLauncher::launch(const QString &desktopId, const QString &action
 
 void ApplicationLauncher::run(const QString &program, const QStringList &arguments)
 {
-    startJob(new KIO::CommandLauncherJob(program, arguments), program);
+    startJob(new KIO::CommandLauncherJob(toolPath(program), arguments), program);
 }
 
-void ApplicationLauncher::open(const QUrl &url)
+void ApplicationLauncher::open(const QUrl &url, const QString &requestId)
 {
     const auto target = url.isRelative() ? QUrl::fromLocalFile(url.toString()) : url;
     auto *job = new KIO::OpenUrlJob(target);
     job->setRunExecutables(false);
+    if (!requestId.isEmpty()) {
+        connect(job, &KJob::result, this, [this, requestId](KJob *finished) {
+            Q_EMIT openFinished(requestId, !finished->error(), finished->errorString());
+        });
+    }
     startJob(job, target.toDisplayString());
 }
 

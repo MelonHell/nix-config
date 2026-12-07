@@ -11,6 +11,7 @@ FolderContents 1.0 FolderContents.qml
 singleton KeepAwake 1.0 KeepAwake.qml
 singleton NetworkStatus 1.0 NetworkStatus.qml
 singleton NotificationService 1.0 NotificationService.qml
+singleton PopupFocus 1.0 PopupFocus.qml
 singleton RemovableDevices 1.0 RemovableDevices.qml
 ServiceProcess 1.0 ServiceProcess.qml
 singleton SystemState 1.0 SystemState.qml

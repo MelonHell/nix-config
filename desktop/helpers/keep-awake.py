@@ -29,7 +29,7 @@ async def call(bus, destination, path, interface, member, signature, body):
     return reply
 
 
-async def hold_leases():
+async def hold_leases(reason):
     stopped = asyncio.Event()
     watched = {service for service, _, _ in ENDPOINTS}
     lost = None
@@ -63,10 +63,14 @@ async def hold_leases():
         for service, path, interface in ENDPOINTS:
             if stopped.is_set():
                 break
-            reply = await call(bus, service, path, interface, "Inhibit", "ss", ["QuickShell", "Keep Awake"])
-            if reply.signature != "u" or not (reply.sender or "").startswith(":"):
+            owner_reply = await call(bus, DBUS, DBUS_PATH, DBUS, "GetNameOwner", "s", [service])
+            owner, = owner_reply.body
+            if stopped.is_set():
+                break
+            reply = await call(bus, owner, path, interface, "Inhibit", "ss", ["QuickShell", reason])
+            if reply.signature != "u" or reply.sender != owner:
                 raise RuntimeError(f"Invalid inhibitor reply from {service}")
-            acquired.append((reply.sender, path, interface, reply.body[0]))
+            acquired.append((owner, path, interface, reply.body[0]))
 
         if not stopped.is_set() and bus.connected:
             print("active", flush=True)
@@ -94,7 +98,7 @@ async def hold_leases():
 
 if __name__ == "__main__":
     try:
-        asyncio.run(hold_leases())
+        asyncio.run(hold_leases(sys.argv[1] if len(sys.argv) > 1 else "Keep Awake"))
     except Exception as error:
         print(f"Keep Awake: {error}", file=sys.stderr)
         sys.exit(1)

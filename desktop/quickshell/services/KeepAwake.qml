@@ -9,11 +9,13 @@ Singleton {
     readonly property bool pending: state.requested ? !active : lease.running
     readonly property bool failed: state.failed
 
-    function toggle(): void {
+    function toggle(reason: string): void {
         if (pending)
             return
 
+        errorReset.stop()
         state.failed = false
+        lease.command = ["shell-keep-awake", reason]
         state.requested = !active
         lease.running = state.requested
     }
@@ -26,10 +28,15 @@ Singleton {
         property bool failed: false
     }
 
+    Timer {
+        id: errorReset
+        interval: 10000
+        onTriggered: state.failed = false
+    }
+
     Process {
         id: lease
 
-        command: ["shell-keep-awake"]
         // FailedToStart emits runningChanged without emitting exited.
         onRunningChanged: {
             if (running)
@@ -38,6 +45,7 @@ Singleton {
             state.acquired = false
             state.failed = state.requested
             state.requested = false
+            if (state.failed) errorReset.restart()
         }
 
         stdout: SplitParser {

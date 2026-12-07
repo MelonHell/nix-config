@@ -53,7 +53,6 @@ PanelWindow {
         id: popupController
         screen: panel.screen
         panelContent: panel.contentItem
-        taskService: panel.application.taskService
     }
 
     StatusPopoverAnchor {
@@ -114,11 +113,7 @@ PanelWindow {
             ApplicationBar {
                 id: appBar
                 application: panel.application
-                popupFocus: popupController.windowFocus
-                onMenuSessionChanged: {
-                    if (menuSession) popupController.show(appBar, false)
-                    else popupController.hide(appBar, false)
-                }
+                popupController: popupController
                 onApplicationsRequested: panel.applicationsRequested()
             }
         }
@@ -155,7 +150,7 @@ PanelWindow {
                     textFont: Theme.textFont
                     metrics: Theme.metrics
                     highlightOnHover: false
-                    layoutVisible: true
+                    layoutVisible: layouts.keyboard.layoutsList.length > 1
                     layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"
                         ? "U.S." : (currentLayout?.displayName?.trim() || currentLayout?.shortName?.trim() || "").toUpperCase()
                     layoutDescription: currentLayout?.longName?.trim() || layoutLabel || I18n.strings.keyboardLayouts
@@ -179,12 +174,16 @@ PanelWindow {
                     KeyboardLayoutMenu {
                         id: layouts
                         onAboutToShow: popupController.show(layouts)
+                        onOpened: popupController.capture(layouts)
                         onClosed: popupController.hide(layouts)
+                        Component.onDestruction: popupController.hide(layouts)
                     }
                     ShellMenu {
                         id: power
                         onAboutToShow: popupController.show(power)
+                        onOpened: popupController.capture(power)
                         onClosed: popupController.hide(power)
+                        Component.onDestruction: popupController.hide(power)
                         ShellMenuItem { text: I18n.strings.battery.arg(systemIndicators.batteryPercent); enabled: false }
                         ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                     }
@@ -203,7 +202,6 @@ PanelWindow {
                     ControlCenter {
                         id: controlCenter
                         defaultAnchor: controlAnchor
-                        screenHeight: panel.screen?.height ?? 480
                     }
                 }
                 ClockButton {

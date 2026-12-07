@@ -10,14 +10,23 @@ Scope {
     required property DockPreferences preferences
     readonly property alias tasks: applications
     readonly property alias minimizedTasks: minimized
+    readonly property alias currentDesktop: desktops.currentDesktop
+    readonly property alias currentActivity: activities.currentActivity
     readonly property var connectedScreens: Quickshell.screens.filter(screen => screen.name && screen.width > 0 && screen.height > 0)
     property rect activeTaskScreenGeometry
     readonly property var thumbnailRequests: new Map()
     readonly property ShellScreen activeScreen: {
-        const geometry = activeTaskScreenGeometry
-        const matchingScreen = connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
-            && screen.width === geometry.width && screen.height === geometry.height)
-        return matchingScreen ?? ToplevelManager.activeToplevel?.screens.find(screen => connectedScreens.includes(screen)) ?? null
+        return screenForGeometry(activeTaskScreenGeometry)
+            ?? ToplevelManager.activeToplevel?.screens.find(screen => connectedScreens.includes(screen)) ?? null
+    }
+
+    function screenForGeometry(geometry): ShellScreen {
+        return geometry ? connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
+            && screen.width === geometry.width && screen.height === geometry.height) ?? null : null
+    }
+
+    function screenForWindow(index): ShellScreen {
+        return index?.valid ? screenForGeometry(applications.data(index, TaskManager.AbstractTasksModel.ScreenGeometry)) : null
     }
 
     Component { id: thumbnailRequest; TaskManager.ScreencastingRequest {} }
@@ -91,6 +100,22 @@ Scope {
         return applications.data(index, roles.IsMinimizable) && !applications.data(index, roles.IsMinimized)
     }
 
+    function isCurrent(index): bool {
+        if (!index?.valid) return false
+        const roles = TaskManager.AbstractTasksModel
+        const screen = applications.data(index, roles.ScreenGeometry)
+        const desktop = (screen ? desktops.currentDesktopByScreenGeometry(screen) : null) ?? desktops.currentDesktop
+        const windowDesktops = applications.data(index, roles.VirtualDesktops) ?? []
+        if (desktop && windowDesktops.length && !windowDesktops.includes(desktop)) return false
+
+        const windowActivities = applications.data(index, roles.Activities) ?? []
+        return !(activities.currentActivity && windowActivities.length && !windowActivities.includes(activities.currentActivity))
+    }
+
+    function canRestoreFocus(index): bool {
+        return isCurrent(index) && !applications.data(index, TaskManager.AbstractTasksModel.IsMinimized)
+    }
+
     function otherVisibleWindows(row: int): var {
         const roles = TaskManager.AbstractTasksModel
         const selected = applications.makeModelIndex(row)
@@ -107,15 +132,7 @@ Scope {
             for (const window of windowsAt(other)) {
                 const index = window.index
                 const pid = Number(applications.data(index, roles.AppPid))
-                if (pid === Quickshell.processId || !canHideWindow(index)) continue
-
-                const screen = applications.data(index, roles.ScreenGeometry)
-                const desktop = (screen ? desktops.currentDesktopByScreenGeometry(screen) : null) ?? desktops.currentDesktop
-                const windowDesktops = applications.data(index, roles.VirtualDesktops) ?? []
-                if (desktop && windowDesktops.length && !windowDesktops.includes(desktop)) continue
-
-                const windowActivities = applications.data(index, roles.Activities) ?? []
-                if (activities.currentActivity && windowActivities.length && !windowActivities.includes(activities.currentActivity)) continue
+                if (pid === Quickshell.processId || !canHideWindow(index) || !isCurrent(index)) continue
                 result.push(window)
             }
         }
@@ -176,19 +193,13 @@ Scope {
         hideActivatedLaunchers: true
 
         Component.onCompleted: {
-            launcherList = preferences.value("launchers", [
-                "applications:org.kde.dolphin.desktop",
-                "applications:org.kde.konsole.desktop"
-            ])
+            launcherList = preferences.restoreLaunchers()
             initialized = true
             Qt.callLater(service.refreshRecent)
             Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
         onLauncherListChanged: {
-            if (initialized) {
-                preferences.setValue("launchers", launcherList)
-                preferences.sync()
-            }
+            if (initialized) preferences.saveLaunchers(launcherList)
             Qt.callLater(service.refreshRecent)
         }
         onActiveTaskChanged: {
@@ -206,7 +217,6 @@ Scope {
             Qt.callLater(service.refreshRecent)
             Qt.callLater(service.updateActiveTaskScreenGeometry)
         }
-        onRowsMoved: Qt.callLater(service.refreshRecent)
     }
 
     // Keep the last focused applications, including windows opened outside the dock.
@@ -246,7 +256,16 @@ Scope {
         command: ["dock-indicators"]
         onExited: service.indicators = ({})
         stdout: SplitParser {
-            onRead: line => { service.indicators = JSON.parse(line) }
+            onRead: line => {
+                try {
+                    const snapshot = JSON.parse(line)
+                    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot))
+                        throw new Error("expected an object")
+                    service.indicators = snapshot
+                } catch (error) {
+                    console.warn("Dock indicators: invalid helper output", error)
+                }
+            }
         }
     }
 }

@@ -1,14 +1,31 @@
 import json
-from io import BytesIO
 import re
+import struct
 import sys
+import zlib
 import zipfile
 from pathlib import Path
 
-from PIL import Image
-
-
 NIGHT_PALETTE_ROLES = 467
+
+
+def solid_png(color, size=8):
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+        raise ValueError(f"Invalid background color: {color}")
+    pixel = bytes.fromhex(color[1:])
+    rows = (b"\x00" + pixel * size) * size
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(rows))
+        + chunk(b"IEND", b"")
+    )
 
 
 def main(base, colors, background, output):
@@ -31,11 +48,9 @@ def main(base, colors, background, output):
         if count != 1:
             raise ValueError(f"Expected one definition of {key}, found {count}")
 
-    image = BytesIO()
-    Image.new("RGB", (8, 8), background).save(image, format="PNG")
     with zipfile.ZipFile(output, "w") as archive:
         archive.writestr(zipfile.ZipInfo(palette_name), palette)
-        archive.writestr(zipfile.ZipInfo("tiled.png"), image.getvalue())
+        archive.writestr(zipfile.ZipInfo("tiled.png"), solid_png(background))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import qs.services
 
 DockTile {
     id: tile
@@ -21,6 +22,7 @@ DockTile {
     icon: model.decoration
     running: windows > 0
     urgent: !!model.IsDemandingAttention
+    launching: !!model.IsStartup
     separatorAfter: pinned && dock.prefs.separators.includes(String(launcher))
     readonly property var indicator: dock.taskService.indicators[desktopId] ?? ({})
     badge: indicator["count-visible"] ? Number(indicator.count || 0) : 0
@@ -28,18 +30,21 @@ DockTile {
     reorderable: true
     previewAvailable: running
     cyclesOnWheel: running
-    menu: actions
-    preview: picker
+    lazyMenu: menuLoader
+    lazyPreview: previewLoader
+    menu: menuLoader.item
+    preview: previewLoader.item
 
     function task(child = -1) {
         return child < 0 ? tasks.makeModelIndex(index) : tasks.makeModelIndex(index, child)
     }
     function cycle(direction) {
+        if (group && !windows) return
+        PopupFocus.forget()
         if (!group) {
             tasks.requestActivate(task())
             return
         }
-        if (!windows) return
         const active = tasks.activeTask
         const next = active.valid && active.parent.valid && active.parent.row === index
             ? (active.row + direction + windows) % windows : 0
@@ -79,11 +84,13 @@ DockTile {
     onReordered: sceneX => dock.moveTask(index, sceneX)
 
     function showWindows() {
+        const picker = ensurePreview()
+        if (!picker) return
         picker.grabFocus = true
         picker.open()
     }
 
     Keys.onDownPressed: if (previewAvailable) showWindows()
-    TaskMenu { id: actions; taskTile: tile }
-    TaskPreview { id: picker; taskTile: tile }
+    LazyLoader { id: menuLoader; TaskMenu { taskTile: tile } }
+    LazyLoader { id: previewLoader; TaskPreview { taskTile: tile } }
 }

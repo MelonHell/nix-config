@@ -13,6 +13,7 @@ Singleton {
     readonly property bool wifiAvailable: !!wifi && !!Networking.wifiHardwareEnabled
     readonly property bool wifiOn: wifiAvailable && !!Networking.wifiEnabled
     readonly property WifiNetwork wifiNetwork: wifi?.networks.values.find(n => n.connected) ?? null
+    // WifiDevice exposes the scanner switch, but no scan completion signal.
     readonly property bool wifiScanning: scanPeriod.running
     readonly property var connected: devices.find(d => SystemState.primary?.interfaces?.includes(d.name))
         ?? (SystemState.primary === null && devices.filter(d => d.connected).length === 1
@@ -172,6 +173,6 @@ Singleton {
 
     Timer {
         id: scanPeriod
-        interval: 12000
+        interval: 5000
     }
 }

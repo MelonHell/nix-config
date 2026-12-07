@@ -34,11 +34,24 @@ def check_shell(launchers):
     order = shlex.quote(json.dumps(launchers))
     try:
         machine.wait_until_succeeds(
-            f"{ipc('state')} | jq -e --argjson order {order} {selector}", timeout=timedelta(seconds=90)
+            f"{ipc('ready')} | grep -qx ready", timeout=timedelta(minutes=3)
+        )
+        machine.wait_until_succeeds(
+            f"{ipc('state')} | jq -e --argjson order {order} {selector}", timeout=timedelta(seconds=30)
         )
     except Exception:
         print(machine.execute(ipc("state"), timeout=timedelta(seconds=15))[1])
         raise
+
+
+def kill_shell():
+    previous_pid = machine.succeed(service_pid).strip()
+    assert previous_pid.isdigit() and int(previous_pid) > 0
+    machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main new-ui-dock")
+    machine.wait_until_succeeds(
+        f"pid=$({service_pid}) && test \"$pid\" -gt 0 && test \"$pid\" != {previous_pid}",
+        timeout=timedelta(seconds=30),
+    )
 
 
 def wayland_session():
@@ -87,6 +100,14 @@ try:
         check_shell(initial)
 
     with subtest("Spotlight runner, pin, reorder and restart shell on two outputs"):
+        machine.succeed(
+            f"{user} sh -c 'printf \"[Basic Settings]\\nIndexing-Enabled=false\\n\" > {home}/.config/baloofilerc'"
+        )
+        machine.succeed(ipc("search", "лфеу"))
+        machine.wait_until_succeeds(
+            f"{ipc('state')} | jq -e '.spotlight and .fileIndexingDisabled and .selected == \"application:org.kde.kate\"'",
+            timeout=timedelta(seconds=30),
+        )
         machine.succeed(ipc("search", "2+2"))
         machine.wait_until_succeeds(
             f"{ipc('state')} | jq -e '.spotlight and .calculation'", timeout=timedelta(seconds=30)
@@ -97,13 +118,7 @@ try:
         check_shell(reordered)
         machine.succeed(f"{user} systemctl --user restart new-ui-dock")
         check_shell(reordered)
-        previous_pid = machine.succeed(service_pid).strip()
-        assert previous_pid.isdigit() and int(previous_pid) > 0
-        machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main new-ui-dock")
-        machine.wait_until_succeeds(
-            f"pid=$({service_pid}) && test \"$pid\" -gt 0 && test \"$pid\" != {previous_pid}",
-            timeout=timedelta(seconds=30),
-        )
+        kill_shell()
         check_shell(reordered)
 
     with subtest("Second login after reactivation and a new autostart collision"):
@@ -152,6 +167,26 @@ try:
             "systemctl restart home-manager-smoke.service",
             f"jq -e '.main.config_file_version == 3 and .replay.time == 600 and (has(\"streaming\") | not)' {gsr}",
         )
+
+    with subtest("Legacy pins and an intentionally empty dock survive restart on both outputs"):
+        settings = f"{home}/.config/quickshell/new-ui/dock.ini"
+        machine.succeed(
+            f"{user} systemctl --user stop new-ui-dock",
+            f"{user} sed -i '/^launchersSaved=/d' {settings}",
+            f"{user} systemctl --user start new-ui-dock",
+        )
+        check_shell(reordered)
+        for launcher in reordered:
+            machine.succeed(ipc("unpin", launcher.removeprefix("applications:").removesuffix(".desktop")))
+        check_shell([])
+        kill_shell()
+        check_shell([])
+        machine.succeed(
+            f"{user} systemctl --user stop new-ui-dock",
+            f"{user} sed -i '/^launchersSaved=/d' {settings}",
+            f"{user} systemctl --user start new-ui-dock",
+        )
+        check_shell([])
 
     machine.succeed(
         "journalctl -b _SYSTEMD_USER_UNIT=new-ui-dock.service -o cat > /tmp/shell-journal",

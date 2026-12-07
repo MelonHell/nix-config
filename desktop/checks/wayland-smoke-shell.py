@@ -13,6 +13,7 @@ root = Path(sys.argv[1])
 insert(root / "shell.qml", "    property string lastSpotlightOutput: \"\"", """
     IpcHandler {
         target: "smoke"
+        function ready(): string { return "ready" }
         function state(): string {
             return JSON.stringify({
                 docks: outputs.instances.map(output => output.smokeDock.smokeLaunchers()),
@@ -20,7 +21,9 @@ insert(root / "shell.qml", "    property string lastSpotlightOutput: \"\"", """
                 bars: outputs.instances.filter(output => output.smokeBar.visible).length,
                 folders: sharedFolders.instances.map(folder => String(folder.folderUrl)),
                 spotlight: spotlight.visible,
-                calculation: spotlight.smokeCalculation()
+                calculation: spotlight.smokeCalculation(),
+                selected: spotlight.smokeSelected(),
+                fileIndexingDisabled: spotlight.smokeFileIndexingDisabled
             })
         }
         function search(query: string): void {
@@ -30,6 +33,9 @@ insert(root / "shell.qml", "    property string lastSpotlightOutput: \"\"", """
         function pin(id: string): void {
             sharedTasks.pin(id)
             spotlight.close()
+        }
+        function unpin(id: string): void {
+            sharedTasks.tasks.requestRemoveLauncher(sharedTasks.launcherFor(id))
         }
         function move(from: int, to: int): void {
             outputs.instances[0].smokeDock.smokeMove(from, to)
@@ -55,7 +61,11 @@ insert(root / "modules/dock/DockWindow.qml", "    id: panel", """
 """)
 insert(root / "modules/spotlight/Spotlight.qml", "    id: spotlight", """
     property alias smokeSearch: search.text
+    readonly property alias smokeFileIndexingDisabled: finder.fileIndexingDisabled
     function smokeCalculation(): bool {
         return finder.results.some(entry => entry.kind === "calculation")
+    }
+    function smokeSelected(): string {
+        return results.currentItem?.modelData.id ?? ""
     }
 """)

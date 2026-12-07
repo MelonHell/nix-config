@@ -32,6 +32,7 @@ Row {
                 id: inlineMenu
                 trayHandle: inlineButton.modelData?.menu ?? null
                 onAboutToShow: tray.popupAnchor.controller.show(inlineMenu)
+                onOpened: tray.popupAnchor.controller.capture(inlineMenu)
                 onClosed: tray.popupAnchor.controller.hide(inlineMenu)
                 Component.onDestruction: tray.popupAnchor?.controller?.hide(inlineMenu)
             }
@@ -61,6 +62,8 @@ Row {
             trayHandle: tray.overflowMenuItem?.hasMenu ? tray.overflowMenuItem.menu : null
             onTrayHandleChanged: if (!trayHandle && visible) close()
             onAboutToShow: tray.popupAnchor.controller.show(overflowMenu)
+            onOpened: tray.popupAnchor.controller.capture(overflowMenu)
+            Component.onDestruction: tray.popupAnchor?.controller?.hide(overflowMenu)
             onClosed: Qt.callLater(() => {
                 if (!visible) tray.popupAnchor.controller.hide(overflowMenu)
                 if (!visible && !tray.openingOverflowMenu) tray.overflowMenuItem = null
@@ -81,7 +84,6 @@ Row {
     StatusPopover {
         id: overflow
         anchorItem: tray.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         onOpened: grid.currentItem?.forceActiveFocus()
         onClosed: {
             grid.currentIndex = 0

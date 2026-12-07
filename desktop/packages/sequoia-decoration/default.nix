@@ -2,11 +2,11 @@
   callPackage,
   kdePackages,
   lib,
+  appearance ? import ../../appearance.nix { inherit lib; },
   replaceVars,
 }:
 
 let
-  appearance = import ../../appearance.nix { inherit lib; };
   inherit (appearance.metrics) windowFrame;
   buttonAssets = callPackage ../window-buttons { inherit appearance; };
   decorationPatch = replaceVars ./sequoia-decoration.patch {

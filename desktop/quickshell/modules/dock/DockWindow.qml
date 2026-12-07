@@ -51,7 +51,7 @@ PanelWindow {
     readonly property DockTile tooltipTile: !hidden && openPopups === 0
         ? layoutItems.find(item => item instanceof DockTile && item.tooltipAvailable) ?? null : null
     property real pointerX: 0
-    property real magnificationStrength: hover.hovered && prefs.magnify && !hidden ? 1 : 0
+    property real magnificationStrength: (hover.hovered || openPopups > 0) && prefs.magnify && !hidden ? 1 : 0
     Behavior on magnificationStrength { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
 
     function scaleFor(tile: Item): real {
@@ -62,8 +62,82 @@ PanelWindow {
     }
 
     property int openPopups: 0
+    property int fileDragTiles: 0
+    readonly property var workspacePopups: new Set()
+    property var hoveredFocus: null
+    property var keyboardSnapshot: null
+    readonly property bool keyboardHere: contentItem.Window.active
+
+    function rememberPointerFocus(): void {
+        const snapshot = PopupFocus.remember(screen)
+        if (snapshot) hoveredFocus = snapshot
+    }
+
+    function trackPopupFocus(): void {
+        if (!keyboardHere || !screen || !workspacePopups.size) return
+        PopupFocus.open(panel, screen, true, hoveredFocus ?? keyboardSnapshot)
+        const previous = PopupFocus.previousWindowId
+        const index = previous ? taskService.windowIndex(previous) : null
+        const output = taskService.screenForWindow(index) ?? taskService.activeScreen
+        if (!output || output === screen) PopupFocus.capture(panel)
+    }
+    onKeyboardHereChanged: {
+        if (keyboardHere) {
+            keyboardSnapshot = PopupFocus.remember(screen) ?? hoveredFocus
+            trackPopupFocus()
+        } else {
+            keyboardSnapshot = null
+            if (!openPopups && !releaseFocus.running) PopupFocus.close(panel)
+        }
+    }
+    onOpenPopupsChanged: {
+        if (openPopups > 0) {
+            releaseFocus.stop()
+            trackPopupFocus()
+        } else {
+            releaseFocus.restart()
+        }
+    }
+    Timer {
+        id: releaseFocus
+        interval: 120
+        onTriggered: PopupFocus.close(panel)
+    }
+    Component.onDestruction: PopupFocus.close(panel)
+
+    function closeWorkspacePopups(): void {
+        hoveredFocus = null
+        keyboardSnapshot = null
+        for (const item of layoutItems) {
+            if (item instanceof DockTile) item.cancelPreviewDelay()
+        }
+        for (const holder of Array.from(workspacePopups)) {
+            const popup = holder.heldPopup
+            if (popup?.dismiss) popup.dismiss()
+            else popup?.close()
+        }
+        releaseFocus.stop()
+        PopupFocus.close(panel)
+    }
+
+    Connections {
+        target: panel.taskService
+        function onCurrentDesktopChanged() { panel.closeWorkspacePopups() }
+        function onCurrentActivityChanged() { panel.closeWorkspacePopups() }
+    }
+    Connections {
+        target: PopupFocus
+        function onActiveWindowIdChanged() { if (hover.hovered) panel.rememberPointerFocus() }
+        function onActiveToplevelChanged() { if (hover.hovered) panel.rememberPointerFocus() }
+    }
+
     readonly property bool hidden: autoHide.hidden
-    function hold(change) { openPopups = Math.max(0, openPopups + change) }
+    function hold(change, holder) {
+        if (change > 0 && holder.heldPopup) workspacePopups.add(holder)
+        if (change < 0) workspacePopups.delete(holder)
+        if (holder.fileDrag) fileDragTiles = Math.max(0, fileDragTiles + change)
+        else openPopups = Math.max(0, openPopups + change)
+    }
     function configure() { settings.popup(plate, (plate.width - settings.implicitWidth) / 2, -settings.implicitHeight - 4) }
     function chooseFolder() { foldersDialog.open() }
     function moveTask(from, sceneX) {
@@ -96,8 +170,8 @@ PanelWindow {
         id: autoHide
         dodgeWindows: panel.prefs.hideMode === DockPreferences.DodgeWindows
         alwaysHide: panel.prefs.hideMode === DockPreferences.AutoHide
-        hovered: hover.hovered
-        held: panel.openPopups > 0
+        hovered: hover.hovered || fileDrag.containsDrag
+        held: panel.openPopups > 0 || panel.fileDragTiles > 0
         // Use the resting width so magnification cannot change what counts as overlap.
         screenRegion: {
             const screen = panel.screen
@@ -114,13 +188,31 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: panel.hidden ? panel.restingPlateWidth : plate.width
         height: panel.hidden ? autoHide.revealThickness : Math.max(panel.shelfDepth, row.height + panel.metrics.edgeMargin)
+        DropArea {
+            id: fileDrag
+            anchors.fill: parent
+            // Track URL drags at the edge without advertising an accepted action on the background.
+            onEntered: event => {
+                event.accepted = event.hasUrls
+                event.action = Qt.IgnoreAction
+            }
+            onPositionChanged: event => { event.accepted = false }
+            onDropped: event => { event.accepted = false }
+        }
     }
     HoverHandler {
         id: hover
         parent: panel.contentItem
         blocking: false
-        onPointChanged: if (hovered) panel.pointerX = point.position.x
-        onHoveredChanged: if (hovered) panel.pointerX = point.position.x
+        onPointChanged: if (hovered && !panel.openPopups) panel.pointerX = point.position.x
+        onHoveredChanged: {
+            if (hovered) {
+                panel.rememberPointerFocus()
+                if (!panel.openPopups) panel.pointerX = point.position.x
+            } else {
+                panel.hoveredFocus = null
+            }
+        }
     }
     Item {
         id: shelf
@@ -210,7 +302,7 @@ PanelWindow {
         id: tooltipDelay
         interval: panel.tooltipTile?.previewAvailable && panel.prefs.windowPreviews ? 300 : 450
     }
-    DockHold { dock: panel; active: foldersDialog.visible }
+    DockHold { dock: panel; active: foldersDialog.visible; heldPopup: foldersDialog }
     Dialogs.FolderDialog {
         id: foldersDialog
         title: I18n.strings.addFolderTitle

@@ -13,7 +13,8 @@ async def run_commands(bus, handle_commands):
         def eof_received(self):
             keep_open = super().eof_received()
             # The handler may still be waiting for its initial D-Bus requests.
-            stdin_closed.set_result(None)
+            if not stdin_closed.done():
+                stdin_closed.set_result(None)
             return keep_open
 
     async def read_commands():

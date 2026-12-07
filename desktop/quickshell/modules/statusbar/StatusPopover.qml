@@ -10,6 +10,7 @@ Controls.Popup {
     property real preferredWidth: implicitWidth
     property bool closeOnOpener: true
     popupType: Controls.Popup.Window
+    closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
     focus: true
     padding: 12
     topInset: Theme.metrics.menuBarPopupGap
@@ -38,6 +39,9 @@ Controls.Popup {
         height: 1
     }
     onAboutToShow: controller?.show(popup)
+    onOpened: controller?.capture(popup)
+    readonly property bool keyboardActive: contentItem?.Window.window?.active ?? false
+    onKeyboardActiveChanged: if (keyboardActive) controller?.capture(popup)
     onClosed: controller?.hide(popup)
     Component.onDestruction: controller?.hide(popup)
     Connections {

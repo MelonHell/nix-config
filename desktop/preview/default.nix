@@ -1,7 +1,10 @@
 { lib, ... }:
 
 {
-  imports = [ ./vm.nix ];
+  imports = [
+    ./vm.nix
+    ./shell-dev.nix
+  ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
   nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "apple_cursor";
@@ -16,9 +19,6 @@
     Autolock=false
     LockOnResume=false
   '';
-
-  virtualisation.vmVariant.systemd.user.services.new-ui-dock.environment.NEW_UI_SHELL_SOURCE =
-    "/tmp/shared/quickshell";
 
   system.stateVersion = "26.11";
 }

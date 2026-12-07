@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import Quickshell
 import qs.design
 import qs.i18n
@@ -11,7 +10,9 @@ StatusButton {
     required property ShellScreen targetScreen
     required property StatusPopoverAnchor popupAnchor
     signal popupClosedByPointer()
-    text: SystemStatus.clock.date.toLocaleString(Qt.locale(I18n.language), "ddd d MMM  HH:mm")
+    readonly property var language: Qt.locale(I18n.language)
+    text: language.toString(SystemStatus.clock.date, "ddd d MMM") + "  "
+        + language.toString(SystemStatus.clock.date, language.timeFormat(Locale.ShortFormat))
     Accessible.name: text + ", " + I18n.strings.notificationCenter
     Accessible.description: I18n.strings.clockCalendarHint
     selected: notificationCenter.visible || calendar.visible
@@ -57,17 +58,12 @@ StatusButton {
         id: notificationCenter
         parent: notificationAnchor
         targetScreen: clockButton.targetScreen
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
         x: 0
         y: 0
         onAboutToShow: clockButton.popupAnchor.controller.show(notificationCenter)
+        onOpened: clockButton.popupAnchor.controller.capture(notificationCenter)
         onClosed: clockButton.popupAnchor.controller.hide(notificationCenter)
-        Shortcut {
-            sequence: "Escape"
-            enabled: notificationCenter.visible
-                && typeof notificationCenter.contentItem.Window.window?.activeFocusItem?.inputMethodComposing === "undefined"
-            onActivated: notificationCenter.close()
-        }
+        Component.onDestruction: clockButton.popupAnchor?.controller?.hide(notificationCenter)
     }
     Item {
         id: notificationAnchor
@@ -80,11 +76,5 @@ StatusButton {
     CalendarPopup {
         id: calendar
         anchorItem: clockButton.popupAnchor
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        Shortcut {
-            sequence: "Escape"
-            enabled: calendar.visible
-            onActivated: calendar.close()
-        }
     }
 }

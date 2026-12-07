@@ -12,6 +12,7 @@ Scope {
     property string path
     property int version: 0
     property var headings: []
+    property bool headingsReady: false
     property QtObject menuOwner: null
     property string menuWindowId: ""
     readonly property bool hasWindow: tasks.activeTask.valid || menuWindowId !== ""
@@ -51,6 +52,7 @@ Scope {
         service = address
         path = object
         headings = []
+        headingsReady = false
         version++
         watch()
     }
@@ -59,7 +61,7 @@ Scope {
             bridge.write(JSON.stringify({op: "watch", service, path, version}) + "\n")
     }
     function action(op, key, generation) {
-        if (bridge.running && generation === version)
+        if (bridge.running && headingsReady && generation === version)
             bridge.write(JSON.stringify({op, id: key, version}) + "\n")
     }
     function entry(key, nodes) {
@@ -90,12 +92,22 @@ Scope {
         onStarted: active.watch()
         onExited: {
             active.headings = []
+            active.headingsReady = false
             active.version++
         }
         stdout: SplitParser {
             onRead: line => {
-                const data = JSON.parse(line)
-                if (data.version === active.version) active.headings = data.menus
+                try {
+                    const data = JSON.parse(line)
+                    if (!data || !Array.isArray(data.menus) || typeof data.ready !== "boolean")
+                        throw new Error("invalid menu snapshot")
+                    if (data.version === active.version) {
+                        active.headingsReady = data.ready
+                        active.headings = data.menus
+                    }
+                } catch (error) {
+                    console.warn("Application menu: invalid helper output", error)
+                }
             }
         }
     }

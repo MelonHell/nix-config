@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import NewUi.Launcher
 import Quickshell
+import org.kde.plasma.private.sessions
 import qs.design
 import qs.i18n
 import qs.services
@@ -9,7 +10,7 @@ import qs.services
 Controls.MenuBar {
     id: bar
     required property ApplicationMenu application
-    required property PopupFocus popupFocus
+    required property StatusPopupController popupController
     signal applicationsRequested()
     background: null
     padding: 0
@@ -21,17 +22,16 @@ Controls.MenuBar {
 
     function beginMenuSession(): void {
         if (menuSession) return
-        popupFocus.remember()
-        popupFocus.previousWindowId = application.beginMenu(bar, popupFocus.previousWindowId)
+        popupController.show(bar)
+        application.beginMenu(bar, PopupFocus.activeWindowId || PopupFocus.previousWindowId)
         menuSession = true
     }
 
     function endMenuSession(): void {
         if (menuVisible || !menuSession) return
         menuSession = false
-        const ownsSession = application.menuOwner === bar
         application.endMenu(bar)
-        if (ownsSession) popupFocus.restore()
+        popupController.hide(bar)
     }
 
     function closeMenus(): void {
@@ -43,7 +43,7 @@ Controls.MenuBar {
     function windowAction(close: bool): void {
         const index = application.menuWindow(bar)
         if (!index?.valid) return
-        popupFocus.previousWindowId = ""
+        PopupFocus.forget()
         // Let KWin choose the next window after this one is minimized or closed.
         application.tasks.requestActivate(index)
         if (close) application.tasks.requestClose(index)
@@ -52,7 +52,10 @@ Controls.MenuBar {
 
     // A native hover switch closes one window before it opens the next.
     onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
-    Component.onDestruction: if (menuSession && application) application.endMenu(bar)
+    Component.onDestruction: {
+        if (menuSession && application) application.endMenu(bar)
+        popupController?.hide(bar)
+    }
 
     delegate: Controls.MenuBarItem {
         id: heading
@@ -78,6 +81,7 @@ Controls.MenuBar {
         Connections {
             target: heading.menu
             function onAboutToShow() { bar.beginMenuSession() }
+            function onOpened() { if (heading.menu.contentItem?.Window.window?.active) PopupFocus.capture(bar) }
         }
         contentItem: Item {
             implicitWidth: Math.ceil(metrics.tightBoundingRect.width)
@@ -99,8 +103,11 @@ Controls.MenuBar {
             active: !!heading.menu?.visible || heading.visualFocus
         }
     }
-    function sessionPrompt(method) {
-        Quickshell.execDetached(["busctl", "--user", "call", "org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", method])
+    SessionManagement { id: session }
+    component SessionItem: ShellMenuItem {
+        required property bool available
+        visible: available
+        height: visible ? implicitHeight : 0
     }
     ShellMenu {
         id: systemMenu
@@ -110,10 +117,11 @@ Controls.MenuBar {
         ShellMenuItem { text: I18n.strings.systemSettings; onTriggered: ApplicationLauncher.launch("systemsettings") }
         ShellMenuItem { text: I18n.strings.applications; onTriggered: bar.applicationsRequested() }
         ShellMenuSeparator {}
-        ShellMenuItem { text: I18n.strings.lockScreen; onTriggered: Quickshell.execDetached(["busctl", "--user", "call", "org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver", "Lock"]) }
-        ShellMenuItem { text: I18n.strings.logOut; onTriggered: bar.sessionPrompt("promptLogout") }
-        ShellMenuItem { text: I18n.strings.restart; onTriggered: bar.sessionPrompt("promptReboot") }
-        ShellMenuItem { text: I18n.strings.shutDown; onTriggered: bar.sessionPrompt("promptShutDown") }
+        SessionItem { available: session.canSuspend; text: I18n.strings.sleep; onTriggered: { PopupFocus.forget(); session.suspend() } }
+        SessionItem { available: session.canLock; text: I18n.strings.lockScreen; onTriggered: { PopupFocus.forget(); session.lock() } }
+        SessionItem { available: session.canLogout; text: I18n.strings.logOut; onTriggered: { PopupFocus.forget(); session.requestLogout(SessionManagement.ForcePrompt) } }
+        SessionItem { available: session.canReboot; text: I18n.strings.restart; onTriggered: { PopupFocus.forget(); session.requestReboot(SessionManagement.ForcePrompt) } }
+        SessionItem { available: session.canShutdown; text: I18n.strings.shutDown; onTriggered: { PopupFocus.forget(); session.requestShutdown(SessionManagement.ForcePrompt) } }
     }
     ShellMenu {
         id: current
