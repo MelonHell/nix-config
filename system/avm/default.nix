@@ -101,7 +101,10 @@ in
     StandardInput = "socket";
   };
 
-  environment.systemPackages = [ avm ];
+  environment.systemPackages = [
+    avm
+    pkgs.waypipe
+  ];
 
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {

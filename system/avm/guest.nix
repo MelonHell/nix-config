@@ -200,6 +200,7 @@ in
     systemPackages = with pkgs; [
       bun
       ffmpeg
+      firefox
       git
       git-lfs
       jq
@@ -208,6 +209,7 @@ in
       python313Packages.pip
       python313Packages.virtualenv
       uv
+      waypipe
       yq-go
     ];
   };

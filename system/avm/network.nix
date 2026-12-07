@@ -1,5 +1,10 @@
 { pkgs, vm, ... }:
 let
+  # Happ matches the executable name for per-app TUN exclusions.
+  proxyPackage = pkgs.runCommand "avm-sing-box" { } ''
+    install -Dm755 ${pkgs.sing-box}/bin/sing-box "$out/bin/avm-sing-box"
+  '';
+
   proxyConfig = (pkgs.formats.json { }).generate "avm-sing-box.json" {
     log.level = "info";
     dns = {
@@ -109,7 +114,7 @@ in
       iproute2
       jq
       nftables
-      sing-box
+      proxyPackage
       systemd
       util-linux
       procps
@@ -164,8 +169,8 @@ in
       fi
 
       # хост больше не доступен через user-сеть qemu: исходящие соединения идут только через tun0
-      sing-box check -c /run/avm/proxy.json
-      systemd-cat -t avm-proxy sing-box run -c /run/avm/proxy.json &
+      avm-sing-box check -c /run/avm/proxy.json
+      systemd-cat -t avm-proxy avm-sing-box run -c /run/avm/proxy.json &
       proxy=$!
       for _ in $(seq 1 100); do
         ip -n avm link show tun0 >/dev/null 2>&1 && break
