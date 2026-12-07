@@ -221,7 +221,7 @@ Item {
         id: delay
         interval: Theme.delay.dockPreview
         onTriggered: {
-            if (mouse.containsMouse && tile.previewAvailable && dock.prefs.windowPreviews && !tile.menu?.visible)
+            if (mouse.containsMouse && tile.previewAvailable && ShellPreferences.windowPreviews && !tile.menu?.visible)
                 tile.ensurePreview()?.open()
         }
     }

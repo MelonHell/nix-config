@@ -6,7 +6,6 @@ import Quickshell.Services.Mpris
 import org.kde.plasma.workspace.keyboardlayout as Keyboard
 import org.kde.plasma.private.brightnesscontrolplugin as PowerDevil
 import Quickshell.Services.UPower
-import qs.design
 
 Singleton {
     readonly property Keyboard.KeyboardLayout keyboard: Keyboard.KeyboardLayout {}
@@ -19,7 +18,7 @@ Singleton {
     Timer {
         id: pendingBrightness
         readonly property var values: new Map()
-        interval: Theme.delay.settle
+        interval: 80
         onTriggered: {
             for (const [display, value] of values)
                 brightness.setBrightness(display, value)

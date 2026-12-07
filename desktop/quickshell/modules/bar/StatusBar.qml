@@ -19,8 +19,8 @@ ShellWindow {
     exclusiveZone: 0
     contentItem.clip: true
     namespace: "dock"
-    // Native popups get keyboard input through their own grab; an open panel would clear the active window.
-    // Keep Qt active between native popup windows when hovering across menu headings.
+    // Native popups get keyboard input through their own grab, and an open panel would clear the active window,
+    // so the panel takes the keyboard only while a menu session lasts: it keeps Qt active when hovering between headings.
     keyboardFocus: appBar.menuSession ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width

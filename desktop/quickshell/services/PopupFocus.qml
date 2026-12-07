@@ -100,11 +100,6 @@ Singleton {
         state.owners = [...state.owners, owner]
     }
 
-    // The application menu knows the window it belongs to better than the active task at the moment of opening.
-    function adopt(windowId: string): void {
-        if (windowId && state.owners.length) state.windowId = windowId
-    }
-
     function capture(owner): void {
         if (state.owners.includes(owner)) state.captured = true
     }

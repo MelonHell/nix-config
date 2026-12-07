@@ -23,7 +23,7 @@ Controls.MenuBar {
     function beginMenuSession(): void {
         if (menuSession) return
         popupController.show(bar)
-        PopupFocus.adopt(ApplicationMenu.beginMenu(bar, PopupFocus.activeWindowId || PopupFocus.previousWindowId))
+        ApplicationMenu.beginMenu(bar, PopupFocus.activeWindowId || PopupFocus.previousWindowId)
         menuSession = true
     }
 
