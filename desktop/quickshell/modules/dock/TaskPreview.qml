@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Fusion as Controls
+import QtQuick.Controls.Basic as Controls
 import qs.design
 import qs.i18n
 import org.kde.taskmanager as TaskManager
@@ -73,7 +73,7 @@ DockPopup {
         keyNavigationEnabled: picker.grabFocus
         onCurrentItemChanged: if (picker.grabFocus) currentItem?.focusCard()
         HoverHandler { id: previewHover }
-        Controls.ScrollBar.horizontal: Controls.ScrollBar {}
+        Controls.ScrollBar.horizontal: ShellScrollBar {}
         delegate: Item {
             id: card
             required property var modelData
@@ -90,7 +90,7 @@ DockPopup {
                 capture: picker.visible && picker.taskTile.dock.prefs.windowPreviews
                     && card.x + card.width > preview.contentX && card.x < preview.contentX + preview.width
             }
-            Controls.Label {
+            ShellText {
                 anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 4 }
                 text: card.modelData.title
                 horizontalAlignment: Text.AlignHCenter
@@ -115,12 +115,12 @@ DockPopup {
                     border.color: Theme.palette.control.accent
                 }
             }
-            Controls.ToolButton {
+            CapsuleButton {
                 anchors.right: parent.right
-                icon.name: "window-close"
+                round: true
+                symbol: "close"
                 text: I18n.strings.closeWindow
                 Accessible.name: text + " · " + card.modelData.title
-                display: Controls.AbstractButton.IconOnly
                 onClicked: picker.act(card.modelData.uuid, true)
                 Keys.onReturnPressed: clicked()
                 Keys.onEnterPressed: clicked()

@@ -5,7 +5,7 @@ import qs.design
 import qs.i18n
 import qs.services
 
-ScrollingPopover {
+StatusPopover {
     id: center
 
     required property StatusPopoverAnchor defaultAnchor
@@ -14,8 +14,9 @@ ScrollingPopover {
     property string page: "overview"
 
     anchorItem: opener
+    scrollable: true
     preferredWidth: 320
-    maximumBodyHeight: Math.max(48, Math.min(440, screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))
+    maxContentHeight: Math.max(48, Math.min(440, screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))
 
     function toggleFrom(anchor: StatusPopoverAnchor, nextPage: string) {
         if (visible && opener === anchor) {
@@ -27,21 +28,9 @@ ScrollingPopover {
         }
     }
 
-    component MediaButton: Controls.ToolButton {
-        id: media
-        required property string symbol
+    component MediaButton: ShellToolButton {
         implicitWidth: 32
         implicitHeight: 26
-        padding: 0
-        contentItem: Item {
-            StatusSymbol { anchors.centerIn: parent; symbol: media.symbol; opacity: media.enabled ? 1 : 0.4 }
-        }
-        background: ControlBackground {
-            radius: Theme.metrics.controlRadius
-            hovered: media.hovered
-            pressed: media.down
-            focused: media.visualFocus
-        }
     }
 
     onClosed: {
@@ -97,11 +86,9 @@ ScrollingPopover {
         Layout.fillWidth: true
         CapsuleButton {
             round: true
+            symbol: "chevronLeft"
             Accessible.name: I18n.strings.controlCenterBack
             onClicked: center.page = "overview"
-            contentItem: Item {
-                StatusSymbol { anchors.centerIn: parent; symbol: "chevronLeft" }
-            }
         }
         ShellText {
             role: ShellText.Section
@@ -224,13 +211,13 @@ ScrollingPopover {
             ShellMenuItem {
                 Layout.fillWidth: true
                 text: I18n.strings.displaySettings
-                highlighted: hovered || visualFocus
+                standalone: true
                 onTriggered: { center.close(); SystemStatus.settings("kcm_kscreen") }
             }
             ShellMenuItem {
                 Layout.fillWidth: true
                 text: I18n.strings.soundSettings
-                highlighted: hovered || visualFocus
+                standalone: true
                 onTriggered: { center.close(); SystemStatus.settings("kcm_pulseaudio") }
             }
         }

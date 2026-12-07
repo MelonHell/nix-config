@@ -4,12 +4,16 @@ import QtQuick.Controls.Basic as Controls
 Controls.MenuItem {
     id: row
     property string shortcutText: ""
-    readonly property bool selected: highlighted && enabled
+    // Outside a menu nothing sets highlighted: the row lights up on hover and keyboard focus by itself.
+    property bool standalone: false
+    readonly property bool selected: (highlighted || (standalone && (hovered || visualFocus))) && enabled
     readonly property color ink: !enabled ? Theme.palette.text.tertiaryLabel
         : selected ? Theme.palette.selection.foreground : Theme.palette.text.label
     readonly property int markColumnWidth: 21
     readonly property int trailingPadding: 12
     readonly property int suffixReserve: 18
+    // A hidden entry takes no room in the menu.
+    height: visible ? implicitHeight : 0
     implicitHeight: Theme.size.menuRow
     implicitWidth: leftPadding + caption.implicitWidth + rightPadding + (suffix.visible ? suffix.implicitWidth + suffixReserve : 0)
     leftPadding: markColumnWidth

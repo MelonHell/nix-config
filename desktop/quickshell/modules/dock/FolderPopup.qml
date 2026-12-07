@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Fusion as Controls
+import QtQuick.Controls.Basic as Controls
 import org.kde.kirigami as Kirigami
 import qs.services
 import qs.design
@@ -28,7 +28,7 @@ DockPopup {
                 anchors.verticalCenter: parent.verticalCenter
                 text: stack.folder.title; role: ShellText.Section; elide: Text.ElideRight
             }
-            Controls.ToolButton {
+            CapsuleButton {
                 id: openFolder; text: I18n.strings.openInDolphin
                 onClicked: { stack.folder.openFolder(); stack.close() }
             }
@@ -42,13 +42,13 @@ DockPopup {
             cellHeight: stack.asGrid ? 86 : (stack.fan ? 56 : 42)
             verticalLayoutDirection: stack.fan ? GridView.BottomToTop : GridView.TopToBottom
             model: stack.folder
-            Controls.ScrollBar.vertical: Controls.ScrollBar {}
-            Controls.Label {
+            Controls.ScrollBar.vertical: ShellScrollBar {}
+            ShellText {
                 anchors.centerIn: parent
                 visible: stack.folder.fileCount === 0
                 text: stack.folder.errorString || (stack.folder.trash ? I18n.strings.trashIsEmpty : I18n.strings.folderIsEmpty)
             }
-            delegate: Controls.ItemDelegate {
+            delegate: ShellItemDelegate {
                 id: file
                 required property int index
                 required property var model
@@ -57,18 +57,12 @@ DockPopup {
                 text: model.display
                 leftPadding: stack.fan ? 14 + Math.min(36, index * index) : 6
                 rightPadding: stack.fan ? 22 - Math.min(18, index * 2) : 6
-                background: ControlBackground {
-                    radius: Theme.radius.field
-                    hovered: file.hovered
-                    pressed: file.down
-                    focused: file.visualFocus
-                }
+                cornerRadius: Theme.radius.field
+                toolTip: stack.folder.trash ? I18n.strings.restoreFile.arg(model.display) : model.display
                 onClicked: {
                     stack.folder.activateFile(index, model.url)
                     stack.close()
                 }
-                Controls.ToolTip.visible: hovered
-                Controls.ToolTip.text: stack.folder.trash ? I18n.strings.restoreFile.arg(model.display) : model.display
                 contentItem: Item {
                     Kirigami.Icon {
                         id: fileIcon
@@ -79,7 +73,7 @@ DockPopup {
                         width: stack.asGrid || stack.fan ? 42 : 28; height: width
                         source: file.decoration
                     }
-                    Controls.Label {
+                    ShellText {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                         anchors.leftMargin: stack.asGrid || stack.fan ? 0 : 37
                         anchors.rightMargin: stack.fan ? 50 : 0

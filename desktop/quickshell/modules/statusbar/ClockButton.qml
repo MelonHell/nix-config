@@ -1,15 +1,14 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import Quickshell
 import qs.design
 import qs.i18n
 import qs.modules.notifications as Notifications
 import qs.services
 
-StatusButton {
+PopoverButton {
     id: clockButton
     required property ShellScreen targetScreen
-    required property StatusPopoverAnchor popupAnchor
+    autoToggle: false
     signal popupClosedByPointer()
     readonly property var language: Qt.locale(I18n.language)
     text: language.toString(SystemStatus.clock.date, "ddd d MMM") + "  " + language.toString(SystemStatus.clock.date, language.timeFormat(Locale.ShortFormat))
@@ -56,35 +55,8 @@ StatusButton {
     }
     Notifications.NotificationCenter {
         id: notificationCenter
-        parent: notificationAnchor
+        anchorItem: clockButton.anchor
         targetScreen: clockButton.targetScreen
-        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-        x: 0
-        y: 0
-        onAboutToShow: clockButton.popupAnchor.controller.show(notificationCenter)
-        onClosed: clockButton.popupAnchor.controller.hide(notificationCenter)
-        Shortcut {
-            sequence: "Escape"
-            enabled: notificationCenter.visible
-                && typeof notificationCenter.contentItem.Window.window?.activeFocusItem?.inputMethodComposing === "undefined"
-            onActivated: notificationCenter.close()
-        }
     }
-    Item {
-        id: notificationAnchor
-        parent: clockButton.popupAnchor
-        x: clockButton.popupAnchor.popupX(notificationCenter.width)
-        y: Theme.metrics.menuBarPopupGap + 6
-        width: 1
-        height: 1
-    }
-    CalendarPopup {
-        id: calendar
-        anchorItem: clockButton.popupAnchor
-        Shortcut {
-            sequence: "Escape"
-            enabled: calendar.visible
-            onActivated: calendar.close()
-        }
-    }
+    popover: CalendarPopup { id: calendar }
 }

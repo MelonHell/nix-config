@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.design
@@ -27,30 +26,18 @@ RowLayout {
             else AudioService.setVolume(value)
         }
     }
-    Controls.ToolButton {
+    ShellToolButton {
         id: muteButton
         Layout.alignment: Qt.AlignBottom
         implicitWidth: 22
         implicitHeight: 21
-        padding: 0
+        symbol: control.input ? (control.audio?.muted ? "microphoneMuted" : "microphone") : AudioService.volumeIcon
         Accessible.name: control.input
             ? (control.audio?.muted ? I18n.strings.unmuteMicrophone : I18n.strings.muteMicrophone)
             : (control.audio?.muted ? I18n.strings.unmute : I18n.strings.mute)
         onClicked: {
             if (control.input) AudioService.toggleInputMute()
             else AudioService.toggleMute()
-        }
-        contentItem: Item {
-            StatusSymbol {
-                anchors.centerIn: parent
-                symbol: control.input ? (control.audio?.muted ? "microphoneMuted" : "microphone") : AudioService.volumeIcon
-                opacity: muteButton.enabled ? 1 : 0.5
-            }
-        }
-        background: ControlBackground {
-            pressed: muteButton.down
-            hovered: muteButton.hovered
-            focused: muteButton.visualFocus
         }
     }
 }

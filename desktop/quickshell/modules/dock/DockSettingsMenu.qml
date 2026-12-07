@@ -6,40 +6,16 @@ import qs.settings
 DockMenu {
     id: settings
 
-    component ChoiceMenu: ShellMenu {
-        id: choice
-        required property var labels
-        required property int selected
-        signal picked(int value)
-        Repeater {
-            model: choice.labels
-            ShellMenuItem {
-                required property int index
-                required property string modelData
-                text: modelData
-                checkable: true
-                checked: choice.selected === index
-                onTriggered: choice.picked(index)
-            }
-        }
-    }
-    ShellMenu {
+    RadioMenu {
         title: I18n.strings.iconSize
-        Repeater {
-            model: settings.dock.metrics.sizePresets
-            ShellMenuItem {
-                required property int modelData
-                text: I18n.strings.sizePixels.arg(modelData)
-                checkable: true
-                checked: settings.dock.prefs.iconSize === modelData
-                onTriggered: settings.dock.prefs.iconSize = modelData
-            }
-        }
+        labels: Array.from(settings.dock.metrics.sizePresets, size => I18n.strings.sizePixels.arg(size))
+        current: Array.from(settings.dock.metrics.sizePresets).indexOf(settings.dock.prefs.iconSize)
+        onPicked: index => settings.dock.prefs.iconSize = settings.dock.metrics.sizePresets[index]
     }
-    ChoiceMenu {
+    RadioMenu {
         title: I18n.strings.visibility
         labels: [I18n.strings.alwaysVisible, I18n.strings.dodgeWindows, I18n.strings.autoHide]
-        selected: settings.dock.prefs.hideMode
+        current: settings.dock.prefs.hideMode
         onPicked: value => settings.dock.prefs.hideMode = value
     }
     ShellMenuItem {
@@ -75,16 +51,16 @@ DockMenu {
             ShellPreferences.sync()
         }
     }
-    ChoiceMenu {
+    RadioMenu {
         title: I18n.strings.folderView
         labels: [I18n.strings.automatic, I18n.strings.fan, I18n.strings.grid, I18n.strings.list]
-        selected: settings.dock.prefs.stackView
+        current: settings.dock.prefs.stackView
         onPicked: value => settings.dock.prefs.stackView = value
     }
-    ChoiceMenu {
+    RadioMenu {
         title: I18n.strings.language
         labels: I18n.languages.map(code => I18n.catalogs[code].nativeName)
-        selected: I18n.languages.indexOf(I18n.language)
+        current: I18n.languages.indexOf(I18n.language)
         onPicked: index => I18n.selectLanguage(I18n.languages[index])
     }
     ShellMenuItem { text: I18n.strings.addFolder; onTriggered: settings.dock.chooseFolder() }

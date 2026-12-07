@@ -118,12 +118,12 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
 
-            Controls.Button {
+            CapsuleButton {
                 text: I18n.strings.cancel
                 onClicked: NetworkStatus.passwordNetwork = null
             }
 
-            Controls.Button {
+            CapsuleButton {
                 text: I18n.strings.connectAction
                 enabled: !!page.passwordNetwork && !page.passwordNetwork.stateChanging && password.text.length > 0
                 onClicked: page.submitPassword()

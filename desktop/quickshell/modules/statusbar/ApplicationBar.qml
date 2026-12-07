@@ -105,7 +105,6 @@ Controls.MenuBar {
     component SessionItem: ShellMenuItem {
         required property bool available
         visible: available
-        height: visible ? implicitHeight : 0
     }
     ShellMenu {
         id: systemMenu
@@ -133,27 +132,30 @@ Controls.MenuBar {
         }
         ShellMenuItem {
             visible: bar.application.hasWindow
-            height: visible ? implicitHeight : 0
             text: I18n.strings.closeWindow
             onTriggered: bar.windowAction(true)
         }
     }
-    Instantiator {
+    DynamicMenu {
+        host: bar
+        offset: 2
+        submenus: true
         model: bar.application.hasWindow ? 0 : 3
         delegate: DesktopMenu {
             required property int index
             section: index
             onApplicationsRequested: bar.applicationsRequested()
         }
-        onObjectAdded: (index, menu) => bar.insertMenu(2 + index, menu)
-        onObjectRemoved: (index, menu) => bar.removeMenu(menu)
     }
     ScriptModel {
         id: headings
         objectProp: "id"
         values: bar.application.headings.filter(item => item.visible && item.submenu)
     }
-    Instantiator {
+    DynamicMenu {
+        host: bar
+        offset: 2
+        submenus: true
         model: headings
         delegate: ExportedMenu {
             required property var modelData
@@ -163,7 +165,5 @@ Controls.MenuBar {
             generation: bar.application.version
             nodeId: modelData.id
         }
-        onObjectAdded: (index, menu) => bar.insertMenu(2 + index, menu)
-        onObjectRemoved: (index, menu) => bar.removeMenu(menu)
     }
 }

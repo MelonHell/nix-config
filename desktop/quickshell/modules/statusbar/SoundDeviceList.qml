@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.design
@@ -24,7 +23,7 @@ ColumnLayout {
     }
     Repeater {
         model: devices.nodes
-        Controls.ItemDelegate {
+        ShellItemDelegate {
             id: device
             required property PwNode modelData
             readonly property bool current: modelData === devices.activeNode
@@ -33,6 +32,7 @@ ColumnLayout {
             rightPadding: 5
             verticalPadding: 3
             text: AudioService.soundDeviceName(modelData)
+            marked: current
             Accessible.role: Accessible.RadioButton
             Accessible.name: text
             Accessible.checkable: true
@@ -47,19 +47,6 @@ ColumnLayout {
                 font: device.font
                 wrapMode: Text.Wrap
                 color: Theme.palette.text.label
-            }
-            background: ControlBackground {
-                pressed: device.down
-                hovered: device.hovered
-                focused: device.visualFocus
-                Text {
-                    width: device.leftPadding
-                    anchors.verticalCenter: parent.verticalCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    text: device.current ? "✓" : ""
-                    font: device.font
-                    color: Theme.palette.text.label
-                }
             }
         }
     }

@@ -1,14 +1,11 @@
 import QtQuick
-import Quickshell
+import qs.design
+import qs.services
 
-QtObject {
+PopoverHost {
     id: controller
-    required property Item panelContent
-    required property ShellScreen screen
     property var owners: []
     readonly property bool held: owners.length > 0
-    readonly property int edge: 4
-    readonly property int availableWidth: Math.max(1, Math.min(screen?.width ?? 1, panelContent?.width ?? 1) - 2 * edge)
 
     // Tracks which popups are open on this panel; the window focus bookkeeping is shared in PopupFocus.
     function show(owner): void {
@@ -17,5 +14,15 @@ QtObject {
 
     function hide(owner): void {
         owners = owners.filter(entry => entry !== owner)
+    }
+
+    // Popups share the focus bookkeeping: the window active before the first one comes back after the last.
+    onPopoverShown: popover => {
+        show(popover)
+        PopupFocus.open(popover)
+    }
+    onPopoverHidden: popover => {
+        hide(popover)
+        PopupFocus.close(popover)
     }
 }

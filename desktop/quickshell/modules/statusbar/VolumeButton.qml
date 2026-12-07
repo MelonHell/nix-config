@@ -3,13 +3,11 @@ import qs.design
 import qs.i18n
 import qs.services
 
-StatusButton {
+PopoverButton {
     id: button
-    required property Item popupAnchor
     symbol: AudioService.volumeIcon
     text: AudioService.audio ? I18n.strings.volumeLevel.arg(AudioService.volume) : I18n.strings.volume
-    selected: sound.visible
-    onClicked: selected ? sound.close() : sound.open()
+    popover: SoundPopover {}
 
     WheelHandler {
         enabled: !!AudioService.audio
@@ -19,9 +17,5 @@ StatusButton {
                 event.accepted = true
             }
         }
-    }
-    SoundPopover {
-        id: sound
-        anchorItem: button.popupAnchor
     }
 }

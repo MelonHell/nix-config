@@ -313,7 +313,7 @@ FocusScope {
             }
             CapsuleButton {
                 round: true
-                text: "×"
+                symbol: "close"
                 Accessible.name: I18n.strings.cancel
                 onClicked: card.cancelReply()
             }
@@ -326,7 +326,7 @@ FocusScope {
         y: -3
         implicitHeight: 20
         round: true
-        text: "×"
+        symbol: "close"
         visible: !!card.entry?.closable
         opacity: card.hovered || card.activeFocus || visualFocus ? 1 : 0
         Accessible.name: card.popup ? I18n.strings.dismissNotification : I18n.strings.clearNotification

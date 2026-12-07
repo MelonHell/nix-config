@@ -96,13 +96,12 @@ DockMenu {
     ShellMenuItem {
         text: I18n.strings.newWindow
         visible: menu.canLaunch
-        height: visible ? implicitHeight : 0
         onTriggered: menu.taskTile.tasks.requestNewInstance(menu.taskTile.task())
     }
-    Instantiator {
+    DynamicMenu {
+        host: menu
+        offset: 1
         model: menu.desktopActions
-        onObjectAdded: (index, item) => menu.insertItem(index + 1, item)
-        onObjectRemoved: (index, item) => menu.removeItem(item)
         ShellMenuItem {
             required property var modelData
             text: modelData.name
@@ -111,7 +110,6 @@ DockMenu {
     }
     ShellMenuSeparator {
         visible: menu.canLaunch || menu.desktopActions.length > 0
-        height: visible ? implicitHeight : 0
     }
     ShellMenu {
         id: options
@@ -132,7 +130,6 @@ DockMenu {
         ShellMenuItem {
             text: menu.taskTile.separatorAfter ? I18n.strings.removeSeparator : I18n.strings.addSeparator
             visible: menu.taskTile.pinned
-            height: visible ? implicitHeight : 0
             onTriggered: {
                 const url = String(menu.taskTile.launcher)
                 menu.dock.prefs.separators = menu.taskTile.separatorAfter
@@ -143,19 +140,16 @@ DockMenu {
     }
     ShellMenuSeparator {
         visible: menu.taskTile.running
-        height: visible ? implicitHeight : 0
     }
     ShellMenuItem {
         text: I18n.strings.showAllWindows
         visible: menu.taskTile.running
-        height: visible ? implicitHeight : 0
         onTriggered: Qt.callLater(menu.taskTile.showWindows)
     }
     WindowCommand {
         normalText: I18n.strings.hide
         alternateText: I18n.strings.hideOthers
         visible: menu.taskTile.running
-        height: visible ? implicitHeight : 0
         enabled: menu.shiftHeld ? (menu.commands.hideOthers ?? false) : (menu.commands.hide ?? false)
         onTriggered: menu.dock.taskService.hideWindows(menu.taskTile.index, menu.shiftHeld)
     }
@@ -163,7 +157,6 @@ DockMenu {
         normalText: I18n.strings.quit
         alternateText: I18n.strings.forceQuit
         visible: menu.taskTile.running
-        height: visible ? implicitHeight : 0
         enabled: menu.shiftHeld ? (menu.commands.forceQuit ?? false) : (menu.commands.quit ?? false)
         onTriggered: menu.dock.taskService.quitWindows(menu.taskTile.index, menu.shiftHeld)
     }

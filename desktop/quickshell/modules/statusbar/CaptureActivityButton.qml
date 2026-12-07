@@ -5,10 +5,8 @@ import qs.design
 import qs.i18n
 import qs.services
 
-StatusButton {
+PopoverButton {
     id: button
-
-    required property Item popupAnchor
 
     readonly property var captures: [
         { symbol: "microphone", text: I18n.strings.captureMicrophone, names: CaptureActivity.details.microphone },
@@ -17,20 +15,18 @@ StatusButton {
     ].filter(capture => capture.names.length > 0)
 
     text: captures.map(capture => capture.text).join(", ")
-    visible: CaptureActivity.active || popup.visible
-    selected: popup.visible
-    onClicked: selected ? popup.close() : popup.open()
+    visible: CaptureActivity.active || selected
 
     // The button keeps its widest width while the popover is open, so the popover does not slide as captures end.
     property real heldWidth: 0
 
     contentItem: Item {
-        implicitWidth: popup.visible ? Math.max(icons.implicitWidth, button.heldWidth) : icons.implicitWidth
+        implicitWidth: button.selected ? Math.max(icons.implicitWidth, button.heldWidth) : icons.implicitWidth
         Row {
             id: icons
             anchors.centerIn: parent
             spacing: 4
-            onImplicitWidthChanged: if (popup.visible) button.heldWidth = Math.max(button.heldWidth, implicitWidth)
+            onImplicitWidthChanged: if (button.selected) button.heldWidth = Math.max(button.heldWidth, implicitWidth)
 
             Repeater {
                 model: button.captures
@@ -42,9 +38,8 @@ StatusButton {
         }
     }
 
-    StatusPopover {
+    popover: StatusPopover {
         id: popup
-        anchorItem: button.popupAnchor
         preferredWidth: 264
         onAboutToShow: button.heldWidth = icons.implicitWidth
 

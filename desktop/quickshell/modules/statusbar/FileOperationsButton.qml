@@ -5,20 +5,15 @@ import qs.design
 import qs.i18n
 import qs.services
 
-StatusButton {
+PopoverButton {
     id: button
-
-    required property Item popupAnchor
 
     text: I18n.strings.fileOperations
     symbol: "fileOperations"
     visible: FileOperations.jobs.activeJobsCount > 0 || selected
-    selected: operations.visible
-    onClicked: selected ? operations.close() : operations.open()
 
-    ScrollingPopover {
-        id: operations
-        anchorItem: button.popupAnchor
+    popover: StatusPopover {
+        scrollable: true
         preferredWidth: 320
         bodySpacing: 10
 

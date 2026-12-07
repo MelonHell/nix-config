@@ -235,11 +235,9 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        ShellSeparator {
             id: divider
             anchors { left: parent.left; right: parent.right; top: search.bottom }
-            height: 1
-            color: Theme.palette.state.separator
         }
 
         Row {
@@ -310,7 +308,7 @@ PanelWindow {
                 else tooltipDelay.stop()
             }
             HoverHandler { id: appHover }
-            Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
+            Controls.ScrollBar.vertical: ShellScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: tile
                 width: apps.cellWidth - 4
@@ -336,7 +334,7 @@ PanelWindow {
                 values: spotlight.visible && spotlight.searching ? finder.results : []
             }
             onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
-            Controls.ScrollBar.vertical: Controls.ScrollBar { width: 5 }
+            Controls.ScrollBar.vertical: ShellScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: result
                 width: results.width - 7

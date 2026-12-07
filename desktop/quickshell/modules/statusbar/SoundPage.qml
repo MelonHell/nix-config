@@ -8,11 +8,7 @@ ColumnLayout {
     SoundDeviceList { Layout.fillWidth: true }
     VolumeControl { Layout.fillWidth: true }
 
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: Theme.palette.state.separator
-    }
+    ShellSeparator { Layout.fillWidth: true }
 
     SoundDeviceList {
         Layout.fillWidth: true

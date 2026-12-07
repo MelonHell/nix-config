@@ -64,45 +64,11 @@ PanelWindow {
         panelContent: panel.contentItem
     }
 
+    // The network indicator is not a PopoverButton: it opens the control center from its own anchor.
     StatusPopoverAnchor {
-        controller: popupController
-        id: trayAnchor
-        button: tray.overflowButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
-        id: operationsAnchor
-        button: operationsButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
-        id: devicesAnchor
-        button: devicesButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
-        id: volumeAnchor
-        button: volumeButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
         id: networkAnchor
+        host: popupController
         button: systemIndicators.networkButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
-        id: captureAnchor
-        button: captureButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
-        id: controlAnchor
-        button: controlButton
-    }
-    StatusPopoverAnchor {
-        controller: popupController
-        id: clockAnchor
-        button: clockButton
     }
 
     Rectangle {
@@ -143,13 +109,13 @@ PanelWindow {
                 }
                 screen: panel.screen
                 panelContent: panel.contentItem
-                popupAnchor: trayAnchor
+                controller: popupController
             }
             Row {
                 id: fixedIndicators
-                FileOperationsButton { id: operationsButton; popupAnchor: operationsAnchor }
-                RemovableDevicesButton { id: devicesButton; popupAnchor: devicesAnchor }
-                VolumeButton { id: volumeButton; popupAnchor: volumeAnchor }
+                FileOperationsButton { id: operationsButton; host: popupController }
+                RemovableDevicesButton { id: devicesButton; host: popupController }
+                VolumeButton { id: volumeButton; host: popupController }
                 StatusIndicators {
                     id: systemIndicators
                     readonly property var currentLayout: layouts.keyboard.layoutsList[layouts.keyboard.layout]
@@ -199,24 +165,26 @@ PanelWindow {
                 StatusButton { symbol: "search"; text: I18n.strings.search; onClicked: panel.searchRequested() }
                 CaptureActivityButton {
                     id: captureButton
-                    popupAnchor: captureAnchor
+                    host: popupController
                 }
-                StatusButton {
+                PopoverButton {
                     id: controlButton
+                    host: popupController
+                    autoToggle: false
                     symbol: "controls"
                     text: I18n.strings.controlCenter
-                    selected: controlCenter.visible && controlCenter.opener === controlAnchor
-                    onClicked: controlCenter.toggleFrom(controlAnchor, "overview")
-                    ControlCenter {
+                    selected: controlCenter.visible && controlCenter.opener === anchor
+                    onClicked: controlCenter.toggleFrom(anchor, "overview")
+                    popover: ControlCenter {
                         id: controlCenter
-                        defaultAnchor: controlAnchor
+                        defaultAnchor: controlButton.anchor
                         screenHeight: panel.screen?.height ?? 480
                     }
                 }
                 ClockButton {
                     id: clockButton
+                    host: popupController
                     targetScreen: panel.screen
-                    popupAnchor: clockAnchor
                     onPopupClosedByPointer: Qt.callLater(pointerPresence.retainHover)
                 }
             }

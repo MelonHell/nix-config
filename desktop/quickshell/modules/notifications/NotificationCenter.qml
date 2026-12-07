@@ -7,7 +7,7 @@ import qs.design
 import qs.i18n
 import qs.services
 
-Controls.Popup {
+StatusPopover {
     id: center
     required property ShellScreen targetScreen
     readonly property var feed: NotificationService.history
@@ -16,33 +16,15 @@ Controls.Popup {
     property real fitContentHeight: 0
     readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.metrics.menuBarHeight - 80)
 
-    popupType: Controls.Popup.Window
-    closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
-    focus: true
-    padding: 0
-    margins: 4
-    width: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
-        (targetScreen?.width ?? 370) - 2 * margins))
-    height: Math.min(heightLimit, hasHistory ? Math.max(75, fitContentHeight) + 35 : 76)
-    x: parent.width - width
-    y: parent.height + Theme.metrics.menuBarPopupGap + 6
-    background: Item {}
+    chrome: false
+    closeOnOpener: false
+    preferredWidth: Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset
+    height: Math.min(heightLimit, hasHistory ? Math.max(75, fitContentHeight) + 35 : 76) + topPadding + bottomPadding
 
     onAboutToShow: NotificationService.activeCenter = center
     onAboutToHide: releaseCenter()
     onTargetScreenChanged: if (!targetScreen) close()
-    Component.onDestruction: {
-        releaseCenter()
-        PopupFocus.close(center)
-    }
-
-    Connections {
-        target: center
-        function onVisibleChanged() {
-            if (center.visible) PopupFocus.open(center)
-            else PopupFocus.close(center)
-        }
-    }
+    Component.onDestruction: releaseCenter()
 
     Binding {
         target: center
@@ -81,7 +63,7 @@ Controls.Popup {
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             cacheBuffer: 360
-            Controls.ScrollBar.vertical: Controls.ScrollBar {
+            Controls.ScrollBar.vertical: ShellScrollBar {
                 width: 4
                 policy: Controls.ScrollBar.AsNeeded
             }
@@ -122,7 +104,7 @@ Controls.Popup {
                         }
                         CapsuleButton {
                             round: true
-                            text: "×"
+                            symbol: "close"
                             enabled: !!historyRow.model?.closable
                             Accessible.name: I18n.strings.clearNotificationGroup
                             Controls.ToolTip.visible: hovered

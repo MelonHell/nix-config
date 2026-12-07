@@ -6,10 +6,8 @@ import qs.design
 import qs.i18n
 import qs.services
 
-StatusButton {
+PopoverButton {
     id: button
-
-    required property Item popupAnchor
 
     readonly property var disconnectedOperations: Object.entries(RemovableDevices.operations)
         .filter(([id]) => !RemovableDevices.drives.some(drive => drive.id === Number(id)))
@@ -17,10 +15,8 @@ StatusButton {
 
     text: I18n.strings.removableDevices
     imageSource: Quickshell.iconPath("media-eject")
-    visible: RemovableDevices.drives.length > 0 || devices.visible
+    visible: RemovableDevices.drives.length > 0 || selected
         || disconnectedOperations.length > 0 || RemovableDevices.feedback !== null
-    selected: devices.visible
-    onClicked: selected ? devices.close() : devices.open()
 
     function resultText(feedback) {
         switch (feedback.status) {
@@ -33,9 +29,8 @@ StatusButton {
         }
     }
 
-    ScrollingPopover {
-        id: devices
-        anchorItem: button.popupAnchor
+    popover: StatusPopover {
+        scrollable: true
         preferredWidth: 310
         bodySpacing: 6
 
@@ -67,22 +62,13 @@ StatusButton {
                 Repeater {
                     model: drive.modelData.volumes
                     ShellMenuItem {
-                        id: openVolume
                         required property var modelData
                         Layout.fillWidth: true
                         implicitWidth: 120
                         enabled: !drive.operation
                         text: I18n.strings.openDeviceInDolphin.arg(modelData.label)
-                        highlighted: hovered || visualFocus
+                        standalone: true
                         onTriggered: RemovableDevices.request("open", drive.modelData, modelData)
-                        contentItem: Text {
-                            text: openVolume.text
-                            textFormat: Text.PlainText
-                            color: openVolume.ink
-                            font: openVolume.font
-                            verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideRight
-                        }
                     }
                 }
 
@@ -90,7 +76,7 @@ StatusButton {
                     Layout.fillWidth: true
                     enabled: !drive.operation
                     text: I18n.strings.removeDevice
-                    highlighted: hovered || visualFocus
+                    standalone: true
                     onTriggered: RemovableDevices.request("remove", drive.modelData)
                 }
 

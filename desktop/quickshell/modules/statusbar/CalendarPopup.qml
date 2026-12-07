@@ -18,28 +18,9 @@ StatusPopover {
     }
     onAboutToShow: page = today
 
-    component NavigationButton: Controls.ToolButton {
-        id: button
-        property string symbol
-        contentItem: Item {
-            StatusSymbol { anchors.centerIn: parent; visible: !!button.symbol; symbol: button.symbol }
-            Text {
-                anchors.centerIn: parent
-                visible: !button.symbol
-                text: button.text
-                textFormat: Text.PlainText
-                font: button.font
-                color: button.palette.buttonText
-            }
-        }
-        background: ControlBackground {
-            implicitWidth: 40
-            implicitHeight: 40
-            radius: Theme.metrics.controlRadius
-            hovered: button.hovered
-            pressed: button.down
-            focused: button.visualFocus
-        }
+    component NavigationButton: ShellToolButton {
+        implicitWidth: 40
+        implicitHeight: 40
     }
 
     contentItem: ColumnLayout {

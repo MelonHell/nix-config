@@ -1,6 +1,5 @@
 import qs.design
 import QtQuick
-import QtQuick.Controls.Fusion as Controls
 import NewUi.Launcher
 import qs.services
 import qs.i18n
@@ -29,14 +28,12 @@ DockTile {
         }
         ShellMenuItem {
             visible: tile.folder.trash
-            height: visible ? implicitHeight : 0
             enabled: tile.folder.fileCount > 0
             text: I18n.strings.emptyTrashAction
             onTriggered: emptyTrash.item.open()
         }
         ShellMenuItem {
             visible: tile.folder.removable
-            height: visible ? implicitHeight : 0
             text: I18n.strings.removeFolder
             onTriggered: tile.dock.folders.remove(tile.folder.folderUrl)
         }
@@ -46,26 +43,16 @@ DockTile {
     Loader {
         id: emptyTrash
         active: tile.folder.trash
-        sourceComponent: Controls.Dialog {
+        sourceComponent: ConfirmDialog {
             id: confirmEmpty
-            implicitWidth: 340
-            popupType: Controls.Popup.Window
             // Centre on the screen; the popup coordinates are relative to the dock window.
             parent: tile.dock.contentItem
             x: (tile.dock.width - width) / 2
             y: tile.dock.height - (tile.dock.screen?.height ?? 0) / 2 - height / 2
             title: I18n.strings.emptyTrashTitle
-            footer: Controls.DialogButtonBox {
-                Controls.Button {
-                    text: I18n.strings.empty
-                    Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.AcceptRole
-                }
-                Controls.Button {
-                    text: I18n.strings.cancel
-                    Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.RejectRole
-                }
-            }
-            contentItem: Controls.Label { text: I18n.strings.emptyTrashWarning }
+            message: I18n.strings.emptyTrashWarning
+            acceptText: I18n.strings.empty
+            rejectText: I18n.strings.cancel
             onAccepted: ApplicationLauncher.run("ktrash6", ["--empty"])
             DockHold { dock: tile.dock; active: confirmEmpty.visible }
         }
