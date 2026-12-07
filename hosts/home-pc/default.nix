@@ -9,6 +9,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./mission-center.nix
     ../../system
     (import ../../system/avm { username = "melonhell"; })
     ../../desktop/preview/vm.nix
