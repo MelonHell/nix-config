@@ -63,7 +63,7 @@ DockPopup {
         running: picker.visible && !picker.grabFocus && !picker.taskTile.hovered && !previewHover.hovered
         onTriggered: picker.close()
     }
-    ListView {
+    ShellListView {
         id: preview
         anchors.fill: parent
         anchors.margins: 8
@@ -73,7 +73,6 @@ DockPopup {
         keyNavigationEnabled: picker.grabFocus
         onCurrentItemChanged: if (picker.grabFocus) currentItem?.focusCard()
         HoverHandler { id: previewHover }
-        Controls.ScrollBar.horizontal: ShellScrollBar {}
         delegate: Item {
             id: card
             required property var modelData

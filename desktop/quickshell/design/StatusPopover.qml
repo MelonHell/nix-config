@@ -16,6 +16,8 @@ Controls.Popup {
     property real maxContentHeight: 350
     property real bodySpacing: 7
     readonly property int floatingGap: 6
+    // The window itself starts below this gap, so no transparent strip above the surface takes clicks.
+    readonly property int lead: Theme.metrics.menuBarPopupGap + (chrome ? 0 : floatingGap)
     readonly property ShellScrollView scrollView: ShellScrollView { id: scroll; bodySpacing: popup.bodySpacing }
     default property alias body: scroll.body
 
@@ -23,8 +25,6 @@ Controls.Popup {
     focus: true
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutsideParent
     padding: chrome ? 12 : 0
-    topInset: Theme.metrics.menuBarPopupGap
-    topPadding: padding + topInset + (chrome ? 0 : floatingGap)
     margins: host?.edge ?? 4
     width: Math.min(preferredWidth, host?.availableWidth ?? preferredWidth)
     height: scrollable ? Math.min(scroll.bodyImplicitHeight, maxContentHeight) + topPadding + bottomPadding : implicitHeight
@@ -50,6 +50,7 @@ Controls.Popup {
     readonly property Item nativeAnchor: Item {
         parent: popup.anchorItem
         x: popup.anchorItem?.popupX(popup.width) ?? 0
+        y: popup.lead
         width: 1
         height: 1
     }

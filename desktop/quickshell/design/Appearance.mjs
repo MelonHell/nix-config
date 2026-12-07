@@ -87,8 +87,17 @@ export default {
       "row": 7,
       "field": 8
     },
+    "space": {
+      "xxs": 2,
+      "xs": 4,
+      "s": 6,
+      "m": 8,
+      "l": 12,
+      "xl": 16
+    },
     "size": {
       "menuRow": 22,
+      "scrollBar": 5,
       "tail": 8,
       "tile": 50
     },

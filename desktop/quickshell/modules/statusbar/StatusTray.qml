@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs.design
@@ -97,7 +96,7 @@ Row {
             })
         }
 
-        contentItem: GridView {
+        contentItem: ShellGridView {
             id: grid
             readonly property int columnCount: Math.max(1, Math.min(6, hiddenItems.values.length))
             implicitWidth: columnCount * cellWidth
@@ -110,7 +109,6 @@ Row {
             keyNavigationEnabled: true
             model: hiddenItems
             onCurrentItemChanged: if (overflow.opened) currentItem?.forceActiveFocus()
-            Controls.ScrollBar.vertical: ShellScrollBar {}
             delegate: TrayItemButton {
                 id: overflowItem
                 required property int index

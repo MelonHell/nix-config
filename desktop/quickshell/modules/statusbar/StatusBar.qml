@@ -119,12 +119,7 @@ ShellWindow {
                     readonly property var currentLayout: layouts.keyboard.layoutsList[layouts.keyboard.layout]
 
                     spacing: 0
-                    buttonHeight: Theme.metrics.menuBarHeight
                     buttonPadding: 7
-                    foreground: Theme.palette.text.label
-                    highlight: Theme.palette.state.pressed
-                    textFont: Theme.textFont
-                    metrics: Theme.metrics
                     highlightOnHover: false
                     layoutVisible: layouts.keyboard.layoutsList.length > 1
                     layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"

@@ -25,4 +25,6 @@ PopoverHost {
         hide(popover)
         PopupFocus.close(popover)
     }
+    // A popover destroyed before its popup reports closing must not leave PopupFocus waiting for it.
+    Component.onDestruction: owners.forEach(owner => PopupFocus.close(owner))
 }

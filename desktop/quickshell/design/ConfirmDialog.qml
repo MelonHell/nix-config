@@ -23,6 +23,7 @@ Controls.Dialog {
     }
     footer: Controls.DialogButtonBox {
         background: null
+        spacing: Theme.space.m
         alignment: Qt.AlignRight
         CapsuleButton {
             text: dialog.acceptText

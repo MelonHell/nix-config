@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import org.kde.kirigami as Kirigami
 import qs.services
 import qs.design
@@ -33,7 +32,7 @@ DockPopup {
                 onClicked: { stack.folder.openFolder(); stack.close() }
             }
         }
-        GridView {
+        ShellGridView {
             id: grid
             width: parent.width
             height: parent.height - y
@@ -42,7 +41,6 @@ DockPopup {
             cellHeight: stack.asGrid ? 86 : (stack.fan ? 56 : 42)
             verticalLayoutDirection: stack.fan ? GridView.BottomToTop : GridView.TopToBottom
             model: stack.folder
-            Controls.ScrollBar.vertical: ShellScrollBar {}
             ShellText {
                 anchors.centerIn: parent
                 visible: stack.folder.fileCount === 0

@@ -1,14 +1,15 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 
 RowLayout {
-    id: status
+    id: indicators
 
     property string layoutLabel
     property string layoutDescription
-    // Accessible names come from the host: this file is also copied into the session theme, which has no catalogs.
+    // Accessible names come from the host: this file is also loaded by the session, which has no catalogs.
     property string layoutAccessibleName: layoutDescription
     property string batteryAccessibleName: batteryPercent + " %"
     property bool layoutVisible: layoutLabel.length > 0
@@ -18,11 +19,9 @@ RowLayout {
     property int networkLevel: -1
     property bool powerVisible: false
     property string powerLabel
-    required property color foreground
-    required property color highlight
-    required property string textFont
-    required property var metrics
-    required property int buttonHeight
+    property color foreground: Theme.palette.text.label
+    property color highlight: Theme.palette.state.pressed
+    property int buttonHeight: Theme.size.bar
     property int buttonPadding: 0
     property bool highlightOnHover: true
     property bool layoutSelected: false
@@ -43,16 +42,16 @@ RowLayout {
 
         property bool selected
 
-        Layout.preferredHeight: status.buttonHeight
+        Layout.preferredHeight: indicators.buttonHeight
         hoverEnabled: true
-        horizontalPadding: status.buttonPadding
+        horizontalPadding: indicators.buttonPadding
         verticalPadding: 0
         Accessible.name: text
 
         background: Rectangle {
-            radius: status.metrics.controlRadius
-            color: indicator.selected || indicator.visualFocus || (status.highlightOnHover && indicator.hovered)
-                ? status.highlight : "transparent"
+            radius: Theme.radius.control
+            color: indicator.selected || indicator.visualFocus || (indicators.highlightOnHover && indicator.hovered)
+                ? indicators.highlight : "transparent"
         }
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
@@ -60,32 +59,32 @@ RowLayout {
 
     component Caption: Text {
         textFormat: Text.PlainText
-        font.family: status.textFont
-        font.pixelSize: status.metrics.type.body
+        font.family: Theme.type.family
+        font.pixelSize: Theme.type.body
         font.weight: Font.Medium
-        color: status.foreground
+        color: indicators.foreground
     }
 
     Indicator {
         id: keyboard
 
-        visible: status.layoutVisible
-        enabled: status.layoutInteractive
-        text: status.layoutAccessibleName
-        selected: status.layoutSelected
-        onClicked: status.layoutRequested(keyboard)
+        visible: indicators.layoutVisible
+        enabled: indicators.layoutInteractive
+        text: indicators.layoutAccessibleName
+        selected: indicators.layoutSelected
+        onClicked: indicators.layoutRequested(keyboard)
 
         contentItem: RowLayout {
             spacing: 6
 
-            Caption { visible: text.length > 0; text: status.layoutLabel }
+            Caption { visible: text.length > 0; text: indicators.layoutLabel }
 
             Shape {
                 Layout.preferredWidth: 16
                 Layout.preferredHeight: 10
 
                 ShapePath {
-                    strokeColor: status.foreground
+                    strokeColor: indicators.foreground
                     strokeWidth: 1
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
@@ -101,16 +100,16 @@ RowLayout {
     Indicator {
         id: battery
 
-        visible: status.batteryPercent >= 0
-        enabled: status.batteryInteractive
-        text: status.batteryAccessibleName
-        selected: status.batterySelected
-        onClicked: status.batteryRequested(battery)
+        visible: indicators.batteryPercent >= 0
+        enabled: indicators.batteryInteractive
+        text: indicators.batteryAccessibleName
+        selected: indicators.batterySelected
+        onClicked: indicators.batteryRequested(battery)
 
         contentItem: RowLayout {
             spacing: 5
 
-            Caption { text: status.batteryPercent + " %" }
+            Caption { text: indicators.batteryPercent + " %" }
 
             Item {
                 Layout.preferredWidth: 25
@@ -122,15 +121,15 @@ RowLayout {
                     radius: 2.5
                     color: "transparent"
                     border.width: 1
-                    border.color: Qt.alpha(status.foreground, status.metrics.statusIndicators.batteryOutlineOpacity)
+                    border.color: Qt.alpha(indicators.foreground, Theme.metrics.statusIndicators.batteryOutlineOpacity)
 
                     Rectangle {
                         x: 2
                         y: 2
-                        width: (parent.width - 4) * Math.max(0, Math.min(100, status.batteryPercent)) / 100
+                        width: (parent.width - 4) * Math.max(0, Math.min(100, indicators.batteryPercent)) / 100
                         height: parent.height - 4
                         radius: 1
-                        color: status.foreground
+                        color: indicators.foreground
                     }
                 }
 
@@ -140,7 +139,7 @@ RowLayout {
                     width: 2
                     height: 4
                     radius: 1
-                    color: Qt.alpha(status.foreground, status.metrics.statusIndicators.batteryOutlineOpacity)
+                    color: Qt.alpha(indicators.foreground, Theme.metrics.statusIndicators.batteryOutlineOpacity)
                 }
             }
         }
@@ -149,11 +148,11 @@ RowLayout {
     Indicator {
         id: network
 
-        visible: status.networkKind.length > 0
-        enabled: status.networkInteractive
-        text: status.networkLabel
-        selected: status.networkSelected
-        onClicked: status.networkRequested(network)
+        visible: indicators.networkKind.length > 0
+        enabled: indicators.networkInteractive
+        text: indicators.networkLabel
+        selected: indicators.networkSelected
+        onClicked: indicators.networkRequested(network)
 
         contentItem: Item {
             implicitWidth: 16
@@ -163,12 +162,12 @@ RowLayout {
                 anchors.centerIn: parent
                 width: 16
                 height: 12
-                visible: status.networkKind === "wifi"
+                visible: indicators.networkKind === "wifi"
 
                 component Arc: ShapePath {
                     required property int threshold
-                    strokeColor: status.networkLevel === -1 || status.networkLevel >= threshold
-                        ? status.foreground : Qt.alpha(status.foreground, status.metrics.statusIndicators.networkInactiveOpacity)
+                    strokeColor: indicators.networkLevel === -1 || indicators.networkLevel >= threshold
+                        ? indicators.foreground : Qt.alpha(indicators.foreground, Theme.metrics.statusIndicators.networkInactiveOpacity)
                     strokeWidth: 1.5
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
@@ -184,16 +183,16 @@ RowLayout {
                 anchors.centerIn: parent
                 width: 16
                 height: 16
-                visible: status.networkKind !== "wifi"
+                visible: indicators.networkKind !== "wifi"
 
                 ShapePath {
-                    strokeColor: status.foreground
+                    strokeColor: indicators.foreground
                     strokeWidth: 1.5
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
                     PathSvg {
-                        path: status.networkKind === "wired" ? "M 2,2.5 H 14 V 10 H 2 Z M 8,10 V 13 M 5,13 H 11"
+                        path: indicators.networkKind === "wired" ? "M 2,2.5 H 14 V 10 H 2 Z M 8,10 V 13 M 5,13 H 11"
                             : "M 1.2,5 Q 5,1.8 9,2.8 M 4,8 Q 5.5,6.7 6.8,6.5 M 7.9,13 h 0.1 M 2,1.5 L 14,14"
                     }
                 }
@@ -204,9 +203,9 @@ RowLayout {
     Indicator {
         id: power
 
-        visible: status.powerVisible
-        text: status.powerLabel
-        onClicked: status.powerRequested(power)
+        visible: indicators.powerVisible
+        text: indicators.powerLabel
+        onClicked: indicators.powerRequested(power)
 
         contentItem: Item {
             implicitWidth: 16
@@ -218,7 +217,7 @@ RowLayout {
                 height: 16
 
                 ShapePath {
-                    strokeColor: status.foreground
+                    strokeColor: indicators.foreground
                     strokeWidth: 1.5
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"

@@ -25,6 +25,8 @@ DynamicMenu 1.0 DynamicMenu.qml
 RadioMenu 1.0 RadioMenu.qml
 ShellToolButton 1.0 ShellToolButton.qml
 ShellScrollBar 1.0 ShellScrollBar.qml
+ShellListView 1.0 ShellListView.qml
+ShellGridView 1.0 ShellGridView.qml
 ShellItemDelegate 1.0 ShellItemDelegate.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 StatusSymbol 1.0 StatusSymbol.qml

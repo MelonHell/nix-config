@@ -133,8 +133,21 @@ RATCHET_PATTERNS = {
 }
 
 
+def check_controls_imports(modules, allowed, ceilings_path):
+    importing = {
+        str(path.relative_to(modules))
+        for path in modules.rglob("*.qml")
+        if re.search(r"^\s*import\s+QtQuick\.Controls", path.read_text(), re.MULTILINE)
+    }
+    if new := importing - set(allowed):
+        sys.exit(f"{sorted(new)} import QtQuick.Controls: modules/ use kit types; a file that cannot is listed with its reason in {ceilings_path.name}")
+    if stale := set(allowed) - importing:
+        sys.exit(f"{ceilings_path.name}: {sorted(stale)} no longer import QtQuick.Controls, remove them from controlsImportAllowed")
+
+
 def check_ratchet(modules, ceilings_path):
     ceilings = json.loads(ceilings_path.read_text())
+    check_controls_imports(modules, ceilings.pop("controlsImportAllowed"), ceilings_path)
     check_keys(ceilings_path, set(ceilings), set(RATCHET_PATTERNS))
     for name, (pattern, advice) in RATCHET_PATTERNS.items():
         found = {}

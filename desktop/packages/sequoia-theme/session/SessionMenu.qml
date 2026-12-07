@@ -1,21 +1,23 @@
 import QtQuick
 import QtQuick.Controls
 
+// Not ShellMenu: that one needs the native NewUi.Material plugin, which the lock screen does not load.
+// The lock screen declares plain MenuItems (with icons), so the palette keeps the selection colors they read.
 Menu {
-    palette.window: SessionStyle.palette.surface.menu
-    palette.base: SessionStyle.palette.surface.menu
-    palette.text: SessionStyle.palette.text.label
-    palette.windowText: SessionStyle.palette.text.label
-    palette.buttonText: SessionStyle.palette.text.label
-    palette.accent: SessionStyle.palette.control.accent
-    palette.highlight: SessionStyle.palette.selection.activeBackground
-    palette.highlightedText: SessionStyle.palette.selection.foreground
+    palette.window: Theme.palette.surface.menu
+    palette.base: Theme.palette.surface.menu
+    palette.text: Theme.palette.text.label
+    palette.windowText: Theme.palette.text.label
+    palette.buttonText: Theme.palette.text.label
+    palette.accent: Theme.palette.control.accent
+    palette.highlight: Theme.palette.selection.activeBackground
+    palette.highlightedText: Theme.palette.selection.foreground
 
     background: Rectangle {
         implicitWidth: 180
-        radius: SessionStyle.metrics.menuRadius
-        color: Qt.alpha(SessionStyle.palette.surface.menu, SessionStyle.materials.unblurredPopupOpacity)
+        radius: Theme.radius.menu
+        color: Theme.glass(Theme.palette.surface.menu, false)
         border.width: 1
-        border.color: SessionStyle.palette.state.strongBorder
+        border.color: Theme.palette.state.strongBorder
     }
 }

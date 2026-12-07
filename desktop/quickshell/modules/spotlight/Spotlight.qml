@@ -265,7 +265,7 @@ ShellWindow {
             }
         }
 
-        GridView {
+        ShellGridView {
             id: apps
             objectName: "spotlightApps"
             readonly property SpotlightEntry tooltipEntry: {
@@ -292,7 +292,6 @@ ShellWindow {
             }
             onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
             HoverHandler { id: appHover }
-            Controls.ScrollBar.vertical: ShellScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: tile
                 width: apps.cellWidth - 4
@@ -305,7 +304,7 @@ ShellWindow {
             }
         }
 
-        ListView {
+        ShellListView {
             id: results
             objectName: "spotlightResults"
             anchors.fill: apps
@@ -318,7 +317,6 @@ ShellWindow {
                 values: spotlight.visible && spotlight.searching ? finder.results : []
             }
             onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
-            Controls.ScrollBar.vertical: ShellScrollBar { width: 5 }
             delegate: SpotlightEntry {
                 id: result
                 width: results.width - 7

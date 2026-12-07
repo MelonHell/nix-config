@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell
 import org.kde.notificationmanager as KDE
@@ -54,7 +53,7 @@ StatusPopover {
     }
 
     contentItem: FocusScope {
-        ListView {
+        ShellListView {
             id: history
             anchors { left: parent.left; right: parent.right; top: parent.top; bottom: clearAll.top; bottomMargin: 3 }
             visible: center.hasHistory
@@ -63,10 +62,6 @@ StatusPopover {
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             cacheBuffer: 360
-            Controls.ScrollBar.vertical: ShellScrollBar {
-                width: 4
-                policy: Controls.ScrollBar.AsNeeded
-            }
             delegate: Item {
                 id: historyRow
                 required property int index

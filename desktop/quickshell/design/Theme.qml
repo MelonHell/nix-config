@@ -19,7 +19,8 @@ QtObject {
         glassTintOpacity: scheme.highContrast.glassTintOpacity,
         unblurredPopupOpacity: scheme.highContrast.glassTintOpacity
     }) : scheme.materials
-    readonly property string textFont: Appearance.default.fonts.text
+    readonly property var fonts: Appearance.default.fonts
+    readonly property string textFont: fonts.text
     readonly property var ui: Appearance.default.ui
     // Semantic roles: the old metrics keys stay the source of the values they already hold.
     readonly property var type: Object.assign({
@@ -35,6 +36,7 @@ QtObject {
         card: metrics.notificationCardRadius
     }, ui.radius)
     readonly property var size: Object.assign({ bar: metrics.menuBarHeight }, ui.size)
+    readonly property var space: ui.space
     readonly property var motion: ui.motion
     readonly property var delay: ui.delay
     readonly property var focus: Object.assign({ ringColor: palette.control.accent }, ui.focus)

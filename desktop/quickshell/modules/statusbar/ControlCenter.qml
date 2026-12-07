@@ -15,7 +15,7 @@ StatusPopover {
     anchorItem: opener
     scrollable: true
     preferredWidth: 320
-    maxContentHeight: Math.max(48, Math.min(440, screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))
+    maxContentHeight: Math.max(48, Math.min(440, screenHeight - Theme.metrics.menuBarHeight - lead - topPadding - bottomPadding - 8))
 
     function toggleFrom(anchor: StatusPopoverAnchor, nextPage: string) {
         if (visible && opener === anchor) {
