@@ -38,6 +38,8 @@ Scope {
         }
     }
 
+    function syncPreferences() { preferences.sync() }
+
     function desktopId(launcher): string {
         return String(launcher || "").split("/").pop().replace(/^applications:/, "").replace(/\.desktop$/, "")
     }
@@ -194,7 +196,8 @@ Scope {
                 // Settings writes its properties half a second later, and the shell can be restarted sooner.
                 preferences.setValue("launchers", launcherList)
                 preferences.setValue("launchersSaved", true)
-                preferences.sync()
+                // One write per burst of moves while dragging; it still runs before the next event loop wait.
+                Qt.callLater(service.syncPreferences)
             }
             Qt.callLater(service.refreshRecent)
         }

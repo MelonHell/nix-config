@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Networking
 import qs.design
 import qs.i18n
@@ -56,7 +57,8 @@ ColumnLayout {
     }
 
     Repeater {
-        model: page.networks
+        // The list is rebuilt on every signal tick; ScriptModel keeps the rows that stay.
+        model: ScriptModel { values: page.networks }
 
         ShellActionRow {
             required property WifiNetwork modelData
@@ -112,6 +114,7 @@ ColumnLayout {
                 border.color: password.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
             }
             onAccepted: page.submitPassword()
+            Keys.onEscapePressed: NetworkStatus.passwordNetwork = null
         }
 
         RowLayout {

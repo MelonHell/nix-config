@@ -155,6 +155,8 @@ Singleton {
     }
     function closeWifiPage() {
         scanner.pages = Math.max(0, scanner.pages - 1);
+        // A password prompt must not keep the scanner running after the popup is gone.
+        if (scanner.pages === 0) passwordNetwork = null;
     }
     function scanWifi() {
         const device = scanner.device;

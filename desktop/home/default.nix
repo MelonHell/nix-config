@@ -28,8 +28,8 @@ in
   # libadwaita ignores gtk-theme-name, so GTK 4 applications read the theme from the user's config.
   xdg.configFile = {
     "gtk-4.0/gtk.css".source = "${themeDir}/gtk.css";
-    "gtk-4.0/assets".source = "${themeDir}/assets";
-    "gtk-4.0/windows-assets".source = "${themeDir}/windows-assets";
+    # The window button images that gtk.css refers to as buttons/*.svg.
+    "gtk-4.0/buttons".source = "${themeDir}/buttons";
   }
   // lib.optionalAttrs sequoiaAppearance.scheme.dark {
     "gtk-4.0/gtk-dark.css".source = "${themeDir}/gtk-dark.css";
