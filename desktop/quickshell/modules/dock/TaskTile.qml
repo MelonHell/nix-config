@@ -34,16 +34,19 @@ DockTile {
     cyclesOnWheel: running
     lazyMenu: menuLoader
     lazyPreview: previewLoader
+    menu: menuLoader.item
+    preview: previewLoader.item
 
     function task(child = -1) {
         return child < 0 ? tasks.makeModelIndex(index) : tasks.makeModelIndex(index, child)
     }
     function cycle(direction) {
+        if (group && !windows) return
+        PopupFocus.forget()
         if (!group) {
             tasks.requestActivate(task())
             return
         }
-        if (!windows) return
         const active = tasks.activeTask
         const next = active.valid && active.parent.valid && active.parent.row === index
             ? (active.row + direction + windows) % windows : 0
@@ -83,9 +86,10 @@ DockTile {
     onReordered: sceneX => dock.moveTask(index, sceneX)
 
     function showWindows() {
-        ensurePreview()
-        preview.grabFocus = true
-        preview.open()
+        const picker = ensurePreview()
+        if (!picker) return
+        picker.grabFocus = true
+        picker.open()
     }
 
     Keys.onDownPressed: if (previewAvailable) showWindows()

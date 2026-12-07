@@ -1,55 +1,138 @@
 pragma Singleton
+
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 // One popup open at a time takes keyboard focus from the active window. The first opening
-// remembers that window and the last closing gives it back, whichever panel the popups belong to.
-// The dock restores its own focus (DockWindow) and does not take part.
+// remembers that window, and the last closing gives it back if the popups captured the focus
+// and nothing else took it, whichever panel the popups belong to.
 Singleton {
     id: focus
 
-    property string previousWindowId: ""
-    property bool focusChanged: false
-    readonly property var owners: new Set()
+    readonly property string activeWindowId: TaskService.windowId(TaskService.tasks.activeTask)
+    readonly property var activeToplevel: ToplevelManager.activeToplevel
+    readonly property string previousWindowId: state.windowId
 
-    function open(owner: QtObject): void {
-        if (owners.has(owner)) return
-        // A restore still pending from a popup that has just closed keeps its window.
-        if (owners.size === 0 && !previousWindowId) {
-            previousWindowId = TaskService.windowId(TaskService.tasks.activeTask)
-            focusChanged = false
+    QtObject {
+        id: state
+        property var owners: []
+        property string windowId: ""
+        property var toplevel: null
+        property bool captured: false
+        property bool focusChanged: false
+        property int generation: 0
+        property int selection: 0
+        property bool restorePending: false
+        property string lastWindowId: ""
+        property var lastToplevel: null
+        property string lastScreen: ""
+        property double lostAt: 0
+    }
+
+    onActiveWindowIdChanged: {
+        if (activeWindowId) {
+            if (state.lastWindowId !== activeWindowId) state.selection++
+            state.lastWindowId = activeWindowId
+            if (state.windowId && state.windowId !== activeWindowId)
+                state.focusChanged = true
+        } else {
+            state.lostAt = Date.now()
         }
-        owners.add(owner)
+    }
+    onActiveToplevelChanged: {
+        if (activeToplevel) {
+            if (!activeWindowId && state.lastToplevel !== activeToplevel) state.selection++
+            state.lastToplevel = activeToplevel
+            if (state.toplevel && state.toplevel !== activeToplevel)
+                state.focusChanged = true
+        } else {
+            state.lostAt = Date.now()
+        }
+    }
+    readonly property string activeScreenName: ScreenService.activeScreen?.name ?? ""
+    onActiveScreenNameChanged: if (activeScreenName) state.lastScreen = activeScreenName
+
+    Connections {
+        target: WindowCommands
+        function onCurrentDesktopChanged() { focus.discardWorkspace() }
+        function onCurrentActivityChanged() { focus.discardWorkspace() }
+    }
+
+    function discardWorkspace(): void {
+        forget()
+        state.windowId = ""
+        state.toplevel = null
+        state.lastWindowId = ""
+        state.lastToplevel = null
+        state.lastScreen = ""
+    }
+
+    function remember(screen): var {
+        const output = ScreenService.screenForWindow(TaskService.tasks.activeTask) ?? ScreenService.activeScreen
+        if ((screen && output !== screen) || (!activeWindowId && !activeToplevel)) return null
+        return {windowId: activeWindowId, toplevel: activeToplevel, selection: state.selection}
+    }
+
+    function open(owner, screen, sameScreen = true, remembered = null): void {
+        const existing = state.owners.includes(owner)
+        const snapshot = remember(sameScreen ? screen : null)
+            ?? (remembered?.selection === state.selection ? remembered : null)
+
+        // A layer surface can report focus before it receives its opening click.
+        if (existing) {
+            if (state.owners.length === 1 && !state.windowId && !state.toplevel && !state.focusChanged && snapshot) {
+                state.windowId = snapshot.windowId
+                state.toplevel = snapshot.toplevel
+            }
+            return
+        }
+        if (!state.owners.length && !state.restorePending) {
+            const recent = !activeWindowId && !activeToplevel
+                && (!sameScreen || screen?.name === state.lastScreen) && Date.now() - state.lostAt < 250
+            state.windowId = snapshot?.windowId ?? (recent ? state.lastWindowId : "")
+            state.toplevel = snapshot?.toplevel ?? (recent ? state.lastToplevel : null)
+            state.captured = false
+            state.focusChanged = false
+        }
+        state.restorePending = false
+        state.generation++
+        state.owners = [...state.owners, owner]
     }
 
     // The application menu knows the window it belongs to better than the active task at the moment of opening.
     function adopt(windowId: string): void {
-        previousWindowId = windowId
+        if (windowId && state.owners.length) state.windowId = windowId
+    }
+
+    function capture(owner): void {
+        if (state.owners.includes(owner)) state.captured = true
     }
 
     function forget(): void {
-        previousWindowId = ""
+        state.focusChanged = true
+        state.selection++
+        state.lostAt = 0
     }
 
-    function close(owner: QtObject): void {
-        if (owners.delete(owner) && owners.size === 0) Qt.callLater(restore)
-    }
-
-    function restore(): void {
-        if (owners.size > 0) return
-        const id = previousWindowId
-        previousWindowId = ""
-        const active = TaskService.windowId(TaskService.tasks.activeTask)
-        if (!id || focusChanged || (active && active !== id)) return
-        const index = TaskService.windowIndex(id)
-        if (index.valid) TaskService.tasks.requestActivate(index)
-    }
-
-    Connections {
-        target: TaskService.tasks ?? null
-        function onActiveTaskChanged() {
-            const active = TaskService.windowId(TaskService.tasks.activeTask)
-            if (active && active !== focus.previousWindowId) focus.focusChanged = true
-        }
+    function close(owner): void {
+        const remaining = state.owners.filter(entry => entry !== owner)
+        if (remaining.length === state.owners.length) return
+        state.owners = remaining
+        if (remaining.length || !state.captured || state.focusChanged) return
+        const generation = state.generation
+        state.restorePending = true
+        Qt.callLater(() => {
+            if (generation !== state.generation || state.owners.length) return
+            state.restorePending = false
+            if (!state.captured || state.focusChanged || focus.activeWindowId || focus.activeToplevel) return
+            const index = state.windowId ? TaskService.windowIndex(state.windowId) : null
+            if (index?.valid && WindowCommands.canRestoreFocus(index)) {
+                TaskService.tasks.requestActivate(index)
+            } else if (!state.windowId && state.toplevel && !state.toplevel.minimized
+                    && ToplevelManager.toplevels.values.includes(state.toplevel)) {
+                state.toplevel.activate()
+            }
+        })
     }
 }

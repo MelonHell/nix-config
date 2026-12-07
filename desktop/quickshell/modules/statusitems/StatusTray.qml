@@ -13,7 +13,6 @@ Row {
     property alias overflowButton: overflowButton
     property SystemTrayItem overflowMenuItem
     property bool openingOverflowMenu: false
-    readonly property bool overflowVisible: overflow.visible
     readonly property bool menuVisible: overflowButton.selected
         || Array.from(children).some(child => child instanceof TrayItemButton && child.selected)
     readonly property int cellWidth: overflowButton.implicitWidth
@@ -33,6 +32,7 @@ Row {
                 id: inlineMenu
                 trayHandle: inlineButton.modelData?.menu ?? null
                 onAboutToShow: tray.controller.show(inlineMenu)
+                onOpened: tray.controller.capture(inlineMenu)
                 onClosed: tray.controller.hide(inlineMenu)
                 Component.onDestruction: tray.controller?.hide(inlineMenu)
             }
@@ -65,6 +65,8 @@ Row {
             trayHandle: tray.overflowMenuItem?.hasMenu ? tray.overflowMenuItem.menu : null
             onTrayHandleChanged: if (!trayHandle && visible) close()
             onAboutToShow: tray.controller.show(overflowMenu)
+            onOpened: tray.controller.capture(overflowMenu)
+            Component.onDestruction: tray.controller?.hide(overflowMenu)
             onClosed: Qt.callLater(() => {
                 if (!visible) tray.controller.hide(overflowMenu)
                 if (!visible && !tray.openingOverflowMenu) tray.overflowMenuItem = null

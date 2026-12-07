@@ -1,35 +1,41 @@
 import QtQuick
 import Quickshell.Io
 
-// Long-lived helpers recover independently of the desktop session.
-// The restart delay is 2 s, doubles up to 30 s, and starts over once a run lasted that long.
+// Long-lived helpers should recover independently of the desktop session.
 Process {
     id: helper
     running: true
-
-    readonly property int maxDelay: 30000
-    property int failures: 0
-    // The moment of the last attempt: a binary that cannot start never reports started.
-    property double startedAt: Date.now()
-
-    // A default stderr reader keeps Quickshell from closing the channel and losing helper tracebacks.
+    property int retryDelay: 2000
+    property bool confirmOutput: false
+    property bool healthy: false
     stderr: SplitParser { onRead: line => console.warn(helper.command[0] + ":", line) }
-    onExited: (code, status) => console.warn(helper.command[0], "exited with code", code, "status", status)
-    Component.onCompleted: startedAt = Date.now()
+    onExited: (code, status) => console.warn(command[0], "exited with code", code, "status", status)
+
+    function markHealthy(): void {
+        if (!running || healthy) return
+        healthy = true
+        stable.restart()
+    }
+
     // FailedToStart also changes running, but does not emit exited.
     onRunningChanged: {
-        if (running)
-            return
-        failures = Date.now() - startedAt >= maxDelay ? 1 : failures + 1
-        retry.interval = Math.min(maxDelay, 1000 * 2 ** failures)
-        console.warn(command[0], "stopped, restarting in", retry.interval / 1000, "s")
-        retry.restart()
-    }
-    readonly property Timer retry: Timer {
-        interval: 2000
-        onTriggered: {
-            helper.startedAt = Date.now()
-            helper.running = true
+        if (running) {
+            retry.stop()
+        } else {
+            healthy = false
+            stable.stop()
+            retry.interval = retryDelay
+            retryDelay = Math.min(retryDelay * 2, 60000)
+            console.warn(command[0], "stopped, restarting in", retry.interval / 1000, "s")
+            retry.restart()
         }
+    }
+    onStarted: if (!confirmOutput) markHealthy()
+    readonly property Timer retry: Timer {
+        onTriggered: helper.running = true
+    }
+    readonly property Timer stable: Timer {
+        interval: 60000
+        onTriggered: helper.retryDelay = 2000
     }
 }

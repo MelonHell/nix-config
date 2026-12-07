@@ -15,7 +15,10 @@ Singleton {
         stdout: SplitParser {
             onRead: line => {
                 try {
-                    service.states = JSON.parse(line)
+                    const snapshot = JSON.parse(line)
+                    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot))
+                        throw new Error("expected an object")
+                    service.states = snapshot
                 } catch (error) {
                     console.warn("Dock indicators: invalid helper output", error)
                 }

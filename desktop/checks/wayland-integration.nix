@@ -79,8 +79,7 @@ pkgs.testers.runNixOSTest {
   nodes.machine =
     { lib, pkgs, ... }:
     let
-      appearance = import ../appearance.nix { inherit lib; };
-      sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { inherit appearance; };
+      sequoiaTheme = pkgs.callPackage ../packages/sequoia-theme { };
       smokeBus = "unix:path=%t/sequoia-smoke/bus";
       smokeDisplay = "wayland-sequoia-smoke";
       waitForSocket = pkgs.writeShellScript "sequoia-wait-for-socket" ''
@@ -169,14 +168,10 @@ pkgs.testers.runNixOSTest {
 
       programs.nh.flake = legacyFlake;
       home-manager.sharedModules = [
-        { _module.args.sequoiaAppearance = appearance; }
         inputs.plasma-manager.homeModules.plasma-manager
         (import ../home { inherit sequoiaTheme; })
       ];
-      home-manager.users.${username} = {
-        imports = [ ../../home/session.nix ];
-        home.stateVersion = "26.05";
-      };
+      home-manager.users.${username} = ../../home/session.nix;
       systemd.services.sequoia-test-fixtures = {
         before = [ "home-manager-${username}.service" ];
         after = [

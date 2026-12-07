@@ -1,8 +1,7 @@
 {
-  appearance,
   callPackage,
   fetchurl,
-  kdePackages,
+  appearance ? import ../../appearance.nix { inherit lib; },
   lib,
   python3,
   replaceVars,
@@ -71,12 +70,12 @@ let
     hoverOverlay = state.hover;
     pressedOverlay = state.pressed;
   };
-  palette = writeText "sequoia.colors" (
-    import ./color-schemes/palette.nix {
-      inherit lib colorScheme;
-      colors = lib.mapAttrs (_: colorForKde) colors;
-    }
-  );
+  paletteSettings = import ./color-schemes/palette.nix {
+    inherit colorScheme;
+    colors = lib.mapAttrs (_: colorForKde) colors;
+  };
+  toKConfig = lib.generators.toINI { mkSectionName = lib.id; };
+  palette = writeText "sequoia.colors" (toKConfig paletteSettings);
   regularFont = {
     family = appearance.fonts.text;
     pointSize = appearance.fonts.regularPointSize;
@@ -138,7 +137,7 @@ let
     "${family},${toString pointSize},${toString pixelSize},5,${toString qtWeight},0,0,0,${
       if fixedPitch then "1" else "0"
     },0,0,0,0,0,0,1";
-  fontConfig = lib.generators.toINI { } {
+  fontSettings = {
     General = {
       font = fontToString fonts.general;
       fixed = fontToString fonts.fixedWidth;
@@ -171,8 +170,6 @@ let
   widgetStyle = "kvantum";
   wallpaperMetadata = ./. + "/${scheme.assets.wallpaper.metadata}";
   wallpaperId = (builtins.fromJSON (builtins.readFile wallpaperMetadata)).KPlugin.Id;
-  # Selecting the Global Theme applies these LnF defaults. The user's config still comes from
-  # kde-settings.nix and plasma-manager.
   defaults = replaceVars ./look-and-feel/contents/defaults {
     inherit
       colorScheme
@@ -203,16 +200,10 @@ let
       widgetStyle
       ;
   };
-  kdeglobalsKeys = lib.concatLists (
-    lib.mapAttrsToList (
-      group: keys:
-      lib.mapAttrsToList (
-        key: value:
-        "kwriteconfig6 --file \"$config\" --group ${lib.escapeShellArg group} --key ${lib.escapeShellArg key} ${
-          lib.escapeShellArg (if builtins.isBool value then lib.boolToString value else toString value)
-        }"
-      ) keys
-    ) kdeSettings.system.kdeglobals
+  kdeglobals = writeText "sequoia-kdeglobals" (
+    toKConfig (
+      lib.recursiveUpdate (lib.recursiveUpdate paletteSettings fontSettings) kdeSettings.system.kdeglobals
+    )
   );
   # The session loads the kit core (design/core.list) from its own directory: SDDM, the lock screen
   # and the splash have no Quickshell and no qs.design module.
@@ -231,14 +222,6 @@ let
     install -m644 -t "$out" ${kitSource}/*
     cat ${./session/qmldir} ${writeText "sequoia-kit-qmldir" (lib.concatLines kitQmldir)} > "$out/qmldir"
     ln -s ${wallpaper} "$out/wallpaper.png"
-  '';
-  kdeglobals = runCommand "sequoia-kdeglobals" { nativeBuildInputs = [ kdePackages.kconfig ]; } ''
-    config="$TMPDIR/kdeglobals"
-    install -m644 "${palette}" "$config"
-    printf '\n%s' ${lib.escapeShellArg fontConfig} >> "$config"
-    ${lib.concatStringsSep "\n" kdeglobalsKeys}
-
-    cp "$config" "$out"
   '';
 in
 runCommand "sequoia-theme"

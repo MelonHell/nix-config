@@ -12,6 +12,7 @@ Singleton {
     readonly property bool wifiAvailable: !!wifi && !!Networking.wifiHardwareEnabled
     readonly property bool wifiOn: wifiAvailable && !!Networking.wifiEnabled
     readonly property WifiNetwork wifiNetwork: wifi?.networks.values.find(n => n.connected) ?? null
+    // WifiDevice exposes the scanner switch, but no scan completion signal.
     readonly property bool wifiScanning: scanPeriod.running
     readonly property var connected: devices.find(d => SystemState.primary?.interfaces?.includes(d.name))
         ?? (SystemState.primary === null && devices.filter(d => d.connected).length === 1
@@ -30,7 +31,6 @@ Singleton {
 
     property WifiNetwork pendingNetwork: null
     property WifiNetwork passwordNetwork: null
-    property WifiNetwork confirmNetwork: null
     property bool disconnecting: false
     property bool triedPassword: false
     readonly property string error: operation.error
@@ -46,13 +46,6 @@ Singleton {
             return true;
         operation.error = "";
         passwordNetwork = null;
-        // A stray click on the connected network must not drop the link.
-        if (network.connected && confirmNetwork !== network) {
-            confirmNetwork = network;
-            confirmTimeout.restart();
-            return true;
-        }
-        confirmNetwork = null;
         if (network.connected || network.known || network.security === WifiSecurityType.Open) {
             startOperation(network, "");
         } else if (hasPersonalSecurity(network)) {
@@ -87,7 +80,6 @@ Singleton {
 
     function reset() {
         passwordNetwork = null;
-        confirmNetwork = null;
         finishOperation("");
     }
 
@@ -104,12 +96,6 @@ Singleton {
     Connections {
         target: status.wifi?.networks ?? null
         function onValuesChanged() { Qt.callLater(status.selectedNetworkChanged) }
-    }
-
-    Timer {
-        id: confirmTimeout
-        interval: 4000
-        onTriggered: status.confirmNetwork = null
     }
 
     OperationTracker {
@@ -180,7 +166,6 @@ Singleton {
         }
     }
 
-    // Quickshell exposes no scan-finished signal; NetworkManager normally completes a scan within a few seconds.
     Timer {
         id: scanPeriod
         interval: 5000

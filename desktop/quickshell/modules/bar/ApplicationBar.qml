@@ -6,10 +6,11 @@ import org.kde.plasma.private.sessions
 import qs.design
 import qs.i18n
 import qs.services
+import qs.modules.statusitems
 
 Controls.MenuBar {
     id: bar
-
+    required property StatusPopupController popupController
     signal applicationsRequested()
     background: null
     padding: 0
@@ -21,8 +22,8 @@ Controls.MenuBar {
 
     function beginMenuSession(): void {
         if (menuSession) return
-        PopupFocus.open(bar)
-        PopupFocus.adopt(ApplicationMenu.beginMenu(bar, PopupFocus.previousWindowId))
+        popupController.show(bar)
+        PopupFocus.adopt(ApplicationMenu.beginMenu(bar, PopupFocus.activeWindowId || PopupFocus.previousWindowId))
         menuSession = true
     }
 
@@ -30,7 +31,7 @@ Controls.MenuBar {
         if (menuVisible || !menuSession) return
         menuSession = false
         ApplicationMenu.endMenu(bar)
-        PopupFocus.close(bar)
+        popupController.hide(bar)
     }
 
     function closeMenus(): void {
@@ -53,11 +54,13 @@ Controls.MenuBar {
     onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
     Component.onDestruction: {
         if (menuSession) ApplicationMenu.endMenu(bar)
-        PopupFocus.close(bar)
+        popupController?.hide(bar)
     }
 
     delegate: Controls.MenuBarItem {
         id: heading
+        readonly property bool popupActive: menu?.contentItem?.Window.window?.active ?? false
+        onPopupActiveChanged: if (popupActive) PopupFocus.capture(bar)
         height: bar.height
         hoverEnabled: true
         padding: 0
@@ -79,6 +82,7 @@ Controls.MenuBar {
         Connections {
             target: heading.menu
             function onAboutToShow() { bar.beginMenuSession() }
+            function onOpened() { if (heading.popupActive) PopupFocus.capture(bar) }
         }
         contentItem: Item {
             implicitWidth: Math.ceil(metrics.tightBoundingRect.width)
@@ -119,11 +123,11 @@ Controls.MenuBar {
             onPicked: index => I18n.selectLanguage(I18n.languages[index])
         }
         ShellMenuSeparator {}
-        SessionItem { available: session.canSuspend; text: I18n.strings.sleep; onTriggered: session.suspend() }
-        SessionItem { available: session.canLock; text: I18n.strings.lockScreen; onTriggered: session.lock() }
-        SessionItem { available: session.canLogout; text: I18n.strings.logOut; onTriggered: session.requestLogoutPrompt() }
-        SessionItem { available: session.canReboot; text: I18n.strings.restart; onTriggered: session.requestReboot() }
-        SessionItem { available: session.canShutdown; text: I18n.strings.shutDown; onTriggered: session.requestShutdown() }
+        SessionItem { available: session.canSuspend; text: I18n.strings.sleep; onTriggered: { PopupFocus.forget(); session.suspend() } }
+        SessionItem { available: session.canLock; text: I18n.strings.lockScreen; onTriggered: { PopupFocus.forget(); session.lock() } }
+        SessionItem { available: session.canLogout; text: I18n.strings.logOut; onTriggered: { PopupFocus.forget(); session.requestLogout(SessionManagement.ForcePrompt) } }
+        SessionItem { available: session.canReboot; text: I18n.strings.restart; onTriggered: { PopupFocus.forget(); session.requestReboot(SessionManagement.ForcePrompt) } }
+        SessionItem { available: session.canShutdown; text: I18n.strings.shutDown; onTriggered: { PopupFocus.forget(); session.requestShutdown(SessionManagement.ForcePrompt) } }
     }
     ShellMenu {
         id: current

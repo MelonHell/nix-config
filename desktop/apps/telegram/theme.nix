@@ -1,8 +1,8 @@
 {
-  appearance,
   lib,
   runCommand,
   python3,
+  appearance ? import ../../appearance.nix { inherit lib; },
   ayugram-desktop,
   writeText,
 }:

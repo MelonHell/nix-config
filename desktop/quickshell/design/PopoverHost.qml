@@ -9,5 +9,7 @@ QtObject {
     readonly property int availableWidth: Math.max(1, Math.min(screen?.width ?? 1, panelContent?.width ?? 1) - 2 * edge)
 
     signal popoverShown(QtObject popover)
+    // The popover window is active, so it holds the keyboard.
+    signal popoverActivated(QtObject popover)
     signal popoverHidden(QtObject popover)
 }

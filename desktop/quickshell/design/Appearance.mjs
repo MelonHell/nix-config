@@ -118,6 +118,8 @@ export default {
       "debounce": 120,
       "settle": 80,
       "wheelIdle": 300,
+      "confirm": 4000,
+      "launchBounce": 12000,
       "publish": 60
     },
     "focus": {

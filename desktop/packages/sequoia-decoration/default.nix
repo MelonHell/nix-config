@@ -1,8 +1,8 @@
 {
-  appearance,
   callPackage,
   kdePackages,
   lib,
+  appearance ? import ../../appearance.nix { inherit lib; },
   replaceVars,
 }:
 

@@ -1,21 +1,13 @@
 {
   lib,
   writeShellApplication,
-  coreutils,
-  procps,
-  socat,
+  python3,
   vm,
 }:
 
 writeShellApplication {
   name = "plasma-preview-shot";
-  runtimeInputs = [
-    coreutils
-    procps
-    socat
-  ];
   text = ''
-    vm=${lib.getExe vm}
-  ''
-  + builtins.readFile ./shot.sh;
+    exec ${lib.getExe (python3.withPackages (ps: [ ps.pillow ]))} ${./shot.py} ${lib.getExe vm} "$@"
+  '';
 }

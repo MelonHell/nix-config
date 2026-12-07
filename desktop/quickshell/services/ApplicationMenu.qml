@@ -12,8 +12,7 @@ Singleton {
     property string path
     property int version: 0
     property var headings: []
-    // Last tree per application, shown while the helper loads the new one so the bar does not blink empty.
-    property var cachedHeadings: ({})
+    property bool headingsReady: false
     property QtObject menuOwner: null
     property string menuWindowId: ""
     readonly property bool hasWindow: tasks.activeTask.valid || menuWindowId !== ""
@@ -52,24 +51,17 @@ Singleton {
         if (address === service && object === path) return
         service = address
         path = object
-        headings = cachedHeadings[address + object] ?? []
+        headings = []
+        headingsReady = false
         version++
         watch()
-    }
-    function remember(key, menus) {
-        const cache = cachedHeadings
-        delete cache[key]
-        cache[key] = menus
-        // Windows come and go with their own menu paths; keep only the most recent trees.
-        const keys = Object.keys(cache)
-        if (keys.length > 16) delete cache[keys[0]]
     }
     function watch() {
         if (bridge.running)
             bridge.write(JSON.stringify({op: "watch", service, path, version}) + "\n")
     }
     function action(op, key, generation) {
-        if (bridge.running && generation === version)
+        if (bridge.running && headingsReady && generation === version)
             bridge.write(JSON.stringify({op, id: key, version}) + "\n")
     }
     function entry(key, nodes) {
@@ -100,21 +92,21 @@ Singleton {
         onStarted: active.watch()
         onExited: {
             active.headings = []
-            active.cachedHeadings = ({})
+            active.headingsReady = false
             active.version++
         }
         stdout: SplitParser {
             onRead: line => {
-                let data
                 try {
-                    data = JSON.parse(line)
+                    const data = JSON.parse(line)
+                    if (!data || !Array.isArray(data.menus) || typeof data.ready !== "boolean")
+                        throw new Error("invalid menu snapshot")
+                    if (data.version === active.version) {
+                        active.headingsReady = data.ready
+                        active.headings = data.menus
+                    }
                 } catch (error) {
                     console.warn("Application menu: invalid helper output", error)
-                    return
-                }
-                if (data.version === active.version) {
-                    active.headings = data.menus
-                    active.remember(active.service + active.path, data.menus)
                 }
             }
         }

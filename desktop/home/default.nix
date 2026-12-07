@@ -1,8 +1,8 @@
 { sequoiaTheme }:
-{ lib, sequoiaAppearance, ... }:
+{ ... }:
 
 let
-  themeDir = "${sequoiaTheme.gtkTheme}/share/themes/${sequoiaTheme.gtkTheme.themeName}/gtk-4.0";
+  gtk4UserConfig = "${sequoiaTheme.gtkTheme}/share/sequoia/gtk-4.0";
 in
 {
   programs.plasma = {
@@ -18,20 +18,16 @@ in
       windowDecorations = sequoiaTheme.decoration.windowDecoration;
     };
     kscreenlocker.appearance.wallpaper = toString sequoiaTheme.wallpaper;
-    kwin.borderlessMaximizedWindows = false;
 
+    kwin.borderlessMaximizedWindows = false;
     configFile = sequoiaTheme.kdeSettings.user;
   };
 
-  dconf.settings = sequoiaTheme.gtkDconfSettings;
-
-  # libadwaita ignores gtk-theme-name, so GTK 4 applications read the theme from the user's config.
+  # libadwaita uses its own GTK theme but still loads the user's CSS.
   xdg.configFile = {
-    "gtk-4.0/gtk.css".source = "${themeDir}/gtk.css";
-    # The window button images that gtk.css refers to as buttons/*.svg.
-    "gtk-4.0/buttons".source = "${themeDir}/buttons";
-  }
-  // lib.optionalAttrs sequoiaAppearance.scheme.dark {
-    "gtk-4.0/gtk-dark.css".source = "${themeDir}/gtk-dark.css";
+    "gtk-4.0/gtk.css".source = "${gtk4UserConfig}/gtk.css";
+    "gtk-4.0/buttons".source = "${gtk4UserConfig}/buttons";
   };
+
+  dconf.settings = sequoiaTheme.gtkDconfSettings;
 }

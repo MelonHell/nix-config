@@ -1,7 +1,7 @@
 # Исправления по аудиту
 
 Ветка `feat/claude-shit`, база — `master` 377678a; сверху слияние с изменениями автора (8d9a8ae) и две фазы правок. Каждая группа прошла ревью, `nix flake check --no-update-lock-file` (с проверкой ВМ `wayland-integration`) и сборку `nixosConfigurations.home-pc`. Видимое проверено снимками превью-ВМ без экрана (`nix run .#plasma-preview-shot`). Систему не переключали, пуша нет.
-Отчёты аудита лежат в `docs/audit/`: D — `dock.md`, B — `bar.md`, U — `uikit.md`, P — `patches.md`, R — `research.md`.
+Отчёты аудита (D — `dock.md`, B — `bar.md`, U — `uikit.md`, P — `patches.md`, R — `research.md`) автор убрал из `docs/audit/` при интеграции PR; они остались в [377678a](https://github.com/MelonHell/nix-config/tree/377678a460c5625b8c030133996f3f6434e9bf40/docs/audit).
 
 ## Сделано
 
@@ -26,6 +26,7 @@
 | --- | --- |
 | 8d9a8ae | Слияние 9 коммитов `origin/master` (хост `home-pc`, автозапуск, своя GTK-тема на CSS, генерация Kvantum и палитры KDE, `RecursiveMenu`, `SystemState`, проверка `wayland-integration`). При конфликте взяты наши правки, новое у автора сохранено. |
 | a7d1e99 | Блокеры ревью слияния: строки Wi-Fi не мигают, кнопки-ссылки GTK4 не висят на пропавших ресурсах, синхронизация настроек в `wayland-integration`. |
+| второе слияние | Слияние с `origin/master` (интеграция фазы 1 автором 335b213 и его новые функции: AVM, System76 Scheduler, zswap, Mission Center, фокус верхней панели). Решения автора при приёме фазы 1 приняты поверх наших: `keep-awake.py` вместо `InhibitionControl`, без опции `sequoia.enable`, юниты оболочки и Meta в его виде, GTK4 CSS из пакета темы, `dev-sync` как `nixos/quickshell-assets.sh`, превью-снимки на `shot.py`, `appearance` по умолчанию в пакетах. Структура фазы 2 (`bar`/`controlcenter`/`statusitems`, `ShellPreferences`, `sequoia-shell`, ядро kit) сохранена. |
 
 ### Фаза 2
 

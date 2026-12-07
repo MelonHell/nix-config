@@ -30,7 +30,7 @@ DockTile {
             visible: tile.folder.trash
             enabled: tile.folder.fileCount > 0
             text: I18n.strings.emptyTrashAction
-            onTriggered: emptyTrash.item.open()
+            onTriggered: emptyTrash.item?.open()
         }
         ShellMenuItem {
             visible: tile.folder.removable
@@ -54,7 +54,7 @@ DockTile {
             acceptText: I18n.strings.empty
             rejectText: I18n.strings.cancel
             onAccepted: ApplicationLauncher.run("ktrash6", ["--empty"])
-            DockHold { dock: tile.dock; active: confirmEmpty.visible }
+            DockHold { dock: tile.dock; active: confirmEmpty.visible; heldPopup: confirmEmpty }
         }
     }
     FolderPopup { id: stack; owner: tile; folder: tile.folder }

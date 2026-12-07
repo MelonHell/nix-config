@@ -1,8 +1,5 @@
-# KDE settings as one attrset (file -> group -> key). nixos/appearance.nix writes it to
-# /etc/xdg, home/default.nix to ~/.config through plasma-manager. plasma-manager's
-# workspace.* options still apply the theme, colour scheme, cursor, icons, splash,
-# decoration and widget style at login: stale [Colors:*] groups in the user's kdeglobals
-# would otherwise override the system defaults.
+# Plasma Manager applies the workspace theme at login so existing user colors
+# cannot shadow the system palette.
 {
   appearance,
   colorScheme,
@@ -63,7 +60,7 @@ let
     plasmarc.Theme.name = plasmaStyle;
     kscreenlockerrc = {
       Greeter.WallpaperPlugin = "org.kde.image";
-      "Greeter][Wallpaper][org.kde.image][General".Image = toString wallpaper;
+      "Greeter/Wallpaper/org.kde.image/General".Image = toString wallpaper;
     };
   };
 in

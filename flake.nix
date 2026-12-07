@@ -14,6 +14,10 @@
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -103,6 +107,7 @@
           wayland-integration = import ./desktop/checks/wayland-integration.nix {
             inherit inputs pkgs shellConfig;
           };
+          telegram-theme = pkgs.callPackage ./desktop/apps/telegram/check.nix { };
         };
       formatter.x86_64-linux = pkgs.nixfmt;
     };

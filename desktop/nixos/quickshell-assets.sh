@@ -1,18 +1,17 @@
-# Mirrors a working tree's shell into $live and compiles its shaders; prints "shaders" when one changed.
 source_dir=$1
-live=$2
-mkdir -p "$live"
+output_dir=$2
+mkdir -p "$output_dir"
 
-# In-place writes preserve Quickshell's file watches and deliver notifications for edits through virtiofs.
+# The packaged and live shell use the same module tree. In-place writes preserve
+# Quickshell's file watches and deliver notifications for edits through virtiofs.
 rsync -rt --inplace --modify-window=-1 --delete --prune-empty-dirs --chmod=Du+w,Fu+w \
-  --exclude='.*' --exclude='*~' --exclude='*.frag.qsb*' "$source_dir/" "$live/"
+  --exclude='.*' --exclude='*~' --exclude='*.frag.qsb*' "$source_dir/" "$output_dir/"
 
 shopt -s globstar nullglob
 shaders_changed=false
 failed=false
-for shader in "$live"/**/*.frag; do
+for shader in "$output_dir"/**/*.frag; do
   binary="$shader.qsb"
-  # The checksum of the compiled source sits next to the binary; a source is tried once per edit.
   checksum=$(sha256sum < "$shader")
   if [[ "$(cat "$binary.sha256" 2>/dev/null)" == "$checksum" ]]; then continue; fi
   echo "$checksum" > "$binary.sha256"
@@ -25,10 +24,10 @@ for shader in "$live"/**/*.frag; do
     failed=true
   fi
 done
-for leftover in "$live"/**/*.frag.qsb*; do
-  if [[ ! -f ${leftover%.qsb*} ]]; then
-    rm -f -- "$leftover"
-    shaders_changed=true
+for asset in "$output_dir"/**/*.frag.qsb*; do
+  if [[ ! -f ${asset%.qsb*} ]]; then
+    if [[ "$asset" == *.qsb ]]; then shaders_changed=true; fi
+    rm -- "$asset"
   fi
 done
 if "$shaders_changed"; then echo shaders; fi

@@ -199,7 +199,7 @@ class Devices:
                 return owner, objects, path, volumes
         raise DeviceError("changed")
 
-    async def open(self, owner, objects, drive_id, volume_id, volume):
+    async def mount(self, owner, objects, drive_id, volume_id, volume):
         paths = mount_points(contents(objects, volume, FILESYSTEM))
         if not paths:
             result = await self.call(owner, volume, FILESYSTEM, "Mount", "a{sv}", [{}])
@@ -273,8 +273,8 @@ class Devices:
                 volume_drive, volume = volumes.get(volume_id, (None, None))
                 if volume_drive != drive:
                     raise DeviceError("changed")
-                uri = await self.open(owner, objects, drive_id, volume_id, volume)
-                emit(operation=operation, id=drive_id, status="opened", uri=uri)
+                uri = await self.mount(owner, objects, drive_id, volume_id, volume)
+                emit(operation=operation, id=drive_id, status="mounted", uri=uri)
             else:
                 emit(operation=operation, id=drive_id, status=await self.remove(drive_id))
         except DeviceError as error:

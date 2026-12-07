@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Dialogs as Dialogs
 import Quickshell
 import Quickshell.Wayland
-import org.kde.taskmanager as TaskManager
 import qs.design
 import qs.services
 import qs.i18n
@@ -62,63 +61,82 @@ ShellWindow {
     }
 
     property int openPopups: 0
+    property int fileDragTiles: 0
+    readonly property var workspacePopups: new Set()
+    property var hoveredFocus: null
+    property var keyboardSnapshot: null
     readonly property bool keyboardHere: contentItem.Window.active
-    // The window that was active before the dock took the keyboard. Only a loss that coincides with the dock
-    // getting the keyboard is the dock's doing; a click on the desktop or a switch to an empty desktop is not.
-    property string activeWindow: ""
-    property string lostWindow: ""
-    property bool lostToDock: false
-    property double lostAt: 0
-    property double keyboardAt: 0
-    function forgetLostWindow() { lostWindow = ""; lostToDock = false }
-    function checkLostToDock() {
-        if (!lostWindow || lostToDock || !keyboardHere) return
-        if (Math.abs(lostAt - keyboardAt) <= 1000) { lostToDock = true; restoreFocus.restart() }
-        else forgetLostWindow()
+
+    function rememberPointerFocus(): void {
+        const snapshot = PopupFocus.remember(screen)
+        if (snapshot) hoveredFocus = snapshot
     }
-    property double popupsClosedAt: 0
-    onOpenPopupsChanged: {
-        if (openPopups === 0) popupsClosedAt = Date.now()
-        restoreFocus.restart()
+
+    function trackPopupFocus(): void {
+        if (!keyboardHere || !screen || !workspacePopups.size) return
+        PopupFocus.open(panel, screen, true, hoveredFocus ?? keyboardSnapshot)
+        const previous = PopupFocus.previousWindowId
+        const index = previous ? TaskService.windowIndex(previous) : null
+        const output = ScreenService.screenForWindow(index) ?? ScreenService.activeScreen
+        if (!output || output === screen) PopupFocus.capture(panel)
     }
     onKeyboardHereChanged: {
-        if (keyboardHere) { keyboardAt = Date.now(); checkLostToDock() }
-        restoreFocus.restart()
+        if (keyboardHere) {
+            keyboardSnapshot = PopupFocus.remember(screen) ?? hoveredFocus
+            trackPopupFocus()
+        } else {
+            keyboardSnapshot = null
+            if (!openPopups && !releaseFocus.running) PopupFocus.close(panel)
+        }
     }
-    Connections {
-        target: TaskService.tasks
-        function onActiveTaskChanged() {
-            const id = TaskService.windowId(TaskService.tasks.activeTask)
-            if (id) {
-                panel.activeWindow = id
-                panel.forgetLostWindow()
-            } else if (panel.activeWindow) {
-                panel.lostWindow = panel.activeWindow
-                panel.lostAt = Date.now()
-                panel.activeWindow = ""
-                panel.checkLostToDock()
-            }
+    onOpenPopupsChanged: {
+        if (openPopups > 0) {
+            releaseFocus.stop()
+            trackPopupFocus()
+        } else {
+            releaseFocus.restart()
         }
     }
     Timer {
-        id: restoreFocus
+        id: releaseFocus
         interval: Theme.delay.debounce
-        onTriggered: {
-            if (!panel.lostToDock || panel.openPopups > 0) return
-            // After a menu closes the keyboard may come back to the dock late: keep the window for a while.
-            if (!panel.keyboardHere && Date.now() - panel.popupsClosedAt < 1000) { restoreFocus.restart(); return }
-            const tasks = TaskService.tasks
-            const index = TaskService.windowIndex(panel.lostWindow)
-            const roles = TaskManager.AbstractTasksModel
-            // A window hidden from the menu stays hidden; another desktop or activity is not worth a switch.
-            const restorable = panel.keyboardHere && !tasks.activeTask.valid && index.valid
-                && !tasks.data(index, roles.IsMinimized) && WindowCommands.isCurrent(index)
-            panel.forgetLostWindow()
-            if (restorable) tasks.requestActivate(index)
-        }
+        onTriggered: PopupFocus.close(panel)
     }
+    Component.onDestruction: PopupFocus.close(panel)
+
+    function closeWorkspacePopups(): void {
+        hoveredFocus = null
+        keyboardSnapshot = null
+        for (const item of layoutItems) {
+            if (item instanceof DockTile) item.cancelPreviewDelay()
+        }
+        for (const holder of Array.from(workspacePopups)) {
+            const popup = holder.heldPopup
+            if (popup?.dismiss) popup.dismiss()
+            else popup?.close()
+        }
+        releaseFocus.stop()
+        PopupFocus.close(panel)
+    }
+
+    Connections {
+        target: WindowCommands
+        function onCurrentDesktopChanged() { panel.closeWorkspacePopups() }
+        function onCurrentActivityChanged() { panel.closeWorkspacePopups() }
+    }
+    Connections {
+        target: PopupFocus
+        function onActiveWindowIdChanged() { if (hover.hovered) panel.rememberPointerFocus() }
+        function onActiveToplevelChanged() { if (hover.hovered) panel.rememberPointerFocus() }
+    }
+
     readonly property bool hidden: autoHide.hidden
-    function hold(change) { openPopups = Math.max(0, openPopups + change) }
+    function hold(change, holder) {
+        if (change > 0 && holder.heldPopup) workspacePopups.add(holder)
+        if (change < 0) workspacePopups.delete(holder)
+        if (holder.fileDrag) fileDragTiles = Math.max(0, fileDragTiles + change)
+        else openPopups = Math.max(0, openPopups + change)
+    }
     function configure() { settings.popup(plate, (plate.width - settings.implicitWidth) / 2, -settings.implicitHeight - 4) }
     function chooseFolder() { foldersDialog.open() }
     function moveTask(from, sceneX) {
@@ -141,7 +159,7 @@ ShellWindow {
     exclusiveZone: ShellPreferences.hideMode === ShellPreferences.AlwaysVisible ? shelfDepth : 0
     namespace: "sequoia-dock"
     // KWin refuses the popup grab of a menu unless this surface can take the keyboard (None and a switch to OnDemand on open both lose the menu).
-    // A click therefore deactivates the focused window; restoreFocus gives it back after the popups close.
+    // A click therefore deactivates the focused window; PopupFocus gives it back after the popups close.
     keyboardFocus: WlrKeyboardFocus.OnDemand
     mask: Region { item: hitArea }
     BackgroundEffect.blurRegion: plate.blurRegion
@@ -152,7 +170,7 @@ ShellWindow {
         alwaysHide: ShellPreferences.hideMode === ShellPreferences.AutoHide
         // Wayland sends no pointer motion during a drag, so a dragged file is what reveals a hidden dock.
         hovered: hover.hovered || fileDrag.containsDrag
-        held: panel.openPopups > 0
+        held: panel.openPopups > 0 || panel.fileDragTiles > 0
         // Use the resting width so magnification cannot change what counts as overlap.
         screenRegion: {
             const screen = panel.screen
@@ -172,8 +190,12 @@ ShellWindow {
         DropArea {
             id: fileDrag
             anchors.fill: parent
-            onEntered: event => { event.accepted = event.hasUrls }
-            // Nothing happens on the bare plate, so the source must not be told the file was taken.
+            // Track URL drags at the edge without advertising an accepted action on the background.
+            onEntered: event => {
+                event.accepted = event.hasUrls
+                event.action = Qt.IgnoreAction
+            }
+            onPositionChanged: event => { event.accepted = false }
             onDropped: event => { event.accepted = false }
         }
     }
@@ -181,8 +203,15 @@ ShellWindow {
         id: hover
         parent: panel.contentItem
         blocking: false
-        onPointChanged: if (hovered) panel.pointerX = point.position.x
-        onHoveredChanged: if (hovered) panel.pointerX = point.position.x
+        onPointChanged: if (hovered && !panel.openPopups) panel.pointerX = point.position.x
+        onHoveredChanged: {
+            if (hovered) {
+                panel.rememberPointerFocus()
+                if (!panel.openPopups) panel.pointerX = point.position.x
+            } else {
+                panel.hoveredFocus = null
+            }
+        }
     }
     Item {
         id: shelf
@@ -219,7 +248,7 @@ ShellWindow {
                 DockTile {
                     dock: panel; title: I18n.strings.applications
                     icon: "view-app-grid"; menu: settings
-                    onActivated: { panel.forgetLostWindow(); panel.applicationsRequested() }
+                    onActivated: panel.applicationsRequested()
                 }
                 Repeater {
                     id: taskItems
@@ -266,7 +295,7 @@ ShellWindow {
         anchorX: iconPosition.x
         y: Math.round(iconPosition.y - height - gap)
     }
-    DockHold { dock: panel; active: foldersDialog.visible }
+    DockHold { dock: panel; active: foldersDialog.visible; heldPopup: foldersDialog }
     Dialogs.FolderDialog {
         id: foldersDialog
         title: I18n.strings.addFolderTitle

@@ -12,26 +12,19 @@ StatusPopover {
     readonly property var feed: NotificationService.history
     readonly property bool hasHistory: history.count > 0
     // The list's content height is an estimate that shifts while scrolling; the window keeps its size until the scroll stops.
-    property real fitContentHeight: 0
+    property real heldHeight: 0
+    readonly property real preferredHeight: hasHistory ? Math.max(75, history.contentHeight) + 35 : 76
     readonly property real heightLimit: Math.max(1, (targetScreen?.height ?? 720) - Theme.metrics.menuBarHeight - 80)
 
     chrome: false
     closeOnOpener: false
     preferredWidth: Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset
-    height: Math.min(heightLimit, hasHistory ? Math.max(75, fitContentHeight) + 35 : 76) + topPadding + bottomPadding
+    height: Math.min(heightLimit, heldHeight || preferredHeight) + topPadding + bottomPadding
 
-    onAboutToShow: NotificationCenterState.activeCenter = center
+    onAboutToShow: NotificationService.openCenter(center)
     onAboutToHide: releaseCenter()
     onTargetScreenChanged: if (!targetScreen) close()
     Component.onDestruction: releaseCenter()
-
-    Binding {
-        target: center
-        property: "fitContentHeight"
-        value: history.contentHeight
-        when: !history.moving
-        restoreMode: Binding.RestoreNone
-    }
 
     function releaseCenter() {
         if (NotificationCenterState.activeCenter === center) NotificationCenterState.activeCenter = null
@@ -59,6 +52,9 @@ StatusPopover {
             visible: center.hasHistory
             model: center.visible ? center.feed : null
             clip: true
+            onMovementStarted: center.heldHeight = center.height - center.topPadding - center.bottomPadding
+            onMovementEnded: center.heldHeight = 0
+            onVisibleChanged: if (!visible) center.heldHeight = 0
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             cacheBuffer: 360

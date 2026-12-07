@@ -1,6 +1,5 @@
 { apple-fonts, sequoiaTheme }:
 {
-  config,
   lib,
   pkgs,
   sequoiaAppearance,
@@ -8,7 +7,14 @@
 }:
 
 let
-  appearance = sequoiaAppearance;
+  kvantumThemes = pkgs.buildEnv {
+    name = "sequoia-kvantum-themes";
+    paths = [
+      pkgs.qt6Packages.qtstyleplugin-kvantum
+      sequoiaTheme
+    ];
+    pathsToLink = [ "/share/Kvantum" ];
+  };
   loginScreen = pkgs.callPackage ../packages/sequoia-sddm {
     inherit (sequoiaTheme) sessionArtwork;
   };
@@ -26,59 +32,59 @@ let
       '';
 in
 {
-  config = lib.mkIf config.sequoia.enable {
-    fonts = {
-      packages = with apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
-        sf-pro
-        sf-mono
-        appleColorEmoji
-      ];
-      fontconfig.defaultFonts = {
-        sansSerif = lib.mkBefore [ sequoiaTheme.fonts.general.family ];
-        monospace = lib.mkBefore [ sequoiaTheme.fonts.fixedWidth.family ];
-        emoji = lib.mkBefore [
-          "Apple Color Emoji"
-          "Noto Color Emoji"
-        ];
-      };
-    };
-
-    environment.systemPackages = [
-      sequoiaTheme
-      sequoiaTheme.decoration
-      sequoiaTheme.gtkTheme
-      loginScreen
-      pkgs.kdePackages.plasma-nm
-      pkgs.apple-cursor
-      pkgs.qt6Packages.qtstyleplugin-kvantum
-      (pkgs.callPackage ../packages/kde-rounded-corners { })
-      (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
+  fonts = {
+    packages = with apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}; [
+      sf-pro
+      sf-mono
+      appleColorEmoji
     ];
-
-    services.displayManager.sddm = {
-      theme = loginScreen.themeName;
-      extraPackages = [ pkgs.kdePackages.plasma-nm ];
-      settings.Theme = {
-        CursorTheme = sequoiaTheme.cursorTheme;
-        CursorSize = appearance.metrics.cursorSize;
-      };
+    fontconfig.defaultFonts = {
+      sansSerif = lib.mkBefore [ sequoiaTheme.fonts.general.family ];
+      monospace = lib.mkBefore [ sequoiaTheme.fonts.fixedWidth.family ];
+      emoji = lib.mkBefore [
+        "Apple Color Emoji"
+        "Noto Color Emoji"
+      ];
     };
-
-    programs.dconf.profiles.user.databases = [ { settings = sequoiaTheme.gtkDconfSettings; } ];
-
-    environment.etc =
-      lib.mapAttrs' (
-        file: groups:
-        lib.nameValuePair "xdg/${file}" {
-          # kscreenlockerrc nests groups as [A][B], which the default section escaping would break.
-          text = lib.generators.toINI { mkSectionName = name: name; } groups;
-        }
-      ) (removeAttrs sequoiaTheme.kdeSettings.system [ "kdeglobals" ])
-      // {
-        # The generated file also carries the palette and fonts.
-        "xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
-        # The patched Plasma lock screen links its artwork from here.
-        "sequoia/session".source = sequoiaTheme.sessionArtwork;
-      };
   };
+
+  environment.systemPackages = [
+    sequoiaTheme
+    sequoiaTheme.decoration
+    sequoiaTheme.gtkTheme
+    loginScreen
+    pkgs.kdePackages.plasma-nm
+    pkgs.apple-cursor
+    # Qt5 looks in the plugin’s share directory, which this package links to qt6Kvantum.
+    (pkgs.libsForQt5.qtstyleplugin-kvantum.override { qt6Kvantum = kvantumThemes; })
+    pkgs.qt6Packages.qtstyleplugin-kvantum
+    (pkgs.callPackage ../packages/kde-rounded-corners { })
+    (pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; })
+  ];
+
+  services.displayManager.sddm = {
+    theme = loginScreen.themeName;
+    extraPackages = [ pkgs.kdePackages.plasma-nm ];
+    settings.Theme = {
+      CursorTheme = sequoiaTheme.cursorTheme;
+      CursorSize = sequoiaAppearance.metrics.cursorSize;
+    };
+  };
+
+  environment.etc =
+    lib.mapAttrs' (
+      file: settings:
+      lib.nameValuePair "xdg/${file}" {
+        text = lib.generators.toINI {
+          # KConfig writes nested groups as adjacent bracket pairs.
+          mkSectionName = lib.replaceStrings [ "/" ] [ "][" ];
+        } settings;
+      }
+    ) (builtins.removeAttrs sequoiaTheme.kdeSettings.system [ "kdeglobals" ])
+    // {
+      "xdg/kdeglobals".source = sequoiaTheme.kdeglobals;
+      # The patched Plasma lock screen links its artwork from here.
+      "sequoia/session".source = sequoiaTheme.sessionArtwork;
+    };
+  programs.dconf.profiles.user.databases = [ { settings = sequoiaTheme.gtkDconfSettings; } ];
 }

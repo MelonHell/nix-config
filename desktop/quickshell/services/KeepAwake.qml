@@ -2,52 +2,60 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import org.kde.plasma.private.batterymonitor
+import Quickshell.Io
 
-// PowerDevil's own inhibition: it holds the sleep and screen-saver inhibitors on the shell's D-Bus connection.
 Singleton {
-    id: keepAwake
-
-    readonly property bool active: control.isManuallyInhibited
-    readonly property bool failed: control.isManuallyInhibitedError
-    // A second request before PowerDevil answers would leave the first inhibitor held with the tile off.
-    property bool waiting: false
+    readonly property bool active: state.acquired && lease.running
+    readonly property bool pending: state.requested ? !active : lease.running
+    readonly property bool failed: state.failed
 
     function toggle(reason: string): void {
-        if (waiting)
+        if (pending)
             return
-        waiting = true
-        settle.restart()
-        control.isManuallyInhibitedError = false
-        if (active) control.uninhibit()
-        else control.inhibit(reason)
+
+        errorReset.stop()
+        state.failed = false
+        lease.command = ["shell-keep-awake", reason]
+        state.requested = !active
+        lease.running = state.requested
     }
 
-    onActiveChanged: waiting = false
-    onFailedChanged: {
-        if (!failed)
-            return
-        waiting = false
-        // The cause may be gone by now; show a retry only for a while.
-        forget.restart()
-    }
+    QtObject {
+        id: state
 
-    // The plugin reports nothing if PowerDevil never answers.
-    Timer {
-        id: settle
-        interval: 5000
-        onTriggered: keepAwake.waiting = false
+        property bool requested: false
+        property bool acquired: false
+        property bool failed: false
     }
 
     Timer {
-        id: forget
+        id: errorReset
         interval: 10000
-        onTriggered: control.isManuallyInhibitedError = false
+        onTriggered: state.failed = false
     }
 
-    InhibitionControl {
-        id: control
-        // The shell shows its own state; Plasma's OSD would duplicate it.
-        isSilent: true
+    Process {
+        id: lease
+
+        // FailedToStart emits runningChanged without emitting exited.
+        onRunningChanged: {
+            if (running)
+                return
+
+            state.acquired = false
+            state.failed = state.requested
+            state.requested = false
+            if (state.failed) errorReset.restart()
+        }
+
+        stdout: SplitParser {
+            onRead: line => {
+                if (line === "active" && state.requested && lease.running)
+                    state.acquired = true
+            }
+        }
+        stderr: SplitParser {
+            onRead: line => console.warn(line)
+        }
     }
 }

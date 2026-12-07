@@ -26,8 +26,6 @@ extern "C" {
 
 namespace
 {
-// The shell unit's PATH does not guarantee these are installed, so Nix passes their store paths in
-// (as UTF-8 literals, which keeps them runtime references of the plugin).
 QString toolPath(const QString &program)
 {
     static const QHash<QString, QString> tools{
@@ -87,16 +85,16 @@ void ApplicationLauncher::run(const QString &program, const QStringList &argumen
     startJob(new KIO::CommandLauncherJob(toolPath(program), arguments), program);
 }
 
-void ApplicationLauncher::open(const QUrl &url)
+void ApplicationLauncher::open(const QUrl &url, const QString &requestId)
 {
     const auto target = url.isRelative() ? QUrl::fromLocalFile(url.toString()) : url;
     auto *job = new KIO::OpenUrlJob(target);
     job->setRunExecutables(false);
-    connect(job, &KJob::result, this, [this, url](KJob *finished) {
-        if (finished->error()) {
-            Q_EMIT openFailed(url, finished->errorString());
-        }
-    });
+    if (!requestId.isEmpty()) {
+        connect(job, &KJob::result, this, [this, requestId](KJob *finished) {
+            Q_EMIT openFinished(requestId, !finished->error(), finished->errorString());
+        });
+    }
     startJob(job, target.toDisplayString());
 }
 

@@ -27,7 +27,10 @@ Controls.Popup {
     padding: chrome ? 12 : 0
     margins: host?.edge ?? 4
     width: Math.min(preferredWidth, host?.availableWidth ?? preferredWidth)
-    height: scrollable ? Math.min(scroll.bodyImplicitHeight, maxContentHeight) + topPadding + bottomPadding : implicitHeight
+    // A scrollable body also stays inside the screen below the menu bar.
+    height: scrollable ? Math.min(scroll.bodyImplicitHeight, Math.max(1, Math.min(maxContentHeight,
+        (host?.screen?.height ?? 480) - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8)))
+        + topPadding + bottomPadding : implicitHeight
     contentItem: scrollable ? scroll : null
     // Qt Wayland positions Popup.Window from the native anchor rectangle.
     parent: nativeAnchor
@@ -68,7 +71,14 @@ Controls.Popup {
         }
     }
 
+    function resetScroll(): void {
+        if (scrollable) scroll.contentItem.contentY = 0
+    }
+
+    readonly property bool keyboardActive: contentItem?.Window.window?.active ?? false
+    onKeyboardActiveChanged: if (keyboardActive) host?.popoverActivated(popup)
     onAboutToShow: host?.popoverShown(popup)
+    onOpened: host?.popoverActivated(popup)
     onClosed: host?.popoverHidden(popup)
     Component.onDestruction: host?.popoverHidden(popup)
 }

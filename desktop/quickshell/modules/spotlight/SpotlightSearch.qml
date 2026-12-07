@@ -14,7 +14,6 @@ Scope {
     readonly property string trimmedQuery: active ? query.trim() : ""
     readonly property string spotlightQuery: applicationsOnly ? "" : trimmedQuery
     readonly property bool searching: calculator.searching || files.searching
-    // Deriving the list while Spotlight is hidden would sort every desktop entry on each change.
     readonly property var applications: !active ? [] : DesktopEntries.applications.values
         .filter(app => !app.noDisplay)
         .map(app => ({
@@ -35,9 +34,8 @@ Scope {
         return [Qt.DisplayRole, Qt.DecorationRole, roles.AppName, roles.IsGroupParent, roles.IsWindow, roles.WinIdList]
     }
 
-    // The runner is silent when indexing is off. Only the config flag is read, not the daemon state.
-    readonly property bool filesAvailable: !balooConfig.loaded || !/^Indexing-Enabled=false$/m.test(balooConfig.text())
-
+    readonly property bool fileIndexingDisabled: balooConfig.loaded
+        && /^[ \t]*Indexing-Enabled[ \t]*=[ \t]*false[ \t]*\r?$/mi.test(balooConfig.text())
     FileView {
         id: balooConfig
         path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/baloofilerc"
@@ -46,28 +44,21 @@ Scope {
         onFileChanged: reload()
     }
 
-    // The same physical keys on the Latin and Cyrillic layouts, in matching order.
     readonly property string latinKeys: "qwertyuiop[]asdfghjkl;'zxcvbnm,.`"
     readonly property string cyrillicKeys: "йцукенгшщзхъфывапролджэячсмитьбюё"
 
     function otherLayout(text) {
         let swapped = ""
-        for (const ch of text) {
-            const latin = latinKeys.indexOf(ch)
-            const cyrillic = cyrillicKeys.indexOf(ch)
-            swapped += latin >= 0 ? cyrillicKeys[latin] : cyrillic >= 0 ? latinKeys[cyrillic] : ch
+        for (const key of text) {
+            const latin = latinKeys.indexOf(key)
+            const cyrillic = cyrillicKeys.indexOf(key)
+            swapped += latin >= 0 ? cyrillicKeys[latin] : cyrillic >= 0 ? latinKeys[cyrillic] : key
         }
         return swapped
     }
 
-    // Best score over the typed text and the same keys on the other layout; the retyped text ranks lower.
     function bestScore(terms, score) {
-        let best = 0
-        terms.forEach((term, i) => {
-            const value = score(term, term.split(" "))
-            if (value) best = Math.max(best, i ? value - 5 : value)
-        })
-        return best
+        return Math.max(0, ...terms.map(({text, words}, index) => score(text, words) - index * 5))
     }
 
     SpotlightRunner {
@@ -80,7 +71,7 @@ Scope {
 
     SpotlightRunner {
         id: files
-        request: search.spotlightQuery
+        request: search.fileIndexingDisabled ? "" : search.spotlightQuery
         runnerId: "baloosearch"
         kind: "file"
         limit: 8
@@ -103,14 +94,15 @@ Scope {
 
         const term = trimmedQuery.toLocaleLowerCase().replace(/\s+/g, " ")
         const words = term.split(" ")
-        const terms = [term, otherLayout(term)]
-        if (terms[1] === term) terms.pop()
+        const alternate = otherLayout(term)
+        const terms = [{text: term, words}]
+        if (alternate !== term) terms.push({text: alternate, words: alternate.split(" ")})
         const ranked = []
         for (const app of applications) {
-            const metadata = app.keywords.join(" ").toLocaleLowerCase()
+            const metadata = term.length >= 2 ? app.keywords.join(" ").toLocaleLowerCase() : ""
+            const title = app.title.toLocaleLowerCase()
             const score = bestScore(terms, (text, parts) => titleScore(app.title, text, parts)
-                // One letter matches nearly every comment and keyword.
-                || (text.length >= 2 && parts.every(word => metadata.includes(word) || app.title.toLocaleLowerCase().includes(word)) ? 48 : 0))
+                || (metadata && parts.every(word => metadata.includes(word) || title.includes(word)) ? 48 : 0))
             if (score) ranked.push({ result: app, score })
         }
         if (!applicationsOnly) {

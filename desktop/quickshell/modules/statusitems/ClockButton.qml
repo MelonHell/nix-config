@@ -11,7 +11,8 @@ PopoverButton {
     autoToggle: false
     signal popupClosedByPointer()
     readonly property var language: Qt.locale(I18n.language)
-    text: language.toString(SystemStatus.clock.date, "ddd d MMM") + "  " + language.toString(SystemStatus.clock.date, language.timeFormat(Locale.ShortFormat))
+    text: language.toString(SystemStatus.clock.date, "ddd d MMM") + "  "
+        + language.toString(SystemStatus.clock.date, language.timeFormat(Locale.ShortFormat))
     Accessible.name: text + ", " + I18n.strings.notificationCenter
     Accessible.description: I18n.strings.clockCalendarHint
     selected: notificationCenter.visible || calendar.visible

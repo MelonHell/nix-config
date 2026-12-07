@@ -5,11 +5,11 @@
 ## Куда вносить изменения
 
 - `flake.nix` связывает входы, NixOS-модули и Home Manager. Версии входов закреплены в `flake.lock`.
-- `hosts/home-pc/` содержит точку входа хоста, настройки оборудования, дисков, загрузки и SSH. В `home.nix` лежат настройки Home Manager для хоста: `stateVersion` и правило тени ChatGPT. Хост подключает `system/`, `home/` и overlay из `packages/`.
-- `system/` содержит общие службы и системные программы. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`. Модули `system/` не пишут в `home-manager.users.*`: пользовательское уходит в `home/`.
+- `hosts/home-pc/` содержит точку входа хоста, настройки оборудования, дисков, звука, загрузки и SSH, путь flake для nh.
+- `system/` содержит общие службы и системные программы. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
 - `home/default.nix` подключает настройки пользователя. Сеанс Plasma и автозапуск описаны в `home/session.nix`, интеграция Home Manager с NixOS — в `home/nixos.nix`.
-- `desktop/` содержит оболочку Sequoia. Хост и тестовая ВМ подключают её через `nixosModules.sequoia`. Данные оформления из `desktop/appearance.nix` вычисляются один раз в `desktop/theme.nix`: модули получают их аргументом `sequoiaAppearance`, пакеты — аргументом `appearance`. QML находится в `desktop/quickshell/`, темы и патчи оформления в `desktop/packages/`. Системные модули и настройки Home Manager лежат в `desktop/nixos/` и `desktop/home/`. Значения KDE (kwinrc, kvantum, gtk и др.) перечислены один раз в `desktop/kde-settings.nix`: из них собираются и `/etc/xdg`, и `programs.plasma.configFile`. [Подключение и разработка оболочки](desktop/README.md)
-- `packages/` соответствует `common/packages/`. Здесь сборка и патчи отдельных приложений. `packages/default.nix` — overlay (`overlays.default`), он добавляет их в `pkgs` хоста, а `packages.x86_64-linux` во flake отдаёт те же пакеты. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
+- `desktop/` содержит оболочку Sequoia. Хост и тестовая ВМ подключают её через `nixosModules.sequoia`. QML находится в `desktop/quickshell/`, темы и патчи оформления в `desktop/packages/`. Системные модули и настройки Home Manager лежат в `desktop/nixos/` и `desktop/home/`, общие значения KDE — в `desktop/kde-settings.nix`. [Подключение и разработка оболочки](desktop/README.md)
+- `packages/` соответствует `common/packages/`. Здесь сборки и патчи приложений. `packages/default.nix` задаёт overlay. Flake экспортирует эти пакеты из набора `home-pc`. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
 
 ## Как выбирать решение
 

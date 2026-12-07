@@ -8,7 +8,7 @@ PopupWindow {
     required property DockTile owner
     readonly property ShellScreen ownerScreen: owner?.dock?.screen ?? null
     anchor.item: owner
-    DockHold { dock: popup.owner.dock; active: popup.visible }
+    DockHold { dock: popup.owner.dock; active: popup.visible; heldPopup: popup }
     anchor.edges: Edges.Top
     anchor.gravity: Edges.Top
     anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.SlideY

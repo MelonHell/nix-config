@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import org.kde.taskmanager as TaskManager
 
 Singleton {
@@ -9,9 +10,17 @@ Singleton {
     readonly property var connectedScreens: Quickshell.screens.filter(screen => screen.name && screen.width > 0 && screen.height > 0)
     property rect activeTaskScreenGeometry
     readonly property ShellScreen activeScreen: {
-        const geometry = activeTaskScreenGeometry
-        return connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
-            && screen.width === geometry.width && screen.height === geometry.height) ?? null
+        return screenForGeometry(activeTaskScreenGeometry)
+            ?? ToplevelManager.activeToplevel?.screens.find(screen => connectedScreens.includes(screen)) ?? null
+    }
+
+    function screenForGeometry(geometry): ShellScreen {
+        return geometry ? connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
+            && screen.width === geometry.width && screen.height === geometry.height) ?? null : null
+    }
+
+    function screenForWindow(index): ShellScreen {
+        return index?.valid ? screenForGeometry(TaskService.tasks.data(index, TaskManager.AbstractTasksModel.ScreenGeometry)) : null
     }
 
     function updateActiveTaskScreenGeometry() {

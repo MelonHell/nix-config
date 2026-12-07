@@ -1,7 +1,10 @@
 { lib, pkgs, ... }:
 
+let
+  inherit (pkgs) sunbird;
+in
 {
-  home.packages = [ pkgs.sunbird ];
+  home.packages = [ sunbird ];
   # Sunbird enables autostart only for a launcher installed at this path.
-  xdg.dataFile."sunbird/sunbird".source = lib.getExe pkgs.sunbird;
+  xdg.dataFile."sunbird/sunbird".source = lib.getExe sunbird;
 }

@@ -1,4 +1,8 @@
-{ pkgs, inputs, ... }:
+{
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
@@ -24,6 +28,7 @@ in
     discord
     discord-phoenix
     gh
+    mission-center
     openwhispr
     photocraft-app
     prismlauncher

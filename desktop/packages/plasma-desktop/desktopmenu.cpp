@@ -9,7 +9,6 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
-#include <QStandardPaths>
 
 class DesktopMenuQml
 {
@@ -42,9 +41,8 @@ bool DesktopMenu::open(QMenu *menu, QQuickItem *parent, const QPoint &globalPos)
     if (!parent || !parent->window() || menu->isEmpty())
         return false;
 
-    const QString entry = QStringLiteral("modules/desktop/PlasmaMenu.qml");
-    const QString path = QFileInfo(QStandardPaths::locate(
-        QStandardPaths::GenericConfigLocation, QStringLiteral("quickshell/sequoia-shell/") + entry)).canonicalFilePath();
+    const QString path = QFileInfo(
+        QStringLiteral("/etc/xdg/quickshell/sequoia-shell/modules/desktop/PlasmaMenu.qml")).canonicalFilePath();
     if (path.isEmpty())
         return false;
 

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import qs.design
 import qs.i18n
+import qs.services
 import org.kde.taskmanager as TaskManager
 import qs.services
 import qs.settings
@@ -29,6 +30,7 @@ DockPopup {
         // An application's rows can move between opening the preview and clicking a card.
         const window = windowRows().find(row => row.uuid === uuid)
         if (!window) return
+        if (!closeWindow) PopupFocus.forget()
         close()
         if (closeWindow) taskTile.tasks.requestClose(window.index)
         else taskTile.tasks.requestActivate(window.index)

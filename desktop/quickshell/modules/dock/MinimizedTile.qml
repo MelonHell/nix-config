@@ -15,8 +15,7 @@ DockTile {
             uuid: String(mini.model.WinIdList?.[0] || "")
             icon: mini.icon
             emblem: true
-            // Every stream is a running screencast in KWin; keep one only while its picture can be seen.
-            capture: ShellPreferences.minimizedThumbnails && mini.dock.tileInView(mini) && !mini.dock.hidden
+            capture: ShellPreferences.minimizedThumbnails && mini.dock.tileInView(mini)
         }
     }
     onActivated: minimized.requestActivate(minimized.makeModelIndex(index))

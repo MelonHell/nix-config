@@ -40,6 +40,8 @@ Singleton {
     ServiceProcess {
         id: monitor
         command: ["pw-dump", "--monitor", "--no-colors"]
+        confirmOutput: true
+
         stdout: SplitParser {
             // JSON strings escape newlines and nested arrays are indented.
             // Only a complete top-level monitor batch ends with this delimiter.
@@ -49,10 +51,9 @@ Singleton {
                     return
                 try {
                     if (graph.update(JSON.parse(batch + "\n]"))) activity.refreshDetails()
-                    monitor.failures = 0
+                    monitor.markHealthy()
                 } catch (error) {
                     console.warn("Capture activity: invalid PipeWire monitor batch", error)
-                    // The restart resyncs from a full dump; ServiceProcess backs off if this repeats.
                     monitor.running = false
                 }
             }

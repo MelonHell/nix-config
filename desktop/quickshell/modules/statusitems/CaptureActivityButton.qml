@@ -13,19 +13,19 @@ PopoverButton {
         { symbol: "screenCapture", text: I18n.strings.captureScreen, names: CaptureActivity.details.screen }
     ].filter(capture => capture.names.length > 0)
 
-    text: captures.map(capture => capture.text).join(", ")
+    // The button keeps its widest icon row while the popover is open, so the popover does not slide as captures end.
+    property real heldIconWidth: 0
+
+    text: captures.length ? captures.map(capture => capture.text).join(", ") : I18n.strings.captureEnded
     visible: CaptureActivity.active || selected
 
-    // The button keeps its widest width while the popover is open, so the popover does not slide as captures end.
-    property real heldWidth: 0
-
     contentItem: Item {
-        implicitWidth: button.selected ? Math.max(icons.implicitWidth, button.heldWidth) : icons.implicitWidth
+        implicitWidth: Math.max(button.heldIconWidth, icons.implicitWidth)
         Row {
             id: icons
             anchors.centerIn: parent
             spacing: 4
-            onImplicitWidthChanged: if (button.selected) button.heldWidth = Math.max(button.heldWidth, implicitWidth)
+            onImplicitWidthChanged: if (button.selected) button.heldIconWidth = Math.max(button.heldIconWidth, implicitWidth)
 
             Repeater {
                 model: button.captures
@@ -40,7 +40,8 @@ PopoverButton {
     popover: StatusPopover {
         id: popup
         preferredWidth: 264
-        onAboutToShow: button.heldWidth = icons.implicitWidth
+        onAboutToShow: button.heldIconWidth = icons.implicitWidth
+        onClosed: button.heldIconWidth = 0
 
         contentItem: ColumnLayout {
             spacing: 8

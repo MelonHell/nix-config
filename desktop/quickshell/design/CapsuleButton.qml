@@ -6,6 +6,7 @@ Controls.Button {
     id: button
     property bool round
     property string symbol
+    opacity: enabled ? 1 : 0.5
     readonly property int controlHeight: 24
     readonly property int sidePadding: 11
     readonly property int verticalInset: 3
@@ -24,7 +25,6 @@ Controls.Button {
             anchors.centerIn: parent
             visible: !!button.symbol
             symbol: button.symbol
-            opacity: button.enabled ? 1 : 0.5
         }
         Text {
             id: label

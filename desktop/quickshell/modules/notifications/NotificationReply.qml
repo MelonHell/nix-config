@@ -11,8 +11,10 @@ RowLayout {
     // The send button may take only part of the row so that the field keeps its width.
     property real submitMaxWidth: Infinity
     readonly property string draft: field.text.trim()
+    property alias text: field.text
 
     signal submitted(string text)
+    signal edited(string text)
     signal cancelled()
 
     spacing: 5
@@ -29,6 +31,7 @@ RowLayout {
         Layout.minimumWidth: 36
         placeholderText: reply.placeholderText
         Accessible.name: placeholderText
+        onTextEdited: reply.edited(text)
         onAccepted: if (!inputMethodComposing) reply.submit()
     }
     CapsuleButton {

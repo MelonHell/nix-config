@@ -6,6 +6,8 @@ import zlib
 import zipfile
 from pathlib import Path
 
+NIGHT_PALETTE_ROLES = 467
+
 
 def solid_png(color, size=8):
     if not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
@@ -24,9 +26,6 @@ def solid_png(color, size=8):
         + chunk(b"IDAT", zlib.compress(rows))
         + chunk(b"IEND", b"")
     )
-
-
-NIGHT_PALETTE_ROLES = 467
 
 
 def main(base, colors, background, output):

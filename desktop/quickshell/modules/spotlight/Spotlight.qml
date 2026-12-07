@@ -136,7 +136,10 @@ ShellWindow {
     GlassSurface {
         id: sheet
         // Escape from any focused entry, for example after the pin menu closed on a tile.
-        Keys.onEscapePressed: if (!pinMenu.visible) spotlight.close()
+        Keys.onEscapePressed: event => {
+            event.accepted = !pinMenu.visible && !search.inputMethodComposing
+            if (event.accepted) spotlight.close()
+        }
         windowOrigin: Qt.point(x, y)
         readonly property int inset: 14
         readonly property int appColumns: Math.max(1, Math.floor((width - 2 * inset) / 92))
@@ -181,7 +184,10 @@ ShellWindow {
             onTextChanged: Qt.callLater(spotlight.resetResults)
             onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
             // Keys instead of a Shortcut: an input method that is composing keeps its Escape.
-            Keys.onEscapePressed: if (!inputMethodComposing && !pinMenu.visible) spotlight.close()
+            Keys.onEscapePressed: event => {
+                event.accepted = !inputMethodComposing && !pinMenu.visible
+                if (event.accepted) spotlight.close()
+            }
 
             Keys.onPressed: event => {
                 if (inputMethodComposing) return
@@ -331,7 +337,7 @@ ShellWindow {
             visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
             text: spotlight.browsing ? I18n.strings.spotlightNoApplications
                 : finder.searching ? I18n.strings.spotlightSearching
-                : finder.filesAvailable || spotlight.applicationsOnly ? I18n.strings.noResults
+                : !finder.fileIndexingDisabled || spotlight.applicationsOnly ? I18n.strings.noResults
                 : I18n.strings.spotlightFilesUnavailable
             color: Theme.palette.text.secondaryLabel
         }

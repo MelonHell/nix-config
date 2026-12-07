@@ -15,7 +15,7 @@ PopoverButton {
     text: I18n.strings.removableDevices
     imageSource: Quickshell.iconPath("media-eject")
     visible: RemovableDevices.drives.length > 0 || selected
-        || disconnectedOperations.length > 0 || RemovableDevices.feedback !== null
+        || disconnectedOperations.length > 0 || RemovableDevices.feedback.length > 0
 
     function resultText(feedback) {
         switch (feedback.status) {
@@ -35,7 +35,7 @@ PopoverButton {
 
         ShellText {
             Layout.fillWidth: true
-            visible: RemovableDevices.drives.length === 0 && !RemovableDevices.feedback
+            visible: RemovableDevices.drives.length === 0 && RemovableDevices.feedback.length === 0
                 && button.disconnectedOperations.length === 0
             text: I18n.strings.noRemovableDevices
             wrapMode: Text.Wrap
@@ -65,7 +65,7 @@ PopoverButton {
                         Layout.fillWidth: true
                         implicitWidth: 120
                         enabled: !drive.operation
-                        text: I18n.strings.openDeviceInDolphin.arg(modelData.label)
+                        text: I18n.strings.openDeviceInFileManager.arg(modelData.label)
                         standalone: true
                         onTriggered: RemovableDevices.request("open", drive.modelData, modelData)
                     }
@@ -101,14 +101,17 @@ PopoverButton {
             }
         }
 
-        ShellText {
-            readonly property var feedback: RemovableDevices.feedback
-            Layout.fillWidth: true
-            visible: feedback !== null
-            text: feedback ? feedback.label + "\n" + button.resultText(feedback)
-                + (feedback.detail ? "\n" + feedback.detail : "") : ""
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
+        Repeater {
+            model: ScriptModel { values: RemovableDevices.feedback; objectProp: "feedbackId" }
+
+            ShellText {
+                required property var modelData
+                Layout.fillWidth: true
+                text: modelData.label + "\n" + button.resultText(modelData)
+                    + (modelData.detail ? "\n" + modelData.detail : "")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
         }
     }
 }

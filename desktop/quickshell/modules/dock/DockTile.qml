@@ -13,8 +13,8 @@ Item {
     required property var icon
     property bool running: false
     property bool urgent: false
-    // The application was launched and its window has not appeared yet.
     property bool launching: false
+    property int attentionBounces: 0
     property int badge: 0
     property real progress: -1
     property Component artwork
@@ -25,7 +25,6 @@ Item {
     property bool reorderable: false
     property DockMenu menu
     property DockPopup preview
-    // Heavy menus and previews are built on first use.
     property LazyLoader lazyMenu
     property LazyLoader lazyPreview
     signal activated(int button, int modifiers)
@@ -50,24 +49,40 @@ Item {
     Keys.onSpacePressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onMenuPressed: event => showMenu(event.modifiers)
 
-    function ensureMenu() {
-        if (!menu && lazyMenu) {
-            lazyMenu.active = true
-            menu = lazyMenu.item
-        }
-    }
-    function ensurePreview() {
-        if (!preview && lazyPreview) {
-            lazyPreview.active = true
-            preview = lazyPreview.item
-        }
+    function showMenu(modifiers) {
+        cancelPreviewDelay()
+        if (preview) preview.close()
+        if (lazyMenu) lazyMenu.active = true
+        if (menu) menu.popupForTile(tile, modifiers)
     }
 
-    function showMenu(modifiers) {
-        delay.stop()
-        if (preview) preview.close()
-        ensureMenu()
-        if (menu) menu.popupForTile(tile, modifiers)
+    function cancelPreviewDelay(): void { delay.stop() }
+
+    function ensurePreview(): DockPopup {
+        if (lazyPreview) lazyPreview.active = true
+        return preview
+    }
+
+    Timer {
+        id: launchLimit
+        interval: Theme.delay.launchBounce
+    }
+    onLaunchingChanged: {
+        if (launching) {
+            launchLimit.restart()
+            launchAnimation()
+        } else {
+            launchLimit.stop()
+        }
+    }
+    onUrgentChanged: if (urgent) {
+        attentionBounces = 3
+        launchAnimation()
+    }
+    Component.onCompleted: {
+        if (launching && !launchLimit.running) launchLimit.start()
+        if (urgent) attentionBounces = 3
+        if (launching || urgent) launchAnimation()
     }
 
     Kirigami.Icon {
@@ -83,11 +98,13 @@ Item {
         property real bounceOffset: 0
         SequentialAnimation on bounceOffset {
             id: bounce
-            running: tile.urgent || tile.launching
-            alwaysRunToEnd: true
-            loops: tile.launching ? Animation.Infinite : (tile.urgent ? 3 : 1)
+            running: false
             NumberAnimation { to: 12; duration: Theme.motion.standard; easing.type: Easing.OutQuad }
             NumberAnimation { to: 0; duration: Theme.motion.slow; easing.type: Easing.OutBounce }
+            onFinished: {
+                if (tile.attentionBounces > 0) tile.attentionBounces--
+                if (launchLimit.running || tile.attentionBounces > 0) tile.launchAnimation()
+            }
         }
         RectangularShadow {
             anchors.fill: badgeBubble
@@ -121,7 +138,9 @@ Item {
         anchors { right: parent.right; rightMargin: (dock.metrics.sectionWidth - width) / 2 }
         y: tile.height - shelfHeight + topInset
     }
-    function launchAnimation() { bounce.restart() }
+    function launchAnimation() {
+        if (!bounce.running) bounce.start()
+    }
 
     Rectangle {
         anchors.horizontalCenter: glyph.horizontalCenter
@@ -146,13 +165,15 @@ Item {
         preventStealing: true
         property real startX: 0
         property bool dragging: false
-        property real wheelDelta: 0
+        property int wheelDelta: 0
+        property bool pixelWheel: false
         onEntered: {
             if (tile.previewAvailable && ShellPreferences.windowPreviews) delay.restart()
         }
         onExited: delay.stop()
         onPressed: event => {
             delay.stop()
+            if (event.button === Qt.RightButton) dock.rememberPointerFocus()
             startX = mapToGlobal(event.x, event.y).x
             dragging = false
         }
@@ -167,21 +188,23 @@ Item {
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
         onWheel: event => {
-            // A touchpad sends many small deltas, a wheel notch is 120: they add up, and a leftover of one gesture must not join the next.
-            const delta = event.pixelDelta.x || event.pixelDelta.y ? event.pixelDelta : event.angleDelta
+            const pixels = !!(event.pixelDelta.x || event.pixelDelta.y)
+            const delta = pixels ? event.pixelDelta : event.angleDelta
             event.accepted = tile.cyclesOnWheel && Math.abs(delta.y) > Math.abs(delta.x)
             if (!event.accepted) return
+            if (pixelWheel !== pixels) wheelDelta = 0
+            pixelWheel = pixels
             wheelIdle.restart()
-            wheelDelta += event.angleDelta.y
-            const notches = Math.trunc(wheelDelta / 120)
-            for (let i = 0; i < Math.abs(notches); i++)
-                tile.scrolled(notches > 0 ? -1 : 1)
-            wheelDelta -= notches * 120
+            wheelDelta += delta.y
+            const threshold = pixels ? 48 : 120
+            const steps = Math.trunc(wheelDelta / threshold)
+            wheelDelta -= steps * threshold
+            for (let i = 0; i < Math.abs(steps); ++i) tile.scrolled(steps > 0 ? -1 : 1)
         }
     }
     Timer { id: wheelIdle; interval: Theme.delay.wheelIdle; onTriggered: mouse.wheelDelta = 0 }
     // A tile's DropArea takes the drag from the dock's own, so the tile must keep the dock revealed itself.
-    DockHold { dock: tile.dock; active: fileDrop.containsDrag }
+    DockHold { dock: tile.dock; active: fileDrop.containsDrag; fileDrag: true }
     DropArea {
         id: fileDrop
         enabled: tile.acceptsFileDrops
@@ -198,10 +221,8 @@ Item {
         id: delay
         interval: Theme.delay.dockPreview
         onTriggered: {
-            if (mouse.containsMouse && !(tile.menu?.visible ?? false)) {
-                tile.ensurePreview()
-                tile.preview?.open()
-            }
+            if (mouse.containsMouse && tile.previewAvailable && dock.prefs.windowPreviews && !tile.menu?.visible)
+                tile.ensurePreview()?.open()
         }
     }
 }

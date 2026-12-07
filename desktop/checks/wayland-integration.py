@@ -37,7 +37,10 @@ def check_shell(launchers):
     order = shlex.quote(json.dumps(launchers))
     try:
         machine.wait_until_succeeds(
-            f"{ipc('state')} | jq -e --argjson order {order} {selector}", timeout=timedelta(seconds=90)
+            f"{ipc('ready')} | grep -qx ready", timeout=timedelta(minutes=3)
+        )
+        machine.wait_until_succeeds(
+            f"{ipc('state')} | jq -e --argjson order {order} {selector}", timeout=timedelta(seconds=30)
         )
     except Exception:
         print(machine.execute(ipc("state"), timeout=timedelta(seconds=15))[1])
@@ -48,6 +51,17 @@ def check_stored(launchers):
     machine.succeed(
         f"jq -e --argjson order {shlex.quote(json.dumps(launchers))} '.launchers == $order' {dock_json}",
         f"jq -e '.iconSize == 64 and .stackView == \"grid\" and .language == \"en\"' {config_json}",
+    )
+
+
+
+def kill_shell():
+    previous_pid = machine.succeed(service_pid).strip()
+    assert previous_pid.isdigit() and int(previous_pid) > 0
+    machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main sequoia-shell")
+    machine.wait_until_succeeds(
+        f"pid=$({service_pid}) && test \"$pid\" -gt 0 && test \"$pid\" != {previous_pid}",
+        timeout=timedelta(seconds=30),
     )
 
 
@@ -98,6 +112,14 @@ try:
         check_stored(initial)
 
     with subtest("Spotlight runner, pin, reorder and restart shell on two outputs"):
+        machine.succeed(
+            f"{user} sh -c 'printf \"[Basic Settings]\\nIndexing-Enabled=false\\n\" > {home}/.config/baloofilerc'"
+        )
+        machine.succeed(ipc("search", "лфеу"))
+        machine.wait_until_succeeds(
+            f"{ipc('state')} | jq -e '.spotlight and .fileIndexingDisabled and .selected == \"application:org.kde.kate\"'",
+            timeout=timedelta(seconds=30),
+        )
         machine.succeed(ipc("search", "2+2"))
         machine.wait_until_succeeds(
             f"{ipc('state')} | jq -e '.spotlight and .calculation'", timeout=timedelta(seconds=30)
@@ -111,13 +133,7 @@ try:
         machine.succeed(f"{user} systemctl --user restart sequoia-shell")
         check_shell(reordered)
         check_stored(reordered)
-        previous_pid = machine.succeed(service_pid).strip()
-        assert previous_pid.isdigit() and int(previous_pid) > 0
-        machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main sequoia-shell")
-        machine.wait_until_succeeds(
-            f"pid=$({service_pid}) && test \"$pid\" -gt 0 && test \"$pid\" != {previous_pid}",
-            timeout=timedelta(seconds=30),
-        )
+        kill_shell()
         check_shell(reordered)
         check_stored(reordered)
 
@@ -168,6 +184,20 @@ try:
             "systemctl restart home-manager-smoke.service",
             f"jq -e '.main.config_file_version == 3 and .replay.time == 600 and (has(\"streaming\") | not)' {gsr}",
         )
+
+    with subtest("An intentionally empty dock survives restart on both outputs"):
+        for launcher in reordered:
+            machine.succeed(ipc("unpin", launcher.removeprefix("applications:").removesuffix(".desktop")))
+        check_shell([])
+        check_stored([])
+        kill_shell()
+        check_shell([])
+        check_stored([])
+        machine.succeed(
+            f"{user} systemctl --user stop sequoia-shell",
+            f"{user} systemctl --user start sequoia-shell",
+        )
+        check_shell([])
 
     with subtest("First start without settings files and a broken settings file"):
         defaults = ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]

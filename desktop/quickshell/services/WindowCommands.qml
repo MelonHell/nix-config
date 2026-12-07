@@ -9,6 +9,9 @@ Singleton {
 
     readonly property TaskManager.TasksModel tasks: TaskService.tasks
 
+    readonly property alias currentDesktop: desktops.currentDesktop
+    readonly property alias currentActivity: activities.currentActivity
+
     TaskManager.VirtualDesktopInfo { id: desktops }
     TaskManager.ActivityInfo { id: activities }
 
@@ -19,6 +22,7 @@ Singleton {
 
     // Whether the window is on the current virtual desktop and activity.
     function isCurrent(index): bool {
+        if (!index?.valid) return false
         const roles = TaskManager.AbstractTasksModel
         const screen = tasks.data(index, roles.ScreenGeometry)
         const desktop = (screen ? desktops.currentDesktopByScreenGeometry(screen) : null) ?? desktops.currentDesktop
@@ -27,6 +31,10 @@ Singleton {
 
         const windowActivities = tasks.data(index, roles.Activities) ?? []
         return !(activities.currentActivity && windowActivities.length && !windowActivities.includes(activities.currentActivity))
+    }
+
+    function canRestoreFocus(index): bool {
+        return isCurrent(index) && !tasks.data(index, TaskManager.AbstractTasksModel.IsMinimized)
     }
 
     function otherVisibleWindows(row: int): var {
@@ -45,9 +53,7 @@ Singleton {
             for (const window of TaskService.windowsAt(other)) {
                 const index = window.index
                 const pid = Number(tasks.data(index, roles.AppPid))
-                if (pid === Quickshell.processId || !canHideWindow(index)) continue
-
-                if (!isCurrent(index)) continue
+                if (pid === Quickshell.processId || !canHideWindow(index) || !isCurrent(index)) continue
                 result.push(window)
             }
         }
@@ -87,41 +93,50 @@ Singleton {
         }
     }
 
-    // Rows of the dock model also include launchers of pinned applications; only windows count.
-    function applicationRow(desktopEntry: string): int {
+    // Changes whenever the windows of an application can appear or go, so that bindings on senderWindow() re-evaluate.
+    property int senderRevision: 0
+    Connections {
+        target: service.tasks
+        function onRowsInserted() { service.senderRevision++ }
+        function onRowsRemoved() { service.senderRevision++ }
+        function onRowsMoved() { service.senderRevision++ }
+        function onLayoutChanged() { service.senderRevision++ }
+        function onModelReset() { service.senderRevision++ }
+        function onDataChanged(first, last, changedRoles) {
+            const roles = TaskManager.AbstractTasksModel
+            if (!changedRoles.length || changedRoles.some(role => role === roles.AppId || role === roles.WinIdList
+                    || role === roles.IsWindow || role === roles.IsGroupParent))
+                service.senderRevision++
+        }
+    }
+
+    // The window of an application used last (highest in the stacking order); launchers of pinned applications do not count.
+    function senderWindow(desktopEntry: string): var {
+        if (!desktopEntry) return null
         const roles = TaskManager.AbstractTasksModel
-        if (!desktopEntry) return -1
+        const sender = TaskService.desktopId(desktopEntry)
+        let target = null
+        let topStacking = -Infinity
         for (let row = 0; row < tasks.count; row++) {
             const index = tasks.makeModelIndex(row)
-            if (tasks.data(index, roles.AppId) === desktopEntry + ".desktop"
-                    && (tasks.data(index, roles.IsWindow) || tasks.data(index, roles.IsGroupParent)))
-                return row
+            if (TaskService.desktopId(tasks.data(index, roles.AppId)) !== sender) continue
+            for (const window of TaskService.windowsAt(row)) {
+                const stacking = Number(tasks.data(window.index, roles.StackingOrder) ?? -1)
+                if (target === null || stacking > topStacking) {
+                    topStacking = stacking
+                    target = window.index
+                }
+            }
         }
-        return -1
+        return target
     }
 
     // Plasma's fallback for a notification without a default action: raise the application's window.
     function activateApplication(desktopEntry: string): bool {
-        const row = applicationRow(desktopEntry)
-        if (row < 0) return false
-        const roles = TaskManager.AbstractTasksModel
-        const parent = tasks.makeModelIndex(row)
-        let target = parent
-        if (tasks.data(parent, roles.IsGroupParent)) {
-            // The window highest in the stacking order is the one used last.
-            let topStacking = -1
-            target = null
-            for (let child = 0; child < tasks.rowCount(parent); child++) {
-                const index = tasks.makeModelIndex(row, child)
-                const stacking = tasks.data(index, roles.StackingOrder)
-                if (stacking > topStacking) {
-                    target = index
-                    topStacking = stacking
-                }
-            }
-        }
-        if (!target) return false
-        tasks.requestActivate(target)
+        const index = senderWindow(desktopEntry)
+        if (!index?.valid) return false
+        PopupFocus.forget()
+        tasks.requestActivate(index)
         return true
     }
 }

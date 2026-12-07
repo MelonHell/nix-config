@@ -8,14 +8,13 @@ StatusPopover {
     id: center
 
     required property StatusPopoverAnchor defaultAnchor
-    required property int screenHeight
     property StatusPopoverAnchor opener: defaultAnchor
     property string page: "overview"
 
     anchorItem: opener
     scrollable: true
     preferredWidth: 320
-    maxContentHeight: Math.max(48, Math.min(440, screenHeight - Theme.metrics.menuBarHeight - lead - topPadding - bottomPadding - 8))
+    maxContentHeight: 440
 
     function toggleFrom(anchor: StatusPopoverAnchor, nextPage: string) {
         if (visible && opener === anchor) {
@@ -27,16 +26,11 @@ StatusPopover {
         }
     }
 
-    component MediaButton: ShellToolButton {
-        implicitWidth: 32
-        implicitHeight: 26
-    }
-
     onClosed: {
         page = "overview"
         opener = defaultAnchor
     }
-    onPageChanged: if (scrollView?.contentItem) scrollView.contentItem.contentY = 0
+    onPageChanged: Qt.callLater(resetScroll)
 
     component Tile: ShellButton {
         id: tile
@@ -146,9 +140,11 @@ StatusPopover {
                 }
                 Tile {
                     text: I18n.strings.keepAwake
-                    detail: KeepAwake.failed ? I18n.strings.keepAwakeFailed
+                    detail: KeepAwake.pending ? I18n.strings.keepAwakeChanging
+                        : KeepAwake.failed ? I18n.strings.keepAwakeFailed
                         : KeepAwake.active ? I18n.strings.onState : I18n.strings.offState
                     engaged: KeepAwake.active
+                    enabled: !KeepAwake.pending
                     onClicked: KeepAwake.toggle(I18n.strings.keepAwake)
                 }
             }
@@ -156,7 +152,6 @@ StatusPopover {
                 id: outputs
                 model: SystemStatus.brightness.displays
                 LevelSlider {
-                    id: brightnessSlider
                     required property string displayName
                     required property string label
                     required property int index
@@ -166,18 +161,7 @@ StatusPopover {
                     title: I18n.strings.brightness + " · " + label + (outputs.count > 1 ? " " + (index + 1) : "")
                     maximum: maxBrightness
                     value: brightness
-                    // Dragging would flood D-Bus and DDC with one call per pixel.
-                    property int requested: -1
-                    Timer {
-                        id: apply
-                        interval: Theme.delay.settle
-                        onTriggered: if (brightnessSlider.requested !== brightnessSlider.brightness)
-                            SystemStatus.brightness.setBrightness(brightnessSlider.displayName, brightnessSlider.requested)
-                    }
-                    onMoved: value => {
-                        requested = Math.round(value)
-                        if (!apply.running) apply.start()
-                    }
+                    onMoved: value => SystemStatus.setBrightness(displayName, Math.round(value))
                 }
             }
             VolumeControl { Layout.fillWidth: true }
@@ -196,9 +180,9 @@ StatusPopover {
                     elide: Text.ElideRight
                 }
                 RowLayout {
-                    MediaButton { symbol: "mediaPrevious"; Accessible.name: I18n.strings.previousTrack; enabled: !!SystemStatus.player?.canGoPrevious; onClicked: SystemStatus.player.previous() }
-                    MediaButton { symbol: SystemStatus.player?.isPlaying ? "mediaPause" : "mediaPlay"; Accessible.name: I18n.strings.playPause; enabled: !!SystemStatus.player?.canTogglePlaying; onClicked: SystemStatus.player.togglePlaying() }
-                    MediaButton { symbol: "mediaNext"; Accessible.name: I18n.strings.nextTrack; enabled: !!SystemStatus.player?.canGoNext; onClicked: SystemStatus.player.next() }
+                    CapsuleButton { round: true; symbol: "mediaPrevious"; Accessible.name: I18n.strings.previousTrack; enabled: !!SystemStatus.player?.canGoPrevious; onClicked: SystemStatus.player.previous() }
+                    CapsuleButton { round: true; symbol: SystemStatus.player?.isPlaying ? "mediaPause" : "mediaPlay"; Accessible.name: I18n.strings.playPause; enabled: !!SystemStatus.player?.canTogglePlaying; onClicked: SystemStatus.player.togglePlaying() }
+                    CapsuleButton { round: true; symbol: "mediaNext"; Accessible.name: I18n.strings.nextTrack; enabled: !!SystemStatus.player?.canGoNext; onClicked: SystemStatus.player.next() }
                 }
             }
             ShellMenuItem {

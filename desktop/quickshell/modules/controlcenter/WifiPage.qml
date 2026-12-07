@@ -21,11 +21,24 @@ ColumnLayout {
         : !radioOn ? I18n.strings.wifiTurnedOff
         : !networks.length && !NetworkStatus.wifiScanning ? I18n.strings.wifiNoNetworks : ""
 
+    property WifiNetwork confirmNetwork: null
     spacing: 4
+
+    Timer {
+        id: disconnectConfirmation
+        interval: Theme.delay.confirm
+        onTriggered: page.confirmNetwork = null
+    }
+    onRadioOnChanged: confirmNetwork = null
 
     function openSettings() {
         dismissRequested();
         SystemStatus.settings("kcm_networkmanagement");
+    }
+
+    function cancelPassword() {
+        NetworkStatus.passwordNetwork = null
+        page.forceActiveFocus(Qt.ShortcutFocusReason)
     }
 
     function submitPassword() {
@@ -55,7 +68,7 @@ ColumnLayout {
 
     Repeater {
         // The list is rebuilt on every signal tick; ScriptModel keeps the rows that stay.
-        model: ScriptModel { values: page.networks }
+        model: ScriptModel { values: Array.from(page.networks) }
 
         ShellActionRow {
             required property WifiNetwork modelData
@@ -69,13 +82,20 @@ ColumnLayout {
             selected: modelData.connected
             enabled: page.radioOn && !NetworkStatus.pendingNetwork && !modelData.stateChanging
             detail: changing ? (leaving ? I18n.strings.disconnecting : I18n.strings.connecting)
-                : selected ? (NetworkStatus.confirmNetwork === modelData ? I18n.strings.disconnectConfirm : I18n.strings.connected)
+                : selected ? (page.confirmNetwork === modelData ? I18n.strings.disconnectConfirm : I18n.strings.connected)
                 : modelData.known ? I18n.strings.wifiKnown
                 : modelData.security === WifiSecurityType.Open ? I18n.strings.wifiOpen : I18n.strings.wifiSecured
             actionLabel: changing ? "" : selected ? I18n.strings.disconnectAction
                 : modelData.known || NetworkStatus.hasPersonalSecurity(modelData) || modelData.security === WifiSecurityType.Open
                     ? I18n.strings.connectAction : I18n.strings.openNetworkSettings
             onClicked: {
+                if (modelData.connected && page.confirmNetwork !== modelData) {
+                    page.confirmNetwork = modelData
+                    disconnectConfirmation.restart()
+                    return
+                }
+                page.confirmNetwork = null
+                disconnectConfirmation.stop()
                 if (!NetworkStatus.pick(modelData)) page.openSettings()
             }
         }
@@ -85,6 +105,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: !!page.passwordNetwork
         spacing: 4
+        Keys.onEscapePressed: page.cancelPassword()
 
         ShellText {
             Layout.fillWidth: true
@@ -101,7 +122,7 @@ ColumnLayout {
             echoMode: TextInput.Password
             inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             onAccepted: page.submitPassword()
-            Keys.onEscapePressed: NetworkStatus.passwordNetwork = null
+            Keys.onEscapePressed: page.cancelPassword()
         }
 
         RowLayout {
@@ -109,7 +130,7 @@ ColumnLayout {
 
             CapsuleButton {
                 text: I18n.strings.cancel
-                onClicked: NetworkStatus.passwordNetwork = null
+                onClicked: page.cancelPassword()
             }
 
             CapsuleButton {
@@ -128,7 +149,7 @@ ColumnLayout {
     ShellActionRow {
         visible: page.radioOn && !page.passwordNetwork
         enabled: !NetworkStatus.wifiScanning && !NetworkStatus.pendingNetwork
-        text: NetworkStatus.wifiScanning ? I18n.strings.wifiScanning : I18n.strings.wifiScan
+        text: NetworkStatus.wifiScanning ? I18n.strings.wifiScanRequested : I18n.strings.wifiScan
         onClicked: NetworkStatus.scanWifi()
     }
 

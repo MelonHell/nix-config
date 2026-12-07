@@ -12,11 +12,6 @@ ShellWindow {
     id: panel
     signal applicationsRequested()
     signal searchRequested()
-    // Popovers take keyboard focus on demand; the plain menus below are only counted as open popups.
-    readonly property bool popoverVisible: clockButton.selected || tray.overflowVisible || operationsButton.selected
-        || devicesButton.selected || volumeButton.selected || controlCenter.visible || captureButton.selected
-    readonly property bool menuVisible: tray.menuVisible || layouts.visible || power.visible
-
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
     implicitHeight: Theme.metrics.menuBarHeight + 1
@@ -24,12 +19,9 @@ ShellWindow {
     exclusiveZone: 0
     contentItem.clip: true
     namespace: "dock"
-    keyboardFocus: appBar.menuSession || popoverVisible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    onMenuVisibleChanged: {
-        if (menuVisible) PopupFocus.open(panel)
-        else PopupFocus.close(panel)
-    }
-    Component.onDestruction: PopupFocus.close(panel)
+    // Native popups get keyboard input through their own grab; an open panel would clear the active window.
+    // Keep Qt active between native popup windows when hovering across menu headings.
+    keyboardFocus: appBar.menuSession ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
         height: Math.max(autoHide.revealThickness, barRegion.height)
@@ -86,10 +78,7 @@ ShellWindow {
             boundsBehavior: Flickable.StopAtBounds
             ApplicationBar {
                 id: appBar
-                onMenuSessionChanged: {
-                    if (menuSession) popupController.show(appBar)
-                    else popupController.hide(appBar)
-                }
+                popupController: popupController
                 onApplicationsRequested: panel.applicationsRequested()
             }
         }
@@ -145,12 +134,16 @@ ShellWindow {
                     KeyboardLayoutMenu {
                         id: layouts
                         onAboutToShow: popupController.show(layouts)
+                        onOpened: popupController.capture(layouts)
                         onClosed: popupController.hide(layouts)
+                        Component.onDestruction: popupController.hide(layouts)
                     }
                     ShellMenu {
                         id: power
                         onAboutToShow: popupController.show(power)
+                        onOpened: popupController.capture(power)
                         onClosed: popupController.hide(power)
+                        Component.onDestruction: popupController.hide(power)
                         ShellMenuItem { text: I18n.strings.battery.arg(systemIndicators.batteryPercent); enabled: false }
                         ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                     }
@@ -171,7 +164,6 @@ ShellWindow {
                     popover: ControlCenter {
                         id: controlCenter
                         defaultAnchor: controlButton.anchor
-                        screenHeight: panel.screen?.height ?? 480
                     }
                 }
                 ClockButton {

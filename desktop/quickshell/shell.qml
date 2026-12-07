@@ -29,6 +29,7 @@ ShellRoot {
 
     function openSpotlight(output: ShellScreen, mode: string): void {
         if (!output) return
+        PopupFocus.forget()
         lastSpotlightOutput = output.name
         spotlight.openOn(output, mode)
     }

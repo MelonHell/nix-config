@@ -19,8 +19,6 @@ modules = [
 nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager; };
 ```
 
-Опция `sequoia.enable` (по умолчанию `true`) включает весь рабочий стол: Plasma, SDDM, оформление, оболочку, Firefox и Home Manager. При `false` модуль ничего не настраивает.
-
 ## Где вносить изменения
 
 - Палитра, шрифты и размеры общие для QuickShell и нативных тем. [Appearance.mjs](quickshell/design/Appearance.mjs)
@@ -47,6 +45,6 @@ nixosModules.sequoia = import ./. { inherit (inputs) apple-fonts plasma-manager;
 
 Тема Firefox ставит горизонтальные вкладки и кнопки окна в верхний ряд. Активная вкладка соединяется с панелью навигации, ниже идут закладки. У адресной строки скруглённая заливка без обводки. Ширину вкладок ограничивает Firefox, вертикальные вкладки используют штатную компоновку.
 
-После включения `sequoia.apps.telegram.enable` в AyuGram один раз откройте **Настройки → Настройки чатов → Фон чата → Выбрать файл**, укажите `/run/current-system/sw/share/themes/Sequoia.tdesktop-theme` и подтвердите применение. После обновления конфигурации клиент перечитает файл по этому пути при следующем запуске.
+Включите `sequoia.apps.telegram.enable` для установки темы AyuGram. В клиенте один раз откройте **Настройки → Настройки чатов → Фон чата → Выбрать файл**, укажите `/run/current-system/sw/share/themes/Sequoia.tdesktop-theme` и подтвердите применение. После обновления конфигурации клиент перечитает файл при следующем запуске.
 
-Для предпросмотра с горячей перезагрузкой запустите из корня этого репозитория `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. [Референсы и работа с превью](REFERENCES.md) · [План оболочки](SHELL-ROADMAP.md)
+Для интерактивного превью с горячей перезагрузкой запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Для снимков экрана блокировки на обоих выходах запустите `nix run .#plasma-preview-shot -- /tmp/sequoia-shots run lock shot lockscreen`. [Команды превью и референсы](REFERENCES.md) · [План оболочки](SHELL-ROADMAP.md)

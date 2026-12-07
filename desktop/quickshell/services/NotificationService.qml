@@ -6,6 +6,8 @@ import org.kde.notificationmanager as Notifications
 Singleton {
     id: service
 
+    // The banners' cards keep a reply being typed before the center takes their place.
+    signal centerOpening()
     // Cards read it so that "today" turns into a date after midnight.
     readonly property SystemClock clock: SystemClock { precision: SystemClock.Minutes }
     readonly property alias quiet: inhibition.quiet
@@ -15,9 +17,16 @@ Singleton {
         || (settings.inhibitNotificationsWhenScreensMirrored && settings.screensMirrored)
     // The open center covers the banners' place, so they stay hidden while it is shown.
     readonly property bool inhibited: dnd || NotificationCenterState.open
+    readonly property var bannerIds: selection.ids
+    readonly property bool overlayBanners: selection.overlay
+    readonly property var replyDrafts: new Map()
+    readonly property var soundHandled: new Set()
 
     readonly property Notifications.Settings settings: Notifications.Settings {
-        onNotificationsInhibitedUntilChanged: service.refreshQuiet()
+        onSettingsChanged: {
+            service.refreshInhibition()
+            Qt.callLater(service.updateBanners)
+        }
     }
     readonly property Notifications.Notifications history: Notifications.Notifications {
         showNotifications: true
@@ -39,29 +48,18 @@ Singleton {
         showJobs: false
         blacklistedDesktopEntries: service.settings.popupBlacklistedApplications
         blacklistedNotifyRcNames: service.settings.popupBlacklistedServices
-        whitelistedDesktopEntries: service.dnd ? service.settings.doNotDisturbPopupWhitelistedApplications : []
-        whitelistedNotifyRcNames: service.dnd ? service.settings.doNotDisturbPopupWhitelistedServices : []
-        sortMode: Notifications.Notifications.SortByTypeAndUrgency
-        // Without these the urgencies below are skipped for rows added during do-not-disturb (the filter ignores them by default).
-        showAddedDuringInhibition: false
-        ignoreBlacklistDuringInhibition: false
-        // Same rules as Plasma's popups: critical only with the setting, normal outside do-not-disturb, low on request.
-        urgencies: {
-            let allowed = 0
-            if (!service.dnd || service.settings.criticalPopupsInDoNotDisturbMode)
-                allowed |= Notifications.Notifications.CriticalUrgency
-            if (!service.dnd)
-                allowed |= Notifications.Notifications.NormalUrgency
-            if (!service.dnd && service.settings.lowPriorityPopups)
-                allowed |= Notifications.Notifications.LowUrgency
-            return allowed
-        }
 
-        onRowsInserted: if (NotificationCenterState.open || !service.dnd) Qt.callLater(service.retireInhibitedPopups)
-        onDataChanged: (first, last, roles) => {
-            if ((NotificationCenterState.open || !service.dnd) && roles.length === 0)
-                Qt.callLater(service.retireInhibitedPopups)
-        }
+        sortMode: Notifications.Notifications.SortByTypeAndUrgency
+        sortOrder: Qt.AscendingOrder
+        showAddedDuringInhibition: true
+        ignoreBlacklistDuringInhibition: false
+
+        onRowsInserted: Qt.callLater(service.updateBanners)
+        onRowsRemoved: Qt.callLater(service.updateBanners)
+        onRowsMoved: Qt.callLater(service.updateBanners)
+        onModelReset: Qt.callLater(service.updateBanners)
+        onLayoutChanged: Qt.callLater(service.updateBanners)
+        onDataChanged: Qt.callLater(service.updateBanners)
     }
 
     QtObject {
@@ -69,43 +67,50 @@ Singleton {
         property bool quiet: false
     }
 
-    // Fires when the hour of quiet ends; Timer.interval is a 32-bit count of milliseconds.
+    QtObject {
+        id: selection
+        property var ids: []
+        property bool overlay: false
+    }
+
     Timer {
-        id: quietEnd
-        onTriggered: service.refreshQuiet()
+        id: deadline
+        onTriggered: service.refreshInhibition()
+    }
+
+    Connections {
+        target: SystemState
+        function onWallClockChanged() { service.refreshInhibition() }
     }
 
     Connections {
         target: Notifications.Server
         function onValidChanged() { service.syncServer() }
+        function onNotificationRemoved(id) {
+            service.soundHandled.delete(id)
+            service.replyDrafts.delete(id)
+        }
     }
-
-    // The timer does not count the time the machine slept.
-    Connections {
-        target: service.clock
-        function onDateChanged() { service.refreshQuiet() }
-    }
-
-    // A step of the wall clock moves the end of the quiet hour.
-    Connections {
-        target: SystemState
-        function onWallClockChanged() { service.refreshQuiet() }
-    }
-
     Component.onCompleted: {
-        refreshQuiet()
+        refreshInhibition()
         syncServer()
+        updateBanners()
     }
     onInhibitedChanged: syncServer()
-    // What arrived during do-not-disturb returns to the popups once the urgencies allow it; it was never shown, so it expires.
-    onDndChanged: if (!dnd) Qt.callLater(retireInhibitedPopups)
+    onDndChanged: {
+        // Sweep suppressed rows while the previous policy is still known, so
+        // allowed critical notifications remain queued when DND ends.
+        updateBanners(!dnd)
+    }
+
+    function openCenter(center): void {
+        centerOpening()
+        NotificationCenterState.activeCenter = center
+    }
+
     Connections {
         target: NotificationCenterState
-        function onOpenChanged() {
-            if (NotificationCenterState.open)
-                for (let row = service.popups.rowCount() - 1; row >= 0; row--)
-                    service.expirePopup(service.popups.index(row, 0))
-        }
+        function onOpenChanged() { service.updateBanners(false, !NotificationCenterState.open) }
     }
 
     // KDE keeps expired notifications in its cache. Mark expired transient rows
@@ -125,25 +130,65 @@ Singleton {
         }
     }
 
-    function refreshQuiet() {
-        const left = (settings.notificationsInhibitedUntil?.getTime() ?? 0) - Date.now()
-        inhibition.quiet = left > 0
-        if (left > 0) {
-            quietEnd.interval = Math.min(left, 0x7fffffff)
-            quietEnd.restart()
-        } else {
-            quietEnd.stop()
+    function refreshInhibition() {
+        if (!settings || !inhibition)
+            return
+
+        const remaining = (settings.notificationsInhibitedUntil?.getTime() ?? 0) - Date.now()
+        const manual = remaining > 0
+        deadline.stop()
+        if (manual) {
+            deadline.interval = Math.min(Math.ceil(remaining), 2147483647)
+            deadline.start()
         }
+        inhibition.quiet = manual
     }
 
-    function syncServer() {
+    function syncServer(): void {
         if (Notifications.Server.valid)
             Notifications.Server.inhibited = inhibited
+    }
+
+    function bannerAllowed(index, urgency, inDnd): bool {
+        const roles = Notifications.Notifications
+        if (popups.data(index, roles.UserActionFeedbackRole)) return true
+        if (!inDnd) return urgency !== roles.LowUrgency || settings.lowPriorityPopups
+        return (urgency === roles.CriticalUrgency && settings.criticalPopupsInDoNotDisturbMode)
+            || settings.doNotDisturbPopupWhitelistedApplications.includes(popups.data(index, roles.DesktopEntryRole)
+                || (popups.data(index, roles.ConfigurableRole) ? "" : "@other"))
+            || settings.doNotDisturbPopupWhitelistedServices.includes(popups.data(index, roles.NotifyRcNameRole))
+    }
+
+    function updateBanners(leavingDnd = false, closingCenter = false): void {
+        if (!popups || !selection) return
+        const roles = Notifications.Notifications
+        const ids = []
+        const expire = []
+        let overlay = false
+        for (let row = 0; row < popups.rowCount(); row++) {
+            const index = popups.index(row, 0)
+            const urgency = popups.data(index, roles.UrgencyRole)
+            const wasInhibited = popups.data(index, roles.WasAddedDuringInhibitionRole)
+            if (NotificationCenterState.open || (closingCenter && wasInhibited)
+                || !bannerAllowed(index, urgency, dnd || (leavingDnd && wasInhibited))) {
+                expire.push(row)
+            } else if (ids.length < 3) {
+                ids.push(popups.data(index, roles.IdRole))
+                overlay = overlay || urgency === roles.CriticalUrgency
+                    || (urgency === roles.NormalUrgency && !settings.inhibitNotificationsWhenFullscreen)
+            }
+        }
+        if (ids.length !== selection.ids.length || ids.some((id, index) => id !== selection.ids[index]))
+            selection.ids = ids
+        selection.overlay = overlay
+        for (const row of expire.reverse())
+            expirePopup(popups.index(row, 0))
     }
 
     function toggleQuiet() {
         settings.notificationsInhibitedUntil = quiet ? undefined : new Date(Date.now() + 60 * 60 * 1000)
         settings.save()
+        refreshInhibition()
     }
 
     function indexForNotification(feed: Notifications.Notifications, row: int, notificationId: var): var {
@@ -167,7 +212,10 @@ Singleton {
         const roles = Notifications.Notifications
         const keepActions = popups.data(index, roles.ResidentRole) || popups.data(index, roles.HasDefaultActionRole)
             || popups.data(index, roles.HasReplyActionRole) || (popups.data(index, roles.ActionNamesRole)?.length ?? 0) > 0
-        if (popups.data(index, roles.TransientRole)) {
+        if (!closeTransient && replyDrafts.has(popups.data(index, roles.IdRole))) {
+            popups.stopTimeout(index)
+            popups.setData(index, true, roles.ExpiredRole)
+        } else if (popups.data(index, roles.TransientRole)) {
             if (closeTransient)
                 popups.close(index)
             else
@@ -180,28 +228,31 @@ Singleton {
         }
     }
 
-    readonly property var soundPlayed: new Set()
-
-    // The sound belongs to the banner that is shown: once per notification, muted during do-not-disturb.
-    function playSound(index: var, notificationId: var) {
-        if (dnd || !index?.valid || soundPlayed.has(notificationId)) return
-        if (soundPlayed.size > 500) soundPlayed.clear()
-        soundPlayed.add(notificationId)
-        popups.playSoundHint(index)
+    function playSound(index, notificationId): void {
+        if (!index?.valid || soundHandled.has(notificationId)) return
+        soundHandled.add(notificationId)
+        if (!dnd && !NotificationCenterState.open)
+            popups.playSoundHint(index)
     }
 
-    function retireInhibitedPopups() {
-        for (let row = popups.rowCount() - 1; row >= 0; row--) {
-            const index = popups.index(row, 0)
-            if (popups.data(index, Notifications.Notifications.WasAddedDuringInhibitionRole))
-                expirePopup(index)
-        }
+    function storeReply(id, recipient, text): void {
+        if (recipient && text)
+            replyDrafts.set(id, { recipient, text })
+        else
+            discardReply(id, recipient)
+    }
+
+    function discardReply(id, recipient): void {
+        if (replyDrafts.get(id)?.recipient !== recipient) return
+        replyDrafts.delete(id)
+        Qt.callLater(hideExpiredTransient)
     }
 
     function hideExpiredTransient() {
         for (let row = transientNotifications.rowCount() - 1; row >= 0; row--) {
             const index = transientNotifications.index(row, 0)
-            if (transientNotifications.data(index, Notifications.Notifications.ExpiredRole))
+            if (transientNotifications.data(index, Notifications.Notifications.ExpiredRole)
+                && !replyDrafts.has(transientNotifications.data(index, Notifications.Notifications.IdRole)))
                 transientNotifications.setData(index, true, Notifications.Notifications.DismissedRole)
         }
     }

@@ -10,31 +10,49 @@ Singleton {
 
     property var drives: []
     property var operations: ({})
-    property var feedback: null
-    // The mount point handed to the file manager; its failure replaces the "opened" feedback.
-    property url openingUrl
+    property var feedback: []
+    property int nextRequestId: 0
+    property var openRequests: ({})
 
     function request(operation, drive, volume = null) {
         if (!bridge.running || operations[drive.id]) return
-        operations = Object.assign({}, operations, {[drive.id]: {operation, label: drive.label}})
-        feedback = null
+        const requestId = String(++nextRequestId)
+        operations = Object.assign({}, operations, {
+            [drive.id]: {operation, label: drive.label, driveId: drive.id, requestId}
+        })
         bridge.write(JSON.stringify({operation, id: drive.id, volume: volume?.id}) + "\n")
     }
 
-    Connections {
-        target: ApplicationLauncher
-        function onOpenFailed(url, error) {
-            if (devices.feedback?.status !== "opened" || url != devices.openingUrl)
-                return
-            devices.feedback = Object.assign({}, devices.feedback, {status: "failed", detail: error})
-            feedbackTimer.restart()
+    function publish(operation, status, detail = "") {
+        feedback = [...feedback, Object.assign({}, operation, {status, detail, feedbackId: operation.requestId})]
+        feedbackTimer.restart()
+    }
+
+    function finish(operation, status, detail = "") {
+        // IDs from the helper can be reused after it restarts.
+        if (operations[operation.driveId]?.requestId === operation.requestId) {
+            const remaining = Object.assign({}, operations)
+            delete remaining[operation.driveId]
+            operations = remaining
         }
+        publish(operation, status, detail)
     }
 
     Timer {
         id: feedbackTimer
         interval: 8000
-        onTriggered: devices.feedback = null
+        onTriggered: devices.feedback = []
+    }
+
+    Connections {
+        target: ApplicationLauncher
+
+        function onOpenFinished(requestId, success, error) {
+            const operation = devices.openRequests[requestId]
+            if (!operation) return
+            delete devices.openRequests[requestId]
+            devices.finish(operation, success ? "opened" : "failed", error)
+        }
     }
 
     ServiceProcess {
@@ -43,10 +61,9 @@ Singleton {
         stdinEnabled: true
         onExited: {
             devices.drives = []
-            const lost = Object.values(devices.operations)
-            if (lost.length > 0) {
-                devices.feedback = {operation: lost[0].operation, label: lost.map(item => item.label).join(", "), status: "changed"}
-                feedbackTimer.restart()
+            for (const operation of Object.values(devices.operations)) {
+                if (!devices.openRequests[operation.requestId])
+                    devices.publish(operation, "changed")
             }
             devices.operations = {}
         }
@@ -55,25 +72,24 @@ Singleton {
                 let message
                 try {
                     message = JSON.parse(line)
+                    if (!message || typeof message !== "object")
+                        throw new Error("expected an object")
                 } catch (error) {
                     console.warn("Removable devices: invalid helper output", error)
                     return
                 }
-                if (message.drives !== undefined) {
+                if (Array.isArray(message.drives)) {
                     devices.drives = message.drives
                     return
                 }
                 const operation = devices.operations[message.id]
-                if (!operation || message.status === "working") return
-                const operations = Object.assign({}, devices.operations)
-                delete operations[message.id]
-                devices.operations = operations
-                devices.feedback = Object.assign({}, operation, message)
-                feedbackTimer.restart()
-                // The helper mounts; the default file manager opens the mount point.
-                if (message.uri) {
-                    devices.openingUrl = message.uri
-                    ApplicationLauncher.open(message.uri)
+                if (!operation || message.operation !== operation.operation
+                        || message.status === "working" || devices.openRequests[operation.requestId]) return
+                if (message.status === "mounted" && operation.operation === "open" && message.uri) {
+                    devices.openRequests[operation.requestId] = operation
+                    ApplicationLauncher.open(message.uri, operation.requestId)
+                } else {
+                    devices.finish(operation, message.status === "mounted" ? "failed" : message.status, message.detail)
                 }
             }
         }

@@ -1,7 +1,7 @@
 const interfacePrefix = "PipeWire:Interface:"
 const trackedTypes = ["Node", "Port", "Client", "Device", "Link"]
 
-export function captureGraph(desktopLabel, wrappedLabel, ownProcessId) {
+export function captureGraph(desktopLabel, wrappedLabel, ownPid) {
     const objects = new Map()
     function emptyDetails() {
         return { microphone: [], camera: [], screen: [] }
@@ -47,12 +47,6 @@ export function captureGraph(desktopLabel, wrappedLabel, ownProcessId) {
                 && (api === "v4l2" || api === "libcamera" || source["media.role"] === "Camera"))
             return "camera"
         return ""
-    }
-
-    // The shell's own dock and preview thumbnails consume KWin screencasts; they are not an outside capture.
-    function isOwnStream(target) {
-        const pid = target["application.process.id"] ?? props(target["client.id"])["application.process.id"]
-        return Number(pid) === ownProcessId
     }
 
     function labelFor(source, target, kind) {
@@ -106,7 +100,9 @@ export function captureGraph(desktopLabel, wrappedLabel, ownProcessId) {
             const port = props(link["output-port-id"])
             const source = props(link["output-node-id"])
             const target = props(link["input-node-id"])
-            if (isOwnStream(target))
+            const client = props(target["client.id"])
+            if (ownPid > 0 && (Number(target["application.process.id"]) === ownPid
+                    || Number(client["application.process.id"]) === ownPid))
                 continue
             const kind = captureKind(source, target, port)
             if (!kind)

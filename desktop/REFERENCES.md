@@ -84,17 +84,15 @@ Quickshell использует экспортированные кривые Б
 
 ### Быстрая правка в виртуалке
 
-Из корня рабочего дерева запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Сохраняйте файлы в `desktop/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Копирование и компиляция идут в службе `sequoia-shell-dev-sync` (только ВМ), оболочка работает в `sequoia-shell`; ошибки видны внутри ВМ через `journalctl --user -fu sequoia-shell-dev-sync -u sequoia-shell`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
+Из корня репозитория запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview -- --fresh`. Гость читает `desktop/quickshell/` через общий каталог. Правки QML загружаются в том же процессе. Успешная сборка `.frag` перезапускает оболочку, при ошибке сохраняется предыдущий бинарник. Журналы доступны через `journalctl --user -fu sequoia-shell-dev-sync -u sequoia-shell`. Без `SHARED_DIR` загружается пакет. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
 
-### Снимки без окна
+`nix run .#plasma-preview-shot -- /tmp/sequoia-shots run dolphin wait 2 shot folders` запускает ВМ с `preview.headless = true`, ждёт окно Dolphin и проверяет оба PNG. `run` прерывает сценарий при ошибке, `try` выводит ошибку и продолжает. Действия перечислены в `nix run .#plasma-preview-shot -- --help`. Для снимков с изменённым QML можно передать тот же `SHARED_DIR`.
 
-`SHARED_DIR="$PWD/desktop" nix run .#plasma-preview-shot -- <каталог> <шаг>...` поднимает ВМ без окна, ждёт загрузки оболочки, выполняет шаги по порядку и гасит ВМ. Без `SHARED_DIR` запускается упакованная версия. Рендер программный (llvmpipe, видеокарта хоста не нужна), поэтому подъём занимает около двух минут. Шаги:
+`nix run .#plasma-preview-shot -- /tmp/sequoia-shots run lock shot lockscreen` ждёт экран блокировки на обоих выходах. Для произвольных сценариев в отдельной тестовой ВМ соберите `nix build .#checks.x86_64-linux.wayland-integration.driverInteractive` и запустите `./result/bin/nixos-test-driver`.
 
-- `shot имя` сохраняет оба экрана в `<каталог>/имя-1.png` и `имя-2.png` через QMP `screendump`.
-- `run 'команда'` выполняет команду от melonhell внутри графического сеанса (с `WAYLAND_DISPLAY` и шиной сеанса) и печатает вывод. Команды передаёт служба `preview-agent` через каталог `/tmp/xchg/cmd`.
-- `wait секунды` ждёт. Экран блокировки при программном рендере рисуется около 25 секунд.
+В рабочем сеансе QuickShell, Spotlight и меню рабочего стола используют `/etc/xdg/quickshell/sequoia-shell`. Этот путь указывает на собранное дерево QML и шейдеров. Съёмный том после монтирования открывает KIO в файловом менеджере по умолчанию.
 
-Пример: `plasma-preview-shot out shot login run 'qs ipc -p /etc/xdg/quickshell/sequoia-shell call spotlight toggleApps' wait 8 shot apps run 'loginctl lock-session' wait 30 shot lock`. Второй экран в этом режиме включает параметр ядра `video=Virtual-2:1280x800e`, потому что без окна GTK некому объявить второй выход подключённым.
+[Отчёт PR №1](https://github.com/MelonHell/nix-config/blob/377678a460c5625b8c030133996f3f6434e9bf40/AUDIT-FIXES.md) сохраняет историю исходного аудита. Актуальная приёмка `home-pc` и открытые пункты перечислены в [AUDIT.md](../AUDIT.md) и [плане оболочки](SHELL-ROADMAP.md).
 
 ### Действия рабочего дока
 

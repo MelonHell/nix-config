@@ -1,10 +1,9 @@
 { lib, pkgs, ... }:
 
-# Hot reload for the preview: the VM runs the shell from a live copy of the working tree
-# (SHARED_DIR mounted at /tmp/shared) instead of the packaged one.
 let
+  directory = "/run/sequoia-preview";
   source = "/tmp/shared/quickshell";
-  live = "/tmp/sequoia-shell-live";
+  packaged = pkgs.callPackage ../nixos/shell-tree.nix { };
   sync = pkgs.writeShellApplication {
     name = "sync-quickshell";
     runtimeInputs = [
@@ -12,7 +11,7 @@ let
       pkgs.rsync
       pkgs.qt6.qtshadertools
     ];
-    text = builtins.readFile ./dev-sync.sh;
+    text = builtins.readFile ../nixos/quickshell-assets.sh;
   };
   watch = pkgs.writeShellApplication {
     name = "sequoia-shell-dev-sync";
@@ -21,45 +20,61 @@ let
       pkgs.systemd
     ];
     text = ''
-      rm -rf "${live}"
-      if [[ ! -f "${source}/shell.qml" ]]; then
-        # No working tree mounted: run the packaged shell.
-        ln -s "${pkgs.callPackage ../nixos/shell-tree.nix { }}" "${live}"
-        systemd-notify --ready
-        exec sleep infinity
+      active=${directory}/active
+      live=${directory}/quickshell
+      source=${source}
+      activate_tree() {
+        rm -rf -- "$live"
+        cp -r --no-preserve=mode ${packaged} "$live"
+        ${lib.getExe sync} "$source" "$live" >/dev/null || echo "Initial shader compilation failed"
+        ln -sfnT "$live" "$active"
+      }
+
+      if [[ -f "$source/shell.qml" ]]; then
+        activate_tree
+      else
+        ln -sfnT ${packaged} "$active"
       fi
-      ${sync}/bin/sync-quickshell "${source}" "${live}" || true
       systemd-notify --ready
-      # virtiofs gives the guest no inotify events for host-side changes.
+
+      # Host-side changes on the shared mount do not deliver guest inotify events.
       while sleep 0.4; do
-        if [[ "$(${sync}/bin/sync-quickshell "${source}" "${live}")" == shaders ]]; then
-          echo "shader changed, restarting the shell"
+        [[ -f "$source/shell.qml" ]] || continue
+        if [[ $(readlink "$active") != "$live" ]]; then
+          activate_tree
           systemctl --user --no-block restart sequoia-shell.service
+        else
+          changed=$(${lib.getExe sync} "$source" "$live") || echo "Shader compilation failed"
+          if [[ "$changed" == shaders ]]; then
+            echo "Shader changed, restarting Quickshell"
+            systemctl --user --no-block restart sequoia-shell.service
+          fi
         fi
       done
     '';
   };
 in
 {
-  config.virtualisation.vmVariant = {
-    # The shell and Plasma's desktop menu both start from /etc/xdg/quickshell/sequoia-shell.
-    environment.etc."xdg/quickshell/sequoia-shell".source = lib.mkForce live;
+  virtualisation.vmVariant = {
+    systemd.tmpfiles.rules = [ "d ${directory} 0755 melonhell users -" ];
+    virtualisation.sharedDirectories.shared.writable = lib.mkForce false;
+    environment.etc."xdg/quickshell/sequoia-shell".source = lib.mkForce "${directory}/active";
 
     systemd.user.services.sequoia-shell = {
       requires = [ "sequoia-shell-dev-sync.service" ];
       after = [ "sequoia-shell-dev-sync.service" ];
-      # Edits to QML must reach the running shell.
       environment.QS_DISABLE_FILE_WATCHER = lib.mkForce null;
     };
 
     systemd.user.services.sequoia-shell-dev-sync = {
-      description = "Mirror the working tree's shell into the preview";
+      description = "Mirror Quickshell sources into the preview";
       partOf = [ "graphical-session.target" ];
       serviceConfig = {
         Type = "notify";
         NotifyAccess = "all";
         ExecStart = lib.getExe watch;
         Restart = "on-failure";
+        RestartSec = "2s";
       };
     };
   };

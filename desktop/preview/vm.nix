@@ -5,8 +5,25 @@
   ...
 }:
 
+let
+  headless = config.preview.headless;
+  actions = pkgs.writeShellApplication {
+    name = "plasma-preview-actions";
+    runtimeInputs = [
+      pkgs.systemd
+      pkgs.coreutils
+      pkgs.kdePackages.libkscreen
+      pkgs.kdotool
+      pkgs.quickshell
+      (pkgs.callPackage ../packages/sequoia-dolphin { })
+    ];
+    text = ''
+      exec ${lib.getExe pkgs.python3} ${./actions.py}
+    '';
+  };
+in
 {
-  options.preview.headless = lib.mkEnableOption "the preview VM without a window, for screenshots over QMP";
+  options.preview.headless = lib.mkEnableOption "the two-output screenshot VM";
 
   config.virtualisation.vmVariant = {
     networking.hostName = lib.mkVMOverride "plasma-preview";
@@ -18,7 +35,7 @@
       };
     };
 
-    systemd.user.services.preview-pointer = {
+    systemd.user.services.preview-pointer = lib.mkIf (!headless) {
       description = "Map QEMU pointer coordinates to each preview screen";
       after = [ "plasma-plasmashell.service" ];
       wantedBy = [ "plasma-workspace-wayland.target" ];
@@ -31,39 +48,34 @@
       };
     };
 
-    # Runs the scripts the host drops into /tmp/xchg/cmd inside the graphical session
-    # (see plasma-preview-shot).
-    systemd.user.services.preview-agent = {
-      description = "Run host-supplied commands in the preview session";
+    systemd.user.services.preview-actions = lib.mkIf headless {
+      description = "Run fixed screenshot actions in the preview session";
       after = [ "plasma-plasmashell.service" ];
       wantedBy = [ "plasma-workspace-wayland.target" ];
       partOf = [ "graphical-session.target" ];
-      path = [ "/run/current-system/sw" ];
       serviceConfig = {
-        ExecStart = lib.getExe (
-          pkgs.writeShellApplication {
-            name = "preview-agent";
-            text = builtins.readFile ./preview-agent.sh;
-          }
-        );
+        ExecStart = lib.getExe actions;
         Restart = "on-failure";
         RestartSec = 2;
       };
     };
 
-    # Without a window nothing marks the second virtio head connected; force it.
-    boot.kernelParams = lib.optional config.preview.headless "video=Virtual-2:1280x800e";
+    # Nothing on the host marks the second head connected in the headless VM.
+    boot.kernelParams = lib.optionals headless [
+      "video=Virtual-1:1280x800e"
+      "video=Virtual-2:1280x800e"
+    ];
 
     virtualisation = {
       cores = 4;
       memorySize = 6144;
       qemu.options = [
         "-vga none"
+        "-parallel none"
       ]
       ++ (
-        if config.preview.headless then
+        if headless then
           [
-            # No render node on the host: the guest renders with llvmpipe.
             "-device virtio-vga,id=preview-gpu,max_outputs=2"
             "-display none"
           ]
@@ -71,15 +83,11 @@
           [
             # GTK activates the second output when its tab is first shown.
             "-device virtio-vga-gl,id=preview-gpu,max_outputs=2"
+            "-global usb-tablet.display=preview-gpu"
+            "-device virtio-tablet-pci,display=preview-gpu,head=1"
             "-display gtk,gl=on,zoom-to-fit=on,show-tabs=on"
           ]
-      )
-      ++ [
-        # The VM module supplies the USB tablet. Route the second tab separately.
-        "-global usb-tablet.display=preview-gpu"
-        "-device virtio-tablet-pci,display=preview-gpu,head=1"
-        "-parallel none"
-      ];
+      );
     };
   };
 }

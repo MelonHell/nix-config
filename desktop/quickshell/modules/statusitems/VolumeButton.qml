@@ -13,7 +13,7 @@ PopoverButton {
         enabled: !!AudioService.audio
         onWheel: event => {
             if (event.angleDelta.y !== 0) {
-                AudioService.nudgeVolume(5 * event.angleDelta.y / 120)
+                AudioService.adjustVolume(5 * event.angleDelta.y / 120)
                 event.accepted = true
             }
         }
