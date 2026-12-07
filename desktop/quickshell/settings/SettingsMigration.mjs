@@ -60,6 +60,16 @@ function pick(values, parsers) {
     return result
 }
 
+// A settings file is a JSON object; an empty or cut-off file would be read as defaults and then overwritten.
+export function isSettingsObject(text) {
+    try {
+        const value = JSON.parse(text)
+        return typeof value === "object" && value !== null && !Array.isArray(value)
+    } catch (error) {
+        return false
+    }
+}
+
 export function migrateSettings(shellIni, dockIni) {
     const shell = parseIni(shellIni)
     const dock = parseIni(dockIni)

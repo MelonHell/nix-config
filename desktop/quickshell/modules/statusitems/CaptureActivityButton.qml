@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import qs.design
 import qs.i18n
@@ -70,7 +69,7 @@ PopoverButton {
                             wrapMode: Text.Wrap
                         }
 
-                        Controls.Label {
+                        ShellText {
                             Layout.fillWidth: true
                             visible: !!apps
                             text: apps
@@ -81,7 +80,7 @@ PopoverButton {
                 }
             }
 
-            Controls.Label {
+            ShellText {
                 Layout.fillWidth: true
                 visible: !CaptureActivity.active
                 text: I18n.strings.captureEnded

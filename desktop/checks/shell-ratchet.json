@@ -12,9 +12,6 @@
     "spotlight/SpotlightEntry.qml": "ItemDelegate for the result row",
     "bar/ApplicationBar.qml": "MenuBar and MenuBarItem: the application menu bar has no kit counterpart",
     "statusitems/CalendarPopup.qml": "DayOfWeekRow and MonthGrid",
-    "statusitems/CaptureActivityButton.qml": "Label in the capture rows",
-    "statusitems/FileOperationRow.qml": "Label and ProgressBar",
-    "statusitems/FileOperationsButton.qml": "Label in the operation summary",
-    "statusitems/RemovableDevicesButton.qml": "Label in the device rows"
+    "statusitems/FileOperationRow.qml": "ProgressBar"
   }
 }

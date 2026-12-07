@@ -169,6 +169,27 @@ try:
             f"jq -e '.main.config_file_version == 3 and .replay.time == 600 and (has(\"streaming\") | not)' {gsr}",
         )
 
+    with subtest("First start without settings files and a broken settings file"):
+        defaults = ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
+        machine.succeed(
+            f"{user} systemctl --user stop sequoia-shell",
+            f"{user} rm -f {config_json} {dock_json} {home}/.config/quickshell/new-ui/shell.ini "
+            f"{home}/.config/quickshell/new-ui/dock.ini",
+            f"{user} systemctl --user start sequoia-shell",
+        )
+        check_shell(defaults)
+        machine.succeed(
+            f"jq -e --argjson order {shlex.quote(json.dumps(defaults))} '.launchers == $order' {dock_json}",
+            f"jq -e '.iconSize == 48 and .language == \"ru\"' {config_json}",
+        )
+        machine.succeed(
+            f"{user} systemctl --user stop sequoia-shell",
+            f"printf '{{\"launchers\": [' | {user} tee {dock_json} > /dev/null",
+            f"{user} systemctl --user start sequoia-shell",
+        )
+        check_shell(defaults)
+        machine.succeed(f"test \"$(cat {dock_json}.broken)\" = '{{\"launchers\": ['")
+
     machine.succeed(
         "journalctl -b _SYSTEMD_USER_UNIT=sequoia-shell.service -o cat > /tmp/shell-journal",
         "test -s /tmp/shell-journal",

@@ -72,14 +72,14 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
 
-        Controls.Label {
+        ShellText {
             Layout.fillWidth: true
             text: row.title
             textFormat: Text.PlainText
-            font.weight: Font.Medium
+            font.weight: Theme.type.weight.medium
             elide: Text.ElideRight
         }
-        Controls.Label {
+        ShellText {
             visible: row.hasProgress
             text: I18n.strings.fileOperationPercent.arg(progress.value)
             color: Theme.palette.text.secondaryLabel
@@ -87,7 +87,7 @@ ColumnLayout {
         }
     }
 
-    Controls.Label {
+    ShellText {
         Layout.fillWidth: true
         visible: !!text && text !== row.title
         text: row.detail
@@ -149,7 +149,7 @@ ColumnLayout {
         }
     }
 
-    Controls.Label {
+    ShellText {
         Layout.fillWidth: true
         visible: !!text
         text: row.transferSize && row.transferTime ? row.transferSize + " · " + row.transferTime

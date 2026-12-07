@@ -53,15 +53,52 @@ Singleton {
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"
 
-    // Each file is written as soon as a property changes: the shell is restarted by every rebuild and can be
-    // killed, and the pinned launchers must be on disk by then. The write is synchronous and goes through a rename.
-    FileView {
-        id: configFile
-        path: preferences.configHome + "/sequoia-shell/config.json"
+    // The shell is restarted by every rebuild and can be killed, so the pinned launchers go to disk in the same
+    // event loop turn as the change. A file with a delay (the icon size follows the mouse) is written once the
+    // changes stop, and at exit. A write is synchronous and goes through a rename.
+    component SettingsFile: FileView {
+        id: file
+        property int delay: 0
+        property bool dirty: false
+        readonly property Timer pause: Timer { interval: file.delay; onTriggered: file.flush() }
         blockWrites: true
         atomicWrites: true
         printErrors: false
-        onAdapterUpdated: writeAdapter()
+        function flush() {
+            pause.stop()
+            if (!dirty) return
+            dirty = false
+            writeAdapter()
+        }
+        onAdapterUpdated: {
+            dirty = true
+            if (delay > 0) pause.restart()
+            else Qt.callLater(flush)
+        }
+        Component.onDestruction: flush()
+    }
+
+    Connections {
+        target: Qt.application
+        function onAboutToQuit() {
+            configFile.flush()
+            stateFile.flush()
+        }
+    }
+
+    // What a file that fails to parse held goes to <file>.broken before the next write replaces it with defaults.
+    component BrokenCopy: FileView {
+        blockWrites: true
+        atomicWrites: true
+        printErrors: false
+    }
+    BrokenCopy { id: brokenConfig; path: configFile.path + ".broken" }
+    BrokenCopy { id: brokenState; path: stateFile.path + ".broken" }
+
+    SettingsFile {
+        id: configFile
+        path: preferences.configHome + "/sequoia-shell/config.json"
+        delay: 200
         JsonAdapter {
             id: config
             property string language: "ru"
@@ -76,13 +113,9 @@ Singleton {
         }
     }
 
-    FileView {
+    SettingsFile {
         id: stateFile
         path: preferences.stateHome + "/sequoia-shell/dock.json"
-        blockWrites: true
-        atomicWrites: true
-        printErrors: false
-        onAdapterUpdated: writeAdapter()
         JsonAdapter {
             id: remembered
             property list<string> launchers: ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]
@@ -108,16 +141,26 @@ Singleton {
         printErrors: false
     }
 
-    function importLegacy(file: FileView, adapter: JsonAdapter, values: var) {
+    function importLegacy(file: var, adapter: JsonAdapter, values: var) {
         for (const [key, value] of Object.entries(values))
             adapter[key] = value
-        file.writeAdapter()
+        file.dirty = true
+        file.flush()
+    }
+
+    function keepBroken(file: FileView, copy: FileView) {
+        const text = file.text()
+        if (Migration.isSettingsObject(text)) return
+        console.warn("Settings file " + file.path + " is not a JSON object, its text is kept in " + copy.path)
+        copy.setText(text)
     }
 
     // A file is read in full before the first window asks for a value.
     Component.onCompleted: {
         configFile.waitForJob()
         stateFile.waitForJob()
+        if (configFile.loaded) keepBroken(configFile, brokenConfig)
+        if (stateFile.loaded) keepBroken(stateFile, brokenState)
         if (configFile.loaded && stateFile.loaded) return
         const legacy = Migration.migrateSettings(legacyShell.text(), legacyDock.text())
         if (!configFile.loaded) importLegacy(configFile, config, legacy.config)

@@ -208,7 +208,7 @@ FocusScope {
                         id: title
                         Layout.fillWidth: true
                         text: card.summary
-                        font.weight: Font.Bold
+                        font.weight: Theme.type.weight.bold
                         wrapMode: Text.Wrap
                         maximumLineCount: card.expanded ? 2147483647 : 1
                         elide: card.expanded ? Text.ElideNone : Text.ElideRight

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.design
@@ -34,7 +33,7 @@ PopoverButton {
         preferredWidth: 310
         bodySpacing: 6
 
-        Controls.Label {
+        ShellText {
             Layout.fillWidth: true
             visible: RemovableDevices.drives.length === 0 && !RemovableDevices.feedback
                 && button.disconnectedOperations.length === 0
@@ -80,7 +79,7 @@ PopoverButton {
                     onTriggered: RemovableDevices.request("remove", drive.modelData)
                 }
 
-                Controls.Label {
+                ShellText {
                     Layout.fillWidth: true
                     visible: !!drive.operation
                     text: drive.operation?.operation === "open"
@@ -92,7 +91,7 @@ PopoverButton {
 
         Repeater {
             model: button.disconnectedOperations
-            Controls.Label {
+            ShellText {
                 required property var modelData
                 Layout.fillWidth: true
                 text: modelData.label + "\n" + (modelData.operation === "open"
@@ -102,7 +101,7 @@ PopoverButton {
             }
         }
 
-        Controls.Label {
+        ShellText {
             readonly property var feedback: RemovableDevices.feedback
             Layout.fillWidth: true
             visible: feedback !== null

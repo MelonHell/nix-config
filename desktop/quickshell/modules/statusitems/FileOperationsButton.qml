@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import qs.design
 import qs.i18n
@@ -22,7 +21,7 @@ PopoverButton {
             text: I18n.strings.fileOperations
             role: ShellText.Section
         }
-        Controls.Label {
+        ShellText {
             Layout.fillWidth: true
             visible: FileOperations.jobs.activeJobsCount === 0
             text: I18n.strings.noFileOperations
