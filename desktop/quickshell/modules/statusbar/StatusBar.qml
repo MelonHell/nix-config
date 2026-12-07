@@ -20,8 +20,8 @@ PanelWindow {
     contentItem.clip: true
     WlrLayershell.namespace: "dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: popupController.held || !autoHide.hidden
-        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Native popups get keyboard input through their grab. Activating the panel clears the active task.
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {
         width: panel.width
         height: Math.max(autoHide.revealThickness, barRegion.height)
