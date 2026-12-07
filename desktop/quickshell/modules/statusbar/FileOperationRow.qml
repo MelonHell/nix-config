@@ -134,7 +134,7 @@ ColumnLayout {
                     running: progress.visible && progress.indeterminate && row.running
                     from: -progressContent.width / 3
                     to: progressContent.width
-                    duration: 1160
+                    duration: Theme.motion.loop
                     loops: Animation.Infinite
                 }
             }

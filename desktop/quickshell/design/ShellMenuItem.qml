@@ -7,14 +7,15 @@ Controls.MenuItem {
     readonly property bool selected: highlighted && enabled
     readonly property color ink: !enabled ? Theme.palette.text.tertiaryLabel
         : selected ? Theme.palette.selection.foreground : Theme.palette.text.label
-    implicitHeight: 22
-    implicitWidth: leftPadding + caption.implicitWidth + rightPadding + (suffix.visible ? suffix.implicitWidth + 18 : 0)
-    leftPadding: 21
-    rightPadding: 12
+    readonly property int markColumnWidth: 21
+    readonly property int trailingPadding: 12
+    readonly property int suffixReserve: 18
+    implicitHeight: Theme.size.menuRow
+    implicitWidth: leftPadding + caption.implicitWidth + rightPadding + (suffix.visible ? suffix.implicitWidth + suffixReserve : 0)
+    leftPadding: markColumnWidth
+    rightPadding: trailingPadding
     verticalPadding: 0
-    font.family: Theme.textFont
-    font.pixelSize: Theme.metrics.type.body
-    font.weight: Font.Medium
+    font: Theme.fontOf(Theme.type.body, Theme.type.weight.medium)
     arrow: null
     indicator: null
     Accessible.name: text

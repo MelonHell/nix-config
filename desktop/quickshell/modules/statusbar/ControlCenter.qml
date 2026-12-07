@@ -70,7 +70,7 @@ ScrollingPopover {
                     Layout.fillWidth: true
                     text: tile.text
                     color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.label
-                    font.bold: true
+                    role: ShellText.Section
                     elide: Text.ElideRight
                 }
                 ShellText {
@@ -84,7 +84,7 @@ ScrollingPopover {
             StatusSymbol { visible: tile.opensPage; symbol: "chevronRight"; opacity: 0.6 }
         }
         background: ControlBackground {
-            radius: 7
+            radius: Theme.radius.row
             color: tile.engaged ? Theme.palette.control.accentFill : Theme.materials.floatingControlFill
             hovered: tile.hovered
             pressed: tile.down
@@ -103,11 +103,11 @@ ScrollingPopover {
                 StatusSymbol { anchors.centerIn: parent; symbol: "chevronLeft" }
             }
         }
-        Controls.Label {
+        ShellText {
+            role: ShellText.Section
             text: center.page === "sound" ? I18n.strings.controlCenterSound
                 : center.page === "bluetooth" ? I18n.strings.bluetooth
                 : center.page === "wifi" ? I18n.strings.wifi : I18n.strings.network
-            font.weight: Font.DemiBold
         }
     }
     Loader {
@@ -190,7 +190,7 @@ ScrollingPopover {
                     property int requested: -1
                     Timer {
                         id: apply
-                        interval: 80
+                        interval: Theme.delay.settle
                         onTriggered: if (brightnessSlider.requested !== brightnessSlider.brightness)
                             SystemStatus.brightness.setBrightness(brightnessSlider.displayName, brightnessSlider.requested)
                     }
@@ -210,14 +210,10 @@ ScrollingPopover {
             ColumnLayout {
                 visible: !!SystemStatus.player
                 Layout.fillWidth: true
-                Text {
+                ShellText {
                     Layout.fillWidth: true
                     text: [SystemStatus.player?.trackTitle, SystemStatus.player?.trackArtist].filter(Boolean).join(" · ") || SystemStatus.player?.identity || ""
-                    color: Theme.palette.text.label
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.metrics.type.body
                     elide: Text.ElideRight
-                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     MediaButton { symbol: "mediaPrevious"; Accessible.name: I18n.strings.previousTrack; enabled: !!SystemStatus.player?.canGoPrevious; onClicked: SystemStatus.player.previous() }

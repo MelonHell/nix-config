@@ -13,19 +13,14 @@ ColumnLayout {
     readonly property PwNode activeNode: input ? AudioService.source : AudioService.sink
     spacing: 5
 
-    Text {
+    ShellText {
         text: devices.input ? I18n.strings.soundInput : I18n.strings.soundOutput
-        color: Theme.palette.text.label
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.body
-        font.weight: Font.DemiBold
+        role: ShellText.Section
     }
-    Text {
+    ShellText {
         visible: devices.nodes.length === 0
         text: devices.input ? I18n.strings.noSoundInput : I18n.strings.noSoundOutput
         color: Theme.palette.text.secondaryLabel
-        font.family: Theme.textFont
-        font.pixelSize: Theme.metrics.type.body
     }
     Repeater {
         model: devices.nodes
@@ -37,8 +32,6 @@ ColumnLayout {
             leftPadding: 22
             rightPadding: 5
             verticalPadding: 3
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.body
             text: AudioService.soundDeviceName(modelData)
             Accessible.role: Accessible.RadioButton
             Accessible.name: text

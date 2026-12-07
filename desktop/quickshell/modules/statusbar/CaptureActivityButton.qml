@@ -68,11 +68,10 @@ StatusButton {
                         Layout.fillWidth: true
                         spacing: 3
 
-                        Controls.Label {
+                        ShellText {
                             Layout.fillWidth: true
                             text: modelData.text
-                            textFormat: Text.PlainText
-                            font.weight: Font.DemiBold
+                            role: ShellText.Section
                             wrapMode: Text.Wrap
                         }
 

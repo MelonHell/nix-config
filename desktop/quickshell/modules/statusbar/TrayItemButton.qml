@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
+import qs.design
 
 StatusButton {
     id: button
@@ -22,7 +23,7 @@ StatusButton {
         id: tooltipDelay
         readonly property bool eligible: button.tooltipEnabled && button.visible && button.hovered
             && !button.selected && !button.pressed && button.text.length > 0
-        interval: 500
+        interval: Theme.delay.tooltip
         onEligibleChanged: {
             button.tooltipReady = false
             if (eligible) restart()

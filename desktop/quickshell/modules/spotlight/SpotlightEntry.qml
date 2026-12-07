@@ -33,7 +33,7 @@ Controls.ItemDelegate {
     Accessible.selected: selected
     padding: 8
     background: Rectangle {
-        radius: 9
+        radius: Theme.radius.field
         color: entry.selected ? Theme.palette.selection.activeBackground : "transparent"
     }
 
@@ -65,7 +65,7 @@ Controls.ItemDelegate {
                 horizontalAlignment: entry.asTile ? Text.AlignHCenter : Text.AlignLeft
                 elide: Text.ElideRight
                 color: entry.selected ? Theme.palette.selection.foreground : Theme.palette.text.label
-                font.pixelSize: entry.asTile ? 12 : 14
+                font.pixelSize: entry.asTile ? Theme.type.supporting : Theme.type.title
             }
             ShellText {
                 width: parent.width

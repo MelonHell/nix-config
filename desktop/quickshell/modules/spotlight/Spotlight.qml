@@ -165,7 +165,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         Behavior on height {
             enabled: spotlight.animateSheet
-            NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.motion.quick; easing.type: Easing.OutCubic }
         }
         MouseArea { anchors.fill: parent }
 
@@ -183,8 +183,8 @@ PanelWindow {
             selectByMouse: true
             placeholderText: spotlight.applicationsOnly ? I18n.strings.searchApplications : I18n.strings.spotlightPlaceholder
             placeholderTextColor: Theme.palette.text.placeholder
-            font.family: Theme.textFont
-            font.pixelSize: 24
+            font.family: Theme.type.family
+            font.pixelSize: Theme.type.search
             Accessible.name: placeholderText
             onTextChanged: Qt.callLater(spotlight.resetResults)
             onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
@@ -267,11 +267,9 @@ PanelWindow {
                     leftPadding: 11
                     rightPadding: 11
                     height: 24
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.metrics.type.supporting
-                    font.weight: Font.Medium
+                    font: Theme.fontOf(Theme.type.supporting, Theme.type.weight.medium)
                     background: ControlBackground {
-                        radius: 7
+                        radius: Theme.radius.row
                         color: modeButton.checked ? Theme.palette.selection.inactiveBackground : "transparent"
                         pressed: modeButton.down
                         hovered: modeButton.hovered
@@ -350,7 +348,7 @@ PanelWindow {
             }
         }
 
-        Text {
+        ShellText {
             anchors.centerIn: apps
             visible: (spotlight.browsing && apps.count === 0) || (spotlight.searching && results.count === 0)
             text: spotlight.browsing ? I18n.strings.spotlightNoApplications
@@ -358,8 +356,6 @@ PanelWindow {
                 : finder.filesAvailable || spotlight.applicationsOnly ? I18n.strings.noResults
                 : I18n.strings.spotlightFilesUnavailable
             color: Theme.palette.text.secondaryLabel
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.body
         }
 
         ShellMenu {
@@ -385,7 +381,7 @@ PanelWindow {
 
     Timer {
         id: tooltipDelay
-        interval: 700
+        interval: Theme.delay.spotlightHint
     }
 
     TooltipBubble {

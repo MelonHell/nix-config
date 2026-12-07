@@ -104,12 +104,10 @@ ColumnLayout {
             echoMode: TextInput.Password
             inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             selectByMouse: true
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.body
             color: Theme.palette.text.label
             placeholderTextColor: Theme.palette.text.placeholder
             background: Rectangle {
-                radius: 6
+                radius: Theme.radius.field
                 color: Theme.palette.surface.content
                 border.color: password.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
             }

@@ -54,7 +54,7 @@ PanelWindow {
     property real pointerX: 0
     // Popups anchor to a tile once, so the icons must not shrink while one is open.
     property real magnificationStrength: (hover.hovered || openPopups > 0) && prefs.magnify && !hidden ? 1 : 0
-    Behavior on magnificationStrength { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
+    Behavior on magnificationStrength { NumberAnimation { duration: Theme.motion.instant; easing.type: Easing.OutCubic } }
 
     function scaleFor(tile: Item): real {
         const center = restingLayout.centers.get(tile)
@@ -104,7 +104,7 @@ PanelWindow {
     }
     Timer {
         id: restoreFocus
-        interval: 120
+        interval: Theme.delay.debounce
         onTriggered: {
             if (!panel.lostToDock || panel.openPopups > 0) return
             // After a menu closes the keyboard may come back to the dock late: keep the window for a while.

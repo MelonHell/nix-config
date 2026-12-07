@@ -23,10 +23,10 @@ DockPopup {
         spacing: 4
         Row {
             width: parent.width
-            Controls.Label {
+            ShellText {
                 width: parent.width - openFolder.width
                 anchors.verticalCenter: parent.verticalCenter
-                text: stack.folder.title; font.bold: true; elide: Text.ElideRight
+                text: stack.folder.title; role: ShellText.Section; elide: Text.ElideRight
             }
             Controls.ToolButton {
                 id: openFolder; text: I18n.strings.openInDolphin
@@ -58,7 +58,7 @@ DockPopup {
                 leftPadding: stack.fan ? 14 + Math.min(36, index * index) : 6
                 rightPadding: stack.fan ? 22 - Math.min(18, index * 2) : 6
                 background: ControlBackground {
-                    radius: 8
+                    radius: Theme.radius.field
                     hovered: file.hovered
                     pressed: file.down
                     focused: file.visualFocus

@@ -113,8 +113,7 @@ Controls.Popup {
                         ShellText {
                             Layout.fillWidth: true
                             text: historyRow.model?.applicationName || historyRow.model?.desktopEntry || I18n.strings.unknownNotificationSource
-                            font.pixelSize: 16
-                            font.weight: Font.Bold
+                            role: ShellText.Heading
                             elide: Text.ElideRight
                         }
                         CapsuleButton {
@@ -127,7 +126,7 @@ Controls.Popup {
                             enabled: !!historyRow.model?.closable
                             Accessible.name: I18n.strings.clearNotificationGroup
                             Controls.ToolTip.visible: hovered
-                            Controls.ToolTip.delay: 500
+                            Controls.ToolTip.delay: Theme.delay.tooltip
                             Controls.ToolTip.text: Accessible.name
                             onClicked: center.feed.close(center.feed.index(historyRow.index, 0))
                         }
@@ -181,7 +180,7 @@ Controls.Popup {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: I18n.strings.noNotifications
-                font.weight: Font.DemiBold
+                role: ShellText.Section
             }
         }
 

@@ -22,10 +22,10 @@ StatusButton {
         preferredWidth: 320
         bodySpacing: 10
 
-        Controls.Label {
+        ShellText {
             Layout.fillWidth: true
             text: I18n.strings.fileOperations
-            font.weight: Font.DemiBold
+            role: ShellText.Section
         }
         Controls.Label {
             Layout.fillWidth: true

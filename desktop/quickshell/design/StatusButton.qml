@@ -12,9 +12,7 @@ Controls.ToolButton {
     hoverEnabled: true
     horizontalPadding: 7
     verticalPadding: 0
-    font.family: Theme.textFont
-    font.pixelSize: Theme.metrics.type.body
-    font.weight: Font.Medium
+    font: Theme.fontOf(Theme.type.body, Theme.type.weight.medium)
     implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
     Accessible.name: text
     Keys.onReturnPressed: clicked()

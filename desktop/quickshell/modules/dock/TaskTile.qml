@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import qs.design
 
 DockTile {
     id: tile
@@ -53,7 +54,7 @@ DockTile {
         for (let i = 0; i < windows; i++)
             tasks.requestPublishDelegateGeometry(group ? task(i) : task(), rect, tile)
     }
-    Timer { id: geometryTimer; interval: 60; onTriggered: tile.publish() }
+    Timer { id: geometryTimer; interval: Theme.delay.publish; onTriggered: tile.publish() }
     Connections {
         target: tile.dock
         function onRowLeftChanged() { geometryTimer.restart() }

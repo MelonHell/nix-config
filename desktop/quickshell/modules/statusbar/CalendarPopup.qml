@@ -57,8 +57,7 @@ StatusPopover {
         Controls.DayOfWeekRow {
             Layout.fillWidth: true
             locale: calendar.language
-            font.family: Theme.textFont
-            font.pixelSize: Theme.metrics.type.caption
+            font.pixelSize: Theme.type.caption
         }
         Controls.MonthGrid {
             Layout.fillWidth: true
@@ -68,13 +67,11 @@ StatusPopover {
             year: calendar.page.getFullYear()
             delegate: Rectangle {
                 required property var model
-                radius: 6
+                radius: Theme.radius.row
                 color: model.today ? Theme.palette.control.accentFill : "transparent"
-                Text {
+                ShellText {
                     anchors.centerIn: parent
                     text: model.day
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.metrics.type.body
                     color: model.today ? Theme.palette.selection.foreground
                         : model.month === calendar.page.getMonth() ? Theme.palette.text.label : Theme.palette.text.secondaryLabel
                 }

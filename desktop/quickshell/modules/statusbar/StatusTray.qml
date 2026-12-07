@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import Quickshell
 import Quickshell.Services.SystemTray
+import qs.design
 import qs.i18n
 
 Row {

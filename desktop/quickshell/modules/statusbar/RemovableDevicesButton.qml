@@ -57,12 +57,11 @@ StatusButton {
                 Layout.fillWidth: true
                 spacing: 3
 
-                Controls.Label {
+                ShellText {
                     Layout.fillWidth: true
                     text: drive.modelData.label
-                    textFormat: Text.PlainText
+                    role: ShellText.Section
                     elide: Text.ElideRight
-                    font.weight: Font.DemiBold
                 }
 
                 Repeater {

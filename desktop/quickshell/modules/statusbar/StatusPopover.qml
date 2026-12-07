@@ -23,8 +23,8 @@ Controls.Popup {
     x: 0
     y: 0
     palette: Theme.controls
-    font.family: Theme.textFont
-    font.pixelSize: Theme.metrics.type.body
+    font.family: Theme.type.family
+    font.pixelSize: Theme.type.body
     background: PopupSurface {
         PopupOpener {
             opener: popup.anchorItem?.button ?? null

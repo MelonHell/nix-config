@@ -5,15 +5,17 @@ import qs.design
 Controls.Button {
     id: button
     property bool round
+    readonly property int controlHeight: 24
+    readonly property int sidePadding: 11
+    readonly property int verticalInset: 3
+    readonly property int roundGlyphSize: 15
     flat: true
     hoverEnabled: true
-    horizontalPadding: round ? 0 : 11
-    verticalPadding: 3
+    horizontalPadding: round ? 0 : sidePadding
+    verticalPadding: verticalInset
     implicitWidth: round ? implicitHeight : contentItem.implicitWidth + 2 * horizontalPadding
-    implicitHeight: 24
-    font.family: Theme.textFont
-    font.pixelSize: round ? 15 : 11
-    font.weight: Font.Medium
+    implicitHeight: controlHeight
+    font: Theme.fontOf(round ? roundGlyphSize : Theme.type.caption, Theme.type.weight.medium)
     contentItem: Text {
         text: button.text
         textFormat: Text.PlainText

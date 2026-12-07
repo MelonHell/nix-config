@@ -48,6 +48,13 @@ def check_appearance(design, qml):
     used_metrics = set(re.findall(r"\bTheme\.metrics\.([\w.]+)", qml))
     if missing := used_metrics - metric_keys:
         sys.exit(f"{path}: missing shell metrics {sorted(missing)}")
+    ui = data["ui"]
+    # Theme.qml adds these roles on top of ui from the older metrics keys.
+    ui_aliases = {"type": {"family", "body", "supporting", "caption"}, "size": {"bar"}, "focus": {"ringColor"},
+                  "radius": {"control", "menu", "popover", "card"}}
+    for group, name in sorted(set(re.findall(r"\bTheme\.(type|space|radius|size|motion|delay|focus)\.(\w+)", qml))):
+        if name not in ui.get(group, {}) and name not in ui_aliases.get(group, set()):
+            sys.exit(f"{path}: missing ui role {group}.{name}")
     used_palette = set(re.findall(r"\bTheme\.palette\.([\w.]+)", qml))
     used_palette.update(re.findall(r"\btokens\.([\w.]+)", (design / "ShellPalette.qml").read_text()))
     used_materials = set(re.findall(r"\bTheme\.materials\.([\w.]+)", qml))
@@ -111,8 +118,34 @@ def check_design_dependencies(design):
     check_keys(qmldir, registered, {path.name for path in design.glob("*.qml")})
 
 
+# Literals in modules/ may only go down: new values belong in Theme tokens or a kit component.
+RATCHET_PATTERNS = {
+    "radius": (r"\bradius:\s*\d", "numeric radius, use Theme.radius"),
+    "pixelSize": (r"\bpixelSize:\s*\d", "numeric font size, use Theme.type or ShellText"),
+    "timing": (r"\b(?:duration|interval|delay):\s*\d", "numeric duration or delay, use Theme.motion or Theme.delay"),
+    "fusionImport": (r"QtQuick\.Controls\.Fusion", "Fusion controls import"),
+    "fontFamily": (r"\bfont\.family\b", "font family outside design/, use ShellText or Theme.fonts"),
+}
+
+
+def check_ratchet(modules, ceilings_path):
+    ceilings = json.loads(ceilings_path.read_text())
+    check_keys(ceilings_path, set(ceilings), set(RATCHET_PATTERNS))
+    for name, (pattern, advice) in RATCHET_PATTERNS.items():
+        found = {}
+        for path in sorted(modules.rglob("*.qml")):
+            if count := len(re.findall(pattern, path.read_text())):
+                found[str(path.relative_to(modules))] = count
+        total = sum(found.values())
+        if total > ceilings[name]:
+            sys.exit(f"{ceilings_path.name}: {name} grew to {total} (ceiling {ceilings[name]}): {advice}; found in {found}")
+        if total < ceilings[name]:
+            print(f"{ceilings_path.name}: {name} fell to {total}, lower its ceiling from {ceilings[name]}")
+
+
 root = Path(sys.argv[1])
 qml = "\n".join(path.read_text() for path in root.rglob("*.qml"))
 check_translations(root / "i18n/catalogs", qml)
 check_appearance(root / "design", qml)
 check_design_dependencies(root / "design")
+check_ratchet(root / "modules", Path(sys.argv[2]))

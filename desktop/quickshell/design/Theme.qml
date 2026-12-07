@@ -20,6 +20,30 @@ QtObject {
         unblurredPopupOpacity: scheme.highContrast.glassTintOpacity
     }) : scheme.materials
     readonly property string textFont: Appearance.default.fonts.text
+    readonly property var ui: Appearance.default.ui
+    // Semantic roles: the old metrics keys stay the source of the values they already hold.
+    readonly property var type: Object.assign({
+        family: textFont,
+        body: metrics.type.body,
+        supporting: metrics.type.supporting,
+        caption: metrics.type.caption
+    }, ui.type)
+    readonly property var space: ui.space
+    readonly property var radius: Object.assign({
+        control: metrics.controlRadius,
+        menu: metrics.menuRadius,
+        popover: metrics.popupRadius,
+        card: metrics.notificationCardRadius
+    }, ui.radius)
+    readonly property var size: Object.assign({ bar: metrics.menuBarHeight }, ui.size)
+    readonly property var motion: ui.motion
+    readonly property var delay: ui.delay
+    readonly property var focus: ({ ringWidth: ui.focus.ringWidth, ringColor: palette.control.accent })
+    // Qt.font() always sets the weight, which hides the per-control default of a style:
+    // use it only where the weight is chosen on purpose, otherwise set font.family and font.pixelSize.
+    function fontOf(size: real, weight: int): font {
+        return Qt.font({ family: textFont, pixelSize: size, weight: weight })
+    }
     readonly property int menuBarBaseline: metrics.menuBarHeight - metrics.menuBarBaselineInset
     readonly property ShellPalette controls: ShellPalette { tokens: theme.palette }
 }

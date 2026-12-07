@@ -295,11 +295,11 @@ FocusScope {
                 rightPadding: 9
                 placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
                 Accessible.name: placeholderText
-                font.family: Theme.textFont
-                font.pixelSize: Theme.metrics.type.body
+                font.family: Theme.type.family
+                font.pixelSize: Theme.type.body
                 palette: Theme.controls
                 background: Rectangle {
-                    radius: 8
+                    radius: Theme.radius.field
                     color: Theme.materials.floatingInputTint
                     border.color: replyField.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
                 }

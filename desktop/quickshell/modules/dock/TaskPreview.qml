@@ -59,7 +59,7 @@ DockPopup {
         function onLayoutChanged() { Qt.callLater(picker.refresh) }
     }
     Timer {
-        interval: 360
+        interval: Theme.delay.taskPreview
         running: picker.visible && !picker.grabFocus && !picker.taskTile.hovered && !previewHover.hovered
         onTriggered: picker.close()
     }

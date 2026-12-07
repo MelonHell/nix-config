@@ -20,7 +20,7 @@ in
 {
   quickshell = pkgs.runCommand "check-quickshell" { } ''
     cd ${shellConfig}
-    ${pkgs.python3}/bin/python3 ${./check-shell-resources.py} .
+    ${pkgs.python3}/bin/python3 ${./check-shell-resources.py} . ${./shell-ratchet.json}
     ${pkgs.nodejs-slim}/bin/node ${./check-capture-graph.mjs} "$PWD/services/CaptureGraph.mjs" ${./fixtures/capture-graph.json}
     shopt -s globstar
     for source in **/*.qml; do

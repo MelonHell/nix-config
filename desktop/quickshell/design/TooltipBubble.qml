@@ -62,8 +62,8 @@ Item {
         text: bubble.title
         textFormat: Text.PlainText
         color: Theme.palette.text.label
-        font.family: Theme.textFont
-        font.pixelSize: 14
+        font.family: Theme.type.family
+        font.pixelSize: Theme.type.title
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         wrapMode: bubble.wrapTitle ? Text.Wrap : Text.NoWrap
@@ -79,8 +79,8 @@ Item {
         text: bubble.description
         textFormat: Text.PlainText
         color: Theme.palette.text.secondaryLabel
-        font.family: Theme.textFont
-        font.pixelSize: 12
+        font.family: Theme.type.family
+        font.pixelSize: Theme.type.supporting
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         maximumLineCount: 3

@@ -15,7 +15,7 @@ ColumnLayout {
         id: caption
         Layout.fillWidth: true
         elide: Text.ElideRight
-        font.weight: Font.DemiBold
+        role: ShellText.Section
         color: level.enabled ? Theme.palette.text.label : Theme.palette.text.tertiaryLabel
     }
     Controls.Slider {

@@ -17,7 +17,7 @@ RowLayout {
         id: title
 
         Layout.fillWidth: true
-        font.bold: true
+        role: ShellText.Section
     }
 
     Controls.Switch {
