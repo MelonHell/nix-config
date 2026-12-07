@@ -27,7 +27,7 @@
 
 ## Структура Quickshell
 
-Модуль [appearance.nix](nixos/appearance.nix) устанавливает оформление Plasma, GTK и экранов сеанса. [quickshell.nix](nixos/quickshell.nix) запускает оболочку. В `quickshell/shell.qml` создаются общие службы и окна каждого экрана. Док и верхняя панель передают экран и нужный режим общему окну `modules/spotlight`. Python-помощники для D-Bus находятся в [helpers](helpers/) и поставляются вместе с системным профилем. Горячая перезагрузка ВМ подхватывает изменения из дерева QML.
+Модуль [appearance.nix](nixos/appearance.nix) устанавливает оформление Plasma, GTK и экранов сеанса. [quickshell.nix](nixos/quickshell.nix) запускает оболочку. В `quickshell/shell.qml` создаются общие службы и окна каждого экрана. Док и верхняя панель передают экран и нужный режим общему окну `modules/spotlight`. Python-помощники для D-Bus находятся в [helpers](helpers/) и поставляются вместе с системным профилем. Окна лежат в `modules/{bar,controlcenter,statusitems,dock,notifications,spotlight,desktop}`, синглтоны устройств и окон — в `services/`, ядро kit — в `design/` (список файлов `design/core.list`), настройки — в `settings/`. Горячая перезагрузка ВМ подхватывает изменения из дерева QML.
 
 | Что сравнили в исходниках | Как используем у себя |
 | --- | --- |
@@ -86,7 +86,7 @@ Quickshell использует экспортированные кривые Б
 
 Из корня репозитория запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview -- --fresh`. Гость читает `desktop/quickshell/` через общий каталог. Правки QML загружаются в том же процессе. Успешная сборка `.frag` перезапускает оболочку, при ошибке сохраняется предыдущий бинарник. Журналы доступны через `journalctl --user -fu sequoia-shell-dev-sync -u sequoia-shell`. Без `SHARED_DIR` загружается пакет. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
 
-`nix run .#plasma-preview-shot -- /tmp/sequoia-shots run dolphin wait 2 shot folders` запускает ВМ с `preview.headless = true`, ждёт окно Dolphin и проверяет оба PNG. `run` прерывает сценарий при ошибке, `try` выводит ошибку и продолжает. Действия перечислены в `nix run .#plasma-preview-shot -- --help`. Для снимков с изменённым QML можно передать тот же `SHARED_DIR`.
+`nix run .#plasma-preview-shot -- /tmp/sequoia-shots run dolphin wait 2 shot folders` запускает ВМ с `preview.headless = true`, ждёт окно Dolphin и проверяет оба PNG. `run` прерывает сценарий при ошибке, `try` выводит ошибку и продолжает. Действия перечислены в `nix run .#plasma-preview-shot -- --help`. Шаги `key QCODE`, `move X,Y` и `click X,Y[,left|right|middle]` вводят клавиши и мышь через QMP; координаты берутся на первом экране (1280x800). Например, `run desktop click 1141,12 wait 5 shot cc` открывает пункт управления. Если ответ агента ВМ не приходит, при падении печатается его `agent.log`. Для снимков с изменённым QML можно передать тот же `SHARED_DIR`.
 
 `nix run .#plasma-preview-shot -- /tmp/sequoia-shots run lock shot lockscreen` ждёт экран блокировки на обоих выходах. Для произвольных сценариев в отдельной тестовой ВМ соберите `nix build .#checks.x86_64-linux.wayland-integration.driverInteractive` и запустите `./result/bin/nixos-test-driver`.
 
