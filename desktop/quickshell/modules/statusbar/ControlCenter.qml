@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import qs.design
 import qs.i18n
@@ -39,7 +38,7 @@ StatusPopover {
     }
     onPageChanged: if (scrollView?.contentItem) scrollView.contentItem.contentY = 0
 
-    component Tile: Controls.Button {
+    component Tile: ShellButton {
         id: tile
         required property string detail
         property bool opensPage
@@ -72,13 +71,7 @@ StatusPopover {
             }
             StatusSymbol { visible: tile.opensPage; symbol: "chevronRight"; opacity: 0.6 }
         }
-        background: ControlBackground {
-            radius: Theme.radius.row
-            color: tile.engaged ? Theme.palette.control.accentFill : Theme.materials.floatingControlFill
-            hovered: tile.hovered
-            pressed: tile.down
-            focused: tile.visualFocus
-        }
+        fill: engaged ? Theme.palette.control.accentFill : Theme.materials.floatingControlFill
     }
 
     RowLayout {

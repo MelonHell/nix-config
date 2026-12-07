@@ -82,14 +82,6 @@ export default {
         "bold": 700
       }
     },
-    "space": {
-      "xxs": 2,
-      "xs": 4,
-      "s": 6,
-      "m": 8,
-      "l": 12,
-      "xl": 16
-    },
     "radius": {
       "tiny": 2,
       "row": 7,
@@ -97,7 +89,7 @@ export default {
     },
     "size": {
       "menuRow": 22,
-      "icon": 16,
+      "tail": 8,
       "tile": 50
     },
     "motion": {
@@ -109,6 +101,8 @@ export default {
     },
     "delay": {
       "tooltip": 500,
+      "dockTooltip": 450,
+      "dockTooltipPreview": 300,
       "dockPreview": 650,
       "spotlightHint": 700,
       "taskPreview": 360,

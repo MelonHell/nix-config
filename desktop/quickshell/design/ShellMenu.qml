@@ -5,6 +5,8 @@ import NewUi.Material
 Controls.Menu {
     id: menu
     property Item opener
+    // False for a menu drawn inside a window that is already blurred.
+    property bool blurred: true
     readonly property int contentPadding: 5
     readonly property int screenMargin: 4
     readonly property int anchorOverlap: 3
@@ -38,7 +40,8 @@ Controls.Menu {
     }
     delegate: ShellMenuItem {}
     background: PopupSurface {
-        color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.glassTintOpacity)
+        tint: Theme.palette.surface.menu
+        blur: menu.blurred ? PopupSurface.Popup : PopupSurface.Off
         PopupOpener {
             opener: menu.opener
             active: menu.visible && !!menu.opener

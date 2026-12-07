@@ -1,8 +1,6 @@
 import QtQuick
 import QtQml.Models
-import QtQuick.Shapes
 import NewUi.Launcher
-import NewUi.Material
 import qs.design
 import qs.i18n
 
@@ -11,7 +9,7 @@ DockMenu {
     required property TaskTile taskTile
     readonly property var desktopActions: taskTile.desktop?.actions ?? []
     readonly property bool canLaunch: taskTile.model.CanLaunchNewInstance || taskTile.model.IsLauncher
-    readonly property int pointerHeight: 8
+    readonly property int pointerHeight: Theme.size.tail
     property bool shiftHeld: false
     property var commands: ({})
     dock: taskTile.dock
@@ -46,41 +44,11 @@ DockMenu {
         if (visible) commands = dock.taskService.windowCommands(taskTile.index)
     }
 
-    background: Item {
-        id: surface
-        readonly property real bodyHeight: height - menu.pointerHeight
-        readonly property real radius: Theme.metrics.menuRadius
-        readonly property real tip: Math.max(radius + 10, Math.min(width - radius - 10, menu.taskTile.tooltipAnchor.x - menu.x))
-
-        PopupBlur {
-            width: surface.width
-            height: surface.bodyHeight
-            radius: surface.radius
-        }
-
-        Shape {
-            anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeWidth: 1
-                strokeColor: Theme.palette.state.strongBorder
-                fillColor: Qt.alpha(Theme.palette.surface.menu, Theme.materials.glassTintOpacity)
-                joinStyle: ShapePath.RoundJoin
-                PathSvg {
-                    path: {
-                        const right = surface.width - 0.5
-                        const bottom = surface.bodyHeight - 0.5
-                        const radius = surface.radius
-                        const tip = surface.tip
-                        return `M ${radius} 0.5 H ${right - radius} Q ${right} 0.5 ${right} ${radius}
-                        V ${bottom - radius} Q ${right} ${bottom} ${right - radius} ${bottom}
-                        H ${tip + 8} L ${tip + 1} ${surface.height - 1.5} Q ${tip} ${surface.height - 0.5} ${tip - 1} ${surface.height - 1.5}
-                        L ${tip - 8} ${bottom} H ${radius} Q 0.5 ${bottom} 0.5 ${bottom - radius}
-                        V ${radius} Q 0.5 0.5 ${radius} 0.5 Z`
-                    }
-                }
-            }
-        }
+    background: Callout {
+        radius: Theme.metrics.menuRadius
+        tint: Theme.palette.surface.menu
+        blurred: true
+        tailX: menu.taskTile.tooltipAnchor.x - menu.x
     }
 
     component WindowCommand: ShellMenuItem {

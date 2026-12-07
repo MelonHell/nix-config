@@ -6,7 +6,7 @@ import qs.design
 import qs.i18n
 import qs.services
 
-PanelWindow {
+ShellWindow {
     id: spotlight
     required property TaskService taskService
     property ShellScreen targetScreen
@@ -22,11 +22,9 @@ PanelWindow {
     visible: false
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "new-ui-spotlight"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    contentItem.palette: Theme.controls
-    color: "transparent"
+    layer: WlrLayer.Overlay
+    namespace: "new-ui-spotlight"
+    keyboardFocus: WlrKeyboardFocus.Exclusive
     BackgroundEffect.blurRegion: sheet.blurRegion
 
     function openOn(target: ShellScreen, requestedMode: string) {
@@ -169,8 +167,9 @@ PanelWindow {
         }
         MouseArea { anchors.fill: parent }
 
-        Controls.TextField {
+        ShellTextField {
             id: search
+            variant: ShellTextField.Search
             objectName: "spotlightSearch"
             anchors {
                 left: parent.left; right: parent.right; top: parent.top
@@ -179,12 +178,7 @@ PanelWindow {
             height: 54
             leftPadding: 31
             verticalAlignment: TextInput.AlignVCenter
-            background: null
-            selectByMouse: true
             placeholderText: spotlight.applicationsOnly ? I18n.strings.searchApplications : I18n.strings.spotlightPlaceholder
-            placeholderTextColor: Theme.palette.text.placeholder
-            font.family: Theme.type.family
-            font.pixelSize: Theme.type.search
             Accessible.name: placeholderText
             onTextChanged: Qt.callLater(spotlight.resetResults)
             onAccepted: spotlight.activate((spotlight.browsing ? apps : results).currentItem?.modelData)
@@ -251,7 +245,7 @@ PanelWindow {
                     { mode: "search", text: I18n.strings.search },
                     { mode: "apps", text: I18n.strings.applications }
                 ]
-                delegate: Controls.Button {
+                delegate: ShellButton {
                     id: modeButton
                     required property var modelData
                     objectName: "spotlightMode-" + modelData.mode
@@ -266,13 +260,7 @@ PanelWindow {
                     rightPadding: 11
                     height: 24
                     font: Theme.fontOf(Theme.type.supporting, Theme.type.weight.medium)
-                    background: ControlBackground {
-                        radius: Theme.radius.row
-                        color: modeButton.checked ? Theme.palette.selection.inactiveBackground : "transparent"
-                        pressed: modeButton.down
-                        hovered: modeButton.hovered
-                        focused: modeButton.visualFocus
-                    }
+                    fill: checked ? Theme.palette.selection.inactiveBackground : "transparent"
                 }
             }
         }
@@ -303,10 +291,6 @@ PanelWindow {
                 values: spotlight.visible && spotlight.browsing ? finder.applications : []
             }
             onCountChanged: if (count > 0 && currentIndex < 0) currentIndex = 0
-            onTooltipEntryChanged: {
-                if (tooltipEntry) tooltipDelay.restart()
-                else tooltipDelay.stop()
-            }
             HoverHandler { id: appHover }
             Controls.ScrollBar.vertical: ShellScrollBar { width: 5 }
             delegate: SpotlightEntry {
@@ -361,9 +345,7 @@ PanelWindow {
             property string desktopId
             readonly property string pinnedUrl: spotlight.taskService?.launcherFor(desktopId) || ""
             popupType: Controls.Popup.Item
-            background: PopupSurface {
-                color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.unblurredPopupOpacity)
-            }
+            blurred: false
             onClosed: if (spotlight.visible) search.forceActiveFocus()
             ShellMenuItem {
                 text: pinMenu.pinnedUrl !== "" ? I18n.strings.unpin : I18n.strings.pin
@@ -377,19 +359,15 @@ PanelWindow {
         }
     }
 
-    Timer {
-        id: tooltipDelay
-        interval: Theme.delay.spotlightHint
-    }
-
-    TooltipBubble {
+    Tooltip {
         readonly property SpotlightEntry tile: apps.tooltipEntry
         readonly property real gridTop: sheet.y + apps.y
         readonly property real visibleTop: Math.max(gridTop, gridTop + (tile?.y ?? 0) - apps.contentY)
         readonly property real visibleBottom: Math.min(gridTop + apps.height, gridTop + (tile ? tile.y + tile.height : 0) - apps.contentY)
         readonly property int gap: 3
 
-        visible: !!tile && !tooltipDelay.running
+        subject: tile
+        delay: Theme.delay.spotlightHint
         title: tile?.text ?? ""
         anchorX: sheet.x + apps.x + (tile ? tile.x + tile.width / 2 : 0) - apps.contentX
         arrowUp: visibleTop < height + gap

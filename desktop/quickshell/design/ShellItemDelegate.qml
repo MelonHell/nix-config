@@ -8,9 +8,7 @@ Controls.ItemDelegate {
     property string toolTip
     property int cornerRadius: Theme.metrics.controlRadius
 
-    Controls.ToolTip.visible: hovered && toolTip.length > 0
-    Controls.ToolTip.delay: Theme.delay.tooltip
-    Controls.ToolTip.text: toolTip
+    ShellToolTip { visible: delegate.hovered && delegate.toolTip.length > 0; text: delegate.toolTip }
     background: ControlBackground {
         radius: delegate.cornerRadius
         pressed: delegate.down

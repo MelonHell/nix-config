@@ -28,7 +28,6 @@ QtObject {
         supporting: metrics.type.supporting,
         caption: metrics.type.caption
     }, ui.type)
-    readonly property var space: ui.space
     readonly property var radius: Object.assign({
         control: metrics.controlRadius,
         menu: metrics.menuRadius,
@@ -38,7 +37,11 @@ QtObject {
     readonly property var size: Object.assign({ bar: metrics.menuBarHeight }, ui.size)
     readonly property var motion: ui.motion
     readonly property var delay: ui.delay
-    readonly property var focus: ({ ringWidth: ui.focus.ringWidth, ringColor: palette.control.accent })
+    readonly property var focus: Object.assign({ ringColor: palette.control.accent }, ui.focus)
+    // The one fill formula of glass and popup surfaces: a surface role at the tint of its blur state.
+    function glass(role: color, blurred: bool): color {
+        return Qt.alpha(role, blurred ? materials.glassTintOpacity : materials.unblurredPopupOpacity)
+    }
     // Qt.font() always sets the weight, which hides the per-control default of a style:
     // use it only where the weight is chosen on purpose, otherwise set font.family and font.pixelSize.
     function fontOf(size: real, weight: int): font {

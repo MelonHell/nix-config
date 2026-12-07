@@ -37,7 +37,7 @@ Row {
                 onClosed: tray.controller.hide(inlineMenu)
                 Component.onDestruction: tray.controller?.hide(inlineMenu)
             }
-            onTooltipReadyChanged: if (tooltipReady) tooltip.owner = inlineButton
+            onTooltipEligibleChanged: if (tooltipEligible) tooltip.owner = inlineButton
         }
     }
 
@@ -117,7 +117,7 @@ Row {
                 width: grid.cellWidth
                 tooltipEnabled: overflow.opened && !grid.moving
                 onActiveFocusChanged: if (activeFocus) grid.currentIndex = index
-                onTooltipReadyChanged: if (tooltipReady) tooltip.owner = overflowItem
+                onTooltipEligibleChanged: if (tooltipEligible) tooltip.owner = overflowItem
                 onMenuRequested: {
                     tray.overflowMenuItem = modelData
                     tray.openingOverflowMenu = true

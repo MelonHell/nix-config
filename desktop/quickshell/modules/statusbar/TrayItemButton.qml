@@ -13,24 +13,12 @@ StatusButton {
         const description = modelData?.tooltipDescription?.trim() ?? ""
         return description === text ? "" : description
     }
-    property bool tooltipReady: false
+    readonly property bool tooltipEligible: tooltipEnabled && visible && hovered && !selected && !pressed && text.length > 0
     imageSource: modelData?.icon || Quickshell.iconPath("application-x-executable")
     text: modelData?.tooltipTitle?.trim() || modelData?.title?.trim() || modelData?.id || ""
     selected: contextMenu?.visible ?? false
     activeFocusOnTab: true
     background: BarButtonBackground { active: button.selected || button.visualFocus }
-    Timer {
-        id: tooltipDelay
-        readonly property bool eligible: button.tooltipEnabled && button.visible && button.hovered
-            && !button.selected && !button.pressed && button.text.length > 0
-        interval: Theme.delay.tooltip
-        onEligibleChanged: {
-            button.tooltipReady = false
-            if (eligible) restart()
-            else stop()
-        }
-        onTriggered: button.tooltipReady = eligible
-    }
 
     function activateItem() {
         if (modelData?.onlyMenu) showMenu()

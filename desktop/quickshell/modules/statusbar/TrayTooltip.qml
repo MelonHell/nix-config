@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.design
 
-PanelWindow {
+ShellWindow {
     id: tooltip
     required property ShellScreen targetScreen
     required property Item panelContent
@@ -19,15 +19,14 @@ PanelWindow {
     implicitHeight: bubble.height
     exclusionMode: ExclusionMode.Ignore
     // KWin uses the namespace to exclude tooltips from window-scale animations.
-    WlrLayershell.namespace: "tooltip"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    namespace: "tooltip"
+    layer: WlrLayer.Overlay
     mask: Region {}
-    color: "transparent"
-    visible: !!targetScreen && (owner?.tooltipReady ?? false)
+    visible: !!targetScreen && (owner?.tooltipEligible ?? false)
 
-    TooltipBubble {
+    Tooltip {
         id: bubble
+        subject: tooltip.visible ? tooltip.owner : null
         title: tooltip.owner?.text ?? ""
         description: tooltip.owner?.tooltipDescription ?? ""
         anchorX: tooltip.ownerBottom.x

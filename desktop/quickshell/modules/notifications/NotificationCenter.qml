@@ -103,13 +103,12 @@ StatusPopover {
                             onClicked: center.setGroupExpanded(historyRow.index, false)
                         }
                         CapsuleButton {
+                            id: clearGroup
                             round: true
                             symbol: "close"
                             enabled: !!historyRow.model?.closable
                             Accessible.name: I18n.strings.clearNotificationGroup
-                            Controls.ToolTip.visible: hovered
-                            Controls.ToolTip.delay: Theme.delay.tooltip
-                            Controls.ToolTip.text: Accessible.name
+                            ShellToolTip { visible: clearGroup.hovered; text: clearGroup.Accessible.name }
                             onClicked: center.feed.close(center.feed.index(historyRow.index, 0))
                         }
                     }

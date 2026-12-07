@@ -286,23 +286,13 @@ FocusScope {
                 card.forceActiveFocus(Qt.ShortcutFocusReason)
             }
 
-            Controls.TextField {
+            ShellTextField {
                 id: replyField
+                variant: ShellTextField.Inline
                 Layout.fillWidth: true
                 Layout.minimumWidth: 36
-                implicitHeight: 26
-                leftPadding: 9
-                rightPadding: 9
                 placeholderText: card.entry?.replyPlaceholderText || I18n.strings.replyNotificationPlaceholder
                 Accessible.name: placeholderText
-                font.family: Theme.type.family
-                font.pixelSize: Theme.type.body
-                palette: Theme.controls
-                background: Rectangle {
-                    radius: Theme.radius.field
-                    color: Theme.materials.floatingInputTint
-                    border.color: replyField.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
-                }
                 onAccepted: if (!inputMethodComposing) card.submitReply()
             }
             CapsuleButton {

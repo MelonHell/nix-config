@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Networking
@@ -96,21 +95,13 @@ ColumnLayout {
             role: ShellText.Supporting
         }
 
-        Controls.TextField {
+        ShellTextField {
             id: password
             Layout.fillWidth: true
             placeholderText: I18n.strings.wifiPassword
             Accessible.name: placeholderText
             echoMode: TextInput.Password
             inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-            selectByMouse: true
-            color: Theme.palette.text.label
-            placeholderTextColor: Theme.palette.text.placeholder
-            background: Rectangle {
-                radius: Theme.radius.field
-                color: Theme.palette.surface.content
-                border.color: password.activeFocus ? Theme.palette.control.accent : Theme.palette.state.border
-            }
             onAccepted: page.submitPassword()
             Keys.onEscapePressed: NetworkStatus.passwordNetwork = null
         }

@@ -7,7 +7,7 @@ import qs.design
 import qs.services
 import qs.i18n
 
-PanelWindow {
+ShellWindow {
     id: panel
     required property DockPreferences prefs
     required property TaskService taskService
@@ -141,13 +141,10 @@ PanelWindow {
         Math.ceil(metrics.baseSize * (1 + metrics.magnification) + metrics.artworkBottomInset + metrics.edgeMargin)
         + tooltip.height + tooltip.gap + 12)
     exclusiveZone: prefs.hideMode === DockPreferences.AlwaysVisible ? shelfDepth : 0
-    contentItem.palette: Theme.controls
-    color: "transparent"
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "new-ui-dock"
+    namespace: "new-ui-dock"
     // KWin refuses the popup grab of a menu unless this surface can take the keyboard (None and a switch to OnDemand on open both lose the menu).
     // A click therefore deactivates the focused window; restoreFocus gives it back after the popups close.
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    keyboardFocus: WlrKeyboardFocus.OnDemand
     mask: Region { item: hitArea }
     BackgroundEffect.blurRegion: plate.blurRegion
 
@@ -252,11 +249,14 @@ PanelWindow {
             }
         }
     }
-    TooltipBubble {
+    Tooltip {
         id: tooltip
         readonly property int gap: 14
         wrapTitle: false
         maximumWidth: panel.width
+        subject: panel.tooltipTile
+        delay: panel.tooltipTile?.previewAvailable && panel.prefs.windowPreviews
+            ? Theme.delay.dockTooltipPreview : Theme.delay.dockTooltip
         title: panel.tooltipTile?.title ?? ""
         readonly property point iconPosition: {
             const tile = panel.tooltipTile
@@ -267,15 +267,6 @@ PanelWindow {
         }
         anchorX: iconPosition.x
         y: Math.round(iconPosition.y - height - gap)
-        visible: panel.tooltipTile !== null && !tooltipDelay.running
-    }
-    onTooltipTileChanged: {
-        if (tooltipTile) tooltipDelay.restart()
-        else tooltipDelay.stop()
-    }
-    Timer {
-        id: tooltipDelay
-        interval: panel.tooltipTile?.previewAvailable && panel.prefs.windowPreviews ? 300 : 450
     }
     DockHold { dock: panel; active: foldersDialog.visible }
     Dialogs.FolderDialog {

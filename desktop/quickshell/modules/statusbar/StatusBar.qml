@@ -6,7 +6,7 @@ import qs.design
 import qs.i18n
 import qs.services
 
-PanelWindow {
+ShellWindow {
     id: panel
     required property ApplicationMenu application
     signal applicationsRequested()
@@ -21,11 +21,9 @@ PanelWindow {
     implicitHeight: Theme.metrics.menuBarHeight + 1
     // Maximized windows can reach the bar's resting area in either visibility state.
     exclusiveZone: 0
-    color: "transparent"
     contentItem.clip: true
-    WlrLayershell.namespace: "dock"
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: appBar.menuSession || popoverVisible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    namespace: "dock"
+    keyboardFocus: appBar.menuSession || popoverVisible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     onMenuVisibleChanged: {
         if (menuVisible) PopupFocus.open(panel)
         else PopupFocus.close(panel)

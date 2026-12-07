@@ -15,18 +15,18 @@ PopupWindow {
     visible: false
     contentItem.palette: Theme.controls
     color: "transparent"
-    BackgroundEffect.blurRegion: Region { item: surface; radius: Theme.metrics.popupRadius }
+    BackgroundEffect.blurRegion: BlurRegion { surface: surface }
 
     function open() { if (ownerScreen) visible = true }
     function close() { visible = false }
     onOwnerScreenChanged: if (visible) close()
 
-    Rectangle {
+    PopupSurface {
         id: surface
         anchors.fill: parent
         radius: Theme.metrics.popupRadius
-        color: Qt.alpha(Theme.palette.surface.menu, Theme.materials.glassTintOpacity)
-        border.color: Theme.palette.state.strongBorder
+        tint: Theme.palette.surface.menu
+        blur: PopupSurface.Window
     }
     Shortcut { sequence: "Escape"; enabled: popup.visible && popup.grabFocus; onActivated: popup.close() }
 }

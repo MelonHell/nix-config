@@ -5,7 +5,7 @@ import org.kde.notificationmanager as KDE
 import qs.design
 import qs.services
 
-PanelWindow {
+ShellWindow {
     id: window
 
     required property TaskService taskService
@@ -50,10 +50,9 @@ PanelWindow {
     margins { top: Theme.metrics.menuBarHeight + 6; right: 8 }
     exclusionMode: ExclusionMode.Ignore
     // Overlay is drawn over fullscreen windows but also over the bar's popups, so only critical banners take it.
-    WlrLayershell.layer: hasCriticalBanner ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.namespace: "new-ui-notifications"
-    WlrLayershell.keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    color: "transparent"
+    layer: hasCriticalBanner ? WlrLayer.Overlay : WlrLayer.Top
+    namespace: "new-ui-notifications"
+    keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     visible: targetScreen !== null && !NotificationService.centerOpen && hasBanners
     implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,
         (targetScreen?.width ?? 1) - 2 * margins.right))
