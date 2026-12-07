@@ -16,7 +16,9 @@ Controls.MenuBar {
     padding: 0
     readonly property int labelGap: Theme.metrics.menuBarLabelGap
     readonly property bool menuVisible: Array.from(menus).some(menu => menu.visible)
+    readonly property bool panelActive: popupController.panelContent.Window.window?.active ?? false
     property bool menuSession: false
+    property Item pendingHeading: null
     spacing: 0
     height: Theme.metrics.menuBarHeight
 
@@ -28,13 +30,39 @@ Controls.MenuBar {
     }
 
     function endMenuSession(): void {
-        if (menuVisible || !menuSession) return
+        if (openingTimeout.running || menuVisible || !menuSession) return
         menuSession = false
         application.endMenu(bar)
         popupController.hide(bar)
     }
 
+    function requestHeading(heading: Item): void {
+        pendingHeading = heading
+        beginMenuSession()
+        openingTimeout.restart()
+        openPendingHeading()
+    }
+
+    function openPendingHeading(): void {
+        if (!pendingHeading || !panelActive) return
+        PopupFocus.capture(bar)
+        if (application.menuOwner !== bar || !pendingHeading.enabled || !pendingHeading.menu) {
+            cancelPendingHeading()
+            return
+        }
+        const heading = pendingHeading
+        pendingHeading = null
+        heading.triggered()
+    }
+
+    function cancelPendingHeading(): void {
+        openingTimeout.stop()
+        pendingHeading = null
+        endMenuSession()
+    }
+
     function closeMenus(): void {
+        if (openingTimeout.running) cancelPendingHeading()
         for (const menu of Array.from(menus)) {
             if (menu.visible) menu.dismiss()
         }
@@ -50,8 +78,17 @@ Controls.MenuBar {
         else application.tasks.requestToggleMinimized(index)
     }
 
-    // A native hover switch closes one window before it opens the next.
-    onMenuVisibleChanged: if (!menuVisible) Qt.callLater(endMenuSession)
+    onMenuVisibleChanged: {
+        if (menuVisible) openingTimeout.stop()
+        // A native hover switch closes one window before it opens the next.
+        else Qt.callLater(endMenuSession)
+    }
+    onPanelActiveChanged: openPendingHeading()
+    Timer {
+        id: openingTimeout
+        interval: 2000
+        onTriggered: bar.cancelPendingHeading()
+    }
     Component.onDestruction: {
         if (menuSession && application) application.endMenu(bar)
         popupController?.hide(bar)
@@ -102,7 +139,14 @@ Controls.MenuBar {
             }
         }
         background: BarButtonBackground {
-            active: !!heading.menu?.visible || heading.visualFocus
+            active: !!heading.menu?.visible || heading.visualFocus || bar.pendingHeading === heading
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            // KWin can cancel an existing popup grab when the panel gains focus.
+            enabled: !bar.menuSession && heading.enabled && !!heading.menu
+            onPressed: bar.requestHeading(heading)
         }
     }
     SessionManagement { id: session }

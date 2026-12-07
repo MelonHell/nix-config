@@ -6,4 +6,5 @@ final: _prev: {
   discord-phoenix = final.callPackage ./discord-phoenix.nix { };
   sunbird = final.callPackage ./sunbird.nix { };
   ayugram-telegram = final.callPackage ./ayugram-telegram.nix { };
+  vscode-wayland-menu = final.callPackage ./vscode-wayland-menu.nix { };
 }

@@ -51,5 +51,5 @@ QtObject {
     function checkable(entry) { return entry.checkable }
     function checked(entry) { return entry.checked }
     function shortcut(entry) { return entry.shortcut }
-    function trigger(entry) { application?.action("click", entry.id, openedGeneration) }
+    function trigger(entry) { application?.clickAfterMenu(entry.id, openedGeneration) }
 }

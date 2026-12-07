@@ -79,6 +79,7 @@
           discord-phoenix
           sunbird
           ayugram-telegram
+          vscode-wayland-menu
           ;
         plasma-preview = pkgs.callPackage ./desktop/preview/runner.nix {
           vm = plasmaPreview.config.system.build.vm;

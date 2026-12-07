@@ -33,7 +33,7 @@ in
     prismlauncher
     sourcegit
     spotify
-    vscode
+    vscode-wayland-menu
   ];
 
 }
