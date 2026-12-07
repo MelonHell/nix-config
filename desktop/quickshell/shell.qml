@@ -3,6 +3,8 @@
 import QtQml
 import Quickshell
 import Quickshell.Io
+import qs.design
+import qs.settings
 import qs.modules.dock
 import qs.modules.statusbar
 import qs.modules.spotlight
@@ -12,6 +14,7 @@ import qs.services
 ShellRoot {
     id: shell
     property string lastSpotlightOutput: ""
+    Binding { target: Theme; property: "highContrast"; value: ShellPreferences.highContrast }
 
     // Quickshell 0.3 watches QML imports but skips ES module files.
     FileView {

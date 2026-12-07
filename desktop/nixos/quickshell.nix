@@ -20,6 +20,7 @@ let
   helpers = [
     (shellHelper "shell-appmenu" "appmenu.py")
     (shellHelper "shell-removable-devices" "removable-devices.py")
+    (shellHelper "shell-system-state" "system-state.py")
     (shellHelper "dock-indicators" "indicators.py")
   ];
   shellTree = pkgs.callPackage ./shell-tree.nix { };
@@ -42,6 +43,8 @@ let
   '';
 in
 {
+  imports = [ ../options.nix ];
+
   config = lib.mkIf config.sequoia.enable {
     environment.systemPackages = [
       launcher

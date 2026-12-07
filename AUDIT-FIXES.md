@@ -1,12 +1,12 @@
 # Исправления по аудиту
 
-Аудит конфига и оболочки Sequoia, затем исправления по группам. Каждая группа прошла ревью, `nix flake check` и сборку `nixosConfigurations.main`. Видимые изменения проверены снимками из превью-ВМ без экрана (`nix run .#plasma-preview-shot`). Систему не переключали. Работа на паузе по просьбе владельца, остаток — в конце.
+Аудит конфига и оболочки Sequoia, затем исправления по группам. Каждая группа прошла ревью, `nix flake check` и сборку `nixosConfigurations.home-pc`. Видимые изменения проверены снимками из превью-ВМ без экрана (`nix run .#plasma-preview-shot`). Систему не переключали. Работа на паузе по просьбе владельца, остаток — в конце.
 
 ## Сделано
 
 | Коммит | Что |
 | --- | --- |
-| a85954a, bbe09d3 | Раскладка по слоям: `hosts/main/` (хост, железо, путь nh, квантум PipeWire), общие `system/` и `home/`, overlay `packages/` и `packages.x86_64-linux` во flake. `system/` больше не пишет в `home-manager.users.*`. `appearance.nix` вычисляется один раз. AGENTS.md обновлён. Замыкание системы не изменилось. |
+| a85954a, bbe09d3 | Раскладка по слоям: `hosts/home-pc/` (хост, железо, путь nh, квантум PipeWire), общие `system/` и `home/`, overlay `packages/` и `packages.x86_64-linux` во flake. `system/` больше не пишет в `home-manager.users.*`. `appearance.nix` вычисляется один раз. AGENTS.md обновлён. Замыкание системы не изменилось. |
 | 4acf31d | Настройки KDE — один набор ключей для `/etc/xdg` и Home Manager. Тема для GTK4/libadwaita (`gtk-4.0/gtk.css`). Закреплён исходник WhiteSur. Удалены мёртвые ключи `kwinrc [DesktopSwitcher]/[WindowSwitcher]`. Правило окна ChatGPT перенесено в хост. Опция `sequoia.apps.telegram.enable`, тема Telegram без Pillow. Включены `nh clean`, `auto-optimise-store`, кэш numtide для llm-agents, btrfs autoScrub. Убран Qt5 Kvantum (Qt5-приложений нет). Снято предупреждение о версиях HM и nixpkgs. |
 | 54121b4 | `plasma-preview-shot`: ВМ без окна, снимки обоих экранов через QMP, команды внутри сеанса. |
 | 0c6a51f, 6c6892c | Док: файл можно перетащить на скрытый док; после меню фокус возвращается окну, но только на текущем рабочем столе; колесо накапливает дельты; подпрыгивание доигрывает до конца; попапы не отъезжают от плитки; «открепить всё» сохраняется (`launchersSaved`); карточки превью и стопки размыты; док и панель строятся только на подключённых экранах. |
@@ -48,6 +48,21 @@
 - Тень ChatGPT (`wmclass chatgpt`).
 - Meta после входа на железе.
 - Задержка `qs ipc` по Meta: в ВМ 95–400 мс.
+
+## Слияние с изменениями автора
+
+Изменения автора (9 коммитов `origin/master`: хост `home-pc`, автозапуск, своя GTK-тема на CSS, генерация Kvantum и палитры KDE, `RecursiveMenu`, `SystemState`, проверка `wayland-integration`) слиты с нашими правками обычным merge-коммитом «Merge the author's audit fixes and the home-pc rename». При конфликте за основу взяты наши правки, новое у автора сохранено.
+
+Спорное:
+
+- **«Не усыплять».** Оставлен `InhibitionControl`, `keep-awake.py` удалён; в `AUDIT.md` автора сказано «сохранить помощник» — это не принято.
+- **`PopupFocus`.** Общий синглтон в `services`. `StatusPopupController` автора оставлен только для учёта открытых попапов панели (`held`, ширина, края), фокус окна ведёт синглтон.
+- **Фокус клавиатуры панели.** Нет автозахвата `|| !autoHide.hidden` из правки автора: `OnDemand` только для меню приложения и попапов.
+- **Подписи `StatusIndicators`.** Свойства `layoutAccessibleName` и `batteryAccessibleName` (имена автора); значения без `qsTr` приходят от хоста: панель и экран входа берут их из каталогов и KI18n. Ключ `keyboardLayoutName` удалён как дубль.
+- **`ServiceProcess`, уведомления, `CaptureActivity`.** Наши backoff до 30 с и правила уведомлений; фильтр собственного процесса перенесён в `CaptureGraph.mjs`. Добавлена реакция на скачок часов (`SystemState`) в окончании «часа тишины».
+- **Один экземпляр настроек.** SSH, `hardwareClockInLocalTime` и ChatGPT-тень — в хосте (тень как правило окна Plasma, не `/etc/xdg/kwinrulesrc`). Sunbird — в `home/sunbird.nix` из overlay. `home.stateVersion` — в `hosts/home-pc/home.nix`. Данные оформления вычисляются в `desktop/theme.nix`, опция `sequoia.enable` объявлена в `desktop/options.nix`.
+- **Spotlight-шорткат.** Остался наш ожидающий oneshot-юнит с повтором; от автора — одноразовый маркер миграции и проверка чужого назначения Meta.
+- **Прокрутка попапов.** `ScrollingPopover` теперь строится на `ShellScrollView` автора.
 
 ## Осталось
 

@@ -44,8 +44,8 @@ StatusButton {
 
     StatusPopover {
         id: popup
-        parent: button.popupAnchor
-        width: 264
+        anchorItem: button.popupAnchor
+        preferredWidth: 264
         onAboutToShow: button.heldWidth = icons.implicitWidth
 
         contentItem: ColumnLayout {

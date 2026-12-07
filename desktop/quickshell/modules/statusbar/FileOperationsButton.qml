@@ -18,8 +18,8 @@ StatusButton {
 
     ScrollingPopover {
         id: operations
-        parent: button.popupAnchor
-        width: 320
+        anchorItem: button.popupAnchor
+        preferredWidth: 320
         bodySpacing: 10
 
         Controls.Label {

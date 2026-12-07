@@ -4,6 +4,7 @@ import Quickshell
 Item {
     id: surface
     required property point windowOrigin
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
 
     // Top-left quarter of the fill and inside stroke in Figma instance 0:61.
     // Figma exports three cubics for radius 16 with 60% corner smoothing.
@@ -72,6 +73,7 @@ Item {
         smooth: true
     }
     ShaderEffect {
+        visible: !surface.software
         anchors.fill: parent
         property var cornerMask: coverage
         property color tint: Qt.alpha(Theme.palette.surface.sidebar, Theme.materials.glassTintOpacity)
@@ -80,5 +82,12 @@ Item {
         property vector2d surfaceSize: Qt.vector2d(surface.width, surface.height)
         property real cornerScale: surface.cornerScale
         fragmentShader: Qt.resolvedUrl("GlassSurface.frag.qsb")
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: surface.software
+        radius: 16 * surface.cornerScale
+        color: Theme.palette.surface.sidebar
+        border.color: Theme.materials.dock.insideStroke
     }
 }

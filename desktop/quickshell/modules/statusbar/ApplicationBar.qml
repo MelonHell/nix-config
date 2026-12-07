@@ -10,6 +10,7 @@ import qs.services
 Controls.MenuBar {
     id: bar
     required property ApplicationMenu application
+
     signal applicationsRequested()
     background: null
     padding: 0
@@ -98,7 +99,7 @@ Controls.MenuBar {
             }
         }
         background: BarButtonBackground {
-            active: !!heading.menu?.visible
+            active: !!heading.menu?.visible || heading.visualFocus
         }
     }
     SessionManagement { id: session }

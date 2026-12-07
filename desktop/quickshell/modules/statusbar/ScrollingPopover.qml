@@ -1,6 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Basic as Controls
-import QtQuick.Layouts
+import qs.design
 
 // A popover whose column of children scrolls once it outgrows maximumBodyHeight.
 StatusPopover {
@@ -9,20 +8,12 @@ StatusPopover {
     property real maximumBodyHeight: 350
     property real bodySpacing: 7
     readonly property alias scrollView: scroll
-    default property alias body: column.data
+    default property alias body: scroll.body
 
-    height: Math.min(column.implicitHeight, maximumBodyHeight) + topPadding + bottomPadding
+    height: Math.min(scroll.bodyImplicitHeight, maximumBodyHeight) + topPadding + bottomPadding
 
-    contentItem: Controls.ScrollView {
+    contentItem: ShellScrollView {
         id: scroll
-        clip: true
-        contentWidth: availableWidth
-        Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
-
-        ColumnLayout {
-            id: column
-            width: scroll.availableWidth
-            spacing: popover.bodySpacing
-        }
+        bodySpacing: popover.bodySpacing
     }
 }

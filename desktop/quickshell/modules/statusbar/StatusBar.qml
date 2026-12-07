@@ -15,7 +15,6 @@ PanelWindow {
     readonly property bool popoverVisible: clockButton.selected || tray.overflowVisible || operationsButton.selected
         || devicesButton.selected || volumeButton.selected || controlCenter.visible || captureButton.selected
     readonly property bool menuVisible: tray.menuVisible || layouts.visible || power.visible
-    readonly property bool popupVisible: appBar.menuSession || popoverVisible || menuVisible
 
     anchors { top: true; left: true; right: true }
     // Keep the popup anchor's transparent row inside the layer surface.
@@ -49,7 +48,7 @@ PanelWindow {
             : Qt.rect(0, 0, 0, 0)
         dodgeWindows: true
         hovered: hover.hovered || pointerPresence.hovered
-        held: panel.popupVisible
+        held: popupController.held
     }
     HoverHandler { id: hover; parent: panel.contentItem; blocking: false }
     // A native popup grab can suppress Enter even when its closing click reaches the bar.
@@ -59,44 +58,50 @@ PanelWindow {
         height: Theme.metrics.menuBarHeight
     }
 
+    StatusPopupController {
+        id: popupController
+        screen: panel.screen
+        panelContent: panel.contentItem
+    }
+
     StatusPopoverAnchor {
+        controller: popupController
         id: trayAnchor
-        x: indicators.x + tray.x + tray.overflowButton.x
         button: tray.overflowButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: operationsAnchor
-        x: indicators.x + fixedIndicators.x + operationsButton.x
         button: operationsButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: devicesAnchor
-        x: indicators.x + fixedIndicators.x + devicesButton.x
         button: devicesButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: volumeAnchor
-        x: indicators.x + fixedIndicators.x + volumeButton.x
         button: volumeButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: networkAnchor
-        x: indicators.x + fixedIndicators.x + systemIndicators.x + button.x
         button: systemIndicators.networkButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: captureAnchor
-        x: indicators.x + fixedIndicators.x + captureButton.x
         button: captureButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: controlAnchor
-        x: indicators.x + fixedIndicators.x + controlButton.x
         button: controlButton
     }
     StatusPopoverAnchor {
+        controller: popupController
         id: clockAnchor
-        x: indicators.x + fixedIndicators.x + clockButton.x
         button: clockButton
     }
 
@@ -117,6 +122,10 @@ PanelWindow {
             ApplicationBar {
                 id: appBar
                 application: panel.application
+                onMenuSessionChanged: {
+                    if (menuSession) popupController.show(appBar)
+                    else popupController.hide(appBar)
+                }
                 onApplicationsRequested: panel.applicationsRequested()
             }
         }
@@ -157,11 +166,12 @@ PanelWindow {
                     layoutLabel: currentLayout?.shortName?.toLowerCase() === "us"
                         ? "U.S." : (currentLayout?.displayName?.trim() || currentLayout?.shortName?.trim() || "").toUpperCase()
                     layoutDescription: currentLayout?.longName?.trim() || layoutLabel || I18n.strings.keyboardLayouts
-                    layoutName: I18n.strings.keyboardLayoutName.arg(layoutDescription)
+                    layoutAccessibleName: layoutLabel
+                        ? I18n.strings.keyboardLayoutAccessible.arg(layoutDescription) : layoutDescription
+                    batteryAccessibleName: I18n.strings.batteryAccessible.arg(batteryPercent)
                     layoutSelected: layouts.visible
                     batteryPercent: SystemStatus.battery.isPresent && SystemStatus.battery.isLaptopBattery
                         ? Math.round(SystemStatus.battery.percentage * 100) : -1
-                    batteryName: I18n.strings.battery.arg(batteryPercent)
                     batterySelected: power.visible
                     networkKind: NetworkStatus.networkIcon
                     networkLabel: NetworkStatus.networkName
@@ -171,11 +181,17 @@ PanelWindow {
 
                     onLayoutRequested: button => layouts.toggleBelow(button)
                     onBatteryRequested: button => power.toggleBelow(button)
-                    onNetworkRequested: controlCenter.toggleFrom(networkAnchor, "wifi")
+                    onNetworkRequested: controlCenter.toggleFrom(networkAnchor, NetworkStatus.detailPage)
 
-                    KeyboardLayoutMenu { id: layouts }
+                    KeyboardLayoutMenu {
+                        id: layouts
+                        onAboutToShow: popupController.show(layouts)
+                        onClosed: popupController.hide(layouts)
+                    }
                     ShellMenu {
                         id: power
+                        onAboutToShow: popupController.show(power)
+                        onClosed: popupController.hide(power)
                         ShellMenuItem { text: I18n.strings.battery.arg(systemIndicators.batteryPercent); enabled: false }
                         ShellMenuItem { text: I18n.strings.powerSettings; onTriggered: SystemStatus.settings("kcm_powerdevilprofilesconfig") }
                     }

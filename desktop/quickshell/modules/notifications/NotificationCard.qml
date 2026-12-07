@@ -31,7 +31,6 @@ FocusScope {
             ? timestamp.toLocaleTimeString(locale, "HH:mm")
             : timestamp.toLocaleString(locale, "d MMM, HH:mm")
     readonly property var notificationId: entry?.notificationId
-    readonly property real version: entry?.updated?.getTime() || -1
     readonly property bool canReply: !!entry?.hasReplyAction && stackCount < 2
     readonly property bool canOpen: !!entry?.hasDefaultAction
     // Without a default action a click raises the sender's window, as in Plasma.
@@ -45,7 +44,6 @@ FocusScope {
     implicitHeight: details.implicitHeight + 22
 
     onNotificationIdChanged: resetInteraction()
-    onVersionChanged: resetInteraction()
     onCanReplyChanged: if (!canReply) cancelReply()
     onVisibleChanged: if (!visible) resetInteraction()
 
@@ -74,9 +72,21 @@ FocusScope {
     }
 
     function startReply() {
-        if (!canReply || !currentIndex()) return
-        replyTarget = { id: notificationId, version: version }
+        const index = currentIndex()
+        if (!canReply || !index || !feed.data(index, KDE.Notifications.HasReplyActionRole)) return
+        replyTarget = replyRecipient(index)
         replyField.forceActiveFocus(Qt.ShortcutFocusReason)
+    }
+
+    function replyRecipient(index) {
+        const roles = KDE.Notifications
+        return JSON.stringify([roles.IdRole, roles.CreatedRole, roles.DesktopEntryRole, roles.NotifyRcNameRole,
+            roles.ApplicationNameRole, roles.OriginNameRole].map(role => feed.data(index, role)))
+    }
+
+    function stillAcceptsReply(index) {
+        return index && feed.data(index, KDE.Notifications.HasReplyActionRole)
+            && replyRecipient(index) === replyTarget
     }
 
     function cancelReply() {
@@ -87,16 +97,10 @@ FocusScope {
     function submitReply() {
         const index = currentIndex()
         const draft = replyField.text.trim()
-        const target = replyTarget
-        if (!draft || !target || !index) return
-        const updated = feed.data(index, KDE.Notifications.UpdatedRole)
-        if (target.id === notificationId && target.version === (updated?.getTime() || -1)
-                && feed.data(index, KDE.Notifications.HasReplyActionRole)) {
-            cancelReply()
+        if (!draft || !replyTarget) return
+        if (stillAcceptsReply(index))
             feed.reply(index, draft, invokeBehavior)
-        } else {
-            cancelReply()
-        }
+        cancelReply()
     }
 
     function activate() {
@@ -122,7 +126,7 @@ FocusScope {
         function onDataChanged(first, last, roles) {
             if (card.row < first.row || card.row > last.row) return
             const index = card.currentIndex()
-            if (!roles.length || !index || !card.feed.data(index, KDE.Notifications.HasReplyActionRole))
+            if (!card.stillAcceptsReply(index))
                 card.cancelReply()
         }
     }
@@ -183,59 +187,45 @@ FocusScope {
                     Layout.fillWidth: true
                     visible: card.showSource
                     spacing: 8
-                    Text {
+                    ShellText {
                         Layout.fillWidth: true
                         text: card.entry?.originName ? card.sourceName + " · " + card.entry.originName : card.sourceName
-                        textFormat: Text.PlainText
                         color: Theme.palette.text.secondaryLabel
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.caption
+                        role: ShellText.Caption
                         elide: Text.ElideRight
                     }
-                    Text {
+                    ShellText {
                         visible: !!text
                         text: card.formattedTime
-                        textFormat: Text.PlainText
                         color: Theme.palette.text.secondaryLabel
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.caption
+                        role: ShellText.Caption
                     }
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     visible: !!title.text || (!card.showSource && !!card.formattedTime)
                     spacing: 8
-                    Text {
+                    ShellText {
                         id: title
                         Layout.fillWidth: true
                         text: card.summary
-                        textFormat: Text.PlainText
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.body
                         font.weight: Font.Bold
-                        color: Theme.palette.text.label
                         wrapMode: Text.Wrap
                         maximumLineCount: card.expanded ? 2147483647 : 1
                         elide: card.expanded ? Text.ElideNone : Text.ElideRight
                     }
-                    Text {
+                    ShellText {
                         visible: !card.showSource && !!text
                         text: card.formattedTime
-                        textFormat: Text.PlainText
                         color: Theme.palette.text.secondaryLabel
-                        font.family: Theme.textFont
-                        font.pixelSize: Theme.metrics.type.caption
+                        role: ShellText.Caption
                     }
                 }
-                Text {
+                ShellText {
                     id: message
                     Layout.fillWidth: true
                     visible: !!text
                     text: card.body
-                    textFormat: Text.PlainText
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.metrics.type.body
-                    color: Theme.palette.text.label
                     wrapMode: Text.Wrap
                     maximumLineCount: card.expanded ? 2147483647 : 2
                     elide: card.expanded ? Text.ElideNone : Text.ElideRight

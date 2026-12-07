@@ -1,24 +1,45 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.pipewire as PipeWire
-import org.kde.taskmanager as TaskManager
+import qs.services
 
 Item {
     id: thumbnail
     required property string uuid
     required property var icon
+    required property TaskService taskService
     property bool emblem: false
-    // Every stream is a running screencast in KWin; keep one only while its picture can be seen.
-    property bool live: true
+    property bool capture: false
+    readonly property string captureId: capture ? uuid.replace(/[{}]/g, "") : ""
 
-    TaskManager.ScreencastingRequest {
+    Loader {
         id: stream
-        uuid: thumbnail.live ? thumbnail.uuid.replace(/[{}]/g, "") : ""
+        active: !!thumbnail.captureId
+        sourceComponent: Component {
+            QtObject {
+                id: subscription
+                property string idInUse: ""
+                property var request: null
+                function update() {
+                    if (request) thumbnail.taskService.releaseThumbnail(idInUse)
+                    idInUse = thumbnail.captureId
+                    request = idInUse ? thumbnail.taskService.acquireThumbnail(idInUse) : null
+                }
+                property Connections changes: Connections {
+                    target: thumbnail
+                    function onCaptureIdChanged() { if (thumbnail.captureId) subscription.update() }
+                }
+                Component.onCompleted: update()
+                Component.onDestruction: {
+                    if (request && thumbnail.taskService) thumbnail.taskService.releaseThumbnail(idInUse)
+                }
+            }
+        }
     }
     PipeWire.PipeWireSourceItem {
         id: picture
         anchors.fill: parent
-        objectSerial: stream.objectSerial
+        objectSerial: stream.item?.request?.objectSerial ?? 0
     }
     Kirigami.Icon {
         visible: !picture.ready || thumbnail.emblem

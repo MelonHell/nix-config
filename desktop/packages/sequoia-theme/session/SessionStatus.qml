@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n
 import org.kde.plasma.networkmanagement as Network
 import org.kde.plasma.private.battery as Power
 
@@ -9,11 +10,12 @@ StatusIndicators {
     highlight: SessionStyle.palette.state.pressed
     textFont: SessionStyle.fonts.text
     metrics: SessionStyle.metrics
+    layoutAccessibleName: translations.i18ndc("plasma_shell_org.kde.plasma.desktop", "Button to change keyboard layout", "Switch layout")
+        + (layoutDescription || layoutLabel ? " — " + (layoutDescription || layoutLabel) : "")
+    batteryAccessibleName: translations.i18nd("plasma_applet_org.kde.plasma.battery", "Battery at %1%", batteryPercent)
     buttonHeight: metrics.menuBarHeight
     spacing: SessionStyle.layout.statusSpacing
     batteryPercent: batteryModel.hasInternalBatteries && batteryModel.hasCumulative ? batteryModel.percent : -1
-    layoutName: qsTr("Keyboard layout: %1").arg(layoutDescription || layoutLabel)
-    batteryName: qsTr("Battery at %1%").arg(batteryPercent)
     batteryInteractive: false
     networkInteractive: false
     networkKind: wireless.wifiSSID.length ? "wifi" : (connection.connectionIcon === "network-wired-activated" ? "wired" : "")
@@ -21,6 +23,7 @@ StatusIndicators {
     networkLevel: signalMatch ? Math.ceil(Number(signalMatch[1]) / 25) : -1
     visible: layoutLabel.length > 0 || batteryPercent >= 0 || networkKind.length > 0 || powerVisible
 
+    KI18nContext { id: translations }
     Power.BatteryControlModel { id: batteryModel }
     Network.WirelessStatus { id: wireless }
     Network.ConnectionIcon { id: connection }

@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   imports = [
     ./session.nix
@@ -10,17 +8,6 @@
   ];
 
   networking.networkmanager.enable = true;
-
-  services.openssh = {
-    enable = true;
-    ports = [ 2222 ];
-    settings = {
-      AllowUsers = [ "melonhell" ];
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
-    };
-  };
 
   zramSwap = {
     enable = true;

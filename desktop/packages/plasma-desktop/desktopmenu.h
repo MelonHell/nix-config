@@ -3,8 +3,10 @@
 #include <QObject>
 #include <QPointer>
 #include <QSet>
+#include <QSharedPointer>
 #include <QVariantList>
 
+class DesktopMenuQml;
 class QMenu;
 class QQuickItem;
 
@@ -32,4 +34,5 @@ private:
     QPointer<QMenu> m_root;
     QPointer<QObject> m_popup;
     QSet<QObject *> m_queued;
+    QSharedPointer<DesktopMenuQml> m_qml;
 };

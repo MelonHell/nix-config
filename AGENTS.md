@@ -1,14 +1,14 @@
 # Работа с конфигом NixOS
 
-Это конфиг рабочего компьютера `main` пользователя `melonhell`. Референс Сплитераша лежит в `/home/melonhell/reference-config/`. Перед переносом посмотри, как там решена конкретная задача и какие настройки нужны на этом компьютере. У референса несколько хостов, у нас пока один.
+Это конфиг рабочего компьютера `home-pc` пользователя `melonhell`. Референс Сплитераша лежит в `/home/melonhell/reference-config/`. Перед переносом посмотри, как там решена конкретная задача и какие настройки нужны на этом компьютере. У референса несколько хостов, у нас пока один.
 
 ## Куда вносить изменения
 
 - `flake.nix` связывает входы, NixOS-модули и Home Manager. Версии входов закреплены в `flake.lock`.
-- `hosts/main/` содержит всё, что относится только к этому компьютеру: имя, загрузчик, файловые системы, пользователя, `stateVersion`, `hardware-configuration.nix` и `home.nix` с настройками Home Manager для хоста. Хост подключает `system/`, `home/` и overlay из `packages/`.
-- `system/` соответствует `common/system/` в референсе. Здесь общие службы и системные программы без привязки к хосту. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`. Модули `system/` не пишут в `home-manager.users.*`: пользовательское уходит в `home/`.
-- `home/` соответствует `common/home/`. Здесь общие личные настройки пользователя, включая раскладки, питание и правила отдельных приложений.
-- `desktop/` содержит оболочку Sequoia. Хост и тестовая ВМ подключают её через `nixosModules.sequoia`. Данные оформления из `desktop/appearance.nix` вычисляются один раз в `desktop/default.nix`: модули получают их аргументом `sequoiaAppearance`, пакеты — аргументом `appearance`. QML находится в `desktop/quickshell/`, темы и патчи оформления в `desktop/packages/`. Системные модули и настройки Home Manager лежат в `desktop/nixos/` и `desktop/home/`. Значения KDE (kwinrc, kvantum, gtk и др.) перечислены один раз в `desktop/kde-settings.nix`: из них собираются и `/etc/xdg`, и `programs.plasma.configFile`. [Подключение и разработка оболочки](desktop/README.md)
+- `hosts/home-pc/` содержит точку входа хоста, настройки оборудования, дисков, загрузки и SSH. В `home.nix` лежат настройки Home Manager для хоста: `stateVersion` и правило тени ChatGPT. Хост подключает `system/`, `home/` и overlay из `packages/`.
+- `system/` содержит общие службы и системные программы. Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`. Модули `system/` не пишут в `home-manager.users.*`: пользовательское уходит в `home/`.
+- `home/default.nix` подключает настройки пользователя. Сеанс Plasma и автозапуск описаны в `home/session.nix`, интеграция Home Manager с NixOS — в `home/nixos.nix`.
+- `desktop/` содержит оболочку Sequoia. Хост и тестовая ВМ подключают её через `nixosModules.sequoia`. Данные оформления из `desktop/appearance.nix` вычисляются один раз в `desktop/theme.nix`: модули получают их аргументом `sequoiaAppearance`, пакеты — аргументом `appearance`. QML находится в `desktop/quickshell/`, темы и патчи оформления в `desktop/packages/`. Системные модули и настройки Home Manager лежат в `desktop/nixos/` и `desktop/home/`. Значения KDE (kwinrc, kvantum, gtk и др.) перечислены один раз в `desktop/kde-settings.nix`: из них собираются и `/etc/xdg`, и `programs.plasma.configFile`. [Подключение и разработка оболочки](desktop/README.md)
 - `packages/` соответствует `common/packages/`. Здесь сборка и патчи отдельных приложений. `packages/default.nix` — overlay (`overlays.default`), он добавляет их в `pkgs` хоста, а `packages.x86_64-linux` во flake отдаёт те же пакеты. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
 
 ## Как выбирать решение
@@ -21,7 +21,7 @@
 
 ## Проверка и применение
 
-Для правок Nix отформатируй затронутые файлы через `nix fmt -- <файлы>` и выполни `nix flake check --no-update-lock-file`. Для проверки сборки системы используй `nix build --no-link .#nixosConfigurations.main.config.system.build.toplevel`. Новые файлы, на которые ссылается flake, добавь в Git до проверки, чтобы Nix их увидел.
+Для правок Nix отформатируй затронутые файлы через `nix fmt -- <файлы>` и выполни `nix flake check --no-update-lock-file`. Для проверки сборки системы используй `nix build --no-link .#nixosConfigurations.home-pc.config.system.build.toplevel`. Новые файлы, на которые ссылается flake, добавь в Git до проверки, чтобы Nix их увидел.
 
 Если пользователь просит применить конфиг, доведи задачу до переключения. В интерактивном zsh `nhs` применяет сборку сейчас и делает её загрузкой по умолчанию, `nht` применяет её временно, `nhb` готовит к следующей загрузке. Проверь результат там, где он нужен пользователю. Для Happ с включённым VPN это работа службы и восстановление соединения.
 

@@ -45,6 +45,10 @@ PanelWindow {
     readonly property real restingPlateWidth: Math.max(0, Math.min(metrics.screenWidth - 8, restingLayout.width + platePadding))
     readonly property real shelfDepth: metrics.shelfHeight + metrics.edgeMargin
     readonly property real rowLeft: viewport.x - viewport.contentX
+    function tileInView(tile: Item): bool {
+        return !hidden && visible && tile.visible
+            && tile.x + tile.width > viewport.contentX && tile.x < viewport.contentX + viewport.width
+    }
     readonly property DockTile tooltipTile: !hidden && openPopups === 0
         ? layoutItems.find(item => item instanceof DockTile && item.tooltipAvailable) ?? null : null
     property real pointerX: 0
@@ -206,7 +210,7 @@ PanelWindow {
         Flickable {
             id: viewport
             anchors { horizontalCenter: plate.horizontalCenter; bottom: plate.bottom }
-            width: Math.min(row.width, panel.width - 22)
+            width: Math.max(0, Math.min(row.width, panel.width - 22))
             height: panel.implicitHeight - 8
             contentWidth: row.width
             contentHeight: height

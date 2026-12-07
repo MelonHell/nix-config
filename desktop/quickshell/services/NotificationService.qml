@@ -91,6 +91,12 @@ Singleton {
         function onDateChanged() { service.refreshQuiet() }
     }
 
+    // A step of the wall clock moves the end of the quiet hour.
+    Connections {
+        target: SystemState
+        function onWallClockChanged() { service.refreshQuiet() }
+    }
+
     Component.onCompleted: {
         refreshQuiet()
         syncServer()

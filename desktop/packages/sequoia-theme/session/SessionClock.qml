@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Effects
+import org.kde.plasma.clock as PlasmaClock
+import org.kde.kworkspace as Workspace
 
 Item {
     id: clock
@@ -8,12 +10,25 @@ Item {
     readonly property real screenHeight: parent ? parent.height : 720
     property date now: new Date()
     readonly property var locale: Qt.locale()
-    readonly property bool frosted: backdrop !== null && GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool frosted: GraphicsInfo.api !== GraphicsInfo.Software
+        && backdrop !== null && Window.window !== null && backdrop.Window.window === Window.window
 
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.round(screenHeight * 0.09)
     implicitWidth: Math.max(dateLabel.implicitWidth, timeLabel.implicitWidth)
     implicitHeight: timeLabel.y + timeLabel.implicitHeight
+
+    function refresh() {
+        const current = new Date()
+        if (Math.floor(current.getTime() / 60000) !== Math.floor(now.getTime() / 60000)) {
+            now = current
+        }
+        // Keep the next minute scheduled even if Plasma's timer stops ticking after a clock step.
+        minuteBoundary.interval = 60000 - current.getSeconds() * 1000 - current.getMilliseconds() + 25
+        minuteBoundary.restart()
+    }
+
+    Component.onCompleted: refresh()
 
     ShaderEffectSource {
         id: backdropSlice
@@ -79,11 +94,17 @@ Item {
         opacity: SessionStyle.colors.clockOpacity
     }
 
+    PlasmaClock.Clock {
+        trackSeconds: false
+        onTimeChanged: clock.refresh()
+    }
+
+    Workspace.SessionManagement {
+        onResumingFromSuspend: clock.refresh()
+    }
+
     Timer {
-        interval: 1000
-        repeat: true
-        running: clock.visible
-        triggeredOnStart: true
-        onTriggered: clock.now = new Date()
+        id: minuteBoundary
+        onTriggered: clock.refresh()
     }
 }

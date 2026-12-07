@@ -8,16 +8,16 @@ import qs.services
 ScrollingPopover {
     id: center
 
-    required property Item defaultAnchor
+    required property StatusPopoverAnchor defaultAnchor
     required property int screenHeight
-    property Item opener: defaultAnchor
+    property StatusPopoverAnchor opener: defaultAnchor
     property string page: "overview"
 
-    parent: opener
-    width: 320
+    anchorItem: opener
+    preferredWidth: 320
     maximumBodyHeight: Math.max(48, Math.min(440, screenHeight - Theme.metrics.menuBarHeight - topPadding - bottomPadding - 8))
 
-    function toggleFrom(anchor: Item, nextPage: string) {
+    function toggleFrom(anchor: StatusPopoverAnchor, nextPage: string) {
         if (visible && opener === anchor) {
             close()
         } else {
@@ -66,21 +66,19 @@ ScrollingPopover {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text {
+                ShellText {
                     Layout.fillWidth: true
                     text: tile.text
                     color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.label
-                    font { family: Theme.textFont; pixelSize: 13; bold: true }
+                    font.bold: true
                     elide: Text.ElideRight
-                    textFormat: Text.PlainText
                 }
-                Text {
+                ShellText {
                     Layout.fillWidth: true
                     text: tile.detail
                     color: tile.engaged ? Theme.palette.selection.foreground : Theme.palette.text.secondaryLabel
-                    font { family: Theme.textFont; pixelSize: 12 }
+                    role: ShellText.Supporting
                     elide: Text.ElideRight
-                    textFormat: Text.PlainText
                 }
             }
             StatusSymbol { visible: tile.opensPage; symbol: "chevronRight"; opacity: 0.6 }
@@ -108,7 +106,7 @@ ScrollingPopover {
         Controls.Label {
             text: center.page === "sound" ? I18n.strings.controlCenterSound
                 : center.page === "bluetooth" ? I18n.strings.bluetooth
-                : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
+                : center.page === "wifi" ? I18n.strings.wifi : I18n.strings.network
             font.weight: Font.DemiBold
         }
     }
@@ -116,11 +114,19 @@ ScrollingPopover {
         Layout.fillWidth: true
         active: center.visible
         sourceComponent: center.page === "wifi" ? wifiPage
+            : center.page === "network" ? networkPage
             : center.page === "bluetooth" ? bluetoothPage
             : center.page === "sound" ? soundPage : overviewPage
     }
 
     Component { id: wifiPage; WifiPage { onDismissRequested: center.close() } }
+    Component {
+        id: networkPage
+        NetworkPage {
+            onWifiRequested: center.page = "wifi"
+            onDismissRequested: center.close()
+        }
+    }
     Component { id: bluetoothPage; BluetoothPage { onDismissRequested: center.close() } }
     Component { id: soundPage; SoundPage {} }
 
@@ -131,19 +137,20 @@ ScrollingPopover {
             RowLayout {
                 Layout.fillWidth: true
                 Tile {
-                    text: NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
-                    detail: !NetworkStatus.wifi ? NetworkStatus.networkName
+                    text: NetworkStatus.networkIcon === "wired" ? I18n.strings.wiredNetwork
+                        : NetworkStatus.wifi ? I18n.strings.wifi : I18n.strings.network
+                    detail: NetworkStatus.detailPage === "network" ? NetworkStatus.networkName
                         : !NetworkStatus.wifiAvailable ? I18n.strings.wifiBlockedShort
                         : !NetworkStatus.wifiOn ? I18n.strings.offState
                         : NetworkStatus.wifiNetwork?.name || I18n.strings.disconnected
                     opensPage: true
-                    onClicked: center.page = "wifi"
+                    onClicked: center.page = NetworkStatus.detailPage
                 }
                 Tile {
-                    visible: !!SystemStatus.bluetooth
+                    visible: !!BluetoothService.adapter
                     text: I18n.strings.bluetooth
-                    detail: SystemStatus.bluetooth?.enabled
-                        ? (SystemStatus.bluetooth.devices.values.find(device => device.connected)?.name || I18n.strings.onState)
+                    detail: BluetoothService.radioOn
+                        ? (BluetoothService.devices.find(device => device.connected)?.name || I18n.strings.onState)
                         : I18n.strings.offState
                     opensPage: true
                     onClicked: center.page = "bluetooth"

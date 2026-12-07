@@ -11,10 +11,31 @@ Scope {
     readonly property alias minimizedTasks: minimized
     readonly property var connectedScreens: Quickshell.screens.filter(screen => screen.name && screen.width > 0 && screen.height > 0)
     property rect activeTaskScreenGeometry
+    readonly property var thumbnailRequests: new Map()
     readonly property ShellScreen activeScreen: {
         const geometry = activeTaskScreenGeometry
         return connectedScreens.find(screen => screen.x === geometry.x && screen.y === geometry.y
             && screen.width === geometry.width && screen.height === geometry.height) ?? null
+    }
+
+    Component { id: thumbnailRequest; TaskManager.ScreencastingRequest {} }
+
+    function acquireThumbnail(uuid: string): var {
+        let entry = thumbnailRequests.get(uuid)
+        if (!entry) {
+            entry = { request: thumbnailRequest.createObject(service, {uuid}), count: 0 }
+            thumbnailRequests.set(uuid, entry)
+        }
+        entry.count++
+        return entry.request
+    }
+
+    function releaseThumbnail(uuid: string): void {
+        const entry = thumbnailRequests.get(uuid)
+        if (entry && --entry.count === 0) {
+            thumbnailRequests.delete(uuid)
+            entry.request?.destroy()
+        }
     }
 
     function desktopId(launcher): string {
@@ -170,6 +191,10 @@ Scope {
             if (initialized) {
                 preferences.launchers = launcherList
                 preferences.launchersSaved = true
+                // Settings writes its properties half a second later, and the shell can be restarted sooner.
+                preferences.setValue("launchers", launcherList)
+                preferences.setValue("launchersSaved", true)
+                preferences.sync()
             }
             Qt.callLater(service.refreshRecent)
         }

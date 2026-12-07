@@ -10,8 +10,12 @@ DockTile {
     title: model.display || ""; icon: model.decoration
     artwork: Component {
         WindowThumbnail {
-            uuid: String(mini.model.WinIdList?.[0] || ""); icon: mini.icon; emblem: true
-            live: !mini.dock.hidden
+            taskService: mini.dock.taskService
+            uuid: String(mini.model.WinIdList?.[0] || "")
+            icon: mini.icon
+            emblem: true
+            // Every stream is a running screencast in KWin; keep one only while its picture can be seen.
+            capture: mini.dock.prefs.minimizedThumbnails && mini.dock.tileInView(mini) && !mini.dock.hidden
         }
     }
     onActivated: minimized.requestActivate(minimized.makeModelIndex(index))

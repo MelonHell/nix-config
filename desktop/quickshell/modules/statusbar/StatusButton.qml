@@ -17,6 +17,8 @@ Controls.ToolButton {
     font.weight: Font.Medium
     implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
     Accessible.name: text
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
     contentItem: Item {
         implicitWidth: button.imageSource || button.symbol ? 17 : label.implicitWidth
         Text {
@@ -33,6 +35,6 @@ Controls.ToolButton {
         StatusSymbol { anchors.centerIn: parent; visible: !!button.symbol; symbol: button.symbol }
     }
     background: BarButtonBackground {
-        active: button.selected
+        active: button.selected || button.visualFocus
     }
 }

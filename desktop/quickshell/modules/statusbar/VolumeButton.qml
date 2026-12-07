@@ -21,6 +21,6 @@ StatusButton {
     }
     SoundPopover {
         id: sound
-        parent: button.popupAnchor
+        anchorItem: button.popupAnchor
     }
 }

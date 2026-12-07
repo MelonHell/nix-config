@@ -35,8 +35,8 @@ StatusButton {
 
     ScrollingPopover {
         id: devices
-        parent: button.popupAnchor
-        width: 310
+        anchorItem: button.popupAnchor
+        preferredWidth: 310
         bodySpacing: 6
 
         Controls.Label {

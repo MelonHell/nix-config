@@ -10,6 +10,7 @@ Settings {
     property bool magnify: true
     property bool showRecent: true
     property bool windowPreviews: true
+    property bool minimizedThumbnails: true
     property int hideMode: DockPreferences.DodgeWindows
     // QSettings cannot tell an empty list from a missing key, so unpinning everything is recorded by the flag.
     property list<string> launchers: []

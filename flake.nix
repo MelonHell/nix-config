@@ -56,33 +56,19 @@
     {
       overlays.default = import ./packages;
 
-      nixosModules.sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
+      nixosModules = {
+        sequoia = import ./desktop { inherit (inputs) apple-fonts plasma-manager; };
+        sequoiaTheme = import ./desktop/theme.nix { inherit (inputs) apple-fonts plasma-manager; };
+        sequoiaShell = import ./desktop/nixos/quickshell.nix;
+      };
 
-      nixosConfigurations.main = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.home-pc = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/main
-          inputs.self.nixosModules.sequoia
-          inputs.nix-index-database.nixosModules.default
-          inputs.nix-obtainium.nixosModules.default
-          inputs.home-manager.nixosModules.home-manager
-          {
-            nix.obtainium = {
-              enable = true;
-              flake = inputs.self;
-            };
-            system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "before-home-manager";
-            };
-          }
-        ];
+        modules = [ ./hosts/home-pc ];
       };
 
       packages.x86_64-linux = {
-        inherit (inputs.self.nixosConfigurations.main.pkgs)
+        inherit (inputs.self.nixosConfigurations.home-pc.pkgs)
           happ
           photocraft-app
           openwhispr
@@ -100,6 +86,10 @@
 
       checks.x86_64-linux.quickshell = import ./desktop/checks {
         inherit pkgs;
+        shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
+      };
+      checks.x86_64-linux.wayland-integration = import ./desktop/checks/wayland-integration.nix {
+        inherit inputs pkgs;
         shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
       };
       formatter.x86_64-linux = pkgs.nixfmt;

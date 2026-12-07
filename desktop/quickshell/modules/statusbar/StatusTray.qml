@@ -9,7 +9,7 @@ Row {
     required property real availableWidth
     required property ShellScreen screen
     required property Item panelContent
-    required property Item popupAnchor
+    required property StatusPopoverAnchor popupAnchor
     property alias overflowButton: overflowButton
     property SystemTrayItem overflowMenuItem
     property bool openingOverflowMenu: false
@@ -29,7 +29,13 @@ Row {
             id: inlineButton
             width: tray.cellWidth
             tooltipEnabled: !tray.menuVisible
-            contextMenu: ExportedMenu { trayHandle: inlineButton.modelData?.menu ?? null }
+            contextMenu: TrayMenu {
+                id: inlineMenu
+                trayHandle: inlineButton.modelData?.menu ?? null
+                onAboutToShow: tray.popupAnchor.controller.show(inlineMenu)
+                onClosed: tray.popupAnchor.controller.hide(inlineMenu)
+                Component.onDestruction: tray.popupAnchor?.controller?.hide(inlineMenu)
+            }
             onTooltipReadyChanged: if (tooltipReady) tooltip.owner = inlineButton
         }
     }
@@ -51,11 +57,13 @@ Row {
                 overflowMenu.close()
             }
         }
-        ExportedMenu {
+        TrayMenu {
             id: overflowMenu
             trayHandle: tray.overflowMenuItem?.hasMenu ? tray.overflowMenuItem.menu : null
             onTrayHandleChanged: if (!trayHandle && visible) close()
+            onAboutToShow: tray.popupAnchor.controller.show(overflowMenu)
             onClosed: Qt.callLater(() => {
+                if (!visible) tray.popupAnchor.controller.hide(overflowMenu)
                 if (!visible && !tray.openingOverflowMenu) tray.overflowMenuItem = null
             })
         }
@@ -73,7 +81,7 @@ Row {
 
     StatusPopover {
         id: overflow
-        parent: tray.popupAnchor
+        anchorItem: tray.popupAnchor
         onOpened: grid.currentItem?.forceActiveFocus()
         onClosed: {
             grid.currentIndex = 0

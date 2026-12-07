@@ -18,6 +18,7 @@ Item {
     property Component artwork
     property bool separatorAfter: false
     property bool previewAvailable: false
+    property bool cyclesOnWheel: false
     property bool acceptsFileDrops: false
     property bool reorderable: false
     property DockMenu menu
@@ -43,6 +44,7 @@ Item {
     Accessible.onPressAction: activated(Qt.LeftButton, Qt.NoModifier)
     activeFocusOnTab: true
     Keys.onReturnPressed: activated(Qt.LeftButton, Qt.NoModifier)
+    Keys.onEnterPressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onSpacePressed: activated(Qt.LeftButton, Qt.NoModifier)
     Keys.onMenuPressed: event => showMenu(event.modifiers)
 
@@ -163,14 +165,16 @@ Item {
             else if (containsMouse) tile.activated(event.button, event.modifiers)
         }
         onWheel: event => {
-            // Touchpads send many small deltas; one notch is 120. A leftover of one gesture must not join the next.
+            // A touchpad sends many small deltas, a wheel notch is 120: they add up, and a leftover of one gesture must not join the next.
+            const delta = event.pixelDelta.x || event.pixelDelta.y ? event.pixelDelta : event.angleDelta
+            event.accepted = tile.cyclesOnWheel && Math.abs(delta.y) > Math.abs(delta.x)
+            if (!event.accepted) return
             wheelIdle.restart()
             wheelDelta += event.angleDelta.y
             const notches = Math.trunc(wheelDelta / 120)
             for (let i = 0; i < Math.abs(notches); i++)
                 tile.scrolled(notches > 0 ? -1 : 1)
             wheelDelta -= notches * 120
-            event.accepted = true
         }
     }
     Timer { id: wheelIdle; interval: 300; onTriggered: mouse.wheelDelta = 0 }

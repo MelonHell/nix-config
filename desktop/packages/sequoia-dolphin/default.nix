@@ -7,15 +7,11 @@ let
   placesKio = kdePackages.kio.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./kio-places.patch ];
   });
-  dolphin = kdePackages.dolphin.overrideAttrs (old: {
-    pname = "sequoia-dolphin";
-    patches = (old.patches or [ ]) ++ [ ./dolphin-places.patch ];
-  });
 in
 # The Places styling uses Qt widget properties and leaves KIO's ABI intact.
 # Replace the runtime dependency so KIO styling changes can reuse the Dolphin build.
 (replaceDirectDependencies {
-  drv = dolphin;
+  drv = kdePackages.dolphin;
   replacements = [
     {
       oldDependency = kdePackages.kio;
@@ -24,5 +20,5 @@ in
   ];
 }).overrideAttrs
   (_: {
-    inherit (dolphin) meta;
+    inherit (kdePackages.dolphin) meta;
   })

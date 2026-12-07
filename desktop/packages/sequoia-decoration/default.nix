@@ -1,5 +1,6 @@
 {
   appearance,
+  callPackage,
   kdePackages,
   lib,
   replaceVars,
@@ -7,7 +8,7 @@
 
 let
   inherit (appearance.metrics) windowFrame;
-  buttonAssets = ./. + "/${appearance.scheme.assets.decorationButtons}";
+  buttonAssets = callPackage ../window-buttons { inherit appearance; };
   decorationPatch = replaceVars ./sequoia-decoration.patch {
     titlebarPadding = toString windowFrame.titlebarPadding;
     titlebarButtonDiameter = toString windowFrame.titlebarButtonDiameter;
@@ -31,7 +32,7 @@ kdePackages.breeze.overrideAttrs (old: {
       "-DBUILD_TESTING=OFF"
     ];
   postPatch = (old.postPatch or "") + ''
-    install -Dm644 -t kdecoration/sequoia-assets ${buttonAssets}/{close,minimize,maximize,restore}.svg
+    install -Dm644 -t kdecoration/sequoia-assets ${buttonAssets}/kwin/*.svg
   '';
   buildPhase = ''
     runHook preBuild
@@ -41,8 +42,6 @@ kdePackages.breeze.overrideAttrs (old: {
   installPhase = ''
     runHook preInstall
     cmake --install . --component SequoiaDecoration
-    install -Dm644 ${buttonAssets}/LICENSE "$out/share/doc/sequoia-decoration/LICENSE"
-    install -Dm644 ${buttonAssets}/README.md "$out/share/doc/sequoia-decoration/README.md"
     runHook postInstall
   '';
   postInstall = "";

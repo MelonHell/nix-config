@@ -5,7 +5,7 @@ import qs.i18n
 
 StatusPopover {
     id: sound
-    width: 288
+    preferredWidth: 288
 
     contentItem: ColumnLayout {
         spacing: 5

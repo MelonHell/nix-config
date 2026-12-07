@@ -78,9 +78,8 @@ export default {
         "colorScheme": "MacSequoiaDark",
         "gtkTheme": "Sequoia-Dark",
         "kvantumTheme": "Sequoia-Dark",
-        "kvantumSvg": "MacSequoiaDark.svg",
+        "kvantumCompatibility": "macsequoia-compat.svg",
         "plasmaStyleDirectory": "plasma-style",
-        "decorationButtons": "assets",
         "wallpaper": {
           "metadata": "wallpaper.json",
           "url": "https://media.512pixels.net/downloads/macos-wallpapers-6k/15-Sequoia-Sunrise.png",
@@ -160,6 +159,12 @@ export default {
         "unblurredPopupOpacity": 0.95,
         "floatingControlFill": "#20FFFFFF",
         "floatingInputTint": "#28000000"
+      },
+      "highContrast": {
+        "menuBarTint": "#171717",
+        "glassTintOpacity": 1,
+        "secondaryLabel": "#C9C9C9",
+        "tertiaryLabel": "#B4B4B4"
       },
       "session": {
         "backdrop": "#181c22",

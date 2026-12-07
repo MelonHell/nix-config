@@ -110,14 +110,11 @@ Controls.Popup {
                     RowLayout {
                         spacing: 6
                         height: implicitHeight
-                        Text {
+                        ShellText {
                             Layout.fillWidth: true
                             text: historyRow.model?.applicationName || historyRow.model?.desktopEntry || I18n.strings.unknownNotificationSource
-                            textFormat: Text.PlainText
-                            font.family: Theme.textFont
                             font.pixelSize: 16
                             font.weight: Font.Bold
-                            color: Theme.palette.text.label
                             elide: Text.ElideRight
                         }
                         CapsuleButton {
@@ -179,15 +176,11 @@ Controls.Popup {
         NotificationSurface {
             visible: !center.hasHistory
             anchors { fill: parent; leftMargin: Theme.metrics.notificationSideInset; rightMargin: Theme.metrics.notificationSideInset; topMargin: 4; bottomMargin: 4 }
-            Text {
+            ShellText {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: I18n.strings.noNotifications
-                textFormat: Text.PlainText
-                color: Theme.palette.text.label
-                font.family: Theme.textFont
-                font.pixelSize: Theme.metrics.type.body
                 font.weight: Font.DemiBold
             }
         }

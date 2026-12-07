@@ -2,6 +2,7 @@ import QtQuick
 import NewUi.Launcher
 import Quickshell
 import Quickshell.Io
+import org.kde.taskmanager as TaskManager
 import qs.services
 
 Scope {
@@ -31,6 +32,10 @@ Scope {
     readonly property var results: rankedResults()
 
     property var windows: []
+    readonly property var windowRoles: {
+        const roles = TaskManager.AbstractTasksModel
+        return [Qt.DisplayRole, Qt.DecorationRole, roles.AppName, roles.IsGroupParent, roles.IsWindow, roles.WinIdList]
+    }
 
     // The runner is silent when indexing is off. Only the config flag is read, not the daemon state.
     readonly property bool filesAvailable: !balooConfig.loaded || !/^Indexing-Enabled=false$/m.test(balooConfig.text())
@@ -158,7 +163,10 @@ Scope {
     Connections {
         target: search.taskService.tasks
         enabled: search.spotlightQuery !== ""
-        function onDataChanged() { Qt.callLater(search.refreshWindows) }
+        function onDataChanged(first, last, roles) {
+            if (!roles.length || roles.some(role => search.windowRoles.includes(role)))
+                Qt.callLater(search.refreshWindows)
+        }
         function onRowsInserted() { Qt.callLater(search.refreshWindows) }
         function onRowsRemoved() { Qt.callLater(search.refreshWindows) }
         function onRowsMoved() { Qt.callLater(search.refreshWindows) }

@@ -23,12 +23,13 @@ in
     ayugram-telegram
     discord
     discord-phoenix
-    sunbird
     gh
     openwhispr
     photocraft-app
     prismlauncher
     sourcegit
+    spotify
     vscode
   ];
+
 }

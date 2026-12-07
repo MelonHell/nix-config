@@ -83,7 +83,12 @@ Scope {
     Connections {
         target: active.tasks
         function onActiveTaskChanged() { Qt.callLater(active.update) }
-        function onDataChanged() { Qt.callLater(active.update) }
+        function onDataChanged(first, last, roles) {
+            const relevant = Tasks.AbstractTasksModel
+            if (!roles.length || roles.some(role => [relevant.AppName, relevant.WinIdList,
+                    relevant.ApplicationMenuServiceName, relevant.ApplicationMenuObjectPath].includes(role)))
+                Qt.callLater(active.update)
+        }
         function onRowsRemoved() { Qt.callLater(active.update) }
         function onModelReset() { Qt.callLater(active.update) }
     }

@@ -28,6 +28,7 @@ DockTile {
     progress: indicator["progress-visible"] ? Number(indicator.progress || 0) : -1
     reorderable: true
     previewAvailable: running
+    cyclesOnWheel: running
     lazyMenu: menuLoader
     lazyPreview: previewLoader
 
@@ -84,6 +85,7 @@ DockTile {
         preview.open()
     }
 
+    Keys.onDownPressed: if (previewAvailable) showWindows()
     LazyLoader { id: menuLoader; TaskMenu { taskTile: tile } }
     LazyLoader { id: previewLoader; TaskPreview { taskTile: tile } }
 }

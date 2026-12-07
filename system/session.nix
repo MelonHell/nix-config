@@ -1,9 +1,6 @@
 { lib, pkgs, ... }:
 {
-  services.xserver.xkb = {
-    layout = "us,ru";
-    options = "grp:caps_toggle";
-  };
+  imports = [ ./keyboard.nix ];
 
   hardware.bluetooth.enable = true;
   security.pam.services = {
