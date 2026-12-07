@@ -12,7 +12,7 @@
   time.timeZone = "Europe/Moscow";
   i18n.defaultLocale = "ru_RU.UTF-8";
 
-  # OpenWhispr uses ydotoold and /dev/uinput to paste into Wayland applications.
+  # Voxtype uses ydotoold and /dev/uinput to paste into Wayland applications.
   programs.ydotool.enable = true;
   hardware.uinput.enable = true;
 

@@ -29,7 +29,6 @@ in
     discord-phoenix
     gh
     mission-center
-    openwhispr
     photocraft-app
     prismlauncher
     sourcegit

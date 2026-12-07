@@ -30,10 +30,6 @@
       url = "file+https://nix-obtainium.invalid/github/Happ-proxy/happ-desktop?asset=Happ.linux.x64.deb";
       flake = false;
     };
-    openwhispr = {
-      url = "file+https://nix-obtainium.invalid/github/OpenWhispr/openwhispr?asset=OpenWhispr-*-linux-x86_64.AppImage";
-      flake = false;
-    };
     photocraft = {
       url = "file+https://nix-obtainium.invalid/github/storytold/photocraft?asset=photocraft-*-linux-x86_64.deb";
       flake = false;
@@ -75,7 +71,6 @@
         inherit (inputs.self.nixosConfigurations.home-pc.pkgs)
           happ
           photocraft-app
-          openwhispr
           discord-phoenix
           sunbird
           ayugram-telegram
