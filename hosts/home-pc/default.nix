@@ -10,6 +10,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../system
+    (import ../../system/avm { username = "melonhell"; })
     ../../desktop/preview/vm.nix
     ../../home/nixos.nix
     inputs.self.nixosModules.sequoia
