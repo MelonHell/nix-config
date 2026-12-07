@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
-import NewUi.Material
+import Sequoia.Material
 
 // A popup under the menu bar. The body is either the contentItem or, with scrollable, the children
 // declared inside; the closing rules (outside press, Escape, a repeat click on the opener) are built in.

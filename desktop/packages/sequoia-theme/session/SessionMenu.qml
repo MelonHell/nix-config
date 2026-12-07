@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// Not ShellMenu: that one needs the native NewUi.Material plugin, which the lock screen does not load.
+// Not ShellMenu: that one needs the native Sequoia.Material plugin, which the lock screen does not load.
 // The lock screen declares plain MenuItems (with icons), so the palette keeps the selection colors they read.
 Menu {
     palette.window: Theme.palette.surface.menu

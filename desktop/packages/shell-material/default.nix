@@ -5,7 +5,7 @@
   kdePackages,
 }:
 stdenv.mkDerivation {
-  pname = "new-ui-shell-material";
+  pname = "sequoia-shell-material";
   version = "1";
   src = ./.;
   nativeBuildInputs = [ cmake ];

@@ -44,7 +44,7 @@ bool DesktopMenu::open(QMenu *menu, QQuickItem *parent, const QPoint &globalPos)
 
     const QString entry = QStringLiteral("modules/desktop/PlasmaMenu.qml");
     const QString path = QFileInfo(QStandardPaths::locate(
-        QStandardPaths::GenericConfigLocation, QStringLiteral("quickshell/new-ui/") + entry)).canonicalFilePath();
+        QStandardPaths::GenericConfigLocation, QStringLiteral("quickshell/sequoia-shell/") + entry)).canonicalFilePath();
     if (path.isEmpty())
         return false;
 

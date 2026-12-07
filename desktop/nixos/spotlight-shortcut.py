@@ -102,6 +102,7 @@ async def configure(desktop_id):
 
 async def main():
     state_home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    # The marker keeps its old path so that an upgrade does not repeat the setup.
     marker = state_home / "quickshell/new-ui/spotlight-shortcut-v1"
     if marker.exists():
         return

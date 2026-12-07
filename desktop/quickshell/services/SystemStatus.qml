@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick
-import NewUi.Launcher
+import Sequoia.Launcher
 import Quickshell
 import Quickshell.Services.Mpris
 import org.kde.plasma.workspace.keyboardlayout as Keyboard

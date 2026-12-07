@@ -84,7 +84,7 @@ Quickshell использует экспортированные кривые Б
 
 ### Быстрая правка в виртуалке
 
-Из корня рабочего дерева запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Сохраняйте файлы в `desktop/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Копирование и компиляция идут в службе `new-ui-dev-sync` (только ВМ), оболочка работает в `new-ui-dock`; ошибки видны внутри ВМ через `journalctl --user -fu new-ui-dev-sync -u new-ui-dock`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
+Из корня рабочего дерева запустите `SHARED_DIR="$PWD/desktop" nix run .#plasma-preview`. Сохраняйте файлы в `desktop/quickshell/` в обычном редакторе. При сохранении QML Quickshell обновляет оба дока в том же процессе. При изменении файла `.frag` виртуалка компилирует этот шейдер и перезапускает службу дока. Копирование и компиляция идут в службе `sequoia-shell-dev-sync` (только ВМ), оболочка работает в `sequoia-shell`; ошибки видны внутри ВМ через `journalctl --user -fu sequoia-shell-dev-sync -u sequoia-shell`. Обычный запуск `nix run .#plasma-preview` использует упакованную версию. [Горячая перезагрузка Quickshell](https://quickshell.org/docs/v0.3.0/guide/introduction/#running-a-process)
 
 ### Снимки без окна
 
@@ -94,7 +94,7 @@ Quickshell использует экспортированные кривые Б
 - `run 'команда'` выполняет команду от melonhell внутри графического сеанса (с `WAYLAND_DISPLAY` и шиной сеанса) и печатает вывод. Команды передаёт служба `preview-agent` через каталог `/tmp/xchg/cmd`.
 - `wait секунды` ждёт. Экран блокировки при программном рендере рисуется около 25 секунд.
 
-Пример: `plasma-preview-shot out shot login run 'qs ipc -p /etc/xdg/quickshell/new-ui call spotlight toggleApps' wait 8 shot apps run 'loginctl lock-session' wait 30 shot lock`. Второй экран в этом режиме включает параметр ядра `video=Virtual-2:1280x800e`, потому что без окна GTK некому объявить второй выход подключённым.
+Пример: `plasma-preview-shot out shot login run 'qs ipc -p /etc/xdg/quickshell/sequoia-shell call spotlight toggleApps' wait 8 shot apps run 'loginctl lock-session' wait 30 shot lock`. Второй экран в этом режиме включает параметр ядра `video=Virtual-2:1280x800e`, потому что без окна GTK некому объявить второй выход подключённым.
 
 ### Действия рабочего дока
 

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
-import NewUi.Material
+import Sequoia.Material
 
 Controls.Menu {
     id: menu

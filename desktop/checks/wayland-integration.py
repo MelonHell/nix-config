@@ -17,7 +17,7 @@ user = (
     "runuser -u smoke -- env XDG_RUNTIME_DIR=/run/user/1000 "
     "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 )
-service_pid = f"{user} systemctl --user show new-ui-dock --property=MainPID --value"
+service_pid = f"{user} systemctl --user show sequoia-shell --property=MainPID --value"
 
 
 def ipc(*args):
@@ -108,12 +108,12 @@ try:
         machine.succeed(ipc("move", "2", "0"))
         check_shell(reordered)
         check_stored(reordered)
-        machine.succeed(f"{user} systemctl --user restart new-ui-dock")
+        machine.succeed(f"{user} systemctl --user restart sequoia-shell")
         check_shell(reordered)
         check_stored(reordered)
         previous_pid = machine.succeed(service_pid).strip()
         assert previous_pid.isdigit() and int(previous_pid) > 0
-        machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main new-ui-dock")
+        machine.succeed(f"{user} systemctl --user kill --signal=KILL --kill-whom=main sequoia-shell")
         machine.wait_until_succeeds(
             f"pid=$({service_pid}) && test \"$pid\" -gt 0 && test \"$pid\" != {previous_pid}",
             timeout=timedelta(seconds=30),
@@ -170,7 +170,7 @@ try:
         )
 
     machine.succeed(
-        "journalctl -b _SYSTEMD_USER_UNIT=new-ui-dock.service -o cat > /tmp/shell-journal",
+        "journalctl -b _SYSTEMD_USER_UNIT=sequoia-shell.service -o cat > /tmp/shell-journal",
         "test -s /tmp/shell-journal",
         "! grep -Ei 'failed to load|is not installed|is not a type|TypeError|ReferenceError' /tmp/shell-journal",
     )
@@ -179,7 +179,7 @@ except Exception:
         "journalctl -b -n 200 --no-pager "
         "_SYSTEMD_UNIT=home-manager-smoke.service + _SYSTEMD_UNIT=display-manager.service "
         "+ _SYSTEMD_UNIT=sequoia-test-fixtures.service "
-        "+ _SYSTEMD_USER_UNIT=new-ui-dock.service + _SYSTEMD_USER_UNIT=plasma-kwin_wayland.service "
+        "+ _SYSTEMD_USER_UNIT=sequoia-shell.service + _SYSTEMD_USER_UNIT=plasma-kwin_wayland.service "
         "+ _SYSTEMD_USER_UNIT=plasma-plasmashell.service "
         "+ _SYSTEMD_USER_UNIT=sequoia-smoke-compositor.service "
         "+ _SYSTEMD_USER_UNIT=sequoia-smoke-bus.service",

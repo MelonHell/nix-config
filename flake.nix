@@ -86,7 +86,7 @@
 
       checks.x86_64-linux =
         let
-          shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/new-ui".source;
+          shellConfig = plasmaPreview.config.environment.etc."xdg/quickshell/sequoia-shell".source;
           fromSystem =
             name:
             pkgs.lib.findFirst (

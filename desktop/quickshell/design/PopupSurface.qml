@@ -1,5 +1,5 @@
 import QtQuick
-import NewUi.Material
+import Sequoia.Material
 
 // A rounded surface for menus and popovers. blur says who blurs behind it: Popup (a Qt popup window,
 // done here), Window (a Quickshell window blurs the surface's contour itself), or Off (a plainer fill, nothing behind to blur).

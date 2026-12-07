@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import NewUi.Material
+import Sequoia.Material
 
 // A body with a tail on one edge: the fill, the strokes and the blur mask come from one contour.
 Item {

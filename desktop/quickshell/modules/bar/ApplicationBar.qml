@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
-import NewUi.Launcher
+import Sequoia.Launcher
 import Quickshell
 import org.kde.plasma.private.sessions
 import qs.design

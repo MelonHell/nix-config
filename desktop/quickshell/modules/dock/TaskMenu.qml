@@ -1,6 +1,6 @@
 import QtQuick
 import QtQml.Models
-import NewUi.Launcher
+import Sequoia.Launcher
 import qs.design
 import qs.i18n
 import qs.services

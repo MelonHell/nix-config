@@ -99,7 +99,7 @@
 - **SDDM (P §1.4):** `layout.patch` переписывает около 65% `Main.qml`, а хунки `VirtualKeyboard.qml` на новом апстриме уже не ложатся. Поэтому полные файлы форка хранятся в репозитории, а проверка в `checks` сверяет sha256 исходников из `plasma-desktop/share/sddm/themes/breeze`. При расхождении сборка красная с сообщением «пересмотрите форк». Экран блокировки остаётся патчем: там PAM и отпечаток, тянуть апстрим безопаснее.
 - **Проверки в `desktop/checks`:**
   - `qmlcachegen` по пропатченным QML блокировки (`shells/org.kde.plasma.desktop/contents/lockscreen/*.qml`), по теме SDDM, по `session/*.qml`, `Splash.qml` и `modules/desktop/PlasmaMenu.qml`;
-  - запрет `import Quickshell`/`qs.*` только в файлах, которые грузит plasmashell (`PlasmaMenu.qml` и используемые им типы `design/`). Запрет на весь kit — в B3b: сейчас `GlassSurface.qml`, `CapsuleButton.qml`, `BlurRegion.qml`, `ShellWindow.qml` и `Tooltip.qml` (через `Callout`) тянут Quickshell или `NewUi.Material`, и полный запрет сразу упадёт.
+  - запрет `import Quickshell`/`qs.*` только в файлах, которые грузит plasmashell (`PlasmaMenu.qml` и используемые им типы `design/`). Запрет на весь kit — в B3b: сейчас `GlassSurface.qml`, `CapsuleButton.qml`, `BlurRegion.qml`, `ShellWindow.qml` и `Tooltip.qml` (через `Callout`) тянут Quickshell или `Sequoia.Material`, и полный запрет сразу упадёт.
 - **Если хватит времени:** offscreen-загрузка QML блокировки и SDDM. Иначе — в B3b.
 
 ### 2. A4c «session-screens» (P §1.4–1.5)

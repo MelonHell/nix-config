@@ -139,7 +139,7 @@ ShellWindow {
         Math.ceil(metrics.baseSize * (1 + metrics.magnification) + metrics.artworkBottomInset + metrics.edgeMargin)
         + tooltip.height + tooltip.gap + 12)
     exclusiveZone: ShellPreferences.hideMode === ShellPreferences.AlwaysVisible ? shelfDepth : 0
-    namespace: "new-ui-dock"
+    namespace: "sequoia-dock"
     // KWin refuses the popup grab of a menu unless this surface can take the keyboard (None and a switch to OnDemand on open both lose the menu).
     // A click therefore deactivates the focused window; restoreFocus gives it back after the popups close.
     keyboardFocus: WlrKeyboardFocus.OnDemand

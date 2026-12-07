@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import NewUi.Launcher
+import Sequoia.Launcher
 import org.kde.taskmanager as TaskManager
 
 Singleton {

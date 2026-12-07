@@ -1,5 +1,5 @@
 import QtQuick
-import NewUi.Launcher
+import Sequoia.Launcher
 import Quickshell
 import Quickshell.Io
 import org.kde.taskmanager as TaskManager

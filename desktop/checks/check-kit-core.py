@@ -1,4 +1,4 @@
-"""Check that the files listed in design/core.list can load where Quickshell and the NewUi plugins do not exist."""
+"""Check that the files listed in design/core.list can load where Quickshell and the Sequoia plugins do not exist."""
 
 import re
 import sys

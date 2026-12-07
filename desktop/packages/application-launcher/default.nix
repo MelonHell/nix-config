@@ -6,7 +6,7 @@
   dolphin,
 }:
 stdenv.mkDerivation {
-  pname = "new-ui-application-launcher";
+  pname = "sequoia-shell-application-launcher";
   version = "1";
   src = ./.;
   nativeBuildInputs = [ cmake ];

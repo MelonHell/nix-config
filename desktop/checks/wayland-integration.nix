@@ -142,7 +142,7 @@ pkgs.testers.runNixOSTest {
             ExecStart = "${pkgs.kdePackages.kwin}/bin/kwin_wayland --virtual --socket ${smokeDisplay} --width 1280 --height 800 --output-count 2 --no-lockscreen";
           };
         };
-        new-ui-dock = {
+        sequoia-shell = {
           requires = [ "sequoia-smoke-compositor.service" ];
           after = [ "sequoia-smoke-compositor.service" ];
           environment = {
@@ -152,7 +152,7 @@ pkgs.testers.runNixOSTest {
           serviceConfig.ExecStartPre = "${waitForSocket} %t/${smokeDisplay}";
         };
       };
-      environment.etc."xdg/quickshell/new-ui".source = lib.mkForce shellWithProbe;
+      environment.etc."xdg/quickshell/sequoia-shell".source = lib.mkForce shellWithProbe;
       environment.systemPackages = [
         sequoiaTheme
         sequoiaTheme.decoration

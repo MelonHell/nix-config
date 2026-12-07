@@ -1,4 +1,4 @@
-import NewUi.Launcher
+import Sequoia.Launcher
 import org.kde.private.desktopcontainment.folder as Folder
 
 Folder.FolderModel {

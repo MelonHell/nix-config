@@ -22,7 +22,7 @@ ShellWindow {
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     layer: WlrLayer.Overlay
-    namespace: "new-ui-spotlight"
+    namespace: "sequoia-spotlight"
     keyboardFocus: WlrKeyboardFocus.Exclusive
     BackgroundEffect.blurRegion: sheet.blurRegion
 

@@ -49,7 +49,7 @@ ShellWindow {
     exclusionMode: ExclusionMode.Ignore
     // Overlay is drawn over fullscreen windows but also over the bar's popups, so only critical banners take it.
     layer: hasCriticalBanner ? WlrLayer.Overlay : WlrLayer.Top
-    namespace: "new-ui-notifications"
+    namespace: "sequoia-notifications"
     keyboardFocus: replying ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     visible: targetScreen !== null && !NotificationCenterState.open && hasBanners
     implicitWidth: Math.max(1, Math.min(Theme.metrics.notificationCardWidth + 2 * Theme.metrics.notificationSideInset,

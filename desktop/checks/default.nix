@@ -93,7 +93,8 @@ in
   '';
 
   # The lock screen and SDDM roots load with the real Plasma modules and the installed kit. Their context
-  # (authenticator, sddm, userModel) belongs to the greeter, so only loading is checked, not the log.
+  # (authenticator, sddm, userModel) belongs to the greeter, so bindings that read it log errors here by design;
+  # session-roots-context.txt lists those. Any other TypeError or ReferenceError fails the check.
   # LockScreenUi is left out: ScreenLocker.ActiveScreenMonitor is registered by kscreenlocker_greet itself.
   session-roots = pkgs.runCommand "check-session-roots" { } ''
     export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
@@ -103,7 +104,13 @@ in
     rm -f lock/session sddm/session
     ln -s ${sequoiaTheme.sessionArtwork} lock/session
     ln -s ${sequoiaTheme.sessionArtwork} sddm/session
-    timeout 120 ${qt.qtdeclarative}/bin/qml ${./load-qml.qml} -- "$PWD/lock/MainBlock.qml" "$PWD/sddm/Main.qml"
+    timeout 120 ${qt.qtdeclarative}/bin/qml ${./load-qml.qml} -- "$PWD/lock/MainBlock.qml" "$PWD/sddm/Main.qml" > "$TMPDIR/log" 2>&1 \
+      || { cat "$TMPDIR/log"; exit 1; }
+    cat "$TMPDIR/log"
+    export LC_ALL=C
+    # Line numbers are dropped so that a Plasma update does not shift the list.
+    grep -E 'TypeError|ReferenceError|is not a function' "$TMPDIR/log" | sed -E 's#^[a-z]+:/+([^ ]*/)?([^/ ]+):[0-9]+:#\2:#' | sort -u > "$TMPDIR/errors"
+    if comm -13 ${./fixtures/session-roots-context.txt} "$TMPDIR/errors" | grep .; then exit 1; fi
     touch "$out"
   '';
 

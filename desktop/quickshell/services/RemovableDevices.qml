@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import NewUi.Launcher
+import Sequoia.Launcher
 
 Singleton {
     id: devices

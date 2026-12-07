@@ -5,8 +5,8 @@ find_package(KF6KIO REQUIRED)
 find_package(KF6Service REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8)
 
-set(module_dir NewUi/Launcher)
-qt_add_qml_module(applicationlauncher URI NewUi.Launcher
+set(module_dir Sequoia/Launcher)
+qt_add_qml_module(applicationlauncher URI Sequoia.Launcher
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${module_dir}"
     PLUGIN_TARGET applicationlauncher
     SOURCES applicationlauncher.h applicationlauncher.cpp)

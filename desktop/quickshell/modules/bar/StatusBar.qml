@@ -1,5 +1,5 @@
 import QtQuick
-import NewUi.Material
+import Sequoia.Material
 import Quickshell
 import Quickshell.Wayland
 import qs.design

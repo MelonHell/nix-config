@@ -24,13 +24,14 @@ let
     (shellHelper "dock-indicators" "indicators.py")
   ];
   shellTree = pkgs.callPackage ./shell-tree.nix { };
-  shellConfig = "/etc/xdg/quickshell/new-ui";
+  shellConfig = "/etc/xdg/quickshell/sequoia-shell";
   # The QML runs these by name. They are appended to the session PATH, which KDE
   # still needs for resolving launchers with TryExec.
   qs = pkgs.runCommand "qs-with-tools" { nativeBuildInputs = [ pkgs.makeBinaryWrapper ]; } ''
     makeWrapper ${pkgs.quickshell}/bin/qs "$out/bin/qs" \
       --suffix PATH : ${lib.makeBinPath ([ pkgs.pipewire ] ++ helpers)}
   '';
+  # The old id stays: kglobalaccel keeps the shortcut under it, and a new id would leave Meta bound to the stale entry.
   spotlightDesktopId = "org.melonhell.new-ui-spotlight.desktop";
   spotlightEntry = pkgs.writeTextDir "share/kglobalaccel/${spotlightDesktopId}" ''
     [Desktop Entry]
@@ -54,9 +55,9 @@ in
     ]
     ++ helpers;
 
-    environment.etc."xdg/quickshell/new-ui".source = shellTree;
+    environment.etc."xdg/quickshell/sequoia-shell".source = shellTree;
 
-    systemd.user.services.new-ui-dock = {
+    systemd.user.services.sequoia-shell = {
       description = "Quickshell desktop shell";
       # systemd must release the shell's D-Bus names and helpers before relaunch.
       environment.QS_DISABLE_CRASH_HANDLER = "1";
@@ -85,7 +86,7 @@ in
     };
 
     # kglobalaccel is the only writer of kglobalshortcutsrc; the script talks to it over D-Bus.
-    systemd.user.services.new-ui-spotlight-shortcut = {
+    systemd.user.services.sequoia-shell-spotlight-shortcut = {
       description = "Route Meta to the Sequoia Spotlight";
       # kglobalaccel runs inside kwin_wayland (no unit of its own); the script waits for its D-Bus name.
       after = [ "plasma-plasmashell.service" ];
