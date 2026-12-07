@@ -15,14 +15,14 @@ PopupWindow {
     visible: false
     contentItem.palette: Theme.controls
     color: "transparent"
-    BackgroundEffect.blurRegion: BlurRegion { surface: surface }
+    BackgroundEffect.blurRegion: BlurRegion { surface: popupSurface }
 
     function open() { if (ownerScreen) visible = true }
     function close() { visible = false }
     onOwnerScreenChanged: if (visible) close()
 
     PopupSurface {
-        id: surface
+        id: popupSurface
         anchors.fill: parent
         radius: Theme.metrics.popupRadius
         tint: Theme.palette.surface.menu

@@ -26,7 +26,8 @@ Callout {
     tailMargin: 16
     tailTop: arrowUp
     shadow: true
-    visible: !!subject && !arming.running
+    readonly property bool ready: !!subject && !arming.running
+    visible: ready
     onSubjectChanged: {
         if (subject) arming.restart()
         else arming.stop()

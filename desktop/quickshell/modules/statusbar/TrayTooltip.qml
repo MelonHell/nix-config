@@ -22,11 +22,12 @@ ShellWindow {
     namespace: "tooltip"
     layer: WlrLayer.Overlay
     mask: Region {}
-    visible: !!targetScreen && (owner?.tooltipEligible ?? false)
+    // The surface appears only once the bubble's delay has passed, not from the start of the hover.
+    visible: !!targetScreen && bubble.ready
 
     Tooltip {
         id: bubble
-        subject: tooltip.visible ? tooltip.owner : null
+        subject: owner?.tooltipEligible ? owner : null
         title: tooltip.owner?.text ?? ""
         description: tooltip.owner?.tooltipDescription ?? ""
         anchorX: tooltip.ownerBottom.x
