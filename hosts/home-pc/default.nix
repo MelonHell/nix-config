@@ -39,6 +39,8 @@
       size = 64 * 1024;
     }
   ];
+  # build-vm drops swapDevices, and zswap refuses to evaluate without a backing device.
+  virtualisation.vmVariant.boot.zswap.enable = lib.mkVMOverride false;
   # Use NTFS-3G for the Data SSD because the kernel's ntfs3 driver hangs.
   boot.supportedFilesystems = [ "ntfs-3g" ];
   services.udisks2.settings."mount_options.conf"."/dev/disk/by-uuid/E258B88C58B86149".ntfs_drivers = [
