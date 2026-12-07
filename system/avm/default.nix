@@ -15,6 +15,7 @@ let
     mem = 8192;
     vsockCid = 4242;
     nixDaemonPort = 54545;
+    hostSshPort = 54546;
 
     stateDir = "${user.home}/agent-vm";
     configFile = "${stateDir}/config.yml";
@@ -40,11 +41,21 @@ let
       ;
   };
   avm = pkgs.callPackage ./avm.nix { inherit vm; };
-  nixProxy = pkgs.writeShellScript "avm-nix-proxy" ''
-    set -eu
-    ${lib.getExe pkgs.python3} -c 'import socket, sys; sys.exit(socket.socket(fileno=0).getpeername()[0] != ${toString vm.vsockCid})'
-    exec ${lib.getExe pkgs.socat} STDIO UNIX-CONNECT:/nix/var/nix/daemon-socket/socket
-  '';
+  vsockSocket = port: description: {
+    inherit description;
+    partOf = [ vm.unit ];
+    requiredBy = [ vm.unit ];
+    before = [ vm.unit ];
+    listenStreams = [ "vsock::${toString port}" ];
+    socketConfig.Accept = true;
+  };
+  vsockProxy =
+    name: address:
+    pkgs.writeShellScript name ''
+      set -eu
+      ${lib.getExe pkgs.python3} -c 'import socket, sys; sys.exit(socket.socket(fileno=0).getpeername()[0] != ${toString vm.vsockCid})'
+      exec ${lib.getExe pkgs.socat} STDIO ${lib.escapeShellArg address}
+    '';
 in
 {
   imports = [ inputs.microvm.nixosModules.host ];
@@ -87,17 +98,17 @@ in
     ];
   };
 
-  systemd.sockets.avm-nix-daemon = {
-    description = "Host Nix daemon for the agent VM over vsock";
-    partOf = [ vm.unit ];
-    requiredBy = [ vm.unit ];
-    before = [ vm.unit ];
-    listenStreams = [ "vsock::${toString vm.nixDaemonPort}" ];
-    socketConfig.Accept = true;
-  };
+  systemd.sockets.avm-nix-daemon = vsockSocket vm.nixDaemonPort "Host Nix daemon for the agent VM over vsock";
   systemd.services."avm-nix-daemon@".serviceConfig = {
     User = username;
-    ExecStart = nixProxy;
+    ExecStart = vsockProxy "avm-nix-proxy" "UNIX-CONNECT:/nix/var/nix/daemon-socket/socket";
+    StandardInput = "socket";
+  };
+
+  systemd.sockets.avm-host-ssh = vsockSocket vm.hostSshPort "Host SSH for the agent VM over vsock";
+  systemd.services."avm-host-ssh@".serviceConfig = {
+    User = username;
+    ExecStart = vsockProxy "avm-ssh-proxy" "TCP4:127.0.0.1:${toString (builtins.head config.services.openssh.ports)}";
     StandardInput = "socket";
   };
 
