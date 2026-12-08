@@ -35,14 +35,8 @@ pkgs.testers.runNixOSTest {
       };
       users.groups.render.gid = 303;
       security.polkit.enable = true;
+      systemd.tmpfiles.rules = [ "L /dev/dri/by-path/pci-0000:12:00.0-render - - - - /dev/null" ];
       containers.avm2 = {
-        bindMounts."/dev/dri/renderD128".hostPath = lib.mkForce "/dev/null";
-        allowedDevices = lib.mkForce [
-          {
-            node = "/dev/null";
-            modifier = "rw";
-          }
-        ];
         config = {
           hardware.graphics.enable = lib.mkForce false;
           nixpkgs.overlays = [ (_: _: { blender = unused; }) ];
@@ -114,6 +108,10 @@ pkgs.testers.runNixOSTest {
         machine.succeed("cd /home/melonhell/project; " + avm2("""sh -c 'test "$PWD" = /home/melonhell/project'"""))
         machine.succeed(avm2("""sh -c 'test "$LANG" = en_US.UTF-8 && test "$(date +%Z)" = UTC'"""))
         machine.succeed(avm2("agy --version"))
+
+    with subtest("The guest can open the device behind the host PCI symlink"):
+        assert machine.succeed(avm2("stat -Lc %t:%T /dev/dri/renderD128")).strip() == "1:3"
+        machine.succeed(avm2("sh -ec ': < /dev/dri/renderD128; : > /dev/dri/renderD128'"))
 
     with subtest("Home is shared and Nix downloads and metadata use the guest store"):
         machine.succeed(avm2("sh -c 'grep -qx host ~/project/from-host && echo guest > ~/project/from-guest'"))
