@@ -48,9 +48,12 @@ in
       options = lib.splitString "," xkb.options;
       switchingPolicy = "global";
     };
-    powerdevil.AC.turnOffDisplay = {
-      idleTimeout = 3600;
-      idleTimeoutWhenLocked = 60;
+    powerdevil.AC = {
+      autoSuspend.action = "nothing";
+      turnOffDisplay = {
+        idleTimeout = 300;
+        idleTimeoutWhenLocked = "immediately";
+      };
     };
     configFile = {
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
