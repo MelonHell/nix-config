@@ -21,6 +21,7 @@ let
 in
 {
   environment.systemPackages = with pkgs; [
+    agents.antigravity-cli
     agents.chatgpt
     agents.codex
     orca
