@@ -96,16 +96,4 @@
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   system.stateVersion = "25.11";
 
-  environment.etc."xdg/kwinrulesrc".text = lib.generators.toINI { } {
-    # The shadow provides padding for the outer outline.
-    chatgpt-shadow = {
-      Description = "ChatGPT window shadow";
-      wmclass = "chatgpt";
-      wmclassmatch = 1;
-      wmclasscomplete = false;
-      types = 1;
-      decorationpolicy = "shadow";
-      decorationpolicyrule = 2;
-    };
-  };
 }
