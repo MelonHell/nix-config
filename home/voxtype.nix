@@ -8,8 +8,21 @@
 {
   services.voxtype = {
     enable = true;
-    package = pkgs.voxtype-vulkan;
-    loadModels = [ "small" ];
+    package = pkgs.symlinkJoin {
+      name = "voxtype-with-stt";
+      paths = [ pkgs.voxtype-vulkan ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      meta.mainProgram = "voxtype";
+      passthru.src = pkgs.voxtype-vulkan.src;
+      postBuild = ''
+        wrapProgram "$out/bin/voxtype" --run ${lib.escapeShellArg ''
+          if [ -z "''${VOXTYPE_WHISPER_API_KEY:-}" ]; then
+            . "''${XDG_CONFIG_HOME:-$HOME/.config}/stt-service/client.env"
+            export VOXTYPE_WHISPER_API_KEY="$STT_API_KEY"
+          fi
+        ''}
+      '';
+    };
 
     settings = {
       state_file = "auto";
@@ -20,11 +33,11 @@
       };
       osd.frontend = "quickshell";
       whisper = {
-        model = "small";
-        language = [
-          "ru"
-          "en"
-        ];
+        mode = "remote";
+        remote_endpoint = "https://stt.melonhell.ru";
+        remote_model = "dictation";
+        remote_timeout_secs = 300;
+        language = "auto";
       };
       output = {
         mode = "paste";
