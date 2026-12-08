@@ -364,6 +364,7 @@ in
       home.stateVersion = "26.05";
       home.sessionPath = [ "$HOME/.local/bin" ];
       home.packages = [
+        agents.antigravity-cli
         agents.claude-code
         agents.codex
         agents.openspec
