@@ -12,6 +12,7 @@
     ./mission-center.nix
     ../../system
     (import ../../system/avm { username = "melonhell"; })
+    (import ../../system/avm2 { username = "melonhell"; })
     ../../desktop/preview/vm.nix
     ../../home/nixos.nix
     inputs.self.nixosModules.sequoia

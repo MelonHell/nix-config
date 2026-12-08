@@ -99,6 +99,7 @@
           sequoiaSddm = fromSystem "sequoia-sddm";
         }
         // {
+          avm2 = import ./system/avm2/test.nix { inherit inputs pkgs; };
           wayland-integration = import ./desktop/checks/wayland-integration.nix {
             inherit inputs pkgs shellConfig;
           };
