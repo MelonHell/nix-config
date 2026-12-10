@@ -9,6 +9,7 @@
 {
   imports = [
     ./desktop-resources.nix
+    ./gpu-cooling.nix
     ./gpu-temperature.nix
     ./hardware-configuration.nix
     ./mission-center.nix
