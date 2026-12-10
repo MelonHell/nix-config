@@ -8,6 +8,7 @@
 
 {
   imports = [
+    ./gpu-temperature.nix
     ./hardware-configuration.nix
     ./mission-center.nix
     ../../system
