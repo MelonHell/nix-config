@@ -27,15 +27,32 @@
   programs.git.enable = true;
   programs.nix-index-database.comma.enable = true;
 
-  xdg.mime.defaultApplications = lib.genAttrs [
-    "text/*"
-    "application/json"
-    "application/json5"
-    "application/yaml"
-    "application/toml"
-    "application/xml"
-    "application/x-shellscript"
-  ] (_: [ "code.desktop" ]);
+  xdg.mime.defaultApplications =
+    lib.genAttrs [
+      "text/*"
+      "application/json"
+      "application/json5"
+      "application/yaml"
+      "application/toml"
+      "application/xml"
+      "application/x-shellscript"
+    ] (_: [ "code.desktop" ])
+    // lib.genAttrs [
+      "audio/*"
+      "video/*"
+      "application/mxf"
+      "application/ogg"
+      "application/vnd.apple.mpegurl"
+      "application/vnd.ms-asf"
+      "application/vnd.rn-realmedia"
+      "application/vnd.rn-realmedia-vbr"
+      "application/x-matroska"
+      "application/x-mpegurl"
+      "application/x-ogg"
+      "application/x-ogm"
+      "application/x-ogm-audio"
+      "application/x-ogm-video"
+    ] (_: [ "mpv.desktop" ]);
 
   nixpkgs.config.allowUnfree = true;
   nix.settings = {
