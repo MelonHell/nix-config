@@ -25,6 +25,8 @@ in
     agents.codex
     orca
     ayugram-telegram
+    bitwarden-cli
+    bitwarden-desktop
     discord
     discord-phoenix
     gh
