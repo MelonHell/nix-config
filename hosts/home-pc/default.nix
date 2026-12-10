@@ -13,6 +13,7 @@
     ./gpu-temperature.nix
     ./hardware-configuration.nix
     ./mission-center.nix
+    ./monitors.nix
     ../../system
     (import ../../system/avm { username = "melonhell"; })
     (import ../../system/avm2 { username = "melonhell"; })
