@@ -24,6 +24,12 @@ let
   '';
 in
 {
+  # Preserve the driver feature mask and enable the OverDrive bit.
+  hardware.amdgpu.overdrive = {
+    enable = true;
+    ppfeaturemask = "0xfff7ffff";
+  };
+
   services.lact.enable = true;
   environment.etc."lact/config.yaml".source = lactConfig;
   systemd.services.lactd.restartTriggers = [ lactConfig ];
