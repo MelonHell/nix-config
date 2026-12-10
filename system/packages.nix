@@ -31,6 +31,7 @@ in
     mission-center
     photocraft-app
     prismlauncher
+    qbittorrent
     sourcegit
     spotify
     vscode
