@@ -1,6 +1,7 @@
 {
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 
@@ -9,6 +10,17 @@ let
 in
 {
   imports = [ ./gpu-screen-recorder.nix ];
+
+  systemd.user.sessionVariables.SSH_AUTH_SOCK = "\${XDG_RUNTIME_DIR}/ssh-agent";
+
+  xdg.autostart.enable = true;
+
+  # KWallet ships D-Bus activation under org.kde.secretservicecompat.
+  xdg.dataFile."dbus-1/services/org.freedesktop.secrets.service".text = ''
+    [D-BUS Service]
+    Name=org.freedesktop.secrets
+    Exec=${pkgs.kdePackages.kwallet}/bin/ksecretd
+  '';
 
   xdg.configFile = {
     "autostart/gpu-screen-recorder-ui.desktop".text = ''
@@ -56,6 +68,10 @@ in
       };
     };
     configFile = {
+      kwalletrc = {
+        Wallet.Enabled = true;
+        "org.freedesktop.secrets".apiEnabled = true;
+      };
       powerdevilrc."AC/Display".TurnOffDisplayWhenIdle = true;
       kwinrc.Effect-overview.BorderActivate = 9;
     };

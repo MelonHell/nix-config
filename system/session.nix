@@ -1,13 +1,9 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [ ./keyboard.nix ];
 
   hardware.bluetooth.enable = true;
-  security.pam.services = {
-    sddm.kwallet.enable = false;
-    login.kwallet.enable = lib.mkForce false;
-    kde.kwallet.enable = lib.mkForce false;
-  };
+  security.pam.services.sddm.kwallet.enable = true;
   programs.ssh = {
     startAgent = true;
     enableAskPassword = true;
