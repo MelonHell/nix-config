@@ -30,6 +30,20 @@ let
       fi
     '';
   };
+  monitorWake = pkgs.writeShellApplication {
+    name = "monitor-wake";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.kdePackages.libkscreen
+    ];
+    text = ''
+      sleep 1
+      if dpms_state=$(timeout 3s kscreen-doctor --dpms show) && [[ $dpms_state == *": off"* ]]; then
+        echo "Display is still off after input, requesting DPMS on"
+        exec timeout 5s kscreen-doctor --dpms on
+      fi
+    '';
+  };
 in
 {
   home-manager.users.melonhell.systemd.user.services.monitor-layout = {
@@ -43,6 +57,22 @@ in
       Type = "oneshot";
       ExecStart = "${monitorLayout}/bin/monitor-layout";
       TimeoutStartSec = 10;
+    };
+    Install.WantedBy = [ "plasma-workspace-wayland.target" ];
+  };
+  home-manager.users.melonhell.systemd.user.services.monitor-wake = {
+    Unit = {
+      Description = "Wake displays after input";
+      After = [ "plasma-kwin_wayland.service" ];
+      Requisite = [ "plasma-kwin_wayland.service" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.swayidle}/bin/swayidle -C /dev/null -S seat0 -w timeout 5 : resume ${monitorWake}/bin/monitor-wake";
+      Restart = "always";
+      RestartSec = 2;
+      # swayidle runs resume hooks on SIGTERM.
+      KillSignal = "SIGKILL";
     };
     Install.WantedBy = [ "plasma-workspace-wayland.target" ];
   };
