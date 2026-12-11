@@ -8,6 +8,7 @@
 }:
 let
   user = config.users.users.${username};
+  sshAgentSocket = config.home-manager.users.${username}.systemd.user.sessionVariables.SSH_AUTH_SOCK;
   vm = rec {
     name = "agent";
     unit = "microvm@${name}.service";
@@ -16,6 +17,7 @@ let
     vsockCid = 4242;
     nixDaemonPort = 54545;
     hostSshPort = 54546;
+    sshAgentPort = 54547;
     orcaPort = 6768;
     orcaClientPort = 16768;
 
@@ -111,6 +113,13 @@ in
   systemd.services."avm-host-ssh@".serviceConfig = {
     User = username;
     ExecStart = vsockProxy "avm-ssh-proxy" "TCP4:127.0.0.1:${toString (builtins.head config.services.openssh.ports)}";
+    StandardInput = "socket";
+  };
+
+  systemd.sockets.avm-ssh-agent = vmSocket "vsock::${toString vm.sshAgentPort}" "Host SSH agent for the agent VM over vsock";
+  systemd.services."avm-ssh-agent@".serviceConfig = {
+    User = username;
+    ExecStart = vsockProxy "avm-ssh-agent-proxy" "UNIX-CONNECT:${sshAgentSocket}";
     StandardInput = "socket";
   };
 

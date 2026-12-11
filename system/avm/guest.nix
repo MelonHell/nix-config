@@ -9,6 +9,7 @@
 }:
 let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  sshAgentSocket = "/run/avm-ssh-agent.sock";
 in
 {
   imports = [
@@ -240,6 +241,21 @@ in
     authorizedKeysFiles = lib.mkForce [ "${vm.hostDir}/authorized_keys" ];
   };
 
+  programs.ssh.extraConfig = ''
+    Host melonhell.ru
+      User root
+      IdentityAgent ${sshAgentSocket}
+      StrictHostKeyChecking yes
+  '';
+  programs.ssh.knownHosts."melonhell.ru".publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINjuAcHF490gu65fuuRR/H6lrJhGrm0L809i2k5dOTs/";
+
+  environment.extraInit = ''
+    if [ -z "''${SSH_AUTH_SOCK:-}" ]; then
+      export SSH_AUTH_SOCK=${sshAgentSocket}
+    fi
+  '';
+
   virtualisation.docker = {
     enable = true;
     storageDriver = "overlay2";
@@ -256,6 +272,21 @@ in
   };
   systemd.services."host-nix-daemon@".serviceConfig = {
     ExecStart = "${lib.getExe pkgs.socat} STDIO VSOCK-CONNECT:2:${toString vm.nixDaemonPort}";
+    StandardInput = "socket";
+  };
+
+  systemd.sockets.host-ssh-agent = {
+    wantedBy = [ "sockets.target" ];
+    socketConfig = {
+      ListenStream = sshAgentSocket;
+      SocketUser = username;
+      SocketMode = "0600";
+      Accept = true;
+    };
+  };
+  systemd.services."host-ssh-agent@".serviceConfig = {
+    User = username;
+    ExecStart = "${lib.getExe pkgs.socat} STDIO VSOCK-CONNECT:2:${toString vm.sshAgentPort}";
     StandardInput = "socket";
   };
 
