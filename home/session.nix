@@ -65,7 +65,7 @@ in
     powerdevil.AC = {
       autoSuspend.action = "nothing";
       turnOffDisplay = {
-        idleTimeout = 60;
+        idleTimeout = 300;
         idleTimeoutWhenLocked = "immediately";
       };
     };
