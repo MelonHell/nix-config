@@ -5,10 +5,14 @@
   hardware.bluetooth.enable = true;
   security.pam.services.sddm.kwallet.enable = true;
   programs.ssh = {
-    startAgent = true;
     enableAskPassword = true;
     askPassword = "${pkgs.kdePackages.ksshaskpass}/bin/ksshaskpass";
   };
+  environment.extraInit = ''
+    if [ -z "$SSH_AUTH_SOCK" -a -n "$XDG_RUNTIME_DIR" ]; then
+      export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+    fi
+  '';
   programs.gpu-screen-recorder.ui.enable = true;
   security.rtkit.enable = true;
   services.pipewire.pulse.enable = true;
