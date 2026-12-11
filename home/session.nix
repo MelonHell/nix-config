@@ -56,6 +56,7 @@ in
   };
 
   programs.plasma = {
+    kscreenlocker.autoLock = false;
     input.keyboard = {
       layouts = map (layout: { inherit layout; }) (lib.splitString "," xkb.layout);
       options = lib.splitString "," xkb.options;
@@ -64,7 +65,7 @@ in
     powerdevil.AC = {
       autoSuspend.action = "nothing";
       turnOffDisplay = {
-        idleTimeout = 300;
+        idleTimeout = 60;
         idleTimeoutWhenLocked = "immediately";
       };
     };
