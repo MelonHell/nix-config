@@ -14,10 +14,10 @@ pkgs.testers.runNixOSTest {
     {
       imports = [ (import ./default.nix { inherit username; }) ];
       _module.args.inputs = inputs // {
+        codex-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex = unused;
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system} =
           lib.genAttrs [
             "claude-code"
-            "codex"
             "openspec"
             "openspecui"
             "opencode"

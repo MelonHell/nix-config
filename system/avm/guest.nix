@@ -397,7 +397,7 @@ in
       home.packages = [
         agents.antigravity-cli
         agents.claude-code
-        agents.codex
+        inputs.codex-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
         agents.openspec
         agents.openspecui
         agents.opencode

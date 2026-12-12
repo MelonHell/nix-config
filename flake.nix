@@ -14,6 +14,7 @@
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
+    codex-agents.url = "github:numtide/llm-agents.nix";
     microvm = {
       url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";

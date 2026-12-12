@@ -22,7 +22,7 @@ in
 {
   environment.systemPackages = with pkgs; [
     agents.antigravity-cli
-    agents.codex
+    inputs.codex-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
     orca
     ayugram-telegram
     bitwarden-cli
