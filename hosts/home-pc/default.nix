@@ -30,7 +30,11 @@
     configurationLimit = 12;
   };
   boot.loader.efi.canTouchEfiVariables = true;
-  fileSystems."/".options = [ "compress=zstd:3" ];
+  fileSystems."/".options = [
+    "compress=zstd:3"
+    "noatime"
+  ];
+  fileSystems."/boot".options = [ "noatime" ];
   boot.zswap = {
     enable = true;
     maxPoolPercent = 35;
