@@ -68,7 +68,10 @@
   };
   sequoia.apps.telegram.enable = true;
 
-  services.system76-scheduler.enable = true;
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_lavd";
+  };
 
   # Larger buffers prevent audio popping on this host.
   services.pipewire.extraConfig.pipewire."10-fix-popping"."context.properties" = {

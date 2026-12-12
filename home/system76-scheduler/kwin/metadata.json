@@ -1,8 +1,0 @@
-{
-  "KPackageStructure": "KWin/Script",
-  "KPlugin": {
-    "Id": "system76-scheduler-focus",
-    "Name": "System76 Scheduler Window Focus"
-  },
-  "X-Plasma-API": "javascript"
-}
