@@ -7,6 +7,7 @@ in
 {
   # Protect the desktop user manager when SSH session scopes compete for resources.
   systemd.slices.user.sliceConfig = {
+    CPUWeight = 200;
     MemoryLow = desktopMemoryLow;
     MemoryMin = desktopMemoryMin;
   };
