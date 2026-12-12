@@ -33,7 +33,7 @@
   fileSystems."/".options = [ "compress=zstd:3" ];
   boot.zswap = {
     enable = true;
-    maxPoolPercent = 25;
+    maxPoolPercent = 35;
     compressor = "zstd";
     shrinkerEnabled = true;
   };
