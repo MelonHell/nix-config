@@ -37,7 +37,15 @@
     compressor = "zstd";
     shrinkerEnabled = true;
   };
-  boot.kernel.sysctl."vm.swappiness" = 100;
+  systemd.oomd.enable = false;
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 100;
+    "vm.watermark_scale_factor" = 150;
+    "vm.watermark_boost_factor" = 0;
+    "vm.page-cluster" = 0;
+    "vm.dirty_background_bytes" = 67108864; # 64 МиБ
+    "vm.dirty_bytes" = 268435456; # 256 МиБ
+  };
   swapDevices = [
     {
       device = "/var/lib/swapfile-64g";
