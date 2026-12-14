@@ -30,7 +30,6 @@ in
     discord
     discord-phoenix
     gh
-    mission-center
     mpv
     photocraft-app
     prismlauncher

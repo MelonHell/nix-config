@@ -12,7 +12,6 @@
     ./gpu-cooling.nix
     ./gpu-temperature.nix
     ./hardware-configuration.nix
-    ./mission-center.nix
     ./monitors.nix
     ../../system
     (import ../../system/avm { username = "melonhell"; })
@@ -35,6 +34,8 @@
     "noatime"
   ];
   fileSystems."/boot".options = [ "noatime" ];
+  # Expose the CPU fan sensor to System Monitor.
+  boot.kernelModules = [ "nct6775" ];
   boot.zswap = {
     enable = true;
     maxPoolPercent = 35;
