@@ -4,6 +4,7 @@
       "inputs": {
         "ci": "ci",
         "nixpkgs": [
+          "nix-sequoia",
           "nixpkgs"
         ],
         "ny": "ny",
@@ -33,11 +34,13 @@
     "blueprint": {
       "inputs": {
         "nixpkgs": [
+          "nix-sequoia",
           "apple-fonts",
           "ci",
           "nixpkgs"
         ],
         "systems": [
+          "nix-sequoia",
           "apple-fonts",
           "ci"
         ]
@@ -123,6 +126,7 @@
       "inputs": {
         "blueprint": "blueprint",
         "nixpkgs": [
+          "nix-sequoia",
           "apple-fonts",
           "nixpkgs"
         ]
@@ -319,6 +323,31 @@
         "type": "github"
       }
     },
+    "nix-sequoia": {
+      "inputs": {
+        "apple-fonts": "apple-fonts",
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "plasma-manager": "plasma-manager"
+      },
+      "locked": {
+        "lastModified": 1797380394,
+        "narHash": "sha256-6GH3gddX3ClSKndn6hyzpDWg/UakaR2rCehl/7iILFQ=",
+        "owner": "MelonHell",
+        "repo": "NixSequoia",
+        "rev": "2103d5ce4bbd621bc81f3cce4d8cc8fb731534c0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MelonHell",
+        "repo": "NixSequoia",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796459985,
@@ -392,9 +421,11 @@
     "plasma-manager": {
       "inputs": {
         "home-manager": [
+          "nix-sequoia",
           "home-manager"
         ],
         "nixpkgs": [
+          "nix-sequoia",
           "nixpkgs"
         ]
       },
@@ -414,7 +445,6 @@
     },
     "root": {
       "inputs": {
-        "apple-fonts": "apple-fonts",
         "codex-agents": "codex-agents",
         "happ": "happ",
         "home-manager": "home-manager",
@@ -422,9 +452,9 @@
         "microvm": "microvm",
         "nix-index-database": "nix-index-database",
         "nix-obtainium": "nix-obtainium",
+        "nix-sequoia": "nix-sequoia",
         "nixpkgs": "nixpkgs_3",
-        "photocraft": "photocraft",
-        "plasma-manager": "plasma-manager"
+        "photocraft": "photocraft"
       }
     },
     "sf-arabic": {

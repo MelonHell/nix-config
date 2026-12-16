@@ -16,9 +16,9 @@
     ../../system
     (import ../../system/avm { username = "melonhell"; })
     (import ../../system/avm2 { username = "melonhell"; })
-    ../../desktop/preview/vm.nix
+    inputs.nix-sequoia.nixosModules.previewVm
     ../../home/nixos.nix
-    inputs.self.nixosModules.sequoia
+    inputs.nix-sequoia.nixosModules.sequoia
     inputs.nix-index-database.nixosModules.default
     inputs.nix-obtainium.nixosModules.default
     inputs.home-manager.nixosModules.home-manager
@@ -49,7 +49,7 @@
     "vm.watermark_boost_factor" = 0;
     "vm.page-cluster" = 0;
     "vm.dirty_background_bytes" = 67108864; # 64 МиБ
-    "vm.dirty_bytes" = 268435456; # 256 МиБ
+    "vm.dirty_bytes" = 256 * 1024 * 1024; # 256 МиБ
   };
   swapDevices = [
     {
@@ -71,6 +71,7 @@
     enable = true;
     fileSystems = [ "/" ];
   };
+  preview.user = "melonhell";
   sequoia.apps.telegram.enable = true;
 
   services.scx-loader = {
@@ -116,5 +117,4 @@
   home-manager.users.melonhell = ../../home;
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   system.stateVersion = "25.11";
-
 }

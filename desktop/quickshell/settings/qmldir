@@ -1,2 +1,0 @@
-module qs.settings
-singleton ShellPreferences 1.0 ShellPreferences.qml
