@@ -1,0 +1,122 @@
+Expose Btrfs file data compression totals from the background collector.
+
+--- a/plugins/disks/disks.cpp
++++ b/plugins/disks/disks.cpp
+@@ -12,7 +12,11 @@
+ #include <libgeom.h>
+ #endif
+
++#include <QFile>
++#include <QRegularExpression>
+ #include <QUrl>
++
++#include <limits>
+
+ #include <KIO/FileSystemFreeSpaceJob>
+ #include <KLocalizedString>
+@@ -29,6 +33,63 @@
+ #include <systemstats/SensorContainer.h>
+ #include <systemstats/SensorObject.h>
+
++#ifdef Q_OS_LINUX
++class RootCompressionObject : public KSysGuard::SensorObject
++{
++public:
++    explicit RootCompressionObject(KSysGuard::SensorContainer *parent)
++        : SensorObject(QStringLiteral("rootCompression"), i18n("Btrfs Compression (/)"), parent)
++    {
++        auto byteSensor = [this](const QString &id, const QString &label) {
++            auto sensor = new KSysGuard::SensorProperty(id, label, this);
++            sensor->setUnit(KSysGuard::UnitByte);
++            sensor->setVariantType(QVariant::ULongLong);
++            return sensor;
++        };
++
++        m_diskBytes = byteSensor(QStringLiteral("diskBytes"), i18n("File Data on Disk"));
++        m_uncompressedBytes = byteSensor(QStringLiteral("uncompressedBytes"), i18n("File Data Before Compression"));
++        m_savedBytes = byteSensor(QStringLiteral("savedBytes"), i18n("Space Saved by Compression"));
++        m_savedPercent = new KSysGuard::SensorProperty(QStringLiteral("savedPercent"), i18n("Space Saved by Compression (%)"), this);
++        m_savedPercent->setUnit(KSysGuard::UnitPercent);
++        m_savedPercent->setVariantType(QVariant::Double);
++        m_savedPercent->setMax(100);
++    }
++
++    void update()
++    {
++        static const QRegularExpression format(QStringLiteral("\\A([0-9]+) ([0-9]+)\\n\\z"));
++        QFile snapshot(QStringLiteral("/var/lib/btrfs-compression/root"));
++        const auto data = snapshot.open(QIODevice::ReadOnly) ? snapshot.readAll() : QByteArray();
++        const auto match = format.match(QString::fromLatin1(data));
++        bool diskOk, uncompressedOk;
++        const quint64 disk = match.captured(1).toULongLong(&diskOk);
++        const quint64 uncompressed = match.captured(2).toULongLong(&uncompressedOk);
++
++        if (!diskOk || !uncompressedOk || disk > uncompressed) {
++            // The daemon drops invalid variants. NaN distinguishes a missing sample from zero.
++            const double unavailable = std::numeric_limits<double>::quiet_NaN();
++            for (auto sensor : sensors()) {
++                sensor->setValue(unavailable);
++            }
++            return;
++        }
++
++        const quint64 saved = uncompressed - disk;
++        m_diskBytes->setValue(disk);
++        m_uncompressedBytes->setValue(uncompressed);
++        m_savedBytes->setValue(saved);
++        m_savedPercent->setValue(uncompressed ? 100.0 * saved / uncompressed : 0.0);
++    }
++
++private:
++    KSysGuard::SensorProperty *m_diskBytes;
++    KSysGuard::SensorProperty *m_uncompressedBytes;
++    KSysGuard::SensorProperty *m_savedBytes;
++    KSysGuard::SensorProperty *m_savedPercent;
++};
++#endif
++
+ class VolumeObject : public KSysGuard::SensorObject
+ {
+     Q_OBJECT
+@@ -163,6 +224,9 @@
+     : SensorPlugin(parent, args)
+ {
+     auto container = new KSysGuard::SensorContainer("disk", i18n("Disks"), this);
++#ifdef Q_OS_LINUX
++    m_rootCompression = new RootCompressionObject(container);
++#endif
+     auto storageVolumes = Solid::Device::listFromType(Solid::DeviceInterface::StorageVolume);
+     for (const auto &storageVolume : storageVolumes) {
+        addDevice(storageVolume);
+@@ -337,6 +401,11 @@
+
+ void DisksPlugin::update()
+ {
++#ifdef Q_OS_LINUX
++    if (m_rootCompression->isSubscribed()) {
++        m_rootCompression->update();
++    }
++#endif
+     bool anySubscribed = false;
+     for (auto volume : m_volumesByDevice) {
+         if (volume->isSubscribed()) {
+--- a/plugins/disks/disks.h
++++ b/plugins/disks/disks.h
+@@ -17,6 +17,7 @@
+     class StorageVolume;
+ }
+
++class RootCompressionObject;
+ class VolumeObject;
+
+ class DisksPlugin : public KSysGuard::SensorPlugin
+@@ -39,6 +40,9 @@
+     void addAggregateSensors();
+     void createAccessibleVolumeObject(const Solid::Device &device);
+
++#ifdef Q_OS_LINUX
++    RootCompressionObject *m_rootCompression;
++#endif
+     QHash<QString, VolumeObject*> m_volumesByDevice;
+     QElapsedTimer m_elapsedTimer;
+ };

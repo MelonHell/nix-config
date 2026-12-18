@@ -40,7 +40,7 @@ name=section-0
 
 [page][row-1]
 Title=
-heightMode=balanced
+heightMode=minimum
 isTitle=false
 name=row-1
 
@@ -49,16 +49,7 @@ name=column-0
 showBackground=true
 
 [page][row-1][column-0][section-0]
-face=Face-nvme-io
-isSeparator=false
-name=section-0
-
-[page][row-1][column-1]
-name=column-1
-showBackground=true
-
-[page][row-1][column-1][section-0]
-face=Face-hdd-io
+face=Face-disk-compression
 isSeparator=false
 name=section-0
 
@@ -73,7 +64,7 @@ name=column-0
 showBackground=true
 
 [page][row-2][column-0][section-0]
-face=Face-nvme-temps
+face=Face-nvme-io
 isSeparator=false
 name=section-0
 
@@ -82,6 +73,30 @@ name=column-1
 showBackground=true
 
 [page][row-2][column-1][section-0]
+face=Face-hdd-io
+isSeparator=false
+name=section-0
+
+[page][row-3]
+Title=
+heightMode=balanced
+isTitle=false
+name=row-3
+
+[page][row-3][column-0]
+name=column-0
+showBackground=true
+
+[page][row-3][column-0][section-0]
+face=Face-nvme-temps
+isSeparator=false
+name=section-0
+
+[page][row-3][column-1]
+name=column-1
+showBackground=true
+
+[page][row-3][column-1][section-0]
 face=Face-disk-psi
 isSeparator=false
 name=section-0
@@ -133,6 +148,26 @@ pressure/io/full10Sec=Full (10s)
 [Face-disk-kpi-psi][SensorColors]
 pressure/io/some10Sec=#fdbc4b
 pressure/io/full10Sec=#da4453
+
+[Face-disk-compression][Appearance]
+chartFace=org.kde.ksysguard.textonly
+showTitle=true
+title=Btrfs Compression (/)
+
+[Face-disk-compression][Sensors]
+highPrioritySensorIds=["disk/rootCompression/diskBytes","disk/rootCompression/uncompressedBytes","disk/rootCompression/savedBytes","disk/rootCompression/savedPercent"]
+
+[Face-disk-compression][SensorLabels]
+disk/rootCompression/diskBytes=On Disk
+disk/rootCompression/uncompressedBytes=Before Compression
+disk/rootCompression/savedBytes=Saved
+disk/rootCompression/savedPercent=Savings
+
+[Face-disk-compression][SensorColors]
+disk/rootCompression/diskBytes=#9b59b6
+disk/rootCompression/uncompressedBytes=#3daee9
+disk/rootCompression/savedBytes=#1cdc9a
+disk/rootCompression/savedPercent=#1cdc9a
 
 [Face-nvme-io][Appearance]
 chartFace=org.kde.ksysguard.linechart
