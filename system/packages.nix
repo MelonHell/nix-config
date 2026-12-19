@@ -40,26 +40,32 @@ in
     vscode
   ];
 
-  sequoia.icons.overrides = {
-    "com.ayugram.desktop".alias = "org.telegram.desktop";
-    "org.kde.merkuro.calendar".alias = "calendar";
+  sequoia.apps.telegram.enable = true;
 
-    "com.mojang.minecraft".macosIcons = {
-      id = "mA1yrCNDhQ";
-      hash = "sha256-9wywbpm6zozYDUaab9m3Kzlo9tCcRIbwhHpZXJ/WJ+g=";
-    };
-    "org.prismlauncher.PrismLauncher".macosIcons = {
-      id = "18BTP7wC9n";
-      hash = "sha256-DkrdnY0y/qovD3fSgKWqAOZj6k+t2ihm0BT4KKpzMfg=";
-    };
-    "org.kde.dolphin".macosIcons = {
-      id = "rPLXMMYMyz";
-      hash = "sha256-TyFmLa41huEr0GIkhdYBAMvv3ajilpNMK+AfOBxQ5ts=";
-    };
-    "spotify-client".macosIcons = spotifyIcon;
-    "spotify".macosIcons = spotifyIcon;
+  sequoia.icons = {
+    style = "tahoe";
+    autoWrapMissing = true;
+    overrides = {
+      "com.ayugram.desktop".alias = "org.telegram.desktop";
+      "org.kde.merkuro.calendar".alias = "calendar";
 
-    "vscode".variant = "dark";
-    "utilities-system-monitor".variant = "dark";
+      "com.mojang.minecraft".macosIcons = {
+        id = "mA1yrCNDhQ";
+        hash = "sha256-9wywbpm6zozYDUaab9m3Kzlo9tCcRIbwhHpZXJ/WJ+g=";
+      };
+      "org.prismlauncher.PrismLauncher".macosIcons = {
+        id = "18BTP7wC9n";
+        hash = "sha256-DkrdnY0y/qovD3fSgKWqAOZj6k+t2ihm0BT4KKpzMfg=";
+      };
+      "org.kde.dolphin".macosIcons = {
+        id = "rPLXMMYMyz";
+        hash = "sha256-TyFmLa41huEr0GIkhdYBAMvv3ajilpNMK+AfOBxQ5ts=";
+      };
+      "spotify-client".macosIcons = spotifyIcon;
+      "spotify".macosIcons = spotifyIcon;
+
+      "vscode".variant = "dark";
+      "utilities-system-monitor".variant = "dark";
+    };
   };
 }

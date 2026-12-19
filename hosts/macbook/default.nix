@@ -66,11 +66,6 @@ in
     enable = true;
     fileSystems = [ "/" ];
   };
-  sequoia.apps.telegram.enable = true;
-  sequoia.icons = {
-    style = "tahoe";
-    autoWrapMissing = true;
-  };
 
   services = {
     t2-touchbar = {

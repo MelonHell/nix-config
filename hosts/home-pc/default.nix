@@ -73,11 +73,6 @@
     fileSystems = [ "/" ];
   };
   preview.user = "melonhell";
-  sequoia.apps.telegram.enable = true;
-  sequoia.icons = {
-    style = "tahoe";
-    autoWrapMissing = true;
-  };
 
   services.scx-loader = {
     enable = true;
