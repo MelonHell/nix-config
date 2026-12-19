@@ -98,6 +98,7 @@ pkgs.testers.runNixOSTest {
       ];
 
       programs.nh.flake = legacyFlake;
+      programs.gpu-screen-recorder.ui.enable = true;
       home-manager.sharedModules = [
         inputs.nix-sequoia.inputs.plasma-manager.homeModules.plasma-manager
         { programs.plasma.enable = true; }

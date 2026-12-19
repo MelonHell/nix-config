@@ -8,7 +8,7 @@
 
 {
   imports = [
-    ./btrfs-compression.nix
+    ../../system/btrfs-compression.nix
     ./desktop-resources.nix
     ./gpu-cooling.nix
     ./gpu-temperature.nix

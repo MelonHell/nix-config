@@ -12,6 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    kait2en.url = "git+https://github.com/kaiT2en/KaiT2en-NixOS.git";
 
     llm-agents.url = "github:numtide/llm-agents.nix";
     codex-agents.url = "github:numtide/llm-agents.nix";
@@ -48,6 +49,11 @@
       nixosConfigurations.home-pc = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [ ./hosts/home-pc ];
+      };
+
+      nixosConfigurations.macbook = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [ ./hosts/macbook ];
       };
 
       packages.x86_64-linux = {

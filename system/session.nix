@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [ ./keyboard.nix ];
 
@@ -13,7 +13,7 @@
       export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
     fi
   '';
-  programs.gpu-screen-recorder.ui.enable = true;
+  programs.gpu-screen-recorder.ui.enable = lib.mkDefault true;
   security.rtkit.enable = true;
   services.pipewire.pulse.enable = true;
 }

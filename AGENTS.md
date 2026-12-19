@@ -1,12 +1,14 @@
 # Работа с конфигом NixOS
 
-Это конфиг рабочего компьютера `home-pc` пользователя `melonhell`. Референс Сплитераша лежит в `/home/melonhell/reference-config/`. Перед переносом посмотри, как там решена конкретная задача и какие настройки нужны на этом компьютере. У референса несколько хостов, у нас пока один.
+Это общий мульти-хостовый конфиг NixOS пользователя `melonhell` (`home-pc` и `macbook`). Референс Сплитераша лежит в `/home/melonhell/reference-config/`. Перед переносом посмотри, как там решена конкретная задача и какие настройки нужны на конкретном устройстве.
 
 ## Куда вносить изменения
 
-- `flake.nix` связывает входы, NixOS-модули и Home Manager. Версии входов закреплены в `flake.lock`.
-- `hosts/home-pc/` содержит точку входа хоста, настройки оборудования, дисков, звука, загрузки и SSH, путь flake для nh.
-- `system/` содержит общие службы и системные программы, в том числе виртуальную машину AVM (`system/avm/`). Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
+- `flake.nix` связывает входы (`nixpkgs`, `home-manager`, `nix-sequoia`, `kait2en` и др.), NixOS-модули и хосты (`home-pc`, `macbook`). Версии входов закреплены в `flake.lock`.
+- `hosts/<host>/` содержит точку входа хоста, настройки оборудования, дисков, ФС/сжатия, загрузки, питания, SSH и путь flake для `nh`:
+  - `hosts/home-pc/` — десктоп (мониторы, охлаждение GPU, `zswap` + swapfile, AVM/AVM2, `previewVm`, SSH `2222`).
+  - `hosts/macbook/` — MacBookPro16,1 на базе `kait2en.nixosProfiles.macbookpro16-1` (LUKS2 + Btrfs `zstd`, `/boot` 512 МБ, `zramSwap`, ноутбучный `powerdevil`/`kscreenlocker`, без `gpu-screen-recorder`, SSH `22`). Проприетарная прошивка Apple Wi-Fi лежит вне репозитория в `/lib/firmware/brcm/` (встроенный fallback-путь `fw_loader` ядра Linux).
+- `system/` содержит общие службы и системные программы, в том числе опциональные модули (`system/btrfs-compression.nix`, `system/avm/`, `system/avm2/`). Список приложений лежит в `system/packages.nix`, алиасы для пересборки — в `system/shell.nix`.
 - `home/default.nix` подключает настройки пользователя. Сеанс Plasma и автозапуск описаны в `home/session.nix`, интеграция Home Manager с NixOS — в `home/nixos.nix`.
 - Оболочка Sequoia вынесена в отдельный flake-репозиторий `github:MelonHell/NixSequoia` (локальная копия: `/home/melonhell/Documents/Projects/NixSequoia`) и подключается через вход `nix-sequoia` (`inputs.nix-sequoia.nixosModules.sequoia`). Обновление оболочки: `nix flake update nix-sequoia`. Для проверки локальных правок оболочки без пуша используй `--override-input nix-sequoia path:/home/melonhell/Documents/Projects/NixSequoia`.
 - `packages/` соответствует `common/packages/`. Здесь сборки и патчи приложений. `packages/default.nix` задаёт overlay. Flake экспортирует эти пакеты из набора `home-pc`. Например, упаковка Happ лежит в `packages/happ.nix`, а его служба `happd` и настройка TUN — в `system/happ.nix`.
@@ -21,7 +23,7 @@
 
 ## Проверка и применение
 
-Для правок Nix отформатируй затронутые файлы через `nix fmt -- <файлы>` и выполни `nix flake check --no-update-lock-file`. Для проверки сборки системы используй `nix build --no-link .#nixosConfigurations.home-pc.config.system.build.toplevel`. Новые файлы, на которые ссылается flake, добавь в Git до проверки, чтобы Nix их увидел. `nix flake check` включает проверки `avm2` и `home-session`; проверки самой оболочки и превью-ВМ (`nix run .#plasma-preview-shot`) запускаются из репозитория `NixSequoia`.
+Для правок Nix отформатируй затронутые файлы через `nix fmt -- <файлы>` и выполни `nix flake check --no-update-lock-file`. Для проверки сборки систем используй `nix build --no-link .#nixosConfigurations.home-pc.config.system.build.toplevel` и `nix build --no-link .#nixosConfigurations.macbook.config.system.build.toplevel`. Новые файлы, на которые ссылается flake, добавь в Git до проверки, чтобы Nix их увидел. `nix flake check` включает проверки `avm2` и `home-session`; проверки самой оболочки и превью-ВМ (`nix run .#plasma-preview-shot`) запускаются из репозитория `NixSequoia`.
 
 Если пользователь просит применить конфиг, доведи задачу до переключения. В интерактивном zsh `nhs` применяет сборку сейчас и делает её загрузкой по умолчанию, `nht` применяет её временно, `nhb` готовит к следующей загрузке. Проверь результат там, где он нужен пользователю. Для Happ с включённым VPN это работа службы и восстановление соединения.
 
