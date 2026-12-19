@@ -54,6 +54,11 @@ in
     options t2hid swap_fn_leftctrl=1 swap_opt_cmd=1
   '';
 
+  # Turn on the keyboard backlight in initrd so keys are visible during LUKS passphrase entry (max_brightness = 14660).
+  boot.initrd.services.udev.rules = ''
+    ACTION=="add", SUBSYSTEM=="leds", KERNEL==":white:kbd_backlight", ATTR{brightness}="6000"
+  '';
+
   # Skip continuous background screen replay on laptop hardware (saves battery and keeps dGPU asleep).
   programs.gpu-screen-recorder.ui.enable = false;
 
