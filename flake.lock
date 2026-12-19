@@ -393,11 +393,11 @@
         "plasma-manager": "plasma-manager"
       },
       "locked": {
-        "lastModified": 1797651533,
-        "narHash": "sha256-01z/8pCBwDdoulCXZFc+iodbWo1uLwTxMgxjHuzyNzI=",
+        "lastModified": 1797676819,
+        "narHash": "sha256-L34jP4gQmrz85B6Cu8S5LgqPOhRkpStjtrp2L2D6G/8=",
         "owner": "MelonHell",
         "repo": "NixSequoia",
-        "rev": "c8c265f5a15bd1342f4a183a382826e2601378da",
+        "rev": "def4cb290c415fe11e0dcc812dda4980f8bacb2f",
         "type": "github"
       },
       "original": {
