@@ -67,6 +67,7 @@ in
     fileSystems = [ "/" ];
   };
   sequoia.apps.telegram.enable = true;
+  sequoia.icons.autoWrapMissing = true;
 
   services = {
     t2-touchbar = {
