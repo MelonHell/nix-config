@@ -6,6 +6,18 @@
 
 let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  minecraftWindowDesktop = pkgs.makeDesktopItem {
+    name = "com.mojang.minecraft";
+    desktopName = "Minecraft";
+    exec = "prismlauncher";
+    icon = "com.mojang.minecraft";
+    startupWMClass = "com.mojang.minecraft";
+    noDisplay = true;
+  };
+  spotifyIcon = {
+    id = "tQBv6ezYwU";
+    hash = "sha256-ET1IbzE5zB9yLAcHfGtTklcxxUB4qprEOUBdGvlnFEM=";
+  };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -18,6 +30,7 @@ in
     discord
     discord-phoenix
     gh
+    minecraftWindowDesktop
     mpv
     photocraft-app
     prismlauncher
@@ -30,5 +43,19 @@ in
   sequoia.icons.overrides = {
     "com.ayugram.desktop".alias = "org.telegram.desktop";
     "org.kde.merkuro.calendar".alias = "calendar";
+
+    "com.mojang.minecraft".macosIcons = {
+      id = "mA1yrCNDhQ";
+      hash = "sha256-9wywbpm6zozYDUaab9m3Kzlo9tCcRIbwhHpZXJ/WJ+g=";
+    };
+    "org.kde.dolphin".macosIcons = {
+      id = "rPLXMMYMyz";
+      hash = "sha256-TyFmLa41huEr0GIkhdYBAMvv3ajilpNMK+AfOBxQ5ts=";
+    };
+    "spotify-client".macosIcons = spotifyIcon;
+    "spotify".macosIcons = spotifyIcon;
+
+    "vscode".variant = "dark";
+    "utilities-system-monitor".variant = "dark";
   };
 }
