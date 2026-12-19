@@ -49,6 +49,11 @@ in
   };
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # PC-style bottom row: [Ctrl] [Fn] [Super] [Alt] [Space] [RightAlt] [RightSuper].
+  boot.extraModprobeConfig = ''
+    options t2hid swap_fn_leftctrl=1 swap_opt_cmd=1
+  '';
+
   # Skip continuous background screen replay on laptop hardware (saves battery and keeps dGPU asleep).
   programs.gpu-screen-recorder.ui.enable = false;
 
