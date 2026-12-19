@@ -26,4 +26,9 @@ in
     spotify
     vscode
   ];
+
+  sequoia.icons.overrides = {
+    "com.ayugram.desktop".alias = "org.telegram.desktop";
+    "org.kde.merkuro.calendar".alias = "calendar";
+  };
 }

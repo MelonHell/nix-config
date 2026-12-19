@@ -14,7 +14,6 @@ symlinkJoin {
     substitute "${ayugram-desktop}/$desktopFile" "$out/$desktopFile" \
       --replace-fail 'Name=AyuGram Desktop' 'Name=Telegram' \
       --replace-fail 'Comment=Desktop version of AyuGram - ToS breaking Telegram client' 'Comment=Telegram desktop client' \
-      --replace-fail 'Icon=com.ayugram.desktop' 'Icon=org.telegram.desktop' \
       --replace-fail 'Name=Quit AyuGram' 'Name=Quit Telegram'
   '';
 }

@@ -47,7 +47,7 @@ in
         Type=Application
         Name=Telegram
         Exec=env DESKTOPINTEGRATION=1 AyuGram
-        Icon=org.telegram.desktop
+        Icon=com.ayugram.desktop
       '';
     };
 
