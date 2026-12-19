@@ -48,6 +48,10 @@ in
       id = "mA1yrCNDhQ";
       hash = "sha256-9wywbpm6zozYDUaab9m3Kzlo9tCcRIbwhHpZXJ/WJ+g=";
     };
+    "org.prismlauncher.PrismLauncher".macosIcons = {
+      id = "18BTP7wC9n";
+      hash = "sha256-DkrdnY0y/qovD3fSgKWqAOZj6k+t2ihm0BT4KKpzMfg=";
+    };
     "org.kde.dolphin".macosIcons = {
       id = "rPLXMMYMyz";
       hash = "sha256-TyFmLa41huEr0GIkhdYBAMvv3ajilpNMK+AfOBxQ5ts=";
