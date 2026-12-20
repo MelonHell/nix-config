@@ -16,11 +16,6 @@
     VISUAL = "code --wait";
   };
 
-  programs.fzf = {
-    keybindings = true;
-    fuzzyCompletion = true;
-  };
-
   programs.zsh = {
     enable = true;
     shellAliases = {
@@ -29,8 +24,6 @@
       nht = "nh_rebuild test";
     };
     interactiveShellInit = ''
-      source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
-
       nh_rebuild() {
         local action=$1 rc=0
         shift

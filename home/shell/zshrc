@@ -1,0 +1,57 @@
+# https://github.com/ohmyzsh/ohmyzsh/issues/31#issuecomment-359728582
+unsetopt nomatch
+
+autoload -Uz select-word-style
+select-word-style bash
+
+# Home / End
+bindkey "^[[H"    beginning-of-line
+bindkey "^[OH"    beginning-of-line
+bindkey "^[[F"    end-of-line
+bindkey "^[OF"    end-of-line
+
+# Page Up / Page Down
+bindkey "^[[5~"   beginning-of-history
+bindkey "^[[6~"   end-of-history
+
+# Alt / Ctrl + Left / Right
+bindkey "^[[1;3D" backward-word
+bindkey "^[[1;3C" forward-word
+bindkey "^[[1;5D" backward-word
+bindkey "^[[1;5C" forward-word
+
+# Delete / Backspace word
+bindkey "^[[3~"   delete-char
+bindkey "^[^H"    backward-kill-word
+bindkey "^[[3;3~" delete-word
+bindkey "^H"      backward-kill-word
+bindkey "^[[3;5~" delete-word
+
+# Exit shell on Ctrl+D even with a partial command line
+exit_zsh() { exit; }
+zle -N exit_zsh
+bindkey "^D" exit_zsh
+
+# Update terminal title to current directory or running command
+function set-term-title-precmd() {
+    emulate -L zsh
+    [[ -n ${TTY:-} && -w ${TTY:-} ]] && print -rn -- $'\e]0;'${(V%):-'%~'}$'\a' >"$TTY"
+}
+function set-term-title-preexec() {
+    emulate -L zsh
+    [[ -n ${TTY:-} && -w ${TTY:-} ]] && print -rn -- $'\e]0;'${(V)1}$'\a' >"$TTY"
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook preexec set-term-title-preexec
+add-zsh-hook precmd set-term-title-precmd
+set-term-title-precmd
+
+if hash yazi &>/dev/null; then
+    function y() {
+        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+        yazi "$@" --cwd-file="$tmp"
+        IFS= read -r -d "" cwd < "$tmp"
+        [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
+        rm -f -- "$tmp"
+    }
+fi
