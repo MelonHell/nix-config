@@ -30,6 +30,10 @@ in
     discord
     discord-phoenix
     gh
+    hunspell
+    hunspellDicts.en_US
+    hunspellDicts.ru_RU
+    libreoffice-qt
     minecraftWindowDesktop
     mpv
     photocraft-app
